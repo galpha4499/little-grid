@@ -10,27 +10,49 @@ footer{bottom:0;height:13.3333%;display:block;padding:2.2% 3%;line-height:1.32;b
 @media(max-height:680px) and (max-width:739px){#extra{display:none}#tools canvas{width:29px}#tools button{padding:3px 0 4px}section{margin:9px 0 4px}header{padding-bottom:5px}section,#undo{font-size:11px}}
 @media(max-width:739px){#tools{touch-action:pan-x}#tools button{touch-action:pan-x}#throttle button{padding:3px 10px}#mw{white-space:nowrap}#extra{white-space:nowrap}header button{padding:6px}#tools{scroll-snap-type:x proximity}#tools button{scroll-snap-align:start}}
 @media(max-width:360px){#extra{display:none}}
+header{justify-content:flex-start}#map{margin-left:auto;color:#ffda68}#map.on{color:#19273d}header button:first-of-type{margin-left:auto}
+#council{color:#ffda68;font-size:.85em;padding:6px}#load{flex:1;text-align:center}#throttle .row{gap:3px}#throttle button{min-height:30px}
+#mission{font-size:.96em}#menu{max-height:88dvh;overflow:auto}#menu button{margin:3px;padding:9px}#menu .policy{display:block;width:98%;text-align:left;margin:9px 0}#menu small{display:block;margin-top:4px}
+@media(max-width:739px){#logo{width:34%;max-width:calc(100% - 194px)}header button{font-size:11px;padding:6px}#load{font-size:.78em}#throttle button{padding:4px 6px}#throttle{margin-top:2px}}
+@media(max-width:370px){#throttle button{min-height:25px;font-size:10px}#council{padding:2px}#load{font-size:9px}}
+#council.due{background:#ffce55;color:#232238}button.policy:disabled{opacity:.55}
+[hidden]{display:none!important}#throttle button{white-space:nowrap}#menu{max-width:min(95vw,410px)}@media(max-width:370px){#menu{font-size:13px;padding:12px}}
 </style>
-<main><header><canvas id=logo width=105 height=15 aria-label="Little Grid"></canvas><button id=mode>Town ▾</button><button id=help>Guide</button></header>
+<main><header><canvas id=logo width=105 height=15 aria-label="Little Grid"></canvas><button id=map>Map</button><button id=mode>Town ▾</button><button id=help>Guide</button></header>
 <article><canvas id=cv width=288 height=480 aria-label="Little Grid map"></canvas><nav><span><canvas></canvas><b id=time></b></span><span><canvas></canvas><b id=cash></b></span><span><canvas></canvas><b id=pop></b></span><span><canvas></canvas><b id=bat></b></span><div id=speeds><button aria-label=Pause>Ⅱ</button><button class=on>1×</button><button>2×</button></div></nav>
 <div id=alert hidden></div><div id=note hidden role=status></div><aside hidden><div class=row><strong id=name></strong><button id=sell>Remove</button><button id=close>Close</button></div><p id=details></p></aside>
-<footer><div class=row><strong id=mission></strong><span id=progress></span></div><small id=desc></small><div id=throttle hidden><div class=row><small id=load></small><button id=less>−</button><span id=percent></span><button id=more>+</button></div></div></footer></article>
+<footer><div class=row><strong id=mission></strong><span id=progress></span></div><small id=desc></small><div id=throttle hidden><div class=row><button id=council>Council</button><small id=load></small><button id=less>−</button><span id=percent></span><button id=more>+</button></div></div></footer></article>
 <section><span id=state></span><span id=mw></span><meter id=gauge></meter><span id=extra></span><button id=undo disabled>↶ Undo</button></section><div id=tools></div></main>
 <dialog id=menu></dialog>
 <script>
 'use strict';
-const $=s=>document.querySelector(s),cv=$('#cv'),D=Math.floor,round=Math.round,min=Math.min,max=Math.max,abs=Math.abs,all=Array.from({length:192},(_,i)=>i),X=i=>i%12,Y=i=>D(i/12),idx=(u,v)=>u>=0&&u<12&&v>=0&&v<16?v*12+u:-1,dx=[1,0,-1,0],dy=[0,1,0,-1],nb=(i,d)=>idx(X(i)+dx[d],Y(i)+dy[d]),adj=i=>dx.map((_,d)=>nb(i,d)).filter(j=>j>=0),near=(a,b)=>max(abs(X(a)-X(b)),abs(Y(a)-Y(b)))<=2,link=(a,b)=>(X(a)-X(b))**2+(Y(a)-Y(b))**2<=20;
-const lake=i=>X(i)>=8&&Y(i)<4&&!(X(i)==8&&[0,3].includes(Y(i))),ore=i=>X(i)>=1&&X(i)<=3&&Y(i)>=1&&Y(i)<=3&&i!=15,lot=i=>[12,14].includes(Y(i))&&[1,2,3,5,6,7,9,10].includes(X(i)),forest=[60,72,73,83,95,108,5,6,131,120],tree=i=>forest.includes(i)&&!S.cut.includes(i);
+const $=s=>document.querySelector(s),cv=$('#cv'),D=Math.floor,round=Math.round,min=Math.min,max=Math.max,abs=Math.abs,all=Array.from({length:768},(_,i)=>i),X=i=>i%24,Y=i=>D(i/24),idx=(u,v)=>u>=0&&u<24&&v>=0&&v<32?v*24+u:-1,dx=[1,0,-1,0],dy=[0,1,0,-1],nb=(i,d)=>idx(X(i)+dx[d],Y(i)+dy[d]),adj=i=>dx.map((_,d)=>nb(i,d)).filter(j=>j>=0),near=(a,b)=>max(abs(X(a)-X(b)),abs(Y(a)-Y(b)))<=2,link=(a,b)=>(X(a)-X(b))**2+(Y(a)-Y(b))**2<=20;
+// The original valley stays in the northwest.
+const legacy=i=>idx(i%12,D(i/12)),hub=idx(9,9),W=576,Ht=768;
+const basin=(i,a,b,w,h)=>((X(i)-a)/w)**2+((Y(i)-b)/h)**2<=1;
+const lake=i=>X(i)>=8&&X(i)<=11&&Y(i)<4&&!(X(i)==8&&[0,3].includes(Y(i)))||basin(i,19,8,3.6,2.6)||basin(i,4,21,4,3.4)||basin(i,21,27,2.5,4),
+ore=i=>X(i)>=1&&X(i)<=3&&Y(i)>=1&&Y(i)<=3&&i!=idx(3,1)||basin(i,19,2,2.7,1.7)||basin(i,12,23,2.2,2.5),
+lot=i=>[12,14].includes(Y(i))&&[1,2,3,5,6,7,9,10].includes(X(i)%12),
+forest=new Set([60,72,73,83,95,108,5,6,131,120].map(legacy)),
+tree=i=>forest.has(i)&&!S.cut.includes(i);
+for(let i of all)if((X(i)>=12||Y(i)>=16)&&!lot(i)&&!lake(i)&&!ore(i)&&Y(i)!=13&&((i*73+X(i)*Y(i)*23)%103<9||basin(i,15,18,3.2,2.2)||basin(i,5,29,3,2)))forest.add(i)
+let overview=false,pan=null;
+function moveCam(a,b){S.cx=max(0,min(288,round(a)));S.cy=max(0,min(384,round(b)))}
+function viewMode(v){overview=v;sel=-1;$('#map').textContent=v?'Back':'Map';$('#map').classList.toggle('on',v);$('#note').hidden=true;ui()}
 const tools={
-info:['Inspect',0,'Tap a tile for details. Tap machinery to rotate it.'],mine:['Coal mine',10,'Build on the black seam in the northwest.'],belt:['Belt',1,'Drag from the mine to a plant. Tap a belt to turn it.'],well:['Pump',10,'Place on grass touching the lake.'],pipe:['Pipe',1,'Drag from a pump to a plant or data centre.'],coal:['Coal plant',40,'Place beside a mine or belt. Add water to double output.'],pylon:['Pylon',5,'Covers two tiles around it. Link towers up to four tiles apart.'],solar:['Solar',20,'Produces up to 10 MW at noon.'],batt:['Battery',40,'Stores 600 MW·s and supplies up to 30 MW.'],nuke:['Nuclear',250,'Needs one water every two seconds for 120 MW.'],erase:['Erase',0,'Drag to clear trees or reclaim half the build cost.']};
+info:['Inspect',0,'Drag to pan. Tap to inspect or turn machinery.'],mine:['Coal mine',10,'Build on any black seam. Use Map to find more.'],belt:['Belt',1,'Drag from the mine to a plant. Tap a belt to turn it.'],well:['Pump',10,'Place on grass touching the lake.'],pipe:['Pipe',1,'Drag from a pump to a plant or data centre.'],coal:['Coal plant',40,'Place beside a mine or belt. Add water to double output.'],pylon:['Pylon',5,'Covers two tiles around it. Link towers up to four tiles apart.'],solar:['Solar',20,'Produces up to 10 MW at noon.'],batt:['Battery',40,'Stores 600 MW·s and supplies up to 30 MW.'],nuke:['Nuclear',250,'Needs one water every two seconds for 120 MW.'],erase:['Erase',0,'Drag to clear trees or reclaim half the build cost.']};
 const goals=[['Light the town','Power every home. Start with a mine on the black seam.',30],['Full steam','Connect a water-cooled coal plant to the grid.',20],['Growing town','Reach 15 residents to unlock solar.'],['Weather the evening','Keep every home powered from 18:00 to 22:00 to unlock batteries.'],['Clean air','Reach 30 residents. Keep coal smoke away from homes.',60],['Big town','Reach 40 residents to unlock nuclear power.'],['City that never sleeps','Reach 60 residents and keep the lights on for a full day.'],['All missions complete','Keep building your city.']],unlock={solar:3,batt:4,nuke:6},names=['Hut','Cottage','House','Flats'],people=[2,5,9,14],runs=[40,100,200];
 let dc=false,S,A,key,speed=1,tool='info',sel=-1,history=[],t=0,night=0,day=0,sun=0,net=[],groups=[],stats={},sparks=[],toast,dirty=true;
 try{dc=localStorage.getItem('littleGrid.mode')==='dc'}catch{}
 const make=(t,d=0)=>({t,d,lv:0,prog:0,st:0,tm:0,water:0,coal:0,wt:0,fuel:0,p:0,pool:0}),type=i=>A[i]?.t,find=k=>all.filter(i=>type(i)==k),homes=()=>find('house'),population=()=>homes().reduce((n,i)=>n+people[A[i].lv],0),locked=k=>dc?k=='nuke'&&!S.run:S.m<unlock[k];
-function init(reset=false){sparks=[];$("#note").hidden=true;
-key=dc?'littleGrid.dc.v1':'littleGrid.v1';S={cells:all.map(i=>[146,147,149,150].includes(i)?make('house'):dc&&i==117?make('dc'):null),coins:dc?220:120,clock:33.6,m:0,cut:[],run:0,rp:0,thr:.5,trust:100,spawn:0,clean:0};
-try{let s=JSON.parse(localStorage.getItem(key));if(!reset&&s?.cells?.length===192)Object.assign(S,s)}catch{}
-A=S.cells.map(c=>c&&Object.assign(make(c.t),c));S.cells=A;history=[];sel=-1;dirty=true;tool='info';$('#mode').textContent=dc?'Data centre ▾':'Town ▾';$('#throttle').hidden=!dc;$('#desc').hidden=dc;$('#tools').scrollLeft=0;buttons();tick(0);ui()}
+function init(reset=false){shown=-1;sparks=[];$("#note").hidden=true;
+key=dc?'littleGrid.dc.v1':'littleGrid.v1';S={cells:all.map(i=>[146,147,149,150].map(legacy).includes(i)?make('house'):dc&&i==hub?make('dc'):null),coins:dc?220:120,clock:33.6,m:0,cut:[],run:0,rp:0,thr:.5,trust:100,spawn:0,clean:0,cx:0,cy:0,expanded:false,term:0,agenda:0,policy:null,until:0,report:"",breach:false};
+try{let s=JSON.parse(localStorage.getItem(key));if(!reset&&s?.cells?.length===192){
+ try{if(!localStorage.getItem(key+'.backup8'))localStorage.setItem(key+'.backup8',JSON.stringify(s))}catch{}
+ let cells=all.map(()=>null);s.cells.forEach((c,i)=>cells[legacy(i)]=c);s.cells=cells;s.cut=(s.cut||[]).map(legacy)
+}
+if(!reset&&s?.cells?.length===768)Object.assign(S,s)}catch{}
+A=S.cells.map(c=>c&&Object.assign(make(c.t),c));S.cells=A;history=[];sel=-1;dirty=true;tool='info';$('#mode').textContent=dc?'Data centre ▾':'Town ▾';$('#throttle').hidden=!dc;$('#desc').hidden=dc;$('#tools').scrollLeft=0;buttons();tick(0);pan=null;drag=null;viewMode(false)}
 function save(){try{localStorage.setItem(key,JSON.stringify(S));localStorage.setItem('littleGrid.mode',dc?'dc':'town')}catch{}}
 function say(m){clearTimeout(toast);$('#note').hidden=false;$('#note').textContent=m;toast=setTimeout(()=>$('#note').hidden=true,3400)}
 function buildNets(){
@@ -52,7 +74,58 @@ if(c.t=='belt'&&c.item)c.p=min(1,c.p+dt*2+1e-9)}
 for(let i of find('belt'))if(A[i].item&&A[i].p>=1&&send(i,A[i].item))A[i].item=null;
 for(let q of pipes){while(q.water>=.999999){let i=q.users.filter(j=>A[j].water<(type(j)=='coal'?5:6)).sort((a,b)=>A[a].water-A[b].water)[0];if(i==null)break;A[i].water++;q.water=max(0,q.water-1)}for(let j of q.p)A[j].pool=q.water/q.p.length}
 for(let c of A)if(c){if(c.t=='coal'){c.fuel=max(0,c.fuel-dt);if(c.fuel<1e-6)c.fuel=0;if(!c.fuel&&c.coal){c.coal--;c.fuel=4;c.wet=c.water>0;if(c.wet)c.water--}}
-if(['nuke','dc'].includes(c.t)){c.wt=max(0,c.wt-dt*(c.t=='dc'?max(.2,S.thr):1));if(c.wt<1e-6&&c.water){c.wt=2;c.water--}}}}
+if(['nuke','dc'].includes(c.t)){c.wt=max(0,c.wt-dt*(c.t=='dc'?min(limit(),S.thr)*(S.policy=='recycle'?.5:1):1));if(c.wt<1e-6&&c.water){c.wt=2;c.water--}}}}
+// One council term lasts a game day. The vote clock starts only after universal service.
+const issues=[
+ ['Evening power pact','Residents want the servers to slow down during the evening peak. The operator wants a firm supply contract.',[
+ ['peak','Sign a curfew','Cap training at 40% from 18:00 to 22:00. Gain 10 trust if every home stays lit during the peak. Lose 6 if a home goes dark.'],
+ ['contract','Sign a commercial deal','Earn 50% more from compute. Lose 12 trust now. Homes still draw power first.']]],
+ ['Water rights','Farmers are asking for a share of the lake during irrigation season.',[
+ ['water','Accept rationing','Cap the centre at 60% and reduce cooling water use accordingly. Gain 8 trust now.'],
+ ['recycle','Install temporary recycling','Spend 90 coins. Cut cooling water use in half with no throttle cap.'],
+ ['waiver','Claim an industrial exemption','Keep full access to water. Lose 15 trust now.']]],
+ ['Clean air ballot','The health committee wants fewer smokestacks near the new neighbourhoods.',[
+ ['air','Guarantee clean streets','Keep every home clear of running coal plants for a day. Success earns 150 coins and 10 trust. A breach costs 12 trust.'],
+ ['levy','Fund air filters','Pay 65 coins and gain 5 trust. Coal smoke still blocks growth.'],
+ ['industry','Accept an industry grant','Receive 100 coins but lose 18 trust now.']]],
+ ['Public ownership','The mayor is standing for re-election. Who should benefit from the servers?',[
+ ['dividend','Share compute revenue','Give residents half your server revenue. Trust recovers twice as fast when all homes are lit.'],
+ ['uptime','Promise reliable service','Earn 200 coins for a day without outages. Lose 20 trust if any home goes dark.']]]
+];
+const policyRates={recycle:90,levy:65},risk={contract:12,waiver:15,industry:18};
+function limit(){return S.policy=='water'?.6:S.policy=='peak'&&day>=.75&&day<22/24?.4:1}
+function session(){return issues[S.agenda%issues.length]}
+function vote(k){
+ if(S.policy||!S.live||S.lost||S.won||S.coins<(policyRates[k]||0)||S.trust<=(risk[k]||0))return;
+ S.policy=k;S.until=S.clock+120;S.breach=false;
+ S.coins+=(k=='industry'?100:0)-(policyRates[k]||0);
+ S.trust=min(100,S.trust+({water:8,levy:5}[k]||0)-(risk[k]||0));
+ menu.close();save();refresh();say('Council vote recorded. Tap Council to review the terms.')
+}
+function govern(dt,s,H){
+ if(!S.live)return;
+ if(!S.policy){S.term+=dt;return}
+ let k=S.policy;
+ if(k=='peak'&&limit()<1&&s.dark||k=='air'&&H.some(i=>A[i].smoke)||k=='uptime'&&s.dark)S.breach=true;
+ if(S.clock<S.until)return;
+ let reward={peak:[0,10,6],air:[150,10,12],uptime:[200,0,20]}[k];
+ let title=session()[2].find(a=>a[0]==k)[1];S.report=title+' · term ended.';
+ if(reward){let [money,gain,loss]=reward;S.coins+=S.breach?0:money;S.trust=min(100,max(0,S.trust+(S.breach?-loss:gain)));S.report=title+(S.breach?' · Pledge broken. −'+loss+' trust.':' · Kept. '+(money?'+'+money+' coins. ':'')+(gain?'+'+gain+' trust.':''))}
+ S.policy=null;S.term=25;S.agenda++;S.breach=false;say(S.report)
+}
+function council(){
+ if(!dc||menu.open||drag||pan)return;
+ let [title,why,options]=session(),active=options.find(a=>a[0]==S.policy);
+ let intro='<strong>'+D(S.coins)+' coins · '+round(S.trust)+'% trust</strong><p>'+(S.report||'Homes draw power first. At zero trust, the town revokes your permit.')+'</p>';
+ if(S.lost||S.won||!S.live||!active&&S.term<25){
+ dialog('Town council',intro+(S.lost?'Permit revoked. Restart to try again.':S.won?'Training is complete.':!S.live?'Power every home to start the council clock.':'First hearing in '+Math.ceil(25-S.term)+' game seconds.'),{});return}
+ if(active){dialog(title,intro+'<b>'+active[1]+' · '+Math.ceil(S.until-S.clock)+' s left</b><p>'+active[2]+'</p>'+(S.breach?'Pledge broken. Penalty due at review.':'Next vote at the end of this term.'),{});return}
+ menu.innerHTML='<h2>'+title+'</h2>'+intro+'<p>'+why+'</p><strong>Choose a policy for one game day</strong>';
+ for(let [k,n,d] of options){let b=document.createElement('button');b.className='policy';b.disabled=S.coins<(policyRates[k]||0)||S.trust<=(risk[k]||0);b.innerHTML=n+'<small>'+d+'</small>';b.onclick=()=>vote(k);menu.append(b)}
+ let b=document.createElement('button');b.textContent='Review map first';b.onclick=()=>menu.close();menu.append(b);menu.showModal()
+}
+function hearing(){return dc&&S.live&&!S.won&&!S.lost&&!S.policy&&S.term>=25}
+$('#council').onclick=council;
 function tick(dt){
 let old=S.clock;S.clock+=dt;day=S.clock%120/120;sun=max(0,Math.sin((day-.25)*Math.PI*2));night=min(1,max(0,1-sun*3));
 if(dirty)buildNets();if(dt)supply(dt);
@@ -62,17 +135,17 @@ for(let g of groups)Object.assign(g,{gen:0,demand:0,h:[],b:[],dc:null});
 for(let i of all){let c=A[i],g=net[i];if(!c)continue;c.gen=c.t=='solar'?10*sun:c.t=='coal'&&c.fuel>0?c.wet?30:15:c.t=='nuke'&&c.wt>0?120:0;if(g)g.gen+=c.gen;
 if(c.t=='house'){c.pw=false;c.smoke=smoke.some(j=>near(i,j));c.need=[3,6,10,15][c.lv]*f;s.dem+=c.need;if(g){g.h.push(c);g.demand+=c.need}}
 if(c.t=='batt'){s.cap+=600;c.out=0;if(g)g.b.push(c)}
-if(c.t=='dc'){s.req=S.lost||S.won?0:runs[min(2,S.run)]*min(S.thr,c.wt>0?1:.3);s.dem+=s.req;if(g){g.dc=c;g.demand+=s.req}}}
+if(c.t=='dc'){s.req=S.lost||S.won?0:runs[min(2,S.run)]*min(limit(),S.thr,c.wt>0?1:.3);s.dem+=s.req;if(g){g.dc=c;g.demand+=s.req}}}
 for(let g of groups){let v=g.gen;for(let c of g.b){let diff=v-g.demand;c.out=diff>0?min(diff,30,(600-c.st)/(dt||.05)):-min(-diff,30,c.st/(dt||.05));c.st+=dt*c.out;v-=c.out}
 g.live=v>0||g.gen>0;s.gen+=g.gen+g.b.reduce((n,c)=>n+max(0,-c.out),0);
 for(let h of g.h)if(v+1e-7>=h.need){v-=h.need;h.pw=true}
 if(g.dc)s.got=min(s.req,max(0,v))}
 s.stored=find('batt').reduce((n,i)=>n+A[i].st,0);s.dark=H.filter(i=>!A[i].pw).length;if(!dt)return;
 for(let i of H){let h=A[i];if(h.pw){S.coins+=[.4,.8,1.3,2][h.lv]*dt;if(!h.smoke&&h.lv<3&&(h.prog+=dt/20)>=1){h.lv++;h.prog=0;burst(i)}}else h.prog=max(0,h.prog-dt/15)}
-if((S.spawn+=dt)>=12){S.spawn=0;if(s.dark<=H.length*.2){let free=all.filter(i=>lot(i)&&!A[i]),i=free.find(i=>adj(i).some(j=>type(j)=='house'))??free[0];if(i!=null){A[i]=make('house');burst(i);say('New family arrived. Check pylon coverage.')}}}
+if((S.spawn+=dt)>=12){S.spawn=0;if(s.dark<=H.length*.2){let free=all.filter(i=>lot(i)&&!A[i]&&(X(i)<12||S.expanded)),i=free.find(i=>adj(i).some(j=>type(j)=='house'))??free[0];if(i!=null){A[i]=make('house');burst(i);say('New family arrived. Check pylon coverage.')}}}
 if(!s.dark)S.live=true;
-if(dc){if(S.lost||S.won)return;if(S.live)S.trust=min(100,max(0,S.trust+dt*(s.dark?-.8*s.dark:.5)));if(!S.trust){S.lost=true;save();return}
-S.coins+=s.got*.03*dt;if((S.rp+=s.got*dt/(runs[S.run]*180))>=1){S.rp=0;S.coins+=150*++S.run;S.won=S.run>=3;say(S.won?'All three runs complete!':'Run complete! +'+150*S.run+' coins');buttons();save()}return}
+if(dc){if(S.lost||S.won)return;govern(dt,s,H);if(S.live&&S.trust>0)S.trust=min(100,max(0,S.trust+dt*(s.dark?-.8*s.dark:S.policy=='dividend'?1:.5)));if(!S.trust){S.lost=true;save();return}
+S.coins+=s.got*.03*dt*(S.policy=='contract'?1.5:S.policy=='dividend'?.5:1);if((S.rp+=s.got*dt/(runs[S.run]*180))>=1){S.rp=0;S.coins+=150*++S.run;S.won=S.run>=3;if(S.won)S.policy=null;say(S.won?'All three runs complete!':'Run complete! +'+150*S.run+' coins');buttons();save()}return}
 S.clean=s.dark?0:S.clean+dt;
 if(old%120<90&&S.clock%120>=90)S.eve=true;if(s.dark)S.eve=false;
 let p=population(),done=[!s.dark,smoke.some(i=>A[i].wet&&net[i]),p>=15,S.eve&&old%120<110&&S.clock%120>=110,p>=30&&!H.some(i=>A[i].smoke),p>=40,p>=60&&S.clean>=120][S.m];
@@ -91,16 +164,19 @@ function tuft(a,b){r(a,b,4,1,'#53964a');r(a,b-1,1,1,'#b6d85a');r(a+2,b-2,1,2,'#d
 function flower(a,b,col){r(a,b,1,3,'#39804d');r(a-1,b,3,1,col);r(a,b-1,1,3,col);r(a,b,1,1,'#fa9b44')}
 function rock(a,b,w){oval(a+1,b+2,w+1,2,'#303040');oval(a,b,w,w-1,'#171b2e');oval(a-1,b-1,w-1,w-2,'#39405a');r(a-w+1,b-1,w,1,'#79879a');r(a-1,b-2,2,1,'#c0c4c9');r(a,b+1,w,1,'#292c44')}
 function fence(a,b,n){r(a,b+3,n,2,'#845438');r(a,b+2,n,1,'#ffdd90');for(let j=0;j<n;j+=6){r(a+j,b,2,6,'#925938');r(a+j,b,2,2,'#ffe2a1')}}
-const ground=surface(288,384,()=>{
-r(0,0,288,384,'#8bc956');
-for(let j=0;j<430;j++){let a=rand(288),b=rand(384),c=pick(['#94cf59','#83c458','#7dc057','#99d05a']);for(let k=0;k<5;k++)oval(a+rand(20)-10,b+rand(12)-6,4+rand(11),2+rand(5),c)}
-for(let j=0;j<4400;j++)r(rand(288),rand(384),1+rand(3),1,pick(['#74b751','#aada60','#9bd65e','#7abb53']));
-for(let j=0;j<350;j++)tuft(rand(288),rand(384));
-for(let j=0;j<49;j++){let a=rand(288),b=rand(384),c=pick([snow,'#ff9683','#ffea57','#dcacff']);for(let k=0;k<3;k++)flower(a+rand(11),b+rand(6),c)}
+const ground=surface(W,Ht,()=>{
+r(0,0,W,Ht,'#8bc956');
+for(let j=0;j<1720;j++){let a=rand(W),b=rand(Ht),c=pick(['#94cf59','#83c458','#7dc057','#99d05a']);for(let k=0;k<5;k++)oval(a+rand(20)-10,b+rand(12)-6,4+rand(11),2+rand(5),c)}
+for(let j=0;j<17600;j++)r(rand(W),rand(Ht),1+rand(3),1,pick(['#74b751','#aada60','#9bd65e','#7abb53']));
+for(let j=0;j<1400;j++)tuft(rand(W),rand(Ht));
+for(let j=0;j<196;j++){let a=rand(W),b=rand(Ht),c=pick([snow,'#ff9683','#ffea57','#dcacff']);for(let k=0;k<3;k++)flower(a+rand(11),b+rand(6),c)}
 // Contour rings around the shoreline and quarry
 for(let test of [ore,lake]){
-let dry=all.filter(j=>!lake(j)&&X(j)>=6&&Y(j)<6),cells=all.filter(test),sea=test==lake;
-for(let b=0;b<109;b++)for(let a=sea?180:12;a<(sea?288:108);a++){
+let sea=test==lake;
+for(let z of all){
+ let local=[z,...adj(z),...adj(z).flatMap(adj)].filter((v,k,l)=>l.indexOf(v)==k&&near(v,z));
+ let cells=local.filter(test),dry=local.filter(j=>!lake(j));if(!cells.length)continue;
+ for(let b=Y(z)*24;b<Y(z)*24+24;b++)for(let a=X(z)*24;a<X(z)*24+24;a++){
 let best=999;for(let i of cells){let u=max(0,abs(a-X(i)*24-11.5)-6),v=max(0,abs(b-Y(i)*24-11.5)-6);best=min(best,u*u+v*v)}
 let d=Math.sqrt(best)+.8*Math.sin(a*.29+b*.12)+.65*Math.sin(b*.43+a*.13)+rand(3)*.23;
 if(sea){
@@ -109,12 +185,13 @@ for(let j of dry){let du=max(0,abs(a-X(j)*24-11.5)-11.5),dv=max(0,abs(b-Y(j)*24-
 d=(edge?8-Math.sqrt(edge):8+max(0,Math.sqrt(best)-6))+.85*Math.sin(a*.22+b*.19)+.7*Math.cos(b*.33+a*.21)+rand(3)*.25
 }
 if(d>10)continue;let c=sea?d>9?'#619744':d>8?'#976038':d>7?'#c98c4e':d>5?'#f6cc77':d>4?'#fff2b7':d>3?'#99f4da':d>1?'#47d6cc':d>.1?'#2ab7cc':'#269aca':d>9?'#6d9e45':d>7?'#95734b':d>6?'#bc9564':d>5?'#765451':d>3?'#52404a':'#383042';r(a,b,1,1,c)}
-if(!sea)for(let i of cells)tile(i,()=>{for(let j=0;j<14;j++)rock(2+rand(21),2+rand(21),2+rand(4))})}
+}if(!sea)for(let i of all.filter(test))tile(i,()=>{for(let j=0;j<14;j++)rock(2+rand(21),2+rand(21),2+rand(4))})}
+for(let i of all.filter(lake))tile(i,()=>{for(let k=0;k<6;k++)r(4+rand(11),5+rand(14),3+rand(4),1,pick(['#45bfd1','#288cbc','#6ddedc']));if(i%5==0){oval(11,12,5,3,'#167e82');oval(11,11,5,3,'#7cbb44');flower(11,10,'#ffb6cd')}})
 for(let j=0;j<90;j++)r(225+rand(62),rand(79),2+rand(8),1,pick(['#2daed1','#208cc2','#54cddc']));
 for(let [a,b] of [[202,54],[215,77],[267,21],[248,9],[281,70]]){oval(a,b,4,2,'#137b81');oval(a,b-1,4,2,'#70ba54');r(a,b-2,3,1,'#bcde5b');flower(a-1,b-3,'#ff99bd')}
 for(let [a,b] of [[192,65],[219,99],[250,99],[194,26],[281,99]])for(let j=0;j<6;j++){let h=3+rand(8);r(a+j*2,b-h,1,h,'#488745');r(a+j*2,b-h,1,3,j%2?'#996443':'#cedf76')}
-r(0,311,288,26,'#4c8048');r(0,312,288,24,'#8e7966');for(let j=0;j<288;j+=8)for(let b of [312,332]){r(j,b,7,3,'#d4bb8e');r(j,b,7,1,'#ffdfaa')}
-r(0,316,288,16,'#353548');r(0,317,288,14,'#555568');for(let j=0;j<240;j++)r(rand(288),317+rand(14),2,1,pick(['#626075','#47495e']));for(let a=0;a<288;a+=14)r(a,323,8,2,'#f3ce7c')
+r(0,311,W,26,'#4c8048');r(0,312,W,24,'#8e7966');for(let j=0;j<W;j+=8)for(let b of [312,332]){r(j,b,7,3,'#d4bb8e');r(j,b,7,1,'#ffdfaa')}
+r(0,316,W,16,'#353548');r(0,317,W,14,'#555568');for(let j=0;j<240;j++)r(rand(W),317+rand(14),2,1,pick(['#626075','#47495e']));for(let a=0;a<W;a+=14)r(a,323,8,2,'#f3ce7c')
 for(let i of all)if(lot(i))tile(i,()=>{r(9,Y(i)==12?15:0,6,12,'#e7bf7b');r(1,4,22,17,'#83ae4c');r(2,5,20,15,'#c7b266');for(let j=0;j<24;j++)r(3+rand(17),6+rand(13),2,1,pick(['#dbbd70','#b7a15f']));fence(1,Y(i)==12?1:18,21);r(11,10,2,7,'#7d5035');box(8,8,8,4,'#fde6a7');r(10,9,4,2,'#cd6248')});
 for(let a of [2,103,195,268]){fence(a,301,16);fence(a,345,16)}
 })
@@ -158,36 +235,50 @@ if(['mine','well','belt'].includes(k))at(0,0,()=>{for(let j=0;j<5;j++)r(18+j,7+j
 
 function burst(i){for(let j=0;j<9;j++)sparks.push({i,t:0,u:rand(35)-17,v:rand(30)+8})}
 function draw(){
-x.fillStyle='#152237';x.fillRect(0,0,288,480);x.save();x.translate(0,32);x.beginPath();x.rect(0,0,288,384);x.clip();x.drawImage(ground,0,0);lights=[];
+x.fillStyle='#152237';x.fillRect(0,0,288,480);x.save();x.translate(0,32);x.beginPath();x.rect(0,0,288,384);x.clip();if(overview)x.scale(.5,.5);else x.translate(-S.cx,-S.cy);
+let visible=overview?all:all.filter(i=>X(i)*24>=S.cx-36&&X(i)*24<S.cx+312&&Y(i)*24>=S.cy-36&&Y(i)*24<S.cy+416);
+x.drawImage(ground,0,0);lights=[];
+for(let i of visible)if(lake(i)&&Y(i)>4)tile(i,()=>{let a=6+round(3*Math.sin(t+i));r(a,8,6,1,'#abf3ee');r(17-a,15,4,1,'#8de7f2')})
 for(let j=0;j<32;j++){let a=210+j*47%76,b=j*13%74,h=round(2*Math.sin(t*2+j));r(a+h,b,4,1,'#79e4ef');if(h==2)r(a+3,b-1,1,3,snow)}
 let u=round(241+30*Math.sin(t*.29)),v=round(40+7*Math.cos(t*.5)),d=Math.cos(t*.29)>0?1:-1;
 for(let j=0;j<3;j++){let a=u-d*j*10,b=v+round(Math.sin(t*3+j))+j*3;r(a-5,b+2,10,1,'#94edec');oval(a,b,j?2:3,1,j?gold:snow);r(a+d*2-1,b-3,3,3,j?gold:'#166354');r(a+d*4,b-1,1,1,'#ff893d')}
-for(let j=0;j<3;j++){let a=round((t*(17+j*3)+j*100)%320)-16,b=j==1?317:325;if(j==1)a=273-a;box(a,b,13,5,['#eb6341','#65bce1',gold][j]);r(a+3,b,7,5,'#c1e1e2');r(a+5,b,3,5,'#48475b');r(a+12,b+1,1,2,snow);if(night)lights.push([a+(j==1?0:12),b+2,snow])}
-for(let a=12;a<288;a+=48){r(a,306,1,8,ink);box(a-1,306,3,2,stats.gen?gold:'#abb3af');if(stats.gen)lights.push([a,307,gold])}
-if(tool!='info')for(let i of all)tile(i,()=>{r(0,0,2,1,'#27473a66');r(0,0,1,2,'#27473a66');if(tool=='pylon'&&net[i])r(0,0,24,24,'#ffed6a55');if((tool=='mine'&&ore(i)||tool=='well'&&!lake(i)&&adj(i).some(lake))&&!A[i]){r(1,1,22,22,'#fff8a542');r(1,1,22,1,gold);r(1,1,1,22,gold)}})
-for(let i of all)if(tree(i)||A[i])tile(i,()=>{let c=A[i];if(!c)return oak(i);sprite(c,i);if(c.item){let d=c.p<.5?c.from??c.d:c.d,a=round(12+(c.p-.5)*24*dx[d]),b=round(12+(c.p-.5)*24*dy[d]);if(c.item=='coal')rock(a,b,4);else box(a-2,b-2,4,5,'#4fcfea')}})
+for(let j=0;j<3;j++){let a=round((t*(17+j*3)+j*100)%(W+32))-16,b=j==1?317:325;if(j==1)a=W-15-a;box(a,b,13,5,['#eb6341','#65bce1',gold][j]);r(a+3,b,7,5,'#c1e1e2');r(a+5,b,3,5,'#48475b');r(a+12,b+1,1,2,snow);if(night)lights.push([a+(j==1?0:12),b+2,snow])}
+for(let a=12;a<W;a+=48){r(a,306,1,8,ink);box(a-1,306,3,2,stats.gen?gold:'#abb3af');if(stats.gen)lights.push([a,307,gold])}
+if(tool!='info')for(let i of visible)tile(i,()=>{r(0,0,2,1,'#27473a66');r(0,0,1,2,'#27473a66');if(tool=='pylon'&&net[i])r(0,0,24,24,'#ffed6a55');if((tool=='mine'&&ore(i)||tool=='well'&&!lake(i)&&adj(i).some(lake))&&!A[i]){r(1,1,22,22,'#fff8a542');r(1,1,22,1,gold);r(1,1,1,22,gold)}})
+for(let i of visible)if(tree(i)||A[i])tile(i,()=>{let c=A[i];if(!c)return oak(i);sprite(c,i);if(c.item){let d=c.p<.5?c.from??c.d:c.d,a=round(12+(c.p-.5)*24*dx[d]),b=round(12+(c.p-.5)*24*dy[d]);if(c.item=='coal')rock(a,b,4);else box(a-2,b-2,4,5,'#4fcfea')}})
 for(let g of groups)for(let [i,j] of g.edges)for(let h of [3,19]){
 let a=X(i)*24+h,b=Y(i)*24+4,u=(X(j)-X(i))*24,v=(Y(j)-Y(i))*24,n=max(abs(u),abs(v));for(let m=0;m<=n;m++){let p=m/n;r(a+p*u,b+p*v+16*p*(1-p),1,1,ink)}
 if(g.live){let p=(t*.65+i*.2+h*.03)%1;r(a+p*u,b+p*v+16*p*(1-p),2,2,snow)}}
-for(let j=0;j<3;j++){let a=D((t*4+j*131)%400)-80,b=71+j*99;x.globalAlpha=.075;oval(a,b,28,7,'#133355');oval(a+8,b-7,13,5,'#133355');x.globalAlpha=1}
-x.globalAlpha=night*.62;r(0,0,288,384,'#101542');x.globalAlpha=max(0,1-min(abs(day-.27),abs(day-.74))*14)*.32;r(0,0,288,384,'#ff8039');x.globalAlpha=1;
+for(let j=0;j<7;j++){let a=D((t*4+j*131)%700)-80,b=71+j*99;x.globalAlpha=.075;oval(a,b,28,7,'#133355');oval(a+8,b-7,13,5,'#133355');x.globalAlpha=1}
+x.globalAlpha=night*(overview?.32:.62);r(0,0,W,Ht,'#101542');x.globalAlpha=max(0,1-min(abs(day-.27),abs(day-.74))*14)*.32;r(0,0,W,Ht,'#ff8039');x.globalAlpha=1;
 if(night>.05){x.globalCompositeOperation='lighter';for(let [a,b,c] of lights){x.globalAlpha=.09*night;oval(a,b,7,6,c);x.globalAlpha=.22*night;oval(a,b,3,3,c);x.globalAlpha=night;r(a,b,2,2,c)}x.globalCompositeOperation='source-over';x.globalAlpha=1}
-for(let i of all){let c=A[i],warn=c&&(c.t=='house'?(!c.pw?'!':c.smoke?'~':''):['coal','nuke','solar','dc','batt'].includes(c.t)&&!net[i]?'!':c.t=='coal'&&!c.fuel?'C':['nuke','dc'].includes(c.t)&&!c.wt?'W':'');
+for(let i of visible){let c=A[i],warn=c&&(c.t=='house'?(!c.pw?'!':c.smoke?'~':''):['coal','nuke','solar','dc','batt'].includes(c.t)&&!net[i]?'!':c.t=='coal'&&!c.fuel?'C':['nuke','dc'].includes(c.t)&&!c.wt?'W':'');
 if(warn)tile(i,()=>{let b=D(Math.sin(t*3)+1);box(15,b,8,8,warn=='W'?'#44dfff':gold);x.fillStyle=ink;x.font='bold 8px monospace';x.fillText(warn,17,b+7)})}
 if(sel>=0)tile(sel,()=>{for(let d=0;d<4;d++)at(0,0,()=>{r(0,0,7,2,gold);r(0,0,2,7,gold)},d)})
-for(let q of sparks)r(X(q.i)*24+12+q.t*q.u,Y(q.i)*24+10-q.v*q.t+32*q.t*q.t,2,2,q.u%2?snow:gold);x.restore()}
+for(let q of sparks)r(X(q.i)*24+12+q.t*q.u,Y(q.i)*24+10-q.v*q.t+32*q.t*q.t,2,2,q.u%2?snow:gold);
+if(overview){
+ for(let i of homes())if(!A[i].pw)box(X(i)*24+7,Y(i)*24+7,10,10,'#ff546b')
+ for(let [a,b,w,h] of [[0,0,W,S.cy],[0,S.cy+384,W,384-S.cy],[0,S.cy,S.cx,384],[S.cx+288,S.cy,288-S.cx,384]])r(a,b,w,h,'#0b1d404a')
+ for(let [a,b,w,h] of [[0,0,288,4],[0,380,288,4],[0,0,4,384],[284,0,4,384]])r(S.cx+a,S.cy+b,w,h,gold)
+}
+x.restore()}
 function badge(canvas,k){canvas.width=canvas.height=24;let keep=x;x=canvas.getContext('2d');sprite({...make(k),st:600,gen:1,pool:1,wt:1});x=keep}
-function buttons(){if(!$('#tools').children.length)for(let [k,[n,p]] of Object.entries(tools)){let b=document.createElement('button');b.innerHTML='<canvas></canvas>'+n+'<small></small>';badge(b.firstChild,k);b.dataset.k=k;b.onclick=()=>{if(drag)return;if(locked(k))return say(dc?'Complete run 1 to unlock nuclear.':'Finish “'+goals[unlock[k]-1][0]+'” to unlock.');tool=k;sel=-1;buttons();say(tools[k][2]);ui()};$('#tools').append(b)}
+function buttons(){if(!$('#tools').children.length)for(let [k,[n,p]] of Object.entries(tools)){let b=document.createElement('button');b.innerHTML='<canvas></canvas>'+n+'<small></small>';badge(b.firstChild,k);b.dataset.k=k;b.onclick=()=>{if(drag)return;if(pan)return;if(locked(k))return say(dc?'Complete run 1 to unlock nuclear.':'Finish “'+goals[unlock[k]-1][0]+'” to unlock.');if(overview)viewMode(false);tool=k;sel=-1;buttons();say(tools[k][2]);ui()};$('#tools').append(b)}
 for(let b of $('#tools').children){let k=b.dataset.k,p=tools[k][1];b.className=locked(k)?'locked':k==tool?'on':'';b.setAttribute('aria-pressed',tool==k);b.lastChild.textContent=locked(k)?'Locked':p?'◆ '+p:k=='erase'?'½ refund':'Details'}}
 function ui(){
 let s=stats,m=D(day*1440),p=population(),pct=round(100*s.stored/(s.cap||1)),alarm=s.dark&&S.live;
 $('#time').textContent=('0'+D(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);$('#cash').textContent=D(S.coins);$('#pop').textContent=p;$('#bat').textContent=pct+'%';$('#undo').disabled=!history.length;
 let status=alarm?'Blackout':s.dark?'Offline':s.gen<s.dem*1.1?'Tight':'Healthy';$('#state').textContent=status;$('#state').style.background=alarm?'#ff7985':status=='Healthy'?mint:gold;$('#mw').textContent=round(s.gen)+' / '+round(s.dem)+' MW';$('#gauge').value=min(1,s.gen/(s.dem||1));$('#extra').textContent=dc?'Trust '+round(S.trust)+'%':'Day '+(D(S.clock/120)+1);
-$('article').classList.toggle('alarm',!!alarm);$('#alert').hidden=!alarm;$('#alert').textContent='Blackout · '+s.dark+(s.dark==1?' home dark':' homes dark');
+$('article').classList.toggle('alarm',!!alarm);$('#alert').hidden=overview||!alarm;$('#alert').textContent='Blackout · '+s.dark+(s.dark==1?' home dark':' homes dark');
 if(!dc){let [n,d,reward]=goals[S.m];$('#mission').textContent=(S.m<7?(S.m+1)+'/7  ':'')+n;$('#progress').textContent=[homes().length-s.dark+'/'+homes().length+' lit','30 MW',p+'/15',S.eve?'Holding':'18–22h',p+'/30',p+'/40',p+'/60 · '+D(min(S.clean,120))+'s',''][S.m];$('#desc').textContent=d+(reward?' +'+reward+' coins':'')}
-else{$('#mission').textContent=S.lost?'Permit revoked':S.won?'Training complete':'Run '+(S.run+1)+'/3 · '+D(S.rp*100)+'%';$('#progress').textContent='Trust '+(S.live?round(S.trust)+'%':'off');$('#load').textContent=round(s.got)+'/'+round(s.req)+' MW · '+(A[117].wt?'Cooled':'30% cap');$('#percent').textContent=round(S.thr*100)+'%';$('#more').textContent=S.lost?'Restart':'+';$('#less').hidden=$('#percent').hidden=!!S.lost}
+else{$('#council').textContent=hearing()?'Vote ▸':S.policy&&!S.won&&!S.lost?'Council '+Math.ceil(max(0,S.until-S.clock))+'s':'Council';
+$('#council').classList.toggle('due',!!hearing());
+$('#mission').textContent=S.lost?'Permit revoked':S.won?'Training complete':'Run '+(S.run+1)+'/3 · '+D(S.rp*100)+'%';$('#progress').textContent='Trust '+(S.live?round(S.trust)+'%':'off');$('#load').textContent=round(s.got)+'/'+round(s.req)+' MW · '+(!A[hub].wt?'30% cap':limit()<1?round(limit()*100)+'% cap':'Cooled');$('#percent').textContent=round(S.thr*100)+'%';$('#more').textContent=S.lost?'Restart':'+';$('#less').hidden=$('#percent').hidden=!!S.lost}
+if(hearing()&&!overview)$('#mission').textContent='Vote due · Paused';
+if(!overview&&!dc&&S.m===0)$('#desc').textContent='Power every home for 30 coins. Drag with Inspect to pan or tap Map to explore.';if(overview){$('#mission').textContent='Valley map · 24 × 32';$('#progress').textContent='Tap to jump';$('#desc').hidden=false;$('#throttle').hidden=true;$('#desc').textContent='Gold shows your view. Red marks dark homes. Drag to reposition, then release.'}
+else{$('#desc').hidden=dc;$('#throttle').hidden=!dc}
 $('aside').hidden=sel<0;if(sel<0)return;let c=A[sel],k=c?.t,g=net[sel],n=tools[k]?.[0],d=tools[k]?.[2];
-if(!c){n=tree(sel)?'Tree':ore(sel)?'Coal seam':lake(sel)?'Lake':lot(sel)?'Building lot':Y(sel)==13?'Road':'Grass';d=tree(sel)?'Erase to clear for free.':ore(sel)?tools.mine[2]:lake(sel)?tools.well[2]:lot(sel)?'Families arrive when 80% of homes have power.':'Pick a tool to build here.'}
+if(!c){n=tree(sel)?'Tree':ore(sel)?'Coal seam':lake(sel)?'Lake':lot(sel)?'Building lot':Y(sel)==13?'Road':'Grass';d=tree(sel)?'Erase to clear for free.':ore(sel)?tools.mine[2]:lake(sel)?tools.well[2]:lot(sel)?(X(sel)>=12&&!S.expanded?'Open Eastbank in the mode menu.':'Families arrive when 80% of homes have power.'):'Pick a tool to build here.'}
 else if(k=='house'){n=names[c.lv];d=people[c.lv]+' residents · '+c.need.toFixed(1)+' MW · '+(!g?'Needs a pylon':!c.pw?'No power':c.smoke?'Growth blocked by smoke':c.lv==3?'Fully grown':D(100*c.prog)+'% to '+names[c.lv+1])}
 else if(k=='dc'){n='Data centre';d=$('#load').textContent+' · Water '+c.water+'/6'}
 else if(k=='pylon')d=g.p.length+' pylons · '+round(g.gen)+' MW generation · '+round(g.demand)+' MW demand';
@@ -199,7 +290,11 @@ else if(k=='mine')d=c.tm>=2.5?'Output blocked. Check the arrow.':'Mining coal';
 if(!g&&['dc','coal','solar','nuke','batt'].includes(k))d+=' · Needs a pylon';
 $('#name').textContent=n;$('#details').textContent=d;$('#sell').hidden=!tools[k]}
 let drag=null;
-function cell(e){let b=cv.getBoundingClientRect();return idx(D((e.clientX-b.left)*12/b.width),D(((e.clientY-b.top)*480/b.height-32)/24))}
+function point(e){let b=cv.getBoundingClientRect();return [(e.clientX-b.left)*288/b.width,(e.clientY-b.top)*480/b.height-32]}
+function cell(e){let [a,b]=point(e);return a<0||a>=288||b<0||b>=384?-1:idx(D((S.cx+a)/24),D((S.cy+b)/24))}
+$('#map').onclick=()=>{if(!drag&&!pan)viewMode(!overview)}
+document.addEventListener('keydown',e=>{if(menu.open||drag||pan)return;let k=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].indexOf(e.key);if(k>=0){e.preventDefault();moveCam(S.cx+dx[k]*48,S.cy+dy[k]*48);if(overview)viewMode(false);sel=-1;ui()}if(e.key.toLowerCase()=='m')$('#map').click()})
+
 function remember(i){if(!drag.changes.has(i))drag.changes.set(i,{i,old:A[i],dir:A[i]?.d,tree:tree(i)})}
 function orient(i){let k=type(i);if(!['mine','well'].includes(k))return;for(let target of k=='mine'?['coal','belt']:['pipe','nuke','coal','dc','belt'])for(let d=0;d<4;d++)if(type(nb(i,d))==target){remember(i);A[i].d=d;return}}
 function place(i,d=0){let c=A[i],cost=tools[tool][1];if(tool=='erase'){if(!tree(i)&&!tools[c?.t])return;remember(i);if(tree(i))S.cut.push(i);else{let refund=D(tools[c.t][1]/2);drag.cost-=refund;S.coins+=refund;A[i]=null}dirty=true;burst(i);return}
@@ -208,11 +303,21 @@ let msg=tree(i)?'Clear the tree with Erase.':lake(i)?'Build on the shore.':lot(i
 if(msg){if(!drag.moved)say(msg);return}
 remember(i);A[i]=make(tool,d);S.coins-=cost;drag.cost+=cost;dirty=true;burst(i);if(tool=='belt')for(let j=0;j<4;j++)if(type(nb(i,j))=='coal')A[i].d=j;
 for(let j of [i,...adj(i)])orient(j)}
-cv.onpointerdown=e=>{let i=cell(e);if(i<0||drag||!e.isPrimary)return;cv.setPointerCapture(e.pointerId);$('#note').hidden=true;sel=-1;drag={id:e.pointerId,last:i,changes:new Map,cost:0,rotate:['belt','mine','well'].includes(type(i))&&tool!='erase'};if(!drag.rotate)place(i);refresh()}
-cv.onpointermove=e=>{if(!drag||drag.id!=e.pointerId)return;let i=cell(e);if(i<0||i==drag.last||!['belt','pipe','erase'].includes(tool))return;drag.moved=true;
+cv.onpointerdown=e=>{let i=cell(e);if(i<0||drag||pan||!e.isPrimary)return;cv.setPointerCapture(e.pointerId);
+if(overview||tool=='info'||e.shiftKey||e.button===1){
+ let [a,b]=point(e);pan={a,b,x:S.cx,y:S.cy,id:e.pointerId,i,shift:e.shiftKey||e.button===1};sel=-1;$('#note').hidden=true;ui();return}
+$('#note').hidden=true;sel=-1;drag={id:e.pointerId,last:i,changes:new Map,cost:0,rotate:['belt','mine','well'].includes(type(i))&&tool!='erase'};if(!drag.rotate)place(i);refresh()}
+cv.onpointermove=e=>{if(pan&&e.pointerId===pan.id){
+let [a,b]=point(e);if(abs(a-pan.a)+abs(b-pan.b)>4)pan.moved=true;
+if(overview)moveCam(2*a-144,2*b-192);else if(pan.moved)moveCam(pan.x+pan.a-a,pan.y+pan.b-b);return}
+if(!drag||drag.id!=e.pointerId)return;let i=cell(e);if(i<0||i==drag.last||!['belt','pipe','erase'].includes(tool))return;drag.moved=true;
 while(i!=drag.last){let j=drag.last,u=X(i)-X(j),v=Y(i)-Y(j),d=abs(u)>=abs(v)?u>0?0:2:v>0?1:3;if(tool=='belt'&&type(j)=='belt'){remember(j);A[j].d=d}drag.last=nb(j,d);place(drag.last,d)}sel=-1;refresh()}
 function refresh(){tick(0);ui()}
-function end(e){if(!drag||e.pointerId!=drag.id)return;let i=drag.last;if(drag.rotate&&!drag.moved&&e.type=='pointerup'){remember(i);A[i].d=(A[i].d+1)%4;if(tool=='info')sel=i}
+function end(e){if(pan&&pan.id===e.pointerId){let p=pan;pan=null;
+ if(e.type=='pointerup'){if(overview){let [a,b]=point(e);moveCam(2*a-144,2*b-192);viewMode(false)}
+ else if(!p.moved&&!p.shift){sel=p.i;if(['belt','mine','well'].includes(type(sel))){drag={changes:new Map,cost:0};remember(sel);A[sel].d=(A[sel].d+1)%4;end({})}}}
+ refresh();save();return}
+ if(!drag||e.pointerId!=drag.id)return;let i=drag.last;if(drag.rotate&&!drag.moved&&e.type=='pointerup'){remember(i);A[i].d=(A[i].d+1)%4;if(tool=='info')sel=i}
 if(drag.changes.size){history.push(drag);if(history.length>30)history.shift()}drag=null;refresh();save()}
 cv.onpointerup=cv.onpointercancel=end;
 $('#undo').onclick=()=>{let g=history.at(-1);if(!g||drag)return;if(S.coins+g.cost<0)return say('You need '+(-g.cost)+' coins to restore that build.');history.pop();S.coins+=g.cost;for(let {i,old,dir,tree} of g.changes.values()){A[i]=old;if(old)old.d=dir;if(tree)S.cut=S.cut.filter(j=>j!=i)}dirty=true;sel=-1;refresh();save()}
@@ -224,14 +329,16 @@ $('#less').onclick=()=>adjust(-1);$('#more').onclick=()=>S.lost?reset():adjust(1
 let menu=$('#menu');
 function dialog(title,txt,actions){menu.innerHTML='<h2>'+title+'</h2><p>'+txt+'</p>';for(let [label,fn] of Object.entries({...actions,Close:()=>{}})){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{menu.close();fn()};menu.append(b)}menu.showModal()}
 function reset(){dialog('Reset this map?','This clears your current mode only.',{'Reset map':()=>{init(true);save()}})}
-$('#mode').onclick=()=>dialog(dc?'Data centre':'Town missions','Each mode has its own autosave.',{[dc?'Play town missions':'Play data centre']:()=>{save();dc=!dc;init();save()},'Reset map':reset})
-$('#help').onclick=()=>dialog('Field guide','<b>1 · Generate</b><br>Place a mine on black rock. Put a coal plant immediately to its right or drag a belt between them.<p><b>2 · Connect</b><br>Swipe through the tools for Pylon. Start within two tiles of the plant. Build down to the road, leaving at most three empty tiles between towers. Yellow shows coverage.</p><b>3 · Grow</b><br>Pipe lake water to double coal output. Keep smoke three tiles from homes. Pause to build. Tap a belt, mine or pump to rotate it.<p>'+(dc?'Connect the purple data centre. Water removes its 30% speed cap. Homes take priority. Once the town is fully lit, outages cost trust.':'Your town grows automatically. Watch demand between 18:00 and 22:00.')+'</p>',{})
+function expand(){if(S.expanded)return;if(S.coins<150)return say('Eastbank needs 150 coins.');S.expanded=true;S.coins-=150;moveCam(288,96);viewMode(false);save();say('Eastbank opened. Connect the new lots before families arrive.')}
+$('#mode').onclick=()=>dialog(dc?'Data centre':'Town missions','Each mode has its own autosave.<p>'+(S.expanded?'Eastbank is open.':'Eastbank adds 16 housing lots along the eastern road. Opening it costs 150 coins and raises future demand.')+'</p>',{...(!S.expanded?{'Open Eastbank · 150':expand}:{}),'Return to valley':()=>{moveCam(0,0);viewMode(false)},[dc?'Play town missions':'Play data centre']:()=>{save();dc=!dc;init();save()},'Reset map':reset})
+$('#help').onclick=()=>dialog('Field guide','<b>Explore</b><br>Drag with Inspect to pan. Tap Map, then tap anywhere to jump. On desktop use arrows or Shift + drag. Use the mode menu to open Eastbank.<p><b>1 · Generate</b><br>Place a mine on black rock. Put a coal plant immediately to its right or drag a belt between them.<p><b>2 · Connect</b><br>Swipe through the tools for Pylon. Start within two tiles of the plant. Build down to the road, leaving at most three empty tiles between towers. Yellow shows coverage.</p><b>3 · Grow</b><br>Pipe lake water to double coal output. Keep smoke three tiles from homes. Pause to build. Tap a belt, mine or pump to rotate it.<p>'+(dc?'Council votes begin 25 seconds after every home has power. Choose a policy each day to resume. Connect the purple data centre. Water removes its 30% speed cap. Homes take priority. Once the town is fully lit, outages cost trust.':'Your town grows automatically. Watch demand between 18:00 and 22:00.')+'</p>',{})
 // Hand-lettered title and HUD
 let glyph={L:'4444447',I:'7222227',T:'7222222',E:'7446447',G:'7445557',R:'6556555',D:'6555556'};
 function logo(){let keep=x;x=$('#logo').getContext('2d');x.fillStyle='#ffcf55';for(let j=0;j<2;j++){for(let [n,c] of [...'LITTLE GRID'].entries())if(glyph[c])for(let [v,row] of [...glyph[c]].entries())for(let u=0;u<3;u++)if(row&(4>>u))r(16+n*8+u*2,v*2+1-j,2,2,!j?'#875037':n<6?snow:gold);for(let y=0;y<14;y++)r(y<7?6-D(y*.75):6-D((y-7)*.6),y+1-j,y<6?5:y<8?10:14-y,1,!j?'#ca6333':gold)}
 document.querySelectorAll('nav canvas').forEach((q,i)=>{q.width=q.height=14;x=q.getContext('2d');if(i==0){for(let j=0;j<8;j++)r(6+round(Math.sin(j*.785)*6),6+round(Math.cos(j*.785)*6),2,2,gold);oval(7,7,4,4,gold);r(5,5,3,2,snow)}if(i==1){oval(7,7,6,6,'#de7c34');oval(6,6,5,5,gold);r(5,3,2,6,'#ea9332');r(3,3,2,2,snow)}if(i==2){r(3,7,9,6,'#56c4e2');r(5,1,5,5,'#ffbc83');r(4,0,7,2,'#ac7247');r(2,9,2,4,snow)}if(i==3){r(5,0,4,2,snow);r(2,2,10,12,snow);r(3,3,8,10,ink);r(4,6,6,6,mint)}});x=keep}
-logo();init();let last=performance.now(),acc=0,elapsed=0;
-function frame(now){let dt=min(.12,(now-last)/1000);last=now;if(!menu.open&&!document.hidden){t+=dt*speed;acc+=dt*speed;while(acc>=.05){tick(.05);acc-=.05}elapsed+=dt;if(elapsed>=3){save();elapsed=0}for(let p of sparks)p.t+=dt;sparks=sparks.filter(p=>p.t<.8);draw();if(D(now/150)!=D((now-dt*1000)/150))ui()}requestAnimationFrame(frame)}
+let last=performance.now(),acc=0,elapsed=0,shown=-1;logo();init();
+function frame(now){let dt=min(.12,(now-last)/1000);last=now;if(!menu.open&&!document.hidden){if(hearing()&&!pan&&!drag&&!overview&&shown!=S.agenda){shown=S.agenda;save();council()}
+let rate=hearing()?0:speed;t+=dt*rate;acc+=dt*rate;while(acc>=.05&&!hearing()){tick(.05);acc-=.05}elapsed+=dt;if(elapsed>=3){save();elapsed=0}for(let p of sparks)p.t+=dt;sparks=sparks.filter(p=>p.t<.8);draw();if(D(now/150)!=D((now-dt*1000)/150))ui()}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);
 if(location.protocol=='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></html>
