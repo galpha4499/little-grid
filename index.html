@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Little Grid</title><meta name=theme-color content="#111a2b"><link rel=manifest href="manifest.json"><link rel=apple-touch-icon href="192.png">
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><title>Little Grid</title><meta name=theme-color content="#111a2b"><link rel=manifest href="manifest.json"><link rel=apple-touch-icon href="192.png">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 34%,#263956,#101929 65%,#0b1220);color:#f1f5ff;font:600 14px system-ui;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{min-width:0;width:min(100%,max(266px,calc(60dvh - 113px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),520px);padding:6px}header,section,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:5px}header{padding:0 1px 8px}canvas{display:block;image-rendering:pixelated}#logo{width:44%}button{color:inherit;background:#263650;border:1px solid #41536e;box-shadow:inset 0 -3px #0003;border-radius:7px;cursor:pointer;font:inherit;touch-action:manipulation;padding:7px 9px}button:active{transform:translateY(1px)}button.on{background:#ffcf55;color:#302336;border-color:#fff1a1}button:disabled{opacity:.5}header button{font-size:12px;min-height:34px}
@@ -46,8 +46,50 @@ aside,#menu{border:2px solid #587590;background:linear-gradient(150deg,#233953,#
 @media(max-width:739px){#undo{padding-inline:5px}#sky{padding-inline:4px}#extra{font-size:11px}#logo{min-width:0;flex-shrink:1}header button{flex-shrink:0}}
 @media(max-width:389px){#extra{display:none}}
 
+html,body{overflow:hidden;overscroll-behavior:none;padding:0;background:#152237}
+main,article{position:absolute;inset:0;display:block;width:100%;height:100dvh;margin:0;padding:0;border-radius:0;box-shadow:none}
+main{padding-left:max(env(safe-area-inset-left),env(safe-area-inset-right));--left:max(8px,env(safe-area-inset-left));--right:max(8px,env(safe-area-inset-right));--top:calc(env(safe-area-inset-top) + 7px);--bottom:calc(env(safe-area-inset-bottom) + 7px);--bar:43px;--tray:87px;--level:calc(var(--bottom) + var(--tray) + 56px);--hud:rgba(14,29,47,.93)}
+#cv{height:100%;width:100%}
+header,nav,footer,section,#tools,aside{position:absolute;left:var(--left);right:var(--right);width:auto;margin:0 auto;max-width:540px;border:1px solid #a9d7f04d;border-radius:13px;background:var(--hud);box-shadow:0 2px 4px #081c3166,inset 0 1px #d4f7ff18;color:white;padding:4px 6px;z-index:2}
+header{top:var(--top);height:var(--bar);z-index:3;gap:4px}
+header button,nav button,#undo,#sky{min-height:0;height:100%;font-size:12px;padding:0 8px;min-width:36px}
+#logo{width:34%;max-width:148px;min-width:0}
+#focus{font-size:21px;line-height:1;padding:0 6px;color:#98eed7}
+nav{top:calc(var(--top) + var(--bar) + 3px);height:var(--bar);font-size:clamp(11px,3.2vw,14px);padding-inline:9px 4px}
+nav canvas{width:clamp(15px,4.5vw,21px)}nav div{height:100%}nav button{width:clamp(32px,9vw,42px);min-width:0;padding:0;font-size:13px}
+#tools{display:flex;gap:5px;height:var(--tray);bottom:var(--bottom);padding:4px;max-width:885px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scroll-padding:4px;scroll-snap-type:x proximity}
+#tools button,#tools button:last-child{display:grid;flex:0 0 70px;width:70px;padding:1px 0 3px;gap:1px;justify-items:center;align-content:center;font-size:11px;touch-action:pan-x;scroll-snap-align:start}
+#tools canvas{width:36px}
+section{bottom:calc(var(--bottom) + var(--tray) + 5px);height:46px;flex-wrap:nowrap;white-space:nowrap;font-size:12px}
+#sky{padding:0 5px}#sky canvas{width:21px}#undo{padding:0 6px}#state{padding:5px 6px}
+footer{height:auto;bottom:var(--level);font-size:14px;padding:8px 12px;line-height:1.28}
+#desc{margin-top:3px}footer.go{min-height:61px}
+#throttle{margin-top:5px}#load{font-size:11px}#throttle button{min-height:34px}
+aside,#note,#alert{z-index:4}aside{bottom:calc(var(--level) + var(--panel) + 6px);padding:10px;max-height:45dvh;overflow:auto}
+#note{bottom:calc(var(--level) + var(--panel) + 6px);max-width:min(92%,485px)}
+#alert{top:calc(var(--top) + 2 * var(--bar) + 8px)}
+article.alarm{animation:none}article.alarm:after{position:absolute;content:'';inset:0;pointer-events:none;box-shadow:inset 0 0 0 4px #ff5368;animation:blinkFrame 1s infinite alternate}
+@keyframes blinkFrame{to{opacity:.35}}
+#restore{position:absolute;top:var(--top);right:var(--right);z-index:5;min-height:42px;background:var(--hud)}
+.clearView :is(header,nav,section,footer,#tools,aside,#note){display:none}
+.clearView #alert{top:calc(var(--top) + 48px)}
+@media(max-width:410px){#extra{display:none}#logo{max-width:calc(100% - 224px)}header button{padding:0 6px;font-size:11px}}
+@media(max-width:360px){#logo{max-width:calc(100% - 210px)}header button{padding:0 4px}nav,section{gap:3px;padding-inline:4px;font-size:11px}#sky canvas{width:17px}#load{font-size:10px}footer{font-size:13px;padding-inline:7px}#undo{font-size:11px}}
+@media(max-height:700px){main{--tray:72px;--bar:39px}#tools canvas{width:28px}#tools button,#tools button:last-child{font-size:10px}footer{font-size:13px;padding-block:5px}}
+@media(min-width:740px){#tools button,#tools button:last-child{flex:1 0 70px}#tools canvas{width:37px}}
+@media(orientation:landscape) and (max-height:570px){
+main{--tray:68px;--level:calc(var(--bottom) + var(--tray) + 4px)}
+header,nav,footer,section{max-width:none;width:calc((100% - var(--left) - var(--right) - 6px)/2);margin:0}
+nav,section{left:auto}header,footer{right:auto}
+nav{top:var(--top)}section{bottom:var(--level)}footer{font-size:12px}#extra{display:none}#logo{width:25%}header button{padding:0 5px;font-size:11px}#load{font-size:10px}
+aside{top:calc(var(--top) + 43px);bottom:auto}#alert{top:calc(var(--top) + 43px)}
+}
+@media(max-width:350px){#throttle .row{gap:2px}#throttle button{min-width:33px}#council{padding:3px 4px}}
+@media(orientation:landscape) and (max-height:570px){#logo{min-width:0;flex-shrink:1}#sky canvas{width:17px}#undo{padding-inline:4px}section{font-size:11px;gap:3px}}
+@media(orientation:landscape) and (max-height:570px){#tools canvas{width:26px}#tools button,#tools button:last-child{line-height:1.1;font-size:11px}}
+
 </style>
-<main><header><canvas id=logo width=105 height=15 aria-label="Little Grid"></canvas><button id=map>Map</button><button id=mode>Town ▾</button><button id=help>Guide</button></header>
+<main><header><canvas id=logo width=105 height=15 aria-label="Little Grid"></canvas><button id=map>Map</button><button id=mode>Town ▾</button><button id=help>Guide</button><button id=focus aria-label="Hide controls and pan" title="Hide controls">⛶</button></header><button id=restore hidden>Show controls</button>
 <article><canvas id=cv width=576 height=960 aria-label="Little Grid map"></canvas><nav><span><canvas></canvas><b id=time></b></span><span><canvas></canvas><b id=cash></b></span><span><canvas></canvas><b id=pop></b></span><span><canvas></canvas><b id=bat></b></span><div id=speeds><button aria-label=Pause>Ⅱ</button><button class=on>1×</button><button>2×</button></div></nav>
 <div id=alert hidden></div><div id=note hidden role=status></div><aside hidden><div class=row><strong id=name></strong><button id=sell>Remove</button><button id=close>Close</button></div><p id=details></p></aside>
 <footer><div class=row><strong id=mission></strong><span id=progress></span><button id=tutgo hidden></button></div><small id=desc></small><div id=throttle hidden><div class=row><button id=council>Council</button><small id=load></small><button id=less>−</button><span id=percent></span><button id=more>+</button></div></div></footer></article>
@@ -66,15 +108,44 @@ forest=new Set([60,72,73,83,95,108,5,6,131,120].map(legacy)),
 tree=i=>forest.has(i)&&!S.cut.includes(i);
 for(let i of all)if((X(i)>=12||Y(i)>=16)&&!lot(i)&&!lake(i)&&!ore(i)&&Y(i)!=13&&((i*73+X(i)*Y(i)*23)%103<9||basin(i,15,18,3.2,2.2)||basin(i,5,29,3,2)))forest.add(i)
 let overview=false,pan=null,vh=384;
-// The map keeps the full phone width and gives up rows, never tiles, on short screens.
-function layout(){let m=$('main'),w=288;m.style.width='';vh=384;
-if(matchMedia('(max-width:739px)').matches){let c=getComputedStyle(document.body),h=document.documentElement.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom),full=min(innerWidth,532)-12,room=h-(m.offsetHeight-$('article').offsetHeight);
-vh=max(312,min(384,D(room/(full/288))-96));w=max(254,min(full,D(room/(vh+96)*288)));m.style.width=w+12+'px'}
-if(cv.height!=2*(vh+96))cv.height=2*(vh+96);
-x.setTransform(2,0,0,2,0,0);let a=$('article').style;a.setProperty('--nav',3200/(vh+96)+'%');a.setProperty('--foot',6400/(vh+96)+'%');if(S)moveCam(S.cx,S.cy)}
-const zoom=()=>vh/Ht,inset=()=>(288-W*zoom())/2;
-function aim(a,b){moveCam((a-inset())/zoom()-144,b/zoom()-vh/2)}
-function moveCam(a,b){S.cx=max(0,min(288,round(a)));S.cy=max(0,min(Ht-vh,round(b)))}
+// Screen coordinates include the floating HUD. Save the top left of the unobscured play area.
+let vw=288,screenW=288,screenH=480,ox=0,oy=32,clearView=false;
+function layout(){
+ const m=$('main'),width=m.clientWidth,height=m.clientHeight
+ if(!width||!height)return
+ const scale=max(width/W,height/Ht,min(width/288,max(1.85,height/440)))
+ screenW=round(width/scale);screenH=round(height/scale)
+ const sx=screenW/width,sy=screenH/height
+ let bar=$('nav').getBoundingClientRect(),foot=$('footer').getBoundingClientRect(),status=$('section').getBoundingClientRect()
+ m.style.setProperty('--panel',foot.height+'px')
+ ox=clearView?0:round(parseFloat(getComputedStyle(m).paddingLeft)*sx)
+ oy=clearView?0:round((bar.bottom+5)*sy)
+ vw=screenW-2*ox;vh=clearView?screenH:max(48,round((min(foot.top,status.top)-6)*sy)-oy)
+ if(cv.width!==2*screenW)cv.width=2*screenW
+ if(cv.height!==2*screenH)cv.height=2*screenH
+ x.setTransform(2,0,0,2,0,0);moveCam(S.cx,S.cy)
+}
+const zoom=()=>min(vw/W,vh/Ht),inset=()=>(vw-W*zoom())/2,topInset=()=>(vh-Ht*zoom())/2
+function aim(a,b){moveCam((a-inset())/zoom()-vw/2,(b-topInset())/zoom()-vh/2)}
+function moveCam(a,b){S.cx=max(0,min(W-vw,round(a)));S.cy=max(0,min(Ht-vh,round(b)))}
+function focusLesson(){
+ let pending=lesson().at?.filter(i=>lesson().tool=='info'||!A[i])
+ if(!pending?.length)return
+ let i=pending[0];moveCam(max(0,X(i)*24+24-vw),max(0,Y(i)*24+24-vh))
+ if(pending.some(j=>Y(j)*24+24>S.cy+vh))moveCam(S.cx,max(S.cy,min(Y(i)*24-18,Y(pending.at(-1))*24+24-vh)))
+}
+let previousView=null
+function toggleHud(){
+ if(drag||pan)return
+ let a=S.cx-ox,b=S.cy-oy
+ clearView=!clearView;$('main').classList.toggle('clearView',clearView);$('#restore').hidden=!clearView
+ if(clearView){sel=-1;$('#note').hidden=true}
+ const from=[S.cx,S.cy];layout();moveCam(a+ox,b+oy)
+ if(clearView)previousView={from,x:S.cx,y:S.cy}
+ else if(previousView&&from[0]===previousView.x&&from[1]===previousView.y)moveCam(...previousView.from)
+ ui();draw()
+}
+$('#focus').onclick=$('#restore').onclick=toggleHud
 function viewMode(v){overview=v;sel=-1;$('#map').textContent=v?'Back':'Map';$('#map').classList.toggle('on',v);$('#note').hidden=true;ui()}
 const tools={
 info:['Inspect',0,'Drag to pan. Tap to inspect or turn machinery.'],mine:['Coal mine',10,'Build on any black seam. Use Map to find more.'],belt:['Belt',1,'Drag from the mine to a plant. Tap a belt to turn it.'],well:['Pump',10,'Place on grass touching the lake.'],pipe:['Pipe',1,'Drag from a pump to a plant or data centre.'],coal:['Coal plant',40,'Place beside a mine or belt. Add water to double output.'],pylon:['Pylon',5,'Covers two tiles around it. Link towers up to four tiles apart.'],solar:['Solar',20,'Produces up to 10 MW at noon.'],batt:['Battery',40,'Stores 600 MW·s and supplies up to 30 MW.'],nuke:['Nuclear',250,'Needs one water every two seconds for 120 MW.'],erase:['Erase',0,'Drag to clear trees or reclaim half the build cost.']};
@@ -99,7 +170,7 @@ try{let s=JSON.parse(localStorage.getItem(key));if(!reset&&s?.cells?.length===19
 if(!reset&&s?.cells?.length===768){Object.assign(S,s);loaded=s.fee0==null}}catch{}
 // Saves from v9 and earlier get clear skies and the same free period from the moment they are first opened.
 if(loaded){S.fee0=S.clock;S.wx0=today()}
-A=S.cells.map(c=>c&&Object.assign(make(c.t),c));S.cells=A;history=[];sel=-1;dirty=true;tool='info';$('#mode').textContent=dc?'Data centre ▾':'Town ▾';$('#throttle').hidden=!dc;$('#desc').hidden=dc;$('#tools').scrollLeft=0;buttons();tick(0);pan=null;drag=null;viewMode(false)}
+A=S.cells.map(c=>c&&Object.assign(make(c.t),c));S.cells=A;history=[];sel=-1;dirty=true;tool='info';$('#mode').textContent=dc?'Data centre ▾':'Town ▾';$('#throttle').hidden=!dc;$('#desc').hidden=dc;$('#tools').scrollLeft=0;buttons();tick(0);pan=null;drag=null;viewMode(false);layout()}
 function save(){if(tut)return;try{localStorage.setItem(key,JSON.stringify(S));localStorage.setItem('littleGrid.mode',dc?'dc':'town')}catch{}}
 function say(m){clearTimeout(toast);$('#note').hidden=false;$('#note').textContent=m;toast=setTimeout(()=>$('#note').hidden=true,3400)}
 function buildNets(){
@@ -468,14 +539,33 @@ function traffic(u,v,d){micro(()=>{
 })}
 
 function burst(i){for(let j=0;j<9;j++)sparks.push({i,t:0,u:rand(35)-17,v:rand(30)+8})}
-function weather(){let k=sky(today()),fade=min(1,day*24,(1-day)*24),a=overview?0:S.cx,b=overview?0:S.cy,w=overview?W:288,h=overview?Ht:vh;if(k=='clear')return;
+function weather(){let k=sky(today()),fade=min(1,day*24,(1-day)*24),a=overview?0:S.cx-ox,b=overview?0:S.cy-oy,w=overview?W:screenW,h=overview?Ht:screenH;if(k=='clear')return;
 x.globalAlpha=fade*({cloud:.16,rain:.27,heat:.13}[k]);r(a,b,w,h,k=='heat'?'#ff9a2e':'#33475f');
 if(k=='rain'){let n=overview?150:70;x.globalAlpha=.6*fade;for(let j=0;j<n;j++){let u=(j*97+t*-55)%w,v=(j*61+t*(230+j%5*22))%h;if(u<0)u+=w;r(a+u,b+v,1,5,'#b9e4f5');if(j%4==0){let p=(t*2+j*.37)%1,e=j*131+D(t*2+j*.37)*89;x.globalAlpha=.5*fade*(1-p);r(a+e%w-p*2,b+e*7%h,2+p*4,1,'#dff6ff');x.globalAlpha=.6*fade}}}
 if(k=='heat'&&!overview){x.globalAlpha=.16*fade*sun;for(let j=0;j<9;j++){let v=(j*47+317-t*9)%h;if(v<0)v+=h;for(let u=0;u<26;u+=2)r(a+(j*83)%262+u,b+v+Math.sin(u*.5+t*4)*1.5,2,1,'#fff1b8')}}
 x.globalAlpha=1}
+const fringe=surface(192,192,()=>{
+ let saved=seed;seed=19;r(0,0,192,192,'#629e54')
+ for(let j=0;j<950;j++)r(rand(192),rand(192),1+rand(4),1,pick(['#78af55','#548d53','#83bc5d']))
+ for(let v=0;v<8;v++)for(let u=0;u<8;u++)if(rand(3))at(24*u,24*v,()=>oak(rand(97)))
+ seed=saved
+})
 function draw(){
-x.fillStyle='#152237';x.fillRect(0,0,288,vh+96);x.imageSmoothingEnabled=overview;x.save();x.translate(0,32);x.beginPath();x.rect(0,0,288,vh);x.clip();if(overview){x.translate(inset(),0);x.scale(zoom(),zoom());x.beginPath();x.rect(0,0,W,Ht);x.clip()}else x.translate(-S.cx,-S.cy);
-let visible=overview?all:all.filter(i=>X(i)*24>=S.cx-36&&X(i)*24<S.cx+312&&Y(i)*24>=S.cy-36&&Y(i)*24<S.cy+vh+32);
+x.save();x.imageSmoothingEnabled=overview
+let left=S.cx-ox,top=S.cy-oy,right=left+screenW,bottom=top+screenH
+if(overview){
+ r(0,0,screenW,screenH,'#122339');x.translate(ox+inset(),oy+topInset());x.scale(zoom(),zoom())
+}else{
+ x.translate(-left,-top)
+ if(left<0||top<0||bottom>Ht||right>W){
+ for(let a=D(left/192)*192;a<right;a+=192)for(let b=D(top/192)*192;b<bottom;b+=192)
+ if(a<0||a>=W||b<0||b>=Ht)x.drawImage(fringe,a,b,192,192)
+ x.globalAlpha=.26+night*.45;r(left,top,screenW,screenH,'#102744');x.globalAlpha=1
+ r(-2,-2,W+4,Ht+4,'#37553e')
+ }
+}
+x.beginPath();x.rect(0,0,W,Ht);x.clip()
+let visible=overview?all:all.filter(i=>X(i)*24>=left-36&&X(i)*24<right+24&&Y(i)*24>=top-36&&Y(i)*24<bottom+32)
 x.drawImage(ground,0,0,W,Ht);lights=[];
 for(let i of visible)if(lake(i)&&Y(i)>4)tile(i,()=>{let a=6+round(3*Math.sin(t+i));r(a,8,6,1,'#abf3ee');r(17-a,15,4,1,'#8de7f2')})
 for(let j=0;j<32;j++){let a=210+j*47%76,b=j*13%74,h=round(2*Math.sin(t*2+j));r(a+h,b,4,1,'#79e4ef');if(h==2)r(a+3,b-1,1,3,snow)}
@@ -498,12 +588,12 @@ for(let q of sparks)r(X(q.i)*24+12+q.t*q.u,Y(q.i)*24+10-q.v*q.t+32*q.t*q.t,2,2,q
 if(tut&&!overview)for(let i of lesson().at||[])if(lesson().tool=='info'||!A[i])tile(i,()=>{let q=round(2+2*Math.sin(t*5)),h=round(3*Math.sin(t*5));r(1,1,22,22,'#fff1a166');for(let d=0;d<4;d++)at(0,0,()=>{r(-q,-q,9,3,ink);r(-q,-q,3,9,ink);r(1-q,1-q,8,2,gold);r(1-q,1-q,2,8,gold)},d);for(let j=0;j<5;j++)r(7+j,-9+j+h,10-2*j,1,gold);r(10,-14+h,4,5,gold)})
 if(overview){
  for(let i of homes())if(!A[i].pw)box(X(i)*24+7,Y(i)*24+7,10,10,'#ff546b')
- for(let [a,b,w,h] of [[0,0,W,S.cy],[0,S.cy+vh,W,Ht-vh-S.cy],[0,S.cy,S.cx,vh],[S.cx+288,S.cy,288-S.cx,vh]])r(a,b,w,h,'#0b1d404a')
- for(let [a,b,w,h] of [[0,0,288,4],[0,vh-4,288,4],[0,0,4,vh],[284,0,4,vh]])r(S.cx+a,S.cy+b,w,h,gold)
+ for(let [a,b,w,h] of [[0,0,W,S.cy],[0,S.cy+vh,W,Ht-vh-S.cy],[0,S.cy,S.cx,vh],[S.cx+vw,S.cy,W-vw-S.cx,vh]])r(a,b,w,h,'#0b1d404a')
+ for(let [a,b,w,h] of [[0,0,vw,4],[0,vh-4,vw,4],[0,0,4,vh],[vw-4,0,4,vh]])r(S.cx+a,S.cy+b,w,h,gold)
 }
 x.restore()}
 function badge(canvas,k){canvas.width=canvas.height=48;let keep=x;x=canvas.getContext('2d');x.scale(2,2);sprite({...make(k),st:600,gen:1,pool:1,wt:1});x=keep}
-function buttons(){if(!$('#tools').children.length)for(let [k,[n,p]] of Object.entries(tools)){let b=document.createElement('button');b.innerHTML='<canvas></canvas>'+n+'<small></small>';badge(b.firstChild,k);b.dataset.k=k;b.onclick=()=>{if(drag)return;if(pan)return;if(locked(k))return say(dc?'Complete run 1 to unlock nuclear.':'Finish “'+goals[unlock[k]-1][0]+'” to unlock.');if(overview)viewMode(false);tool=k;sel=-1;buttons();if(tut){if(lesson().tool==k)moveCam(0,0)}else say(tools[k][2]);ui()};$('#tools').append(b)}
+function buttons(){if(!$('#tools').children.length)for(let [k,[n,p]] of Object.entries(tools)){let b=document.createElement('button');b.innerHTML='<canvas></canvas>'+n+'<small></small>';badge(b.firstChild,k);b.dataset.k=k;b.onclick=()=>{if(drag)return;if(pan)return;if(locked(k))return say(dc?'Complete run 1 to unlock nuclear.':'Finish “'+goals[unlock[k]-1][0]+'” to unlock.');if(overview)viewMode(false);tool=k;sel=-1;buttons();if(tut){if(lesson().tool==k)focusLesson()}else say(tools[k][2]);ui()};$('#tools').append(b)}
 for(let b of $('#tools').children){let k=b.dataset.k,p=tools[k][1];b.className=locked(k)?'locked':k==tool?'on':'';b.setAttribute('aria-pressed',tool==k);b.lastChild.textContent=locked(k)?'Locked':p?'◆ '+p:k=='erase'?'½ refund':'Details'}}
 function ui(){
 let s=stats,m=D(day*1440),p=population(),pct=round(100*s.stored/(s.cap||1)),alarm=s.dark&&S.live;
@@ -532,8 +622,11 @@ if(!g&&['dc','coal','solar','nuke','batt'].includes(k))d+=' · Needs a pylon';
 if(c&&upkeep[k])d+=' · Upkeep '+upkeep[k]+'/s';
 $('#name').textContent=n;$('#details').textContent=d;$('#sell').hidden=!tools[k]||!!tut}
 let drag=null;
-function point(e){let b=cv.getBoundingClientRect();return [(e.clientX-b.left)*288/b.width,(e.clientY-b.top)*(vh+96)/b.height-32]}
-function cell(e){let [a,b]=point(e);return a<0||a>=288||b<0||b>=vh?-1:idx(D((S.cx+a)/24),D((S.cy+b)/24))}
+function point(e){let b=cv.getBoundingClientRect();return [(e.clientX-b.left)*screenW/b.width-ox,(e.clientY-b.top)*screenH/b.height-oy]}
+function cell(e){let [a,b]=point(e)
+ if(overview)return a>=0&&a<vw&&b>=0&&b<vh?0:-1
+ let u=D((S.cx+a)/24),v=D((S.cy+b)/24)
+ return u<0||v<0||u>=24||v>=32?-1:idx(u,v)}
 $('#map').onclick=()=>{if(!drag&&!pan)viewMode(!overview)}
 document.addEventListener('keydown',e=>{if(menu.open||drag||pan)return;let k=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].indexOf(e.key);if(k>=0){e.preventDefault();moveCam(S.cx+dx[k]*48,S.cy+dy[k]*48);if(overview)viewMode(false);sel=-1;ui()}if(e.key.toLowerCase()=='m')$('#map').click()})
 
@@ -551,18 +644,18 @@ cv.onpointerdown=e=>{let i=cell(e);
 // A second finger cancels the build in progress and pans instead.
 if(!e.isPrimary&&drag&&!overview&&i>=0){restore(drag);drag=null;sparks=[];let [a,b]=point(e);cv.setPointerCapture(e.pointerId);pan={a,b,x:S.cx,y:S.cy,id:e.pointerId,i,moved:true};refresh();return}
 if(i<0||drag||pan||!e.isPrimary)return;cv.setPointerCapture(e.pointerId);
-if(overview||tool=='info'||e.shiftKey||e.button===1){
+if(clearView||overview||tool=='info'||e.shiftKey||e.button===1){
  let [a,b]=point(e);pan={a,b,x:S.cx,y:S.cy,id:e.pointerId,i,shift:e.shiftKey||e.button===1};sel=-1;$('#note').hidden=true;ui();return}
 $('#note').hidden=true;sel=-1;drag={id:e.pointerId,last:i,changes:new Map,cost:0,rotate:['belt','mine','well'].includes(type(i))&&tool!='erase'&&!tut};if(!drag.rotate)place(i);refresh()}
 cv.onpointermove=e=>{if(pan&&e.pointerId===pan.id){
 let [a,b]=point(e);if(abs(a-pan.a)+abs(b-pan.b)>4)pan.moved=true;
 if(overview)aim(a,b);else if(pan.moved)moveCam(pan.x+pan.a-a,pan.y+pan.b-b);return}
-if(!drag||drag.id!=e.pointerId)return;let i=cell(e);if(i<0||i==drag.last||!['belt','pipe','erase'].includes(tool))return;drag.moved=true;
+if(!drag||drag.id!=e.pointerId||!cv.contains(document.elementFromPoint(e.clientX,e.clientY)))return;let i=cell(e);if(i<0||i==drag.last||!['belt','pipe','erase'].includes(tool))return;drag.moved=true;
 while(i!=drag.last){let j=drag.last,u=X(i)-X(j),v=Y(i)-Y(j),d=abs(u)>=abs(v)?u>0?0:2:v>0?1:3;if(tool=='belt'&&type(j)=='belt'){remember(j);A[j].d=d}drag.last=nb(j,d);place(drag.last,d)}sel=-1;refresh()}
 function refresh(){tick(0);ui()}
 function end(e){if(pan&&pan.id===e.pointerId){let p=pan;pan=null;
  if(e.type=='pointerup'){if(overview){let [a,b]=point(e);aim(a,b);viewMode(false)}
- else if(!p.moved&&!p.shift){sel=p.i;if(!tut&&['belt','mine','well'].includes(type(sel))){drag={changes:new Map,cost:0};remember(sel);A[sel].d=(A[sel].d+1)%4;end({})}}}
+ else if(!clearView&&!p.moved&&!p.shift){sel=p.i;if(!tut&&['belt','mine','well'].includes(type(sel))){drag={changes:new Map,cost:0};remember(sel);A[sel].d=(A[sel].d+1)%4;end({})}}}
  refresh();save();return}
  if(!drag||e.pointerId!=drag.id)return;let i=drag.last;if(drag.rotate&&!drag.moved&&e.type=='pointerup'){remember(i);A[i].d=(A[i].d+1)%4;if(tool=='info')sel=i}
 if(drag.changes.size){history.push(drag);if(history.length>30)history.shift()}drag=null;refresh();save()}
@@ -612,14 +705,14 @@ function start(){save();let was=dc,own=true;dc=false;try{let s=JSON.parse(localS
 tut={n:0,was,own};init(true);speed=1;[...$('#speeds').children].forEach((b,j)=>b.classList.toggle('on',j==1));$('#mode').textContent='Exit tutorial';hold();moveCam(0,0);show();ui()}
 // Time stands still at 10:00 and homes stay small, so nobody is rushed.
 function hold(){S.clock=50;S.spawn=S.clean=0;S.eve=false;S.coins=min(S.coins,200);for(let i of homes()){A[i].lv=0;A[i].prog=min(A[i].prog,.5)}}
-function show(){let q=lesson();tut.since=performance.now();tool='info';buttons();if(q.n!='Read the panel')sel=-1;if(q.at)moveCam(0,0);for(let e of document.querySelectorAll('.cue'))e.classList.remove('cue');
+function show(){let q=lesson();tut.since=performance.now();tool='info';buttons();if(q.n!='Read the panel')sel=-1;if(q.at)focusLesson();for(let e of document.querySelectorAll('.cue'))e.classList.remove('cue');
 let e=q.cue?$(q.cue):q.go?$('#tutgo'):q.tool&&q.tool!='info'?$('#tools [data-k='+q.tool+']'):null;if(e){e.classList.add('cue');if(q.tool)$('#tools').scrollTo({left:e.offsetLeft-$('#tools').offsetLeft-$('#tools').clientWidth/2+e.offsetWidth/2,behavior:'smooth'})}
 else if(q.tool)$('#tools').scrollTo({left:0,behavior:'smooth'})}
 function learn(){let q=lesson();if(drag||pan||q.go||q.wait&&performance.now()-tut.since<1800)return;if(q.done?q.done():q.at.every(i=>type(i)==q.tool)){tut.n++;show();if(q.n=='Jump back')moveCam(0,0);ui()}}
-const hidden=()=>lesson().at?.some(i=>X(i)*24<S.cx||X(i)*24+24>S.cx+288||Y(i)*24<S.cy||Y(i)*24+24>S.cy+vh);
+const hidden=()=>lesson().at?.filter(i=>lesson().tool=='info'||!A[i]).every(i=>X(i)*24<S.cx||X(i)*24+24>S.cx+vw||Y(i)*24<S.cy||Y(i)*24+24>S.cy+vh);
 function coach(){let q=lesson(),b=$('#tutgo');$('#mission').textContent=tut.n+1+'/'+lessons.length+'  '+q.n;$('#desc').hidden=false;$('#desc').textContent=q.done&&!speed?'The game is paused. Tap 1× to carry on.':q.d;
 b.hidden=!(q.go||hidden());$('footer').classList.toggle('go',!b.hidden);b.textContent=q.go||'Show me'}
-$('#tutgo').onclick=()=>{if(!tut||drag||pan)return;if(!lesson().go){moveCam(0,0);return ui()}if(tut.n<lessons.length-1){tut.n++;show();return ui()}
+$('#tutgo').onclick=()=>{if(!tut||drag||pan)return;if(!lesson().go){focusLesson();return ui()}if(tut.n<lessons.length-1){tut.n++;show();return ui()}
 dialog('Tutorial complete','<b>Next steps</b><br>Follow the missions under the map.<p>Build ahead of the evening, when homes need the most power.</p><p>New homes need a pylon within two tiles.</p><p>The Guide button has every rule, and Town ▾ opens the data centre mode.</p>',tut.own?{'Back to my own town':()=>quit(false)}:{'Keep playing this town':()=>quit(true),'Start a fresh town':()=>quit(false)});menu.lastChild.remove()}
 function quit(keep){let was=tut.was;for(let e of document.querySelectorAll('.cue'))e.classList.remove('cue');tut=null;try{localStorage.setItem('littleGrid.tutorial','seen')}catch{}
 if(keep){S.fee0=S.clock;dc=false;$('#mode').textContent='Town ▾';tool='info';buttons();moveCam(0,0);viewMode(false)}else{dc=was;init()}save()}
@@ -655,7 +748,9 @@ function welcomeArt(){
  x=keep
 }
 
-let last=performance.now(),acc=0,elapsed=0,shown=-1,painted=0;logo();init();layout();draw();addEventListener('resize',()=>{layout();draw()});
+let last=performance.now(),acc=0,elapsed=0,shown=-1,painted=0;logo();init();layout();draw();
+const fit=new ResizeObserver(()=>{if(!clearView){layout();draw()}})
+for(let q of ['footer','nav','main'])fit.observe($(q));addEventListener('resize',()=>{layout();draw()});
 // Offer the tutorial once to anyone who has not built anything yet.
 try{if(fresh()&&!localStorage.getItem('littleGrid.tutorial')){dialog('Welcome to Little Grid','Keep a growing town lit by building its power supply. A short tutorial shows you how, one step at a time.',{'Start tutorial':start});menu.lastChild.textContent='Explore on my own';welcomeArt();menu.lastChild.addEventListener('click',()=>{try{localStorage.setItem('littleGrid.tutorial','seen')}catch{}})}}catch{}
 function frame(now){let dt=min(.12,(now-last)/1000);last=now;if(!menu.open&&!document.hidden){if(hearing()&&!pan&&!drag&&!overview&&shown!=S.agenda){shown=S.agenda;save();council()}
