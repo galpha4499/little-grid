@@ -18,12 +18,13 @@ header{justify-content:flex-start}#map{margin-left:auto;color:#ffda68}#map.on{co
 #council.due{background:#ffce55;color:#232238}button.policy:disabled{opacity:.55}
 @media(max-width:739px){header{padding-bottom:5px}header button{min-height:40px;padding:6px 9px}section{margin:9px 0 5px}#undo,#sky{min-height:40px}nav{font-size:clamp(10px,3.4cqw,16px)}#throttle .row{gap:4px}#throttle button{min-height:min(40px,10.4cqw);min-width:40px}#council{padding:4px 8px}#sell,#close{min-height:40px;min-width:56px}}
 #sky{display:flex;align-items:center;gap:3px;padding:3px 7px}#sky canvas{width:24px}#sky small{font-size:10px}#menu .sky{display:flex;align-items:center;gap:10px;margin:8px 0}#menu .sky canvas{width:40px;flex:none}#menu .sky small{margin:0}
+footer.go{padding-right:92px}#tutgo{position:absolute;right:8px;top:50%;margin-top:-22px;width:78px;height:44px;padding:0;background:#ffcf55;color:#302336;border-color:#fff1a1}.cue{outline:3px solid #fff1a1;outline-offset:-3px;animation:cue 1s infinite alternate}#mw.cue{outline-offset:3px;border-radius:2px}footer.teach #desc{font-size:.95em;color:#dbe6f3}@media(max-width:340px){footer.teach #desc{font-size:.8em}}@keyframes cue{to{outline-color:#ff9a2e}}
 [hidden]{display:none!important}#throttle button{white-space:nowrap}#menu{max-width:min(95vw,410px)}@media(max-width:370px){#menu{font-size:13px;padding:12px}}
 </style>
 <main><header><canvas id=logo width=105 height=15 aria-label="Little Grid"></canvas><button id=map>Map</button><button id=mode>Town ▾</button><button id=help>Guide</button></header>
 <article><canvas id=cv width=288 height=480 aria-label="Little Grid map"></canvas><nav><span><canvas></canvas><b id=time></b></span><span><canvas></canvas><b id=cash></b></span><span><canvas></canvas><b id=pop></b></span><span><canvas></canvas><b id=bat></b></span><div id=speeds><button aria-label=Pause>Ⅱ</button><button class=on>1×</button><button>2×</button></div></nav>
 <div id=alert hidden></div><div id=note hidden role=status></div><aside hidden><div class=row><strong id=name></strong><button id=sell>Remove</button><button id=close>Close</button></div><p id=details></p></aside>
-<footer><div class=row><strong id=mission></strong><span id=progress></span></div><small id=desc></small><div id=throttle hidden><div class=row><button id=council>Council</button><small id=load></small><button id=less>−</button><span id=percent></span><button id=more>+</button></div></div></footer></article>
+<footer><div class=row><strong id=mission></strong><span id=progress></span><button id=tutgo hidden></button></div><small id=desc></small><div id=throttle hidden><div class=row><button id=council>Council</button><small id=load></small><button id=less>−</button><span id=percent></span><button id=more>+</button></div></div></footer></article>
 <section><span id=state></span><span id=mw></span><meter id=gauge></meter><span id=extra></span><button id=sky aria-label="Forecast and finances"><canvas></canvas><small>▸</small><canvas></canvas></button><button id=undo disabled>↶ Undo</button></section><div id=tools></div></main>
 <dialog id=menu></dialog>
 <script>
@@ -51,7 +52,7 @@ function viewMode(v){overview=v;sel=-1;$('#map').textContent=v?'Back':'Map';$('#
 const tools={
 info:['Inspect',0,'Drag to pan. Tap to inspect or turn machinery.'],mine:['Coal mine',10,'Build on any black seam. Use Map to find more.'],belt:['Belt',1,'Drag from the mine to a plant. Tap a belt to turn it.'],well:['Pump',10,'Place on grass touching the lake.'],pipe:['Pipe',1,'Drag from a pump to a plant or data centre.'],coal:['Coal plant',40,'Place beside a mine or belt. Add water to double output.'],pylon:['Pylon',5,'Covers two tiles around it. Link towers up to four tiles apart.'],solar:['Solar',20,'Produces up to 10 MW at noon.'],batt:['Battery',40,'Stores 600 MW·s and supplies up to 30 MW.'],nuke:['Nuclear',250,'Needs one water every two seconds for 120 MW.'],erase:['Erase',0,'Drag to clear trees or reclaim half the build cost.']};
 const goals=[['Light the town','Power every home. Start with a mine on the black seam.',30],['Full steam','Connect a water-cooled coal plant to the grid.',20],['Growing town','Reach 15 residents to unlock solar.'],['Weather the evening','Keep every home powered from 18:00 to 22:00 to unlock batteries.'],['Clean air','Reach 30 residents. Keep coal smoke away from homes.',60],['Big town','Reach 40 residents to unlock nuclear power.'],['City that never sleeps','Reach 60 residents and keep the lights on for a full day.'],['All missions complete','Keep building your city.']],unlock={solar:3,batt:4,nuke:6},names=['Hut','Cottage','House','Flats'],people=[2,5,9,14],runs=[40,100,200];
-let dc=false,S,A,key,speed=1,tool='info',sel=-1,history=[],t=0,night=0,day=0,sun=0,net=[],groups=[],stats={},sparks=[],toast,dirty=true;
+let dc=false,tut=null,S,A,key,speed=1,tool='info',sel=-1,history=[],t=0,night=0,day=0,sun=0,net=[],groups=[],stats={},sparks=[],toast,dirty=true;
 try{dc=localStorage.getItem('littleGrid.mode')==='dc'}catch{}
 // Weather is fixed by the save's seed, so the forecast is always right. The first two days are clear.
 const skies={clear:['Clear',1,1,'Full solar output. Normal demand.'],cloud:['Cloudy',.4,1,'Solar falls to 40%.'],rain:['Rain',.2,1,'Solar falls to 20%.'],heat:['Heatwave',1,1.2,'Homes need 20% more power.']};
@@ -72,7 +73,7 @@ if(!reset&&s?.cells?.length===768){Object.assign(S,s);loaded=s.fee0==null}}catch
 // Saves from v9 and earlier get clear skies and the same free period from the moment they are first opened.
 if(loaded){S.fee0=S.clock;S.wx0=today()}
 A=S.cells.map(c=>c&&Object.assign(make(c.t),c));S.cells=A;history=[];sel=-1;dirty=true;tool='info';$('#mode').textContent=dc?'Data centre ▾':'Town ▾';$('#throttle').hidden=!dc;$('#desc').hidden=dc;$('#tools').scrollLeft=0;buttons();tick(0);pan=null;drag=null;viewMode(false)}
-function save(){try{localStorage.setItem(key,JSON.stringify(S));localStorage.setItem('littleGrid.mode',dc?'dc':'town')}catch{}}
+function save(){if(tut)return;try{localStorage.setItem(key,JSON.stringify(S));localStorage.setItem('littleGrid.mode',dc?'dc':'town')}catch{}}
 function say(m){clearTimeout(toast);$('#note').hidden=false;$('#note').textContent=m;toast=setTimeout(()=>$('#note').hidden=true,3400)}
 function buildNets(){
 net=all.map(()=>null);groups=[];let poles=find('pylon');
@@ -305,6 +306,7 @@ for(let i of visible){let c=A[i],warn=c&&(c.t=='house'?(!c.pw?'!':c.smoke?'~':''
 if(warn)tile(i,()=>{let b=D(Math.sin(t*3)+1);box(15,b,8,8,warn=='W'?'#44dfff':gold);x.fillStyle=ink;x.font='bold 8px monospace';x.fillText(warn,17,b+7)})}
 if(sel>=0)tile(sel,()=>{for(let d=0;d<4;d++)at(0,0,()=>{r(0,0,7,2,gold);r(0,0,2,7,gold)},d)})
 for(let q of sparks)r(X(q.i)*24+12+q.t*q.u,Y(q.i)*24+10-q.v*q.t+32*q.t*q.t,2,2,q.u%2?snow:gold);
+if(tut&&!overview)for(let i of lesson().at||[])if(lesson().tool=='info'||!A[i])tile(i,()=>{let q=round(2+2*Math.sin(t*5)),h=round(3*Math.sin(t*5));r(1,1,22,22,'#fff1a166');for(let d=0;d<4;d++)at(0,0,()=>{r(-q,-q,9,3,ink);r(-q,-q,3,9,ink);r(1-q,1-q,8,2,gold);r(1-q,1-q,2,8,gold)},d);for(let j=0;j<5;j++)r(7+j,-9+j+h,10-2*j,1,gold);r(10,-14+h,4,5,gold)})
 if(overview){
  for(let i of homes())if(!A[i].pw)box(X(i)*24+7,Y(i)*24+7,10,10,'#ff546b')
  for(let [a,b,w,h] of [[0,0,W,S.cy],[0,S.cy+vh,W,Ht-vh-S.cy],[0,S.cy,S.cx,vh],[S.cx+288,S.cy,288-S.cx,vh]])r(a,b,w,h,'#0b1d404a')
@@ -312,11 +314,11 @@ if(overview){
 }
 x.restore()}
 function badge(canvas,k){canvas.width=canvas.height=24;let keep=x;x=canvas.getContext('2d');sprite({...make(k),st:600,gen:1,pool:1,wt:1});x=keep}
-function buttons(){if(!$('#tools').children.length)for(let [k,[n,p]] of Object.entries(tools)){let b=document.createElement('button');b.innerHTML='<canvas></canvas>'+n+'<small></small>';badge(b.firstChild,k);b.dataset.k=k;b.onclick=()=>{if(drag)return;if(pan)return;if(locked(k))return say(dc?'Complete run 1 to unlock nuclear.':'Finish “'+goals[unlock[k]-1][0]+'” to unlock.');if(overview)viewMode(false);tool=k;sel=-1;buttons();say(tools[k][2]);ui()};$('#tools').append(b)}
+function buttons(){if(!$('#tools').children.length)for(let [k,[n,p]] of Object.entries(tools)){let b=document.createElement('button');b.innerHTML='<canvas></canvas>'+n+'<small></small>';badge(b.firstChild,k);b.dataset.k=k;b.onclick=()=>{if(drag)return;if(pan)return;if(locked(k))return say(dc?'Complete run 1 to unlock nuclear.':'Finish “'+goals[unlock[k]-1][0]+'” to unlock.');if(overview)viewMode(false);tool=k;sel=-1;buttons();if(tut){if(lesson().tool==k)moveCam(0,0)}else say(tools[k][2]);ui()};$('#tools').append(b)}
 for(let b of $('#tools').children){let k=b.dataset.k,p=tools[k][1];b.className=locked(k)?'locked':k==tool?'on':'';b.setAttribute('aria-pressed',tool==k);b.lastChild.textContent=locked(k)?'Locked':p?'◆ '+p:k=='erase'?'½ refund':'Details'}}
 function ui(){
 let s=stats,m=D(day*1440),p=population(),pct=round(100*s.stored/(s.cap||1)),alarm=s.dark&&S.live;
-$('#time').textContent=('0'+D(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);$('#cash').textContent=D(S.coins);$('#pop').textContent=p;$('#bat').textContent=pct+'%';$('#undo').disabled=!history.length;showSky();
+$('#time').textContent=('0'+D(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);$('#cash').textContent=D(S.coins);$('#pop').textContent=p;$('#bat').textContent=pct+'%';$('#undo').disabled=!history.length||!!tut;showSky();
 let status=alarm?'Blackout':s.dark?'Offline':s.gen<s.dem*1.1?'Tight':'Healthy';$('#state').textContent=status;$('#state').style.background=alarm?'#ff7985':status=='Healthy'?mint:gold;$('#mw').textContent=round(s.gen)+' / '+round(s.dem)+' MW';$('#gauge').value=min(1,s.gen/(s.dem||1));$('#extra').textContent=dc?'Trust '+round(S.trust)+'%':'Day '+(D(S.clock/120)+1);
 $('article').classList.toggle('alarm',!!alarm);$('#alert').hidden=overview||!alarm;$('#alert').textContent='Blackout · '+s.dark+(s.dark==1?' home dark':' homes dark');
 if(!dc){let [n,d,reward]=goals[S.m];$('#mission').textContent=(S.m<7?(S.m+1)+'/7  ':'')+n;$('#progress').textContent=[homes().length-s.dark+'/'+homes().length+' lit','30 MW',p+'/15',S.eve?'Holding':'18–22h',p+'/30',p+'/40',p+'/60 · '+D(min(S.clean,120))+'s',''][S.m];$('#desc').textContent=d+(reward?' +'+reward+' coins':'')}
@@ -326,6 +328,7 @@ $('#mission').textContent=S.lost?'Permit revoked':S.won?'Training complete':'Run
 if(hearing()&&!overview)$('#mission').textContent='Vote due · Paused';
 if(!overview&&!dc&&S.m===0)$('#desc').textContent='Power every home for 30 coins. Drag with Inspect to pan or tap Map to explore.';if(overview){$('#mission').textContent='Valley map · 24 × 32';$('#progress').textContent='Tap to jump';$('#desc').hidden=false;$('#throttle').hidden=true;$('#desc').textContent='Gold shows your view. Red marks dark homes. Drag to reposition, then release.'}
 else{$('#desc').hidden=dc;$('#throttle').hidden=!dc}
+$('#progress').hidden=!!tut;$('footer').classList.toggle('teach',!!tut);if(tut)coach();else{$('#tutgo').hidden=true;$('footer').classList.remove('go')}
 $('aside').hidden=sel<0;if(sel<0)return;let c=A[sel],k=c?.t,g=net[sel],n=tools[k]?.[0],d=tools[k]?.[2];
 if(!c){n=tree(sel)?'Tree':ore(sel)?'Coal seam':lake(sel)?'Lake':lot(sel)?'Building lot':Y(sel)==13?'Road':'Grass';d=tree(sel)?'Erase to clear for free.':ore(sel)?tools.mine[2]:lake(sel)?tools.well[2]:lot(sel)?(X(sel)>=12&&!S.expanded?'Open Eastbank in the mode menu.':'Families arrive when 80% of homes have power.'):'Pick a tool to build here.'}
 else if(k=='house'){n=names[c.lv];d=people[c.lv]+' residents · '+c.need.toFixed(1)+' MW · '+(!g?'Needs a pylon':!c.pw?'No power':c.smoke?'Growth blocked by smoke':c.lv==3?'Fully grown':D(100*c.prog)+'% to '+names[c.lv+1])}
@@ -338,7 +341,7 @@ else if(k=='belt')d=c.item?'Carrying '+c.item:'Empty belt';
 else if(k=='mine')d=c.tm>=2.5?'Output blocked. Check the arrow.':'Mining coal';
 if(!g&&['dc','coal','solar','nuke','batt'].includes(k))d+=' · Needs a pylon';
 if(c&&upkeep[k])d+=' · Upkeep '+upkeep[k]+'/s';
-$('#name').textContent=n;$('#details').textContent=d;$('#sell').hidden=!tools[k]}
+$('#name').textContent=n;$('#details').textContent=d;$('#sell').hidden=!tools[k]||!!tut}
 let drag=null;
 function point(e){let b=cv.getBoundingClientRect();return [(e.clientX-b.left)*288/b.width,(e.clientY-b.top)*cv.height/b.height-32]}
 function cell(e){let [a,b]=point(e);return a<0||a>=288||b<0||b>=vh?-1:idx(D((S.cx+a)/24),D((S.cy+b)/24))}
@@ -347,8 +350,9 @@ document.addEventListener('keydown',e=>{if(menu.open||drag||pan)return;let k=['A
 
 function remember(i){if(!drag.changes.has(i))drag.changes.set(i,{i,old:A[i],dir:A[i]?.d,tree:tree(i)})}
 function orient(i){let k=type(i);if(!['mine','well'].includes(k))return;for(let target of k=='mine'?['coal','belt']:['pipe','nuke','coal','dc','belt'])for(let d=0;d<4;d++)if(type(nb(i,d))==target){remember(i);A[i].d=d;return}}
-function place(i,d=0){let c=A[i],cost=tools[tool][1];if(tool=='erase'){if(!tree(i)&&!tools[c?.t])return;remember(i);if(tree(i))S.cut.push(i);else{let refund=D(tools[c.t][1]/2);drag.cost-=refund;S.coins+=refund;A[i]=null}dirty=true;burst(i);return}
+function place(i,d=0){let c=A[i],cost=tools[tool][1];if(tool=='erase'){if(tut)return say('Follow the step below the map first.');if(!tree(i)&&!tools[c?.t])return;remember(i);if(tree(i))S.cut.push(i);else{let refund=D(tools[c.t][1]/2);drag.cost-=refund;S.coins+=refund;A[i]=null}dirty=true;burst(i);return}
 if(c||tool=='info'){if(!drag.moved)sel=i;return}
+if(tut&&!(lesson().tool==tool&&lesson().at.includes(i))){if(!drag.moved)say(lesson().tool==tool?'Tap the glowing tile.':'Follow the step below the map first.');return}
 let msg=tree(i)?'Clear the tree with Erase.':lake(i)?'Build on the shore.':lot(i)?'Reserved for new homes.':Y(i)==13&&!['pipe','pylon','belt'].includes(tool)?'Roads allow pylons, belts and pipes.':tool=='mine'&&!ore(i)||tool=='well'&&!adj(i).some(lake)?tools[tool][2]:S.coins<cost?'Not enough coins.':null;
 if(msg){if(!drag.moved)say(msg);return}
 remember(i);A[i]=make(tool,d);S.coins-=cost;drag.cost+=cost;dirty=true;burst(i);if(tool=='belt')for(let j=0;j<4;j++)if(type(nb(i,j))=='coal')A[i].d=j;
@@ -360,7 +364,7 @@ if(!e.isPrimary&&drag&&!overview&&i>=0){restore(drag);drag=null;sparks=[];let [a
 if(i<0||drag||pan||!e.isPrimary)return;cv.setPointerCapture(e.pointerId);
 if(overview||tool=='info'||e.shiftKey||e.button===1){
  let [a,b]=point(e);pan={a,b,x:S.cx,y:S.cy,id:e.pointerId,i,shift:e.shiftKey||e.button===1};sel=-1;$('#note').hidden=true;ui();return}
-$('#note').hidden=true;sel=-1;drag={id:e.pointerId,last:i,changes:new Map,cost:0,rotate:['belt','mine','well'].includes(type(i))&&tool!='erase'};if(!drag.rotate)place(i);refresh()}
+$('#note').hidden=true;sel=-1;drag={id:e.pointerId,last:i,changes:new Map,cost:0,rotate:['belt','mine','well'].includes(type(i))&&tool!='erase'&&!tut};if(!drag.rotate)place(i);refresh()}
 cv.onpointermove=e=>{if(pan&&e.pointerId===pan.id){
 let [a,b]=point(e);if(abs(a-pan.a)+abs(b-pan.b)>4)pan.moved=true;
 if(overview)aim(a,b);else if(pan.moved)moveCam(pan.x+pan.a-a,pan.y+pan.b-b);return}
@@ -369,7 +373,7 @@ while(i!=drag.last){let j=drag.last,u=X(i)-X(j),v=Y(i)-Y(j),d=abs(u)>=abs(v)?u>0
 function refresh(){tick(0);ui()}
 function end(e){if(pan&&pan.id===e.pointerId){let p=pan;pan=null;
  if(e.type=='pointerup'){if(overview){let [a,b]=point(e);aim(a,b);viewMode(false)}
- else if(!p.moved&&!p.shift){sel=p.i;if(['belt','mine','well'].includes(type(sel))){drag={changes:new Map,cost:0};remember(sel);A[sel].d=(A[sel].d+1)%4;end({})}}}
+ else if(!p.moved&&!p.shift){sel=p.i;if(!tut&&['belt','mine','well'].includes(type(sel))){drag={changes:new Map,cost:0};remember(sel);A[sel].d=(A[sel].d+1)%4;end({})}}}
  refresh();save();return}
  if(!drag||e.pointerId!=drag.id)return;let i=drag.last;if(drag.rotate&&!drag.moved&&e.type=='pointerup'){remember(i);A[i].d=(A[i].d+1)%4;if(tool=='info')sel=i}
 if(drag.changes.size){history.push(drag);if(history.length>30)history.shift()}drag=null;refresh();save()}
@@ -384,8 +388,8 @@ let menu=$('#menu');
 function dialog(title,txt,actions){menu.innerHTML='<h2>'+title+'</h2><p>'+txt+'</p>';for(let [label,fn] of Object.entries({...actions,Close:()=>{}})){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{menu.close();fn()};menu.append(b)}menu.showModal()}
 function reset(){dialog('Reset this map?','This clears your current mode only.',{'Reset map':()=>{init(true);save()}})}
 function expand(){if(S.expanded)return;if(S.coins<150)return say('Eastbank needs 150 coins.');S.expanded=true;S.coins-=150;moveCam(288,96);viewMode(false);save();say('Eastbank opened. Connect the new lots before families arrive.')}
-$('#mode').onclick=()=>dialog(dc?'Data centre':'Town missions','Each mode has its own autosave.<p>'+(S.expanded?'Eastbank is open.':'Eastbank adds 16 housing lots along the eastern road. Opening it costs 150 coins and raises future demand.')+'</p>',{...(!S.expanded?{'Open Eastbank · 150':expand}:{}),'Return to valley':()=>{moveCam(0,0);viewMode(false)},[dc?'Play town missions':'Play data centre']:()=>{save();dc=!dc;init();save()},'Reset map':reset})
-$('#help').onclick=()=>dialog('Field guide','<b>Explore</b><br>Drag with Inspect to pan. Tap Map, then tap anywhere to jump. On desktop use arrows or Shift + drag. Use the mode menu to open Eastbank.<p><b>1 · Generate</b><br>Place a mine on black rock. Put a coal plant immediately to its right or drag a belt between them.<p><b>2 · Connect</b><br>Swipe through the tools for Pylon. Start within two tiles of the plant. Build down to the road, leaving at most three empty tiles between towers. Yellow shows coverage.</p><b>3 · Grow</b><br>Pipe lake water to double coal output. Keep smoke three tiles from homes. Pause to build. Tap a belt, mine or pump to rotate it. Drag with two fingers to pan while holding any tool.<p><b>4 · Plan</b><br>The sky button shows today, tomorrow and your finances. Clouds and rain weaken solar. Heatwaves raise demand. Machines cost upkeep, which starts small and reaches its full rate after a few minutes.<p>'+(dc?'Council votes begin 25 seconds after every home has power. Choose a policy each day to resume. Connect the purple data centre. Water removes its 30% speed cap. Homes take priority. Once the town is fully lit, outages cost trust, and trust returns slowly.':'Your town grows automatically. Watch demand between 18:00 and 22:00.')+'</p>',{})
+$('#mode').onclick=()=>tut?dialog('Leave the tutorial?','You can start it again from the Guide.',{'Leave tutorial':()=>quit(false)}):dialog(dc?'Data centre':'Town missions','Each mode has its own autosave.<p>'+(S.expanded?'Eastbank is open.':'Eastbank adds 16 housing lots along the eastern road. Opening it costs 150 coins and raises future demand.')+'</p>',{...(!S.expanded?{'Open Eastbank · 150':expand}:{}),'Return to valley':()=>{moveCam(0,0);viewMode(false)},[dc?'Play town missions':'Play data centre']:()=>{save();dc=!dc;init();save();if(dc&&fresh())intro()},'Reset map':reset})
+$('#help').onclick=()=>dialog('Field guide','<b>Explore</b><br>Drag with Inspect to pan. Tap Map, then tap anywhere to jump. On desktop use arrows or Shift + drag. Use the mode menu to open Eastbank.<p><b>1 · Generate</b><br>Place a mine on black rock. Put a coal plant immediately to its right or drag a belt between them.<p><b>2 · Connect</b><br>Swipe through the tools for Pylon. Start within two tiles of the plant. Build down to the road, leaving at most three empty tiles between towers. Yellow shows coverage.</p><b>3 · Grow</b><br>Pipe lake water to double coal output. Keep smoke three tiles from homes. Pause to build. Tap a belt, mine or pump to rotate it. Drag with two fingers to pan while holding any tool.<p><b>4 · Plan</b><br>The sky button shows today, tomorrow and your finances. Clouds and rain weaken solar. Heatwaves raise demand. Machines cost upkeep, which starts small and reaches its full rate after a few minutes.<p>'+(dc?'Council votes begin 25 seconds after every home has power. Choose a policy each day to resume. Connect the purple data centre. Water removes its 30% speed cap. Homes take priority. Once the town is fully lit, outages cost trust, and trust returns slowly.':'Your town grows automatically. Watch demand between 18:00 and 22:00.')+'</p>',tut?{}:{'Start tutorial':start})
 function skyIcon(q,k){q.width=q.height=16;let keep=x;x=q.getContext('2d');
 if(k=='clear'||k=='heat'){let c=k=='heat'?'#ff7a3d':gold;for(let j=0;j<8;j++)r(7+Math.sin(j*.785)*6,7+Math.cos(j*.785)*6,2,2,c);oval(8,8,4,4,c);r(6,6,3,2,snow);if(k=='heat')r(5,9,6,1,'#c93f2f')}
 else{let v=k=='rain'?-2:0;if(k=='cloud'){oval(11,5,3,3,gold)}oval(7,8+v,4,3,'#8fa3bd');oval(10,9+v,4,2,'#8fa3bd');oval(6,7+v,3,2,'#d9e4ee');r(3,11+v,11,1,'#62768f');if(k=='rain')for(let j=0;j<4;j++)r(4+j*3,11+j%2*2,1,3,'#6fd6f5')}x=keep}
@@ -393,13 +397,53 @@ let shownSky='';
 function showSky(){let a=sky(today()),b=sky(today()+1);if(a+b==shownSky)return;shownSky=a+b;let q=$('#sky').querySelectorAll('canvas');skyIcon(q[0],a);skyIcon(q[1],b);$('#sky').setAttribute('aria-label','Today '+skies[a][0]+', tomorrow '+skies[b][0]+'. Open forecast and finances')}
 $('#sky').onclick=()=>{if(menu.open||drag||pan)return;let s=stats,row=(n,j)=>'<div class=sky><canvas data-k='+sky(today()+j)+'></canvas><div><b>'+n+' · '+skies[sky(today()+j)][0]+'</b><small>'+skies[sky(today()+j)][3]+'</small></div></div>',net=s.inc-s.due;
 dialog('Forecast',row('Today',0)+row('Tomorrow',1)+'<strong>Finances per second</strong><br>Income +'+s.inc.toFixed(1)+'<br>Upkeep −'+s.due.toFixed(1)+(billing()<1?' ('+round(billing()*100)+'% of full rate)':'')+'<br>Balance '+(net<0?'−':'+')+abs(net).toFixed(1),{});for(let q of menu.querySelectorAll('canvas'))skyIcon(q,q.dataset.k)}
+// Tutorial. It runs on a practice map, so the player's own town is never touched.
+const spot=(...l)=>l.map(([a,b])=>idx(a,b));
+const lessons=[
+{n:'Welcome',d:'You run the power for this town. Its four homes are dark, so let’s light them.',go:'Next'},
+{n:'Dig for coal',d:'Tap Coal mine under the map, then tap the glowing black tile.',tool:'mine',at:spot([3,3])},
+{n:'Build a plant',d:'Tap Coal plant, then the glowing tile. Beside a mine, it feeds itself.',tool:'coal',at:spot([4,3])},
+{n:'String the lines',d:'Swipe the tools to Pylon, then tap all three glowing tiles.',tool:'pylon',at:spot([5,4],[5,8],[4,11])},
+{n:'Watch it start',d:'Coal is reaching the plant. The homes will light in a moment.',wait:true,done:()=>!stats.dark},
+{n:'The lights are on',d:'Lit homes pay you coins and grow bigger. New families will move in too.',go:'Next'},
+{n:'Fetch water',d:'Water doubles a coal plant’s power. Tap Pump, then the tile by the lake.',tool:'well',at:spot([7,2])},
+{n:'Lay the pipe',d:'Tap Pipe, then drag from the pump along the glowing tiles.',tool:'pipe',at:spot([6,2],[5,2],[5,3])},
+{n:'Let it flow',d:'Water is on its way. The plant will rise from 15 to 30 MW.',wait:true,done:()=>find('coal').some(i=>A[i].wet&&A[i].fuel>0)},
+{n:'Check a home',d:'Tap Inspect, then tap any glowing home to see how it is doing.',tool:'info',at:spot([2,12],[3,12],[5,12],[6,12]),done:()=>type(sel)=='house'},
+{n:'Read the panel',d:'It shows residents, power use and growth. Keep coal smoke three tiles away.',go:'Next'},
+{n:'See the valley',d:'Tap Map at the top to see all the land you can build on.',cue:'#map',done:()=>overview},
+{n:'Jump back',d:'Tap anywhere on the map to go there.',done:()=>!overview},
+{n:'Supply and demand',d:'This shows power made and power needed. Need peaks from 18:00 to 22:00.',cue:'#mw',go:'Next'},
+{n:'Plan ahead',d:'The sky button shows tomorrow’s weather and your running costs.',cue:'#sky',go:'Next'},
+{n:'You’re ready',d:'Missions will appear here and unlock solar, batteries and nuclear.',go:'Finish'}];
+const lesson=()=>lessons[tut.n];
+// A town counts as fresh until something is built or a mission is done.
+const fresh=()=>!S.m&&!S.run&&!A.some(c=>c&&!['house','dc'].includes(c.t));
+function start(){save();let was=dc,own=true;dc=false;try{let s=JSON.parse(localStorage.getItem('littleGrid.v1'));own=!!(s&&(s.m||s.cells.some(c=>c&&c.t!='house')))}catch{own=false}
+tut={n:0,was,own};init(true);speed=1;[...$('#speeds').children].forEach((b,j)=>b.classList.toggle('on',j==1));$('#mode').textContent='Exit tutorial';hold();moveCam(0,0);show();ui()}
+// Time stands still at 10:00 and homes stay small, so nobody is rushed.
+function hold(){S.clock=50;S.spawn=S.clean=0;S.eve=false;S.coins=min(S.coins,200);for(let i of homes()){A[i].lv=0;A[i].prog=min(A[i].prog,.5)}}
+function show(){let q=lesson();tut.since=performance.now();tool='info';buttons();if(q.n!='Read the panel')sel=-1;if(q.at)moveCam(0,0);for(let e of document.querySelectorAll('.cue'))e.classList.remove('cue');
+let e=q.cue?$(q.cue):q.go?$('#tutgo'):q.tool&&q.tool!='info'?$('#tools [data-k='+q.tool+']'):null;if(e){e.classList.add('cue');if(q.tool)$('#tools').scrollTo({left:e.offsetLeft-$('#tools').offsetLeft-$('#tools').clientWidth/2+e.offsetWidth/2,behavior:'smooth'})}
+else if(q.tool)$('#tools').scrollTo({left:0,behavior:'smooth'})}
+function learn(){let q=lesson();if(drag||pan||q.go||q.wait&&performance.now()-tut.since<1800)return;if(q.done?q.done():q.at.every(i=>type(i)==q.tool)){tut.n++;show();if(q.n=='Jump back')moveCam(0,0);ui()}}
+const hidden=()=>lesson().at?.some(i=>X(i)*24<S.cx||X(i)*24+24>S.cx+288||Y(i)*24<S.cy||Y(i)*24+24>S.cy+vh);
+function coach(){let q=lesson(),b=$('#tutgo');$('#mission').textContent=tut.n+1+'/'+lessons.length+'  '+q.n;$('#desc').hidden=false;$('#desc').textContent=q.done&&!speed?'The game is paused. Tap 1× to carry on.':q.d;
+b.hidden=!(q.go||hidden());$('footer').classList.toggle('go',!b.hidden);b.textContent=q.go||'Show me'}
+$('#tutgo').onclick=()=>{if(!tut||drag||pan)return;if(!lesson().go){moveCam(0,0);return ui()}if(tut.n<lessons.length-1){tut.n++;show();return ui()}
+dialog('Tutorial complete','<b>Next steps</b><br>Follow the missions under the map.<p>Build ahead of the evening, when homes need the most power.</p><p>New homes need a pylon within two tiles.</p><p>The Guide button has every rule, and Town ▾ opens the data centre mode.</p>',tut.own?{'Back to my own town':()=>quit(false)}:{'Keep playing this town':()=>quit(true),'Start a fresh town':()=>quit(false)});menu.lastChild.remove()}
+function quit(keep){let was=tut.was;for(let e of document.querySelectorAll('.cue'))e.classList.remove('cue');tut=null;try{localStorage.setItem('littleGrid.tutorial','seen')}catch{}
+if(keep){S.fee0=S.clock;dc=false;$('#mode').textContent='Town ▾';tool='info';buttons();moveCam(0,0);viewMode(false)}else{dc=was;init()}save()}
+function intro(){dialog('Powering the data centre','<b>1 · Homes first</b><br>Light the town, just as in the tutorial. Homes always take power before the data centre.<p><b>2 · Connect it</b><br>Put a pylon within two tiles of the purple data centre.</p><p><b>3 · Cool it</b><br>Pipe lake water to it. Without water it runs at 30%.</p><p><b>4 · Keep trust</b><br>The council votes once a day. Outages and some deals cost trust, and at zero you lose the permit.</p><p>Finish three runs, at 40, 100 and 200 MW, to win. The − and + buttons set how hard it works.</p>',{'Start tutorial':start})}
 // Hand-lettered title and HUD
 let glyph={L:'4444447',I:'7222227',T:'7222222',E:'7446447',G:'7445557',R:'6556555',D:'6555556'};
 function logo(){let keep=x;x=$('#logo').getContext('2d');x.fillStyle='#ffcf55';for(let j=0;j<2;j++){for(let [n,c] of [...'LITTLE GRID'].entries())if(glyph[c])for(let [v,row] of [...glyph[c]].entries())for(let u=0;u<3;u++)if(row&(4>>u))r(16+n*8+u*2,v*2+1-j,2,2,!j?'#875037':n<6?snow:gold);for(let y=0;y<14;y++)r(y<7?6-D(y*.75):6-D((y-7)*.6),y+1-j,y<6?5:y<8?10:14-y,1,!j?'#ca6333':gold)}
 document.querySelectorAll('nav canvas').forEach((q,i)=>{q.width=q.height=14;x=q.getContext('2d');if(i==0){for(let j=0;j<8;j++)r(6+round(Math.sin(j*.785)*6),6+round(Math.cos(j*.785)*6),2,2,gold);oval(7,7,4,4,gold);r(5,5,3,2,snow)}if(i==1){oval(7,7,6,6,'#de7c34');oval(6,6,5,5,gold);r(5,3,2,6,'#ea9332');r(3,3,2,2,snow)}if(i==2){r(3,7,9,6,'#56c4e2');r(5,1,5,5,'#ffbc83');r(4,0,7,2,'#ac7247');r(2,9,2,4,snow)}if(i==3){r(5,0,4,2,snow);r(2,2,10,12,snow);r(3,3,8,10,ink);r(4,6,6,6,mint)}});x=keep}
 let last=performance.now(),acc=0,elapsed=0,shown=-1,painted=0;logo();init();layout();addEventListener('resize',layout);
+// Offer the tutorial once to anyone who has not built anything yet.
+try{if(fresh()&&!localStorage.getItem('littleGrid.tutorial')){dialog('Welcome to Little Grid','Keep a growing town lit by building its power supply. A short tutorial shows you how, one step at a time.',{'Start tutorial':start});menu.lastChild.textContent='Explore on my own';menu.lastChild.addEventListener('click',()=>{try{localStorage.setItem('littleGrid.tutorial','seen')}catch{}})}}catch{}
 function frame(now){let dt=min(.12,(now-last)/1000);last=now;if(!menu.open&&!document.hidden){if(hearing()&&!pan&&!drag&&!overview&&shown!=S.agenda){shown=S.agenda;save();council()}
-let rate=hearing()?0:speed;t+=dt*rate;acc+=dt*rate;while(acc>=.05&&!hearing()){tick(.05);acc-=.05}elapsed+=dt;if(elapsed>=3){save();elapsed=0}for(let p of sparks)p.t+=dt;sparks=sparks.filter(p=>p.t<.8);if(pan||now-painted>30){painted=now;draw()}if(D(now/150)!=D((now-dt*1000)/150))ui()}requestAnimationFrame(frame)}
+if(tut)learn();let rate=hearing()?0:speed;t+=dt*rate;acc+=dt*rate;while(acc>=.05&&!hearing()){tick(.05);if(tut)hold();acc-=.05}elapsed+=dt;if(elapsed>=3){save();elapsed=0}for(let p of sparks)p.t+=dt;sparks=sparks.filter(p=>p.t<.8);if(pan||now-painted>30){painted=now;draw()}if(D(now/150)!=D((now-dt*1000)/150))ui()}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);
 if(location.protocol=='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></html>
