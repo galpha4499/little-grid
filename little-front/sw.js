@@ -1,4 +1,4 @@
-const version='little-front-v4-01', files=['./index.html','./manifest.json','./192.png','./512.png']
+const version='little-front-v5-01', files=['./index.html','./manifest.json','./192.png','./512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})))
@@ -22,7 +22,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('message',e=>{if(e.data==='check')e.waitUntil((async()=>{
  const c=await caches.open(version),resp=await Promise.all(files.map(f=>c.match(f)))
  const ok=resp.every(r=>r&&r.ok)&& (await resp[0].text()).includes('Little Front · Iron Coast')
- e.ports[0].postMessage(ok?'coast-v4-1':'error')
+ e.ports[0].postMessage(ok?'coast-v5-1':'error')
 })())})
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
