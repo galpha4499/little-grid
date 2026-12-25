@@ -62,7 +62,7 @@ body.zoomed #msg{max-width:calc(100% - 125px);left:var(--l);transform:none}
 #peek{position:absolute;bottom:var(--bt);left:var(--l);width:44px}
 #connect{border-radius:50%;background:#8293a2;width:7px;height:7px;position:absolute;right:11px;bottom:14px;box-shadow:0 0 0 2px #294559}
 .ready #connect{background:#7bffc6}
-body.clear #hud,body.clear #dock,body.clear #cam,body.clear #radar,body.clear #msg,body.clear #start{display:none}
+body.clear #hud,body.clear #dock,body.clear #cam,body.clear #radar,body.clear #msg,body.clear #strike,body.clear #start{display:none}
 body:not(.clear) #peek{display:none}
 dialog{color:inherit;padding:16px;width:min(434px,94vw);margin:auto auto var(--bt);position:fixed;max-height:calc(100dvh - var(--top) - var(--bt) - 10px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-weight:500}
 dialog::backdrop{background:#09192848}
@@ -115,7 +115,15 @@ dialog .item{width:100%;padding:9px 10px;background:#2a465b;border:1px solid #7d
 #lanes button.on{border-color:#ffd26a;color:#ffe090;background:linear-gradient(#645031,#473624)}
 #lanes button.air::before{content:'';position:absolute;right:5px;top:4px;width:7px;height:11px;clip-path:polygon(50% 0,63% 35%,100% 59%,100% 73%,62% 58%,58% 85%,80% 92%,85% 100%,50% 95%,15% 100%,20% 92%,42% 85%,38% 58%,0 73%,0 59%,37% 35%);background:var(--sea)}
 #msg{font-size:13px;padding:6px 10px}
-#cam,#start{bottom:calc(var(--bt) + 118px)}
+#cam,#start,#strike{bottom:calc(var(--bt) + 118px)}
+#strike{position:absolute;left:var(--l);padding:3px 12px 3px 6px;border-radius:12px;font-size:14px;text-align:left;line-height:1.15}
+#strike canvas{width:30px;height:30px}#strike small{color:var(--gold)}
+#strike.ready{border-color:#ffd26a;box-shadow:inset 0 0 0 1px #ffd26a55,0 6px 14px #08150f4f}
+#modal .tabs{display:flex;gap:6px;margin-top:10px}#modal .tabs button{flex:1;min-height:36px;font-size:13px;background:#14293b;border:1px solid #38566b;color:#bbd1db}
+#modal .tabs button.on{background:linear-gradient(#645031,#473624);border-color:#ffd26a;color:#ffe090}
+#graph.modern>button{font-size:13px}
+@media(max-width:365px),(max-height:609px){#graph.modern>button{font-size:12px}#graph.modern>button:not(:last-child) canvas{display:none}}
+#modal .item canvas{width:38px;height:38px;flex-shrink:0}#modal .item>span{flex:1}
 #modal{background:linear-gradient(180deg,#162e41,#0a1b2d);padding:14px 15px 15px;box-shadow:inset 0 1px #8bc6ec4d,0 12px 44px #0007}
 #modal .row h2{flex:1}
 #modal .row{gap:6px}
@@ -168,11 +176,11 @@ dialog .item{width:100%;padding:9px 10px;background:#2a465b;border:1px solid #7d
 #modal .slots{display:flex;gap:4px;flex-wrap:wrap}
 #modal .slots span{display:flex;align-items:center;font-size:13px;gap:4px;background:#102537;padding:5px 8px;border-radius:6px}
 #modal .slots canvas{width:25px;height:25px}
-@media(min-width:720px){#cam{bottom:var(--bt)}#start{bottom:calc(var(--bt) + 132px)}}
+@media(min-width:720px){#cam,#strike{bottom:var(--bt)}#start{bottom:calc(var(--bt) + 132px)}}
 @media(max-height:760px) and (orientation:portrait){#modal.tree{padding:8px 12px}#graph{--step:66px;--space:13px}#labSummary{margin-top:6px}#types{margin-top:9px}#graph>button{font-size:13px}#goalInfo{margin-top:8px}}
 @media(max-width:408px){#actions canvas{width:24px;height:24px}#actions button>span{font-size:14px}#hud .faction canvas{width:24px;height:24px}#actions #opts{width:39px}#actions #tech canvas{display:none}}
 @media(max-width:365px){#actions #cmd canvas{display:none}#graph>button{font-size:12px}#hud .faction canvas{width:18px;height:19px}#lanes button{font-size:13px}#lanes button.air::before{right:3px}#actions button>span{font-size:13px}#types span{font-size:11px}#modal.tree{padding:8px 10px}}
-@media(orientation:landscape) and (max-height:580px){#cam{bottom:var(--bt)}#hud .faction canvas{display:none}#start{bottom:calc(var(--bt) + 120px)}#msg{max-width:155px}#actions button>span{font-size:13px}#actions button small{font-size:12px}#actions #opts{width:34px}#lanes button{font-size:12px}#modal.tree{width:min(94vw,720px);padding:8px 12px}#labPanel{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}#types{margin:6px 0}#graph{--step:62px;--space:13px;grid-template-rows:repeat(3,var(--step)) 35px}#graph>button{font-size:13px}#graph>button:last-child{min-height:35px;font-size:13px}#labSummary{margin-top:4px}}
+@media(orientation:landscape) and (max-height:580px){#cam{bottom:var(--bt)}#strike{bottom:calc(var(--bt) + 52px)}#hud .faction canvas{display:none}#start{bottom:calc(var(--bt) + 120px)}#msg{max-width:155px}#actions button>span{font-size:13px}#actions button small{font-size:12px}#actions #opts{width:34px}#lanes button{font-size:12px}#modal.tree{width:min(94vw,720px);padding:8px 12px}#labPanel{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}#types{margin:6px 0}#graph{--step:62px;--space:13px;grid-template-rows:repeat(3,var(--step)) 35px}#graph>button{font-size:13px}#graph>button:last-child{min-height:35px;font-size:13px}#labSummary{margin-top:4px}}
 #modal #planActions button{margin:0;min-height:46px;font-size:14px}
 #modal.tree #labPanel{overflow-wrap:anywhere}
 #modal .mini{font-variant-numeric:tabular-nums}
@@ -229,6 +237,7 @@ dialog .item{width:100%;padding:9px 10px;background:#2a465b;border:1px solid #7d
 <div class=glass id=msg role=status hidden></div>
 <div id=radar hidden><canvas id=mini width=168 height=224 aria-label="Overview. Tap a location to centre the map."></canvas></div>
 <div id=cam class=glass><button id=minus aria-label="Zoom out" hidden></button><button id=fit aria-label="Show full battlefield" hidden></button><button id=plus aria-label="Zoom in" hidden></button><button id=zoom aria-label="Zoom controls"></button></div>
+<button class=glass id=strike hidden><canvas></canvas><span>Strikes<small></small></span></button>
 <button class=glass id=start></button>
 <footer class="float glass" id=dock><nav id=lanes aria-label="Select front"></nav><nav id=actions>
 <button id=cmd><canvas></canvas><span>Base<small><i class=coin></i><span id=cash></span></small></span></button>
@@ -355,27 +364,58 @@ const tech=[
  ['Battle tanks',97,[3],'heavy','Replace light tanks with heavy armour. These tanks withstand more hits and hit harder.'],
  ['Air defence',91,[4],'radar','Radar protects all four fronts. It weakens incoming strikes and shortens airfield turnaround.'],
  ['Carriers',129,[4,5],'carrier','Launch extra jet strikes from the sea. Escort carriers with destroyers to spot submarines.'],
- ['Joint command',135,[6,7,8],'hq','Production and flight tempo rise 25%. Hold two or more fronts for 60s in total to win.']
+ ['Joint command',135,[6,7,8],'hq','Production and flight tempo rise 25%. Hold two or more fronts for 60s in total to win.'],
+ // Modern warfare. Same grid as above: three columns of three, then the capstone.
+ ['Missile teams',45,[0],'atgm','Light launchers that hit tanks for nearly double damage. Scout cars and artillery hunt them down.'],
+ ['Combat drones',50,[1],'drone','Unlocks the drone swarm strike. Three drones chase separate targets on the front you select.'],
+ ['Supply lines',40,[],'truck','Your army stops losing health in enemy territory and repairs at home. Oil income rises by 0.25/s.'],
+ ['Mobile SAM',70,[10],'sam','Shoots down helicopters and blunts air, drone and cruise strikes on its front. Weak against armour.'],
+ ['Attack helicopters',80,[1,10],'heli','Fly over traffic and tear into armour. Most ground guns struggle to hit them. SAM launchers do not.'],
+ ['Cyber command',75,[12],'cyber','Unlocks the cyber attack. For 18s enemy bunkers fall silent, flights stop and research halves.'],
+ ['Rocket artillery',95,[3,13],'mlrs','Salvos hit every enemy near the target from long range. Needs an escort.'],
+ ['Cruise missiles',105,[11,14],'cruise','Unlocks a precise strike that damages the HQ and silences the bunker on one front.'],
+ ['Missile shield',100,[15],'shield','Stops one cruise or strategic missile, then recharges for 60s.'],
+ ['Strategic missiles',150,[16,17,18],'nuke','Destroys every unit around the target, yours included. Four launches by either side end the world.']
 ]
+const EDGE=10,AGES=['Industrial','Modern','Information'],AGEAT=[0,5,11]
+// Seconds of cooldown, credits, oil and the technology that unlocks each strike.
+const strikes={
+ drone:['Drone swarm',11,28,40,14,'Three drones hunt separate units.'],
+ cyber:['Cyber attack',15,60,55,10,'Bunkers, flights and research jammed for 18s.'],
+ cruise:['Cruise missile',17,42,85,40,'45 HQ damage. The bunker goes silent for 12s.'],
+ nuke:['Strategic missile',19,90,170,110,'Clears the whole target area, both armies.']
+}
+const oilCost={sam:5,heli:10,mlrs:9}
 const types={
  // name, hit points, speed, range, damage, reload, base damage
  scout:['Scout car',62,14,40,9,1.7,3],tank:['Tank',105,11,53,16,2,5],gun:['Artillery',64,8,137,30,3.3,7],heavy:['Battle tank',165,10,62,23,2.1,6],
+ atgm:['Missile team',72,12,74,15,2.4,3],sam:['Mobile SAM',88,10,92,9,2.2,2],heli:['Attack helicopter',98,19,66,17,1.8,5],mlrs:['Rocket artillery',74,8,150,20,4.2,7],
  boat:['Patrol boat',97,14,60,14,2.3,4],destroyer:['Destroyer',168,11,78,24,2.8,6],sub:['Submarine',103,12,96,36,4.6,6],carrier:['Carrier',276,7,38,11,2.2,2],
  plane:['Attack plane'],jet:['Jet fighter']
+}
+const armour=k=>k==='tank'||k==='heavy',soft=k=>k==='atgm'||k==='sam'
+// Counters: what each modern unit is good and bad against. Older pairings are unchanged.
+function counter(a,b){
+ if(b==='heli')return a==='sam'?4.2:a==='atgm'?1.1:a==='heli'?1:.45
+ if(a==='atgm')return armour(b)?1.9:1
+ if(a==='heli')return armour(b)||b==='gun'||b==='mlrs'?1.6:b==='sam'?.6:1
+ if(soft(b))return a==='scout'?1.8:a==='gun'||a==='mlrs'?1.5:b==='sam'&&armour(a)?1.3:1
+ return 1
 }
 const title=k=>types[k]?.[0]||k,has=(n,k)=>n.work[k]>=tech[k][1],count=n=>tech.filter((_,k)=>has(n,k)).length
 const you=()=>S.sides[0],sea=k=>['boat','destroyer','sub','carrier'].includes(k)
 function nation(side){
  return {side,hp:MAX,cash:92,lev:[0,0,0],work:tech.map(()=>0),goal:side?2:0,
  reserve:[['scout','scout'],['boat']],line:[0,0],dt:[8,19,0],gate:[0,0,0,0],air:side?3:1,
- auto:true,orders:15,boost:0,aiBuild:25,aiOrder:0,kills:0,flights:0,hold:0}
+ auto:true,orders:15,boost:0,aiBuild:25,aiOrder:0,kills:0,flights:0,hold:0,
+ oil:20,focus:'',jam:0,shield:0,strikeAt:0,strikes:0,rdy:{drone:0,cyber:0,cruise:0,nuke:0}}
 }
 function fresh(carry=false){
  let old=S
- S={time:0,result:'',sides:[nation(0),nation(1)],lane:1,army:[],planes:[],zones:[0,0,0,0],news:'',until:0,seq:0,round:carry?old.round+1:1}
+ S={time:0,result:'',sides:[nation(0),nation(1)],lane:1,army:[],planes:[],missiles:[],border:[384,384,384],doom:4,zones:[0,0,0,0],news:'',until:0,seq:0,round:carry?old.round+1:1}
  fx=[];paused=true;speed=1;begun=false
  for(let n of S.sides){
-  if(carry){n.work=old.sides[n.side].work.slice();n.goal=old.sides[n.side].goal;n.reserve=[[pickLine(n,0),pickLine(n,0)],[pickLine(n,1)]]}
+  if(carry){n.work=old.sides[n.side].work.slice();n.goal=old.sides[n.side].goal;n.focus=old.sides[n.side].focus;n.reserve=[[pickLine(n,0),pickLine(n,0)],[pickLine(n,1)]]}
   for(let j=0;j<4;j++)spawn(n,j,carry?pickLine(n,+(j===3)):j===3?'boat':'scout',26)
  }
 }
@@ -388,14 +428,18 @@ function path(n,k,arr=[]){
 }
 function project(n){
  if(n.goal<0||has(n,n.goal)){
-  const order=n.side?[2,0,1,5,4,8,3,6,7,9]:[0,1,2,3,4,5,8,6,7,9]
+  const order=n.side?[2,0,1,12,10,5,11,4,13,3,14,8,6,7,15,16,18,17,9,19]:[0,1,2,10,12,11,3,4,14,5,13,8,6,7,15,16,17,18,9,19]
   return order.find(i=>!has(n,i))??-1
  }
  return n.goal
 }
 const active=n=>path(n,project(n))[0]??-1
 const owns=n=>S.zones.filter(v=>v===(n.side?-1:1)).length
-const income=n=>1.65+n.lev[0]*.65+owns(n)*.14,science=n=>.9+.22*n.lev[1]+owns(n)*.055,
+const age=n=>count(n)>=AGEAT[2]?2:count(n)>=AGEAT[1]?1:0
+const income=n=>1.65+n.lev[0]*.65+owns(n)*.14+age(n)*.3,science=n=>(.9+.22*n.lev[1]+owns(n)*.055+age(n)*.3)*(n.jam>0?.5:1),
+// Oil comes from land you hold. The sea front has the rigs, so it is worth the most.
+oilRate=n=>.3+n.lev[0]*.08+(has(n,12)?.25:0)+S.zones.reduce((v,z,j)=>v+(z===(n.side?-1:1)?(j===3?.3:.12):0),0),
+abroad=u=>u.lane<3&&(u.side?u.y-S.border[u.lane]:S.border[u.lane]-u.y)>14,
 production=n=>(1+n.lev[2]*.17)*(has(n,9)?1.25:1),sortie=n=>(has(n,7)?1.25:1)*(has(n,9)?1.25:1),
 upgrade=(n,i)=>[75,89,106][i]+n.lev[i]*67
 function develop(n,i){
@@ -409,13 +453,16 @@ function study(n,add){
   let task=tech[id],d=min(task[1]-n.work[id],add)
   n.work[id]+=d;add-=d
   if(!has(n,id))return
+  let c=count(n),up=AGEAT.indexOf(c)
+  if(up>0){n.cash+=45;n.oil+=20}
   let k=task[3]
   if(types[k]?.length>1){
    let q=n.reserve[+sea(k)]
    q.unshift(k)
   }
   if(id===1||id===4)n.dt[2]=0
-  if(!n.side||id==8)news((n.side?'Ember · ':'')+task[0]+' ready')
+  if(up>0)news((n.side?'Ember enters':'Welcome to')+' the '+AGES[up]+' Age')
+  else if(!n.side||id==8||id===19)news((n.side?'Ember · ':'')+task[0]+' ready')
  }
 }
 function boost(n){
@@ -429,13 +476,27 @@ function pickLine(n,water){
   if(has(n,5)&&j%2)return 'sub'
   return has(n,2)?'destroyer':'boat'
  }
- if(has(n,3)&&j%3===2)return 'gun'
- return has(n,6)?'heavy':has(n,0)?'tank':'scout'
+ let front=has(n,6)?'heavy':has(n,0)?'tank':'scout',can=k=>k&&n.oil>=(oilCost[k]||0)
+ if(n.focus&&can(n.focus))return n.focus
+ if(!has(n,10))return has(n,3)&&j%3===2?'gun':front
+ // A mixed army: every other vehicle supports the front line and answers what the enemy fields.
+ if(j%2===0)return front
+ let foe=S.army.filter(u=>u.side!==n.side),help=[has(n,16)?'mlrs':has(n,3)?'gun':'','atgm',has(n,14)?'heli':'',has(n,13)&&(foe.some(u=>u.k==='heli')||has(S.sides[1-n.side],11))?'sam':''].filter(can)
+ return help[(j>>1)%help.length]
+}
+const landKinds=n=>['scout',has(n,0)&&'tank',has(n,3)&&'gun',has(n,6)&&'heavy',has(n,10)&&'atgm',has(n,13)&&'sam',has(n,14)&&'heli',has(n,16)&&'mlrs'].filter(Boolean)
+// What the enemy is fielding most, and the best answer to it.
+function scoutReport(n){
+ let m={armour:0,heli:0,soft:0,guns:0}
+ for(let u of S.army)if(u.side!==n.side&&u.lane<3)m[u.k==='heli'?'heli':armour(u.k)?'armour':soft(u.k)?'soft':u.k==='scout'?'soft':'guns']++
+ let k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0]
+ if(!m[k])return 'No enemy vehicles in sight.'
+ return {armour:'Ember relies on armour. Missile teams and helicopters beat it.',heli:'Ember is flying helicopters. Mobile SAM beats them.',soft:'Ember fields light vehicles. Artillery and tanks beat them.',guns:'Ember is massing artillery. Helicopters reach it first.'}[k]
 }
 function spawn(n,lane,k,advance=0){
  let side=n.side,dir=side?1:-1
  let peers=S.army.filter(v=>v.side==side&&v.lane==lane)
- let offset=(lane==3?(k==='carrier'?38:k==='sub'?-31:0):[0,-14,14][peers.length%3])
+ let offset=k==='heli'?(peers.length%2?25:-25):(lane==3?(k==='carrier'?38:k==='sub'?-31:0):[0,-14,14][peers.length%3])
  let start=(side?108:660)+advance*dir
  while(peers.some(u=>abs(u.y-start)<21&&u.offset==offset)&&start>=70&&start<=698)start-=dir*22
  let u={id:++S.seq,side,k,lane,y:clamp(start,65,703),hp:types[k][1],offset,cd:0,deck:3,reveal:0,walk:false}
@@ -462,6 +523,74 @@ function ai(n){
   n.air=priority(n)
   if(strength(3,0)>strength(3,1)+80)n.air=3
  }
+ warRoom(n)
+}
+function blocked(n,k){
+ let [,id,,cash,oil]=strikes[k]
+ return !has(n,id)?'Needs '+tech[id][0]:S.time<TRUCE?'After the truce':n.rdy[k]>0?'Ready in '+Math.ceil(n.rdy[k]/speed)+'s':n.cash<cash?'Needs ◆ '+cash:n.oil<oil?'Needs '+oil+' oil':''
+}
+function strike(n,k,lane){
+ if(S.result||blocked(n,k))return false
+ let foe=S.sides[1-n.side],[name,,cool,cash,oil]=strikes[k],home=n.side?103:665,far=n.side?665:103
+ n.cash-=cash;n.oil-=oil;n.rdy[k]=cool;n.strikes++
+ if(k==='cyber'){
+  foe.jam=18
+  for(let j=0;j<4;j++)shot(roads[j],384,roads[j],far,'jam')
+ }else{
+  let marks=S.army.filter(u=>u.lane===lane&&u.side!==n.side&&spotted(u)).sort((a,b)=>abs(a.y-home)-abs(b.y-home))
+  let send=(x0,x1,y1,target,wait)=>S.missiles.push({side:n.side,k,lane,x0,y0:n.side?52:716,x1,y1,target,clock:-wait,eta:k==='nuke'?5:k==='cruise'?3.4:clamp(abs(y1-home)/95,1.8,6)})
+  if(k==='drone')for(let i=0;i<3;i++){let u=marks[i%max(1,marks.length)];send(roads[0]+i*20+90,u?ux(u):roads[lane],u?u.y:far,u?.id||0,i*.35)}
+  if(k==='cruise')send(143,roads[lane],far,0,0)
+  if(k==='nuke'){
+   // Aim where the most enemy health is packed together.
+   let sum=u=>marks.reduce((v,w)=>v+(abs(w.y-u.y)<110?w.hp:0),0),u=marks.slice().sort((a,b)=>sum(b)-sum(a))[0]
+   S.doom--;send(143,roads[lane],u?u.y:far,0,0)
+  }
+ }
+ news((n.side?'Ember · ':'')+name+(k==='cyber'?'':' · '+routes[lane]))
+ return true
+}
+function missileXY(m){
+ let v=clamp(m.clock/m.eta,0,1),q=v*v*(3-2*v),arc=Math.sin(v*Math.PI)*(m.k==='drone'?14:46)
+ return [m.x0+(m.x1-m.x0)*q+arc,m.y0+(m.y1-m.y0)*q]
+}
+function missileTick(dt,hits){
+ for(let m of S.missiles){
+  m.clock+=dt
+  let foe=S.sides[1-m.side],aim=m.target&&S.army.find(u=>u.id===m.target)
+  if(aim){m.x1=ux(aim);m.y1=aim.y}
+  if(m.clock<m.eta)continue
+  m.done=true
+  if(m.k!=='drone'&&has(foe,18)&&foe.shield<=0){
+   foe.shield=60;shot(143,foe.side?52:716,m.x1,m.y1,'aa');news((foe.side?'Ember’s shield':'Your shield')+' stopped a missile');continue
+  }
+  let sam=S.army.find(u=>u.k==='sam'&&u.side!==m.side&&u.lane===m.lane&&abs(u.y-m.y1)<130)
+  if(sam)shot(ux(sam),sam.y,m.x1,m.y1,'aa')
+  if(m.k==='drone'){
+   if(m.target&&!aim)aim=mark(S.sides[m.side],m.lane)
+   if(aim){m.x1=ux(aim);m.y1=aim.y}
+   hits.push([aim||foe,(aim?34:6)*(sam?.35:1)]);shot(m.x1-9,m.y1-9,m.x1,m.y1,'bomb')
+  }else if(m.k==='cruise'){
+   hits.push([foe,45*(sam?.6:1)]);foe.gate[m.lane]=max(foe.gate[m.lane],12);shot(m.x1-9,m.y1-9,m.x1,m.y1,'bomb')
+  }else{
+   for(let u of S.army)if(u.lane===m.lane&&abs(u.y-m.y1)<125)hits.push([u,999])
+   let end=foe.side?104:664
+   if(abs(m.y1-end)<125){hits.push([foe,120]);foe.gate[m.lane]=20}
+   fx.push({a:m.x1,b:m.y1,c:m.x1,d:m.y1,k:'nuke',life:2.6})
+  }
+ }
+ S.missiles=S.missiles.filter(m=>!m.done)
+}
+function warRoom(n){
+ // The AI spends on strikes when they pay off, and never starts the last launch.
+ if(S.time<n.strikeAt)return
+ n.strikeAt=S.time+8
+ let foe=S.sides[1-n.side],lane=roads.map((_,j)=>j).sort((a,b)=>strength(b,1-n.side)-strength(a,1-n.side))[0]
+ let units=S.army.filter(u=>u.side!==n.side&&u.lane===lane).length
+ if(units>3&&n.hp<foe.hp&&S.doom>1&&strike(n,'nuke',lane))return
+ if(foe.hp<MAX*.9&&strike(n,'cruise',lane))return
+ if((foe.hold>25||S.time>400)&&strike(n,'cyber',lane))return
+ if(units>1)strike(n,'drone',lane)
 }
 const spotted=u=>u.k!='sub'||u.reveal>0||S.army.some(v=>v.side!==u.side&&v.k==='destroyer'&&abs(v.y-u.y)<156)
 function mark(n,j){
@@ -470,7 +599,7 @@ function mark(n,j){
  return targets[0]
 }
 function fly(n,deck=null){
- if(S.time<TRUCE||!has(n,1))return false
+ if(S.time<TRUCE||!has(n,1)||n.jam>0)return false
  let lane=n.air,jet=deck!=null||has(n,4)
  let x0=deck?ux(deck):232,y0=deck?deck.y:n.side?56:712
  let foe=mark(n,lane)
@@ -494,6 +623,7 @@ function airTick(dt,hits){
   let p=S.planes.find(g=>!g.hit&&g.side!==f.side&&g.lane===f.lane)
   if(f.jet&&p&&!p.jet){p.hit=true;p.clock=p.eta*2;let [a,b]=airXY(p,1);shot(f.x1,f.y1,a,b,'jet')}
   let guard=S.army.find(v=>v.k==='destroyer'&&v.side!==n.side&&abs(v.y-f.y1)<144&&f.lane===3)
+  guard??=S.army.find(v=>v.k==='sam'&&v.side!==n.side&&v.lane===f.lane&&abs(v.y-f.y1)<130)
   let loss=(has(enemy,7)?.44:0)+(guard?.28:0)
   if(loss)shot(guard?ux(guard):roads[f.lane],guard?.y??(n.side?664:104),f.x1,f.y1,'aa')
   if(f.target&&!target)continue
@@ -512,12 +642,14 @@ function tick(dt){
  S.time+=dt
  for(let n of S.sides){
   n.cash+=dt*income(n);n.boost=max(0,n.boost-dt)
+  n.oil=min(300,n.oil+dt*oilRate(n));n.jam=max(0,n.jam-dt);n.shield=max(0,n.shield-dt)
+  for(let k in n.rdy)n.rdy[k]=max(0,n.rdy[k]-dt)
   study(n,dt*science(n));if(n.side)ai(n)
   for(let i of [0,1]){
    if(n.reserve[i].length>=(i?4:7))continue
    n.dt[i]-=dt*production(n)
    if(n.dt[i]<=0){
-    let k=pickLine(n,i);n.reserve[i].push(k);n.line[i]++
+    let k=pickLine(n,i);n.reserve[i].push(k);n.oil-=oilCost[k]||0;n.line[i]++
     n.dt[i]=i?(k==='carrier'?41:29):13
    }
   }
@@ -533,7 +665,7 @@ function tick(dt){
  let hits=[]
  for(let n of S.sides)roads.forEach((a,j)=>{
   n.gate[j]=max(0,n.gate[j]-dt)
-  if(n.gate[j])return
+  if(n.gate[j]||n.jam>0)return
   let b=n.side?101:667
   let foe=S.army.filter(v=>v.side!==n.side&&v.lane===j&&abs(v.y-b)<97&&spotted(v)).sort((p,q)=>abs(p.y-b)-abs(q.y-b))[0]
   if(foe){n.gate[j]=1.25;hits.push([foe,8+count(n)*.59]);shot(a,b,ux(foe),foe.y,'gate')}
@@ -542,24 +674,27 @@ function tick(dt){
   u.walk=false;u.cd=max(0,u.cd-dt);u.reveal=max(0,u.reveal-dt)
   const [name,hp,vel,reach,dmg,reload,baseDmg]=types[u.k],dir=u.side?1:-1,n=S.sides[u.side]
   if(u.k==='carrier'&&(u.deck-=dt*sortie(n))<=0&&fly(n,u))u.deck=17
+  // National borders: armies wear down abroad unless Supply lines reach them.
+  if(S.time>TRUCE){if(!has(n,12)){if(abroad(u))u.hp-=.6*dt}else if(u.lane<3&&(u.side?u.y<330:u.y>438))u.hp=min(hp,u.hp+1.2*dt)}
   let foes=S.army.filter(v=>v.lane===u.lane&&v.side!==u.side&&abs(v.y-u.y)<=reach&&spotted(v))
-  const rank=v=>(u.k==='sub'&&v.k==='carrier'?-200:u.k==='destroyer'&&v.k==='sub'?-180:0)+abs(v.y-u.y)
+  const rank=v=>(u.k==='sub'&&v.k==='carrier'?-200:u.k==='destroyer'&&v.k==='sub'?-180:u.k==='sam'&&v.k==='heli'?-200:(u.k==='atgm'||u.k==='heli')&&armour(v.k)?-40:0)+abs(v.y-u.y)
   let target=foes.sort((a,b)=>rank(a)-rank(b))[0],end=u.side?664:104
   if(target||abs(end-u.y)<=reach*.78){
    if(u.cd<=0){
     u.cd=reload;u.reveal=2.55
-    let mult=u.k==='sub'&&target?.k==='carrier'?2.3:u.k==='destroyer'&&target?.k==='sub'?1.85:1
+    let mult=u.k==='sub'&&target?.k==='carrier'?2.3:u.k==='destroyer'&&target?.k==='sub'?1.85:target?counter(u.k,target.k):1
     hits.push([target||S.sides[1-u.side],target?dmg*mult:baseDmg])
     shot(ux(u),u.y,target?ux(target):roads[u.lane],target?.y??end,u.k)
+    if(u.k==='mlrs'&&target)for(let v of foes)if(v!==target&&abs(v.y-target.y)<34){hits.push([v,dmg*.5]);shot(ux(u),u.y,ux(v),v.y,u.k)}
    }
   }else{
    let stop=S.time<TRUCE?(u.side?316:452):u.k==='carrier'?(u.side?286:482):end
-   let jam=S.army.some(v=>v.side===u.side&&v.lane===u.lane&&v.offset===u.offset&&(v.y-u.y)*dir>0&&abs(v.y-u.y)<(u.lane===3?42:24))
+   let jam=u.k!=='heli'&&S.army.some(v=>v.k!=='heli'&&v.side===u.side&&v.lane===u.lane&&v.offset===u.offset&&(v.y-u.y)*dir>0&&abs(v.y-u.y)<(u.lane===3?42:24))
    let step=jam?0:min(vel*dt,max(0,(stop-u.y)*dir))
    u.y+=dir*step;u.walk=step>0
   }
  }
- airTick(dt,hits)
+ airTick(dt,hits);missileTick(dt,hits)
  for(let [v,loss] of hits)v.hp=max(0,v.hp-loss)
  for(let u of S.army)if(u.hp<=0){
   S.sides[1-u.side].kills++;shot(ux(u),u.y,ux(u),u.y,'bomb')
@@ -571,16 +706,23 @@ function tick(dt){
   if(control!==S.zones[j]&&control===1)S.sides[0].cash+=4
   if(control!==S.zones[j]&&control===-1)S.sides[1].cash+=4
   S.zones[j]=control
+  if(j<3&&control&&S.time>TRUCE)S.border[j]=clamp(S.border[j]-control*2.4*dt,236,532)
  }
  fx=fx.filter(f=>(f.life-=dt)>0)
  for(let n of S.sides)if(has(n,9)&&owns(n)>=2)n.hold=min(60,n.hold+dt)
  let [a,b]=S.sides
- if(a.hp<=0||b.hp<=0){S.result=!a.hp&&!b.hp?'Draw':a.hp?'Victory':'Defeat';paused=true;save();finish()}
+ if(S.doom<=0&&!S.missiles.length&&!fx.some(f=>f.k==='nuke')){S.result='Armageddon';paused=true;save();finish()}
+ else if(a.hp<=0||b.hp<=0){S.result=!a.hp&&!b.hp?'Draw':a.hp?'Victory':'Defeat';paused=true;save();finish()}
  else if(a.hold>=60||b.hold>=60){S.result=a.hold>=60?'Victory':'Defeat';paused=true;save();finish()}
 }
 fresh()
 try{
  let s=JSON.parse(localStorage.getItem(key))
+ // Campaigns saved before the modern age gain the new fields and keep everything else.
+ if(s?.sides?.length===2){
+  s.missiles??=[];s.border??=[384,384,384];s.doom??=4
+  s.sides=s.sides.map((n,i)=>{let v={...nation(i),...n};while(v.work?.length>=10&&v.work.length<tech.length)v.work.push(0);return v})
+ }
  if(s?.sides?.length===2&&s.sides.every(n=>n.work?.length===tech.length)&&Array.isArray(s.planes)){S=s;begun=S.time>0}
 }catch{}
 // North and south bases share the same transport links. The outer sea
@@ -592,7 +734,7 @@ const widthAt=a=>round(21+3*Math.cos(a*.17)+6*Math.sin(a*.078)+max(0,(a-311)*.28
 const bend=(j,v)=>j===3?round(6*Math.cos(v*.024)):round(Math.sin((v-104)*Math.PI/140)*[9,-12,8][j]*Math.min(1,Math.abs(v-384)/45))
 const ux=u=>roads[u.lane]+bend(u.lane,u.y)+u.offset
 const bank=i=>i?104:664,deep='#194a72',sand='#f5d28c',aqua='#69dfd4',charcoal='#162c40',teal='#50d6c3'
-const tint=i=>i?'#ad3642':'#156697'
+const tint=i=>i?'#ad3642':'#156697',c4=i=>colors[i]
 const atlas=Array.from({length:35},(_,j)=>surface(28,28,()=>at(2,2,()=>oak(j))))
 function treeAt(a,b,s,i){x.drawImage(atlas[i%35],round(a-14*s),round(b-24*s),28*s,28*s)}
 function ridge(a,b,s){
@@ -831,7 +973,48 @@ function town(i,n){
  bunker(465,v,i,n)
  lights.push([406,v,gold],[232,b+15,gold])
 }
+// Modern sprites use the same blocks, inks and light direction as the tanks.
+function truck(i,moving,h=17){
+ for(let j of [-13,8])for(let v of [-h+4,-2,h-9]){box(j,v+(moving?D(t*13)%2:0),5,6,slate);r(j+1,v+2,3,2,steel)}
+ block(-10,-h,20,2*h,'#7d8b70','#c3cda5','#4b5a43');r(-9,h-5,18,3,colors[i])
+ block(-9,-h-2,18,10,colors[i],white,tint(i));r(-6,-h+1,12,3,ink);r(-6,-h+1,8,2,'#93eaff')
+}
+function chopper(i){
+ let c=colors[i],d=tint(i)
+ box(-2,4,4,21,steel);r(-1,5,1,19,edge);box(-7,22,14,3,d);r(-6,22,12,1,c);box(3,18,2,9,ink)
+ for(let j of [-1,1]){box(j*10-3,-3,6,3,slate);block(j*12-2,-8,4,13,'#5c7180',edge,ink);r(j*12-1,-10,2,3,orange)}
+ oval(0,-4,8,14,ink);oval(0,-4,7,13,c);oval(1,-2,5,10,d);oval(0,-11,4,5,'#1c3d55');r(-3,-14,4,4,'#93eaff');r(-1,-20,2,5,ink)
+ oval(0,-3,4,4,slate);x.globalAlpha=.3;oval(0,-3,25,25,'#dff4ff');x.globalAlpha=1
+ for(let q of [0,1]){let a=t*11+q*Math.PI/2,u=24*Math.cos(a),v=24*Math.sin(a);beam(round(-u),round(-3-v),round(u),round(-3+v),edge)}
+ oval(0,-3,2,2,gold)
+}
+function rocket(k,i){
+ let c=colors[i]
+ if(k==='drone'){
+  for(let d of [-1,1]){beam(0,-2,d*13,5,c);box(d*13-1,1,2,8,steel)}
+  box(-2,-9,4,19,edge);r(-1,-8,2,4,ink);box(-5,9,10,2,tint(i));r(-4,12,8,1,snow);return
+ }
+ let w=k==='nuke'?4:2,h=k==='nuke'?20:14
+ for(let d of [-1,1]){box(d*(w+3)-2,h-9,4,8,tint(i));if(k==='cruise')box(d*7-3,-2,6,4,c)}
+ box(-w,-h,2*w,2*h,edge);r(-w,-h,2*w,7,k==='nuke'?'#ffcf43':c);r(w-1,-h+7,1,2*h-7,steel);r(-w,0,2*w,3,c)
+ for(let j=0;j<4;j++)r(-w+j%2,h+j*3+D(t*20)%2,2*w-j%2*2,3,[snow,gold,orange,'#d7553a'][j])
+}
+function dish(i,shield){
+ block(-14,6,28,9,steel,edge,slate);box(-2,-6,4,13,slate)
+ if(shield){for(let q=0;q<9;q++){let a=Math.PI+q*Math.PI/8;box(round(20*Math.cos(a))-1,round(4+20*Math.sin(a))-1,3,3,q%2?colors[i]:'#81f2bf')}rocket('cruise',i);return}
+ block(-13,-15,26,18,ink,edge,slate);r(-11,-13,22,14,'#0c2f38')
+ for(let j=0;j<4;j++)r(-9,-11+j*3,6+(j*7%11),1,j%2?mint:'#8adeff');r(4,-3,4,2,gold)
+}
 function vehicle(k,i,moving){
+ if(k==='heli')return chopper(i)
+ if(k==='truck'||k==='sam'||k==='mlrs'||k==='atgm'){
+  truck(i,moving,k==='atgm'?12:17)
+  if(k==='truck'){block(-9,-4,18,20,'#c9b98d',white,'#7d6d4d');for(let v of [1,7,12])r(-8,v,16,1,'#8f7f5b')}
+  if(k==='atgm'){box(-1,-3,3,12,ink);for(let d of [-1,1]){block(d*6-3,-13,6,20,'#8fa06f','#e2ebb8','#4b5a43');r(d*6-1,-14,3,3,orange)}}
+  if(k==='sam'){oval(0,5,8,8,ink);oval(0,4,7,6,slate);for(let u of [-8,-3,3,8]){box(u-1,-10,3,21,snow);r(u-1,-11,3,5,'#ff6a4d')}box(-8,13,16,3,c4(i))}
+  if(k==='mlrs'){block(-9,-7,18,23,'#8fa06f','#e2ebb8','#4b5a43');r(-9,13,18,3,colors[i]);for(let u of [-7,-2,3])for(let v of [-5,2,9]){box(u,v,4,4,ink);r(u+1,v+1,2,2,orange)}}
+  return
+ }
  let c=colors[i],d=tint(i),small=k==='scout',w=small?9:k==='heavy'?15:12,h=small?12:k==='heavy'?18:15
  for(let j of [-w-2,w-3]){
  block(j,-h,6,2*h,charcoal,steel,ink)
@@ -916,10 +1099,10 @@ function unit(u){
  }
  if(diving)x.globalAlpha=u.side?.28:.64
  if(water)vessel(u.k,u.side)
- else{oval(3,4,16,16,'#10192a56');vehicle(u.k,u.side,u.walk)}
+ else{u.k==='heli'?oval(9,14,15,15,'#10192a4a'):oval(3,4,16,16,'#10192a56');vehicle(u.k,u.side,u.walk)}
  x.restore()
  if(u.hp<types[u.k][1]){
- let y=b-(carrier?55:water?38:23)
+ let y=b-(carrier?55:water?38:u.k==='heli'?30:23)
  box(a-13,y,26,3,ink);r(a-13,y,round(26*u.hp/types[u.k][1]),3,u.hp<types[u.k][1]*.34?'#ff845b':colors[u.side])
  if(u.hp<types[u.k][1]*.35)exhaust(a+6,b+4,'#715e4e')
  }
@@ -972,7 +1155,34 @@ function overview(){
  let w=min(164,frameW/scale*f),h=min(220,frameH/scale*f)
  q.lineWidth=3;q.strokeStyle=snow;q.strokeRect(cx*f-w/2,cy*f-h/2,w,h)
 }
+// Borders follow the front line: gaining ground moves the line and widens the oil field behind it.
+function borders(){
+ for(let j=0;j<3;j++){
+  let a=roads[j],y=round(S.border[j]);if(y===384)continue
+  let c=y<384?0:1
+  for(let u=a-56;u<a+56;u+=9){r(u,y,6,4,ink);r(u+1,y+1,4,2,colors[c])}
+  for(let d of [-1,1]){box(a+d*28-1,y-7,3,15,steel);r(a+d*28-1,y-7,3,5,colors[c]);r(a+d*28-1,y-2,3,2,snow)}
+ }
+}
+function missile(m){
+ if(m.clock<0)return
+ let [a,b]=missileXY(m),[u,v]=missileXY({...m,clock:min(m.eta,m.clock+.08)})
+ if(m.k!=='drone')for(let j=1;j<9;j++){let [p,q]=missileXY({...m,clock:m.clock-j*.07});x.globalAlpha=.5-j*.05;oval(p,q,2+j*.6,2+j*.5,'#eaf3f5')}
+ x.globalAlpha=1;x.save();x.translate(round(a+7),round(b+12));x.rotate(Math.atan2(u-a,b-v));r(-2,-11,4,22,'#0c223951');x.restore()
+ x.save();x.translate(round(a),round(b));x.rotate(Math.atan2(u-a,b-v));if(m.k==='drone')x.scale(.8,.8);rocket(m.k,m.side);x.restore()
+ if(m.k!=='drone'){let c=m.k==='nuke'?gold:'#ff9d59';for(let q=0;q<4;q++){let [dx1,dy1]=[[1,0],[-1,0],[0,1],[0,-1]][q],w=m.k==='nuke'?40:16;r(m.x1+dx1*w-3,m.y1+dy1*w-3,6,6,ink);r(m.x1+dx1*w-2,m.y1+dy1*w-2,4,4,c)}}
+}
+function mushroom(f){
+ let p=1-f.life/2.6,n=round(20+100*min(1,p*2.2)),fade=clamp((1-p)*1.8,0,1)
+ x.globalAlpha=.75*fade;oval(f.c,f.d,n,round(n*.55),'#6b3b36');oval(f.c,f.d,round(n*.82),round(n*.42),'#ef8438');oval(f.c,f.d,round(n*.5),round(n*.26),gold)
+ let y=f.d-round(66*min(1,p*1.8)),w=round(15+30*min(1,p*1.6))
+ x.globalAlpha=fade;for(let v=y;v<f.d;v+=3)r(f.c-w*.28,v,w*.56,3,v%2?'#c96b3b':'#e38c48')
+ for(let [u,v,s,c] of [[0,3,1,'#5f3a42'],[-.45,0,.66,'#a9543f'],[.45,0,.66,'#a9543f'],[0,-5,.82,'#ef8438'],[-.15,-9,.55,gold],[-.2,-12,.28,snow]])oval(f.c+u*w,y+v,round(w*s),round(w*s*.72),c)
+ x.globalAlpha=1
+}
 function flash(f){
+ if(f.k==='nuke')return mushroom(f)
+ if(f.k==='jam'){let p=1-f.life/.38;for(let j=0;j<7;j++)r(f.a+(j*17%50)-25,f.b+(f.d-f.b)*p+j*4,10,2,j%2?mint:'#8adeff');return}
  let p=1-f.life/.38,a=f.a+(f.c-f.a)*min(p*1.5,1),b=f.b+(f.d-f.b)*min(p*1.5,1)
  if(p<.67){
  let water=f.k==='sub'
@@ -1013,7 +1223,10 @@ function draw(){
  }
  }
  }
- for(let u of S.army)unit(u)
+ borders()
+ for(let u of S.army)if(u.k!=='heli')unit(u)
+ for(let u of S.army)if(u.k==='heli')unit(u)
+ S.sides.forEach((n,i)=>{if(n.jam>0)for(let a of roads)for(let j=0;j<4;j++)r(a-18+(D(t*9)*7+j*11)%36,bank(i)-14+j*8,9,2,j%2?mint:'#8adeff')})
  x.globalAlpha=max(0,1-min(abs(day-.27),abs(day-.74))*14)*.23;r(L,T,ww,hh,'#ff8039')
  x.globalAlpha=night*.41;r(L,T,ww,hh,'#0a124e');x.globalAlpha=1
  if(night>.04){
@@ -1024,6 +1237,7 @@ function draw(){
  x.globalAlpha=1;x.globalCompositeOperation='source-over'
  }
  for(let f of S.planes)plane(f)
+ for(let m of S.missiles)missile(m)
  for(let f of fx)flash(f)
  x.restore();if(z>1)overview()
 }
@@ -1081,6 +1295,9 @@ function badge(c){
 function portrait(k){
  x.save();x.translate(24,24)
  if(k==='hq'){x.scale(.91,.91);command(0,5,0)}
+ else if(k==='cyber'||k==='shield'){x.scale(1.05,1.05);x.translate(0,k==='shield'?3:0);dish(0,k==='shield')}
+ else if(strikes[k]){x.rotate(.7);let s=k==='nuke'?.85:1.15;x.scale(s,s);rocket(k,0)}
+ else if(k==='heli'){x.rotate(.6);x.scale(.86,.86);chopper(0)}
  else if(k==='radar'){x.scale(1.5,1.5);radar(0,3,0)}
  else if(k==='plane'||k==='jet'){x.rotate(.56);x.scale(.93,.93);planeArt(0,k==='jet')}
  else if(sea(k)){
@@ -1089,7 +1306,7 @@ function portrait(k){
  x.restore()
 }
 for(let [i,id] of ['blue','red'].entries())picture($('#'+id+' canvas'),()=>badge(colors[i]))
-picture($('#cmd canvas'),()=>portrait('hq'))
+picture($('#cmd canvas'),()=>portrait('hq'));picture($('#strike canvas'),()=>portrait('cruise'))
 for(let k of ['minus','plus'])$('#'+k).innerHTML=icon(k)
 $('#opts').innerHTML=icon('menu');$('#peek').innerHTML=icon('eye')
 $('#start').innerHTML=icon('play')+'Start campaign'
@@ -1113,7 +1330,7 @@ function ui(){
  let b=$(i?'#red':'#blue')
  b.querySelector('strong span').textContent=pct(v)+'%'
  b.querySelector('.bar i').style.width=pct(v)+'%'
- b.querySelector('small').textContent=has(v,9)?'Hold '+D(v.hold)+'/60s':'Tech '+count(v)+'/10'
+ b.querySelector('small').textContent=has(v,9)?'Hold '+D(v.hold)+'/60s':AGES[age(v)]+' '+count(v)
  })
  routes.forEach((v,i)=>{let b=laneBar.children[i];b.className=(i===j?'on ':'')+(S.zones[i]===0?'':S.zones[i]===1?'c0 ':'c1 ')+(n.air===i&&has(n,1)?'air':'');b.setAttribute('aria-pressed',i===j)
  let nums=S.sides.map((_,p)=>S.army.filter(u=>u.side===p&&u.lane===i).length)
@@ -1128,8 +1345,11 @@ function ui(){
  $('#tech small').textContent=k<0?'Complete':timeStr(roundUp((tech[k][1]-n.work[k])/science(n)/speed))+' left'
  $('#send strong').textContent=end?'Results':'Orders'
  $('#send small').textContent=end?S.result:res.length?res.length+' ready':(f?'Sea ':'Land ')+roundUp(n.dt[f]/production(n)/speed)+'s'
+ let armed=Object.keys(strikes).filter(k=>!blocked(n,k)).length
+ $('#strike').hidden=!begun||z>1&&zoomOpen;$('#strike').className='glass'+(armed&&!end?' ready':'')
+ $('#strike small').textContent=D(n.oil)+' oil'+(armed?' · '+armed+' ready':'')
  let m=$('#msg'),alert=S.army.find(u=>u.side&&u.y>577)
- let note=end?S.result+' · Tap Results':S.until>S.time?S.news:!begun?notice>performance.now()?offline:'Iron Coast · You lead Azure':paused?'Paused · Tap the clock to resume':has(n,9)?'Hold 2 fronts · '+owns(n)+' held · '+D(n.hold)+'/60s':alert?routes[alert.lane]+' under attack':''
+ let note=end?S.result+' · Tap Results':S.until>S.time?S.news:!begun?notice>performance.now()?offline:'Iron Coast · You lead Azure':paused?'Paused · Tap the clock to resume':has(n,9)?'Hold 2 fronts · '+owns(n)+' held · '+D(n.hold)+'/60s':n.jam>0?'Cyber attack · systems back in '+roundUp(n.jam/speed)+'s':alert?routes[alert.lane]+' under attack':''
  m.hidden=!note;m.textContent=note
  if(mode==='tree'&&modal.open)updateTree()
 }
@@ -1151,20 +1371,26 @@ modal.addEventListener('cancel',e=>{e.preventDefault();close()})
 modal.addEventListener('click',e=>{if(e.target!==modal)return;let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close()})
 function item(a,b,c=''){return '<span>'+a+'<small>'+b+'</small></span><b>'+c+'</b>'}
 // The lab is a live, playable research screen. Other panels pause the clock.
-function tree(){
+let page=0
+const firstPage=i=>i<EDGE
+function tree(want){
  let n=you()
- selected=project(n)<0?9:project(n)
+ if(Number.isInteger(want))selected=want
+ else selected=project(n)<0?9:project(n)
+ page=firstPage(selected)?0:1
  panel('Tech tree',
- '<div id=labPanel><div><div id=types><span>Armour</span><span>Aviation</span><span>Navy</span></div><div id=graph><svg id=branches aria-hidden=true></svg></div></div>'+
+ '<div class=tabs><button id=page0>Forces</button><button id=page1>Modern warfare</button></div><div id=labPanel><div><div id=types>'+(page?['Ground','Air','Strategy']:['Armour','Aviation','Navy']).map(v=>'<span>'+v+'</span>').join('')+'</div><div id=graph class='+(page?'modern':'')+'><svg id=branches aria-hidden=true></svg></div></div>'+
  '<div><div id=labSummary></div><div id=labTrack><i></i></div><small id=labInfo></small><div id=goalInfo></div>'+
  '<div id=planActions><button class=primary id=plan></button><button id=boost></button></div><div id=labUpgrade><button id=labLevel></button><small></small></div><div id=labToast role=status></div></div></div>',[],'tree')
+ for(let i of [0,1]){let b=$('#page'+i);b.className=page===i?'on':'';b.setAttribute('aria-pressed',page===i);b.onclick=()=>{if(page===i)return;let g=active(n);tree(g>=0&&firstPage(g)===!i?g:i?EDGE:0)}}
  tech.forEach(([label,cost,pr,k],i)=>{
+  if(firstPage(i)===!!page)return
   let b=document.createElement('button');b.innerHTML='<canvas></canvas><span>'+label+'</span><small></small><i class=nodebar></i>'
   b.onclick=()=>{selected=i;updateTree()};b.id='node'+i;picture(b.firstChild,()=>portrait(k));$('#graph').append(b)
  })
  $('#plan').onclick=()=>{
   if(S.result){close();return}
-  if(has(n,selected)){selected=project(n)<0?9:project(n);updateTree();return}
+  if(has(n,selected)){tree();return}
   n.goal=selected
   if(paused)run()
   save();ui()
@@ -1177,9 +1403,10 @@ function wires(){
  let graph=$('#graph'),svg=$('#branches'),n=you(),plan=path(n,project(n)),body=''
  function node(i){let q=$('#node'+i);return [q.offsetLeft+q.offsetWidth/2,q.offsetTop,q.offsetHeight]}
  function pathLine(d,c){body+='<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-linejoin="round"/>'}
- for(let i=3;i<tech.length;i++){
+ for(let i=page*EDGE;i<(page+1)*EDGE;i++){
   let [a,b]=node(i)
   for(let j of tech[i][2]){
+   if(firstPage(j)===!!page)continue
    let [u,v,h]=node(j),y=v+h,g=round((y+b)/2)
    let c=has(n,i)?'#49ab98':plan.includes(i)||active(n)===i?'#6cf1c8':'#48677e'
    pathLine('M'+u+' '+y+' V'+g+' H'+a+' V'+b,c)
@@ -1195,7 +1422,7 @@ function updateTree(){
  $('#labSpeed').textContent=speed+'×'
  $('#labRun').disabled=!!S.result;$('#labSpeed').disabled=!!S.result
  tech.forEach(([label,cost],i)=>{
-  let b=$('#node'+i),p=n.work[i]/cost
+  let b=$('#node'+i),p=n.work[i]/cost;if(!b)return
   b.className=(i===sel?'selected ':'')+(has(n,i)?'done':i===k?'current':plan.includes(i)?'planned':'')
   b.setAttribute('aria-pressed',i===sel)
   b.querySelector('small').textContent=has(n,i)?'✓ Ready':i===k||p>0?D(n.work[i])+' / '+cost:cost+' RP'
@@ -1203,9 +1430,9 @@ function updateTree(){
  })
  wires()
  let rest=k<0?0:tech[k][1]-n.work[k]
- html($('#labSummary'),'<span>'+(k<0?'Tree complete':(paused?'Paused · ':'')+tech[k][0])+'</span><b>'+(k<0?'10 / 10':timeStr(roundUp(rest/science(n)/speed))+' left')+'</b>')
+ html($('#labSummary'),'<span>'+(k<0?'Tree complete':(paused?'Paused · ':'')+tech[k][0])+'</span><b>'+(k<0?tech.length+' / '+tech.length:timeStr(roundUp(rest/science(n)/speed))+' left')+'</b>')
  $('#labTrack i').style.width=(k<0?100:n.work[k]*100/tech[k][1])+'%'
- html($('#labInfo'),'<span>'+science(n).toFixed(2)+' RP/s · '+count(n)+'/10</span><b>'+price(D(n.cash))+'</b>')
+ html($('#labInfo'),'<span>'+science(n).toFixed(2)+' RP/s · '+AGES[age(n)]+' Age · '+count(n)+'/'+tech.length+'</span><b>'+price(D(n.cash))+'</b>')
  let summary=has(n,sel)?'Unlocked':(route.length>1?'Via '+route.slice(0,-1).map(i=>tech[i][0]).join(' · ')+'<br>':'')+roundUp(remaining)+' RP remaining · about '+timeStr(roundUp(remaining/science(n)/speed))
  html($('#goalInfo'),'<strong>'+d[0]+'</strong><p>'+d[4]+'</p><small>'+summary+'</small>')
  let complete=has(n,sel),isGoal=goal===sel
@@ -1215,30 +1442,48 @@ function updateTree(){
  $('#boost').disabled=!!S.result||k<0||n.cash<45||n.boost>0
  $('#labLevel').textContent=n.lev[1]===3?'Lab at max level':'Lab +0.22 RP/s · '+price(upgrade(n,1))
  $('#labLevel').disabled=!!S.result||k<0||n.lev[1]>=3||n.cash<upgrade(n,1)
- html($('#labUpgrade small'),'<b>Ember</b> · '+count(S.sides[1])+'/10')
- $('#labToast').textContent=k<0?'Hold two fronts · '+D(n.hold)+' / 60s':goal!==sel?'Research goal · '+tech[goal][0]+' · Boost applies to '+tech[k][0]:paused?'Choose a goal. Its prerequisites run automatically.':'Working on '+tech[k][0]+' · '+pct(n)+'% HQ'
+ html($('#labUpgrade small'),'<b>Ember</b> · '+AGES[age(S.sides[1])]+' '+count(S.sides[1]))
+ $('#labToast').textContent=k<0||has(n,9)?'Hold two fronts · '+D(n.hold)+' / 60s':goal!==sel?'Research goal · '+tech[goal][0]+' · Boost applies to '+tech[k][0]:paused?'Choose a goal. Its prerequisites run automatically.':'Working on '+tech[k][0]+' · '+pct(n)+'% HQ'
 }
 function baseTab(){
  let n=you()
  if(S.result)return finish()
  let entries=['Refinery','Research lab','Factory'].map((v,j)=>[
- item(v+' · '+n.lev[j]+'/3',['+0.65 credits per second','+0.22 research points per second','+17% land and sea production speed'][j],n.lev[j]===3?'Max':price(upgrade(n,j))),
+ item(v+' · '+n.lev[j]+'/3',['+0.65 credits and 0.08 oil per second','+0.22 research points per second','+17% land and sea production speed'][j],n.lev[j]===3?'Max':price(upgrade(n,j))),
  ()=>{develop(n,j);baseTab()},n.cash<upgrade(n,j)||n.lev[j]===3,()=>factory(['mine','dc','coal'][j],{gen:1},-1)])
- panel('Base · <b>'+price(D(n.cash))+'</b>','<p>+'+income(n).toFixed(2)+' credits/s · '+science(n).toFixed(2)+' RP/s</p>',[...entries,
- [item('Research tree','Choose an upgrade path or fund a prototype.',count(n)+'/10'),tree],
+ panel('Base · <b>'+price(D(n.cash))+'</b>','<p>+'+income(n).toFixed(2)+' credits/s · '+science(n).toFixed(2)+' RP/s · '+oilRate(n).toFixed(2)+' oil/s</p><p><small>'+AGES[age(n)]+' Age'+(age(n)<2?' · '+(AGEAT[age(n)+1]-count(n))+' technologies to the '+AGES[age(n)+1]+' Age':'')+'</small></p>',[...entries,
+ [item('Research tree','Choose an upgrade path or fund a prototype.',count(n)+'/'+tech.length),()=>tree()],
  [item('Reinforcements','Dispatch ground units and ships as they arrive.',n.auto?'Auto':'Manual'),()=>{n.auto=!n.auto;baseTab()}]])
 }
+function factoryFocus(){
+ let n=you(),pick=k=>()=>{n.focus=k;dispatch()}
+ panel('Factory focus','<p>'+scoutReport(n)+'</p>',[[item('Balanced','A mixed army that adapts to the enemy.',n.focus?'':'✓'),pick('')],
+ ...landKinds(n).map(k=>[item(title(k),{scout:'Fast. Beats missile teams.',tank:'Steady all-rounder.',gun:'Long range. Beats light vehicles.',heavy:'Toughest front line.',atgm:'Beats tanks.',sam:'Beats helicopters and blunts strikes.',heli:'Beats tanks and artillery.',mlrs:'Hits groups from far away.'}[k]+(oilCost[k]?' '+oilCost[k]+' oil each.':''),n.focus===k?'✓':''),pick(k),false,()=>portrait(k)])])
+}
+function strikeRoom(ask=''){
+ let n=you(),j=S.lane
+ if(S.result)return finish()
+ let foe=S.sides[1]
+ panel('Strikes · '+routes[j],'<p><b>'+price(D(n.cash))+'</b> · <b>'+D(n.oil)+' oil</b> · +'+oilRate(n).toFixed(2)+' oil/s</p><div class=tabs id=aims></div>'+(has(n,18)||has(foe,18)?'<p><small>'+(has(n,18)?'Your shield: '+(n.shield>0?'recharging '+roundUp(n.shield/speed)+'s':'ready'):'')+(has(n,18)&&has(foe,18)?' · ':'')+(has(foe,18)?'Ember’s shield: '+(foe.shield>0?'down for '+roundUp(foe.shield/speed)+'s':'ready'):'')+'</small></p>':''),
+ [...Object.entries(strikes).map(([k,[name,id,,cash,oil,text]])=>{
+  let why=blocked(n,k),sure=ask===k
+  return [item(sure?(S.doom===1?'Launch and end the world?':'Confirm launch?'):name,why||(k==='nuke'?(sure&&S.doom===1?'This is the last launch. Nobody wins.':text+' '+S.doom+' launches until Armageddon.'):k==='cyber'?text+' All fronts.':text),cash+' ◆<br>'+oil+' oil'),
+  ()=>{if(k==='nuke'&&!sure)return strikeRoom('nuke');strike(n,k,j);if(paused&&begun)paused=false;close()},!!why,()=>portrait(k)]
+ }),[item('Modern warfare research','Unlock drones, cyber, cruise and strategic missiles.'),()=>tree(EDGE)]])
+ routes.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.className=i===j?'on':'';b.setAttribute('aria-pressed',i===j);b.onclick=()=>{choose(i);strikeRoom()};$('#aims').append(b)})
+}
 function dispatch(){
- let n=you(),j=S.lane,i=+(j===3),q=n.reserve[i],r=q.length,kind=pickLine(n,i),cost=kind==='carrier'?210:i?105:70
+ let n=you(),j=S.lane,i=+(j===3),q=n.reserve[i],r=q.length,kind=pickLine(n,i),oil=oilCost[kind]||0,cost=kind==='carrier'?210:i?105:kind==='heli'||kind==='mlrs'?95:70
  if(S.result)return finish()
  let desc='<div class=stats><strong>'+(i?'Fleet':'Ground reserves')+' · '+r+'</strong><div class=slots>'+q.map((k,id)=>'<span><canvas id=crate'+id+'></canvas>'+title(k)+'</span>').join('')+'</div><small>'+(r>=(i?4:7)?'Reserve full':title(kind)+' in '+roundUp(n.dt[i]/production(n)/speed)+'s')+'</small></div>'
  let acts=[[item(r?'Send '+min(r,2)+' to '+routes[j]:'No units ready',i?'Ships sail from the southern port.':'Armour advances along the selected road.'),()=>{deploy(n,j,2);if(!begun)run();news('Reinforcements · '+routes[j]);close()},!r,()=>portrait(q[0]||kind)],
- [item('Rush '+title(kind),'Add one to the front of your reserve.',price(cost)),()=>{n.cash-=cost;q.unshift(kind);n.line[i]++;dispatch()},n.cash<cost||r>=(i?4:7)],
+ [item('Rush '+title(kind),'Add one to the front of your reserve.',price(cost)+(oil?'<br>'+oil+' oil':'')),()=>{n.cash-=cost;n.oil-=oil;q.unshift(kind);n.line[i]++;dispatch()},n.cash<cost||n.oil<oil||r>=(i?4:7)],
+ ...(i?[]:[[item('Factory focus','Choose what your factories build.',n.focus?title(n.focus):'Balanced'),factoryFocus]]),
  [item('Auto deploy','Send reserves to threatened fronts every 9s.',n.auto?'On':'Off'),()=>{n.auto=!n.auto;dispatch()}]]
  if(has(n,1)){
   let soon=S.time<TRUCE?'after truce':'in '+roundUp(n.dt[2]/sortie(n)/speed)+'s'
   acts.push([item('Air support · '+routes[n.air],'Next flight '+soon+'. Select a front on the map to redirect future strikes.','Auto'),close,false,()=>portrait(has(n,4)?'jet':'plane')])
- }else acts.push([item('Unlock air support','Choose Airfields in the tech tree.'),()=>{tree();selected=1;updateTree()},false,()=>portrait('plane')])
+ }else acts.push([item('Unlock air support','Choose Airfields in the tech tree.'),()=>tree(1),false,()=>portrait('plane')])
  panel(routes[j]+' · <b>'+price(D(n.cash))+'</b>',desc,acts)
  q.forEach((k,id)=>picture($('#crate'+id),()=>portrait(k)))
 }
@@ -1246,23 +1491,23 @@ function reset(carry=false){
  panel(carry?'Next battle?':'New campaign?',carry?'<p>Both nations keep their research and start with new bases and units.</p>':'<p>This starts a new Iron Coast campaign from basic vehicles and clears the current tech tree.</p>',[[carry?'Keep research and play':'Start fresh',()=>{fresh(carry);artKey='';zoomOpen=false;zoomTo(1);close()}],['Cancel',close]])
 }
 function guide(){
- panel('How to play','<p>You lead <em>Azure</em> from the south. Destroy <u>Ember’s</u> HQ or finish Joint command and hold two fronts for 60 seconds in total.</p><p><b>Research</b><br>Tap Tech tree and select a goal. Your labs earn research points (RP) as the clock runs. You can switch goals without losing progress. Fund the active step with 45 credits for 12 RP.</p><p><b>Hold ground</b><br>After the 60s truce, units cross the river. If only your units have crossed a front, its markers turn blue and you earn more credits and research. Enemy breakthroughs turn them red.</p><p><b>Air and sea</b><br>Tap a road or Sea to aim future flights. Destroyers spot submarines and defend ships from aircraft. Carriers launch extra jets. Tap Orders to reinforce a front yourself.</p><p><b>Map</b><br>Pinch or double-tap to zoom, drag to pan and tap the minimap to jump. Tap the clock to pause. The battle continues in the tech tree. Rates use game time. Research countdowns adjust to your speed.</p>',[['Back to map',close]])
+ panel('How to play','<p>You lead <em>Azure</em> from the south. Destroy <u>Ember’s</u> HQ or finish Joint command and hold two fronts for 60 seconds in total.</p><p><b>Ages</b><br>Technologies carry you from the Industrial to the Modern Age at 5 and the Information Age at 11. Each age pays a bonus and raises income and research.</p><p><b>Territory and oil</b><br>Hold a front and the border moves into enemy land. Armies lose health beyond the border until you research Supply lines. Oil pays for modern vehicles and strikes. Every front you hold adds more, and Sea adds the most.</p><p><b>Counters</b><br>Missile teams beat tanks. Helicopters beat tanks and artillery. Mobile SAM beats helicopters. Scouts and artillery beat missile teams. Set what you build in Orders, Factory focus.</p><p><b>Strikes</b><br>Tap Strikes for drones, cyber attacks and missiles on the selected front. Four strategic launches by either side cause Armageddon and nobody wins.</p><p><b>Research</b><br>Tap Tech tree and select a goal. Your labs earn research points (RP) as the clock runs. You can switch goals without losing progress. Fund the active step with 45 credits for 12 RP.</p><p><b>Hold ground</b><br>After the 60s truce, units cross the river. If only your units have crossed a front, its markers turn blue and you earn more credits and research. Enemy breakthroughs turn them red.</p><p><b>Air and sea</b><br>Tap a road or Sea to aim future flights. Destroyers spot submarines and defend ships from aircraft. Carriers launch extra jets. Tap Orders to reinforce a front yourself.</p><p><b>Map</b><br>Pinch or double-tap to zoom, drag to pan and tap the minimap to jump. Tap the clock to pause. The battle continues in the tech tree. Rates use game time. Research countdowns adjust to your speed.</p>',[['Back to map',close]])
 }
 function details(){
- panel('Field report',S.sides.map(n=>'<div class=stats><b>'+names[n.side]+' · '+pct(n)+'% HQ</b><p>'+count(n)+'/10 technologies · '+owns(n)+' fronts<br>'+S.army.filter(u=>u.side===n.side).length+' units · '+n.flights+' flights · '+n.kills+' units defeated</p><small>'+(has(n,9)?'Joint command · '+D(n.hold)+'/60s':'Developing '+tech[active(n)][0])+'</small></div>').join('')+'<p>Battle '+S.round+' · '+timeStr(S.time)+' · '+(night>.55?'Night':'Day')+'</p>',[['Tech tree',tree],['How to play',guide]])
+ panel('Field report',S.sides.map(n=>'<div class=stats><b>'+names[n.side]+' · '+pct(n)+'% HQ</b><p>'+AGES[age(n)]+' Age · '+count(n)+'/'+tech.length+' technologies · '+owns(n)+' fronts<br>'+S.army.filter(u=>u.side===n.side).length+' units · '+n.flights+' flights · '+n.strikes+' strikes · '+n.kills+' units defeated</p><small>'+(has(n,9)?'Joint command · '+D(n.hold)+'/60s':'Developing '+(tech[active(n)]?.[0]||'nothing'))+'</small></div>').join('')+'<p>Battle '+S.round+' · '+timeStr(S.time)+' · '+(night>.55?'Night':'Day')+'</p>',[['Tech tree',()=>tree()],['How to play',guide]])
 }
 function menu(){
- panel('Little Front','<div class=tag>Iron Coast · v3</div><div id=offline></div>',[
+ panel('Little Front','<div class=tag>Iron Coast · v4 Modern Warfare</div><div id=offline></div>',[
  [item('Game speed','Tap to change speed',speed+'×'),()=>{speed=speed===1?2:1;menu()}],
  ['How to play',guide],['Field report',details],['Full map',()=>{zoomTo(1);close()}],['Hide controls · tap map to restore',()=>{close();toggleClear()}],['Restart campaign',()=>reset()]])
  report()
 }
 function finish(){
- panel(S.result,'<p>'+(S.sides.some(n=>n.hold>=60)?'Joint command · two fronts held for 60s':'HQ destroyed')+'</p><p>Battle time · '+timeStr(S.time)+'<br>Azure '+pct(you())+'% · Ember '+pct(S.sides[1])+'%<br>'+count(you())+' technologies · '+you().flights+' flights</p>',[['Next battle · keep research',()=>reset(true)],['New campaign · from scratch',()=>reset()],['Review map',close]])
+ panel(S.result,'<p>'+(S.result==='Armageddon'?'The fourth strategic missile ended the war for everyone':S.sides.some(n=>n.hold>=60)?'Joint command · two fronts held for 60s':'HQ destroyed')+'</p><p>Battle time · '+timeStr(S.time)+'<br>Azure '+pct(you())+'% · Ember '+pct(S.sides[1])+'%<br>'+count(you())+' technologies · '+you().flights+' flights</p>',[['Next battle · keep research',()=>reset(true)],['New campaign · from scratch',()=>reset()],['Review map',close]])
 }
 function run(){if(S.result)return finish();begun=true;paused=!paused;ui();save()}
-$('#cmd').onclick=baseTab;$('#tech').onclick=tree;$('#opts').onclick=menu;$('#blue').onclick=$('#red').onclick=details
-$('#send').onclick=dispatch
+$('#cmd').onclick=baseTab;$('#tech').onclick=()=>tree();$('#opts').onclick=menu;$('#blue').onclick=$('#red').onclick=details
+$('#send').onclick=dispatch;$('#strike').onclick=()=>strikeRoom()
 $('#pause').onclick=$('#start').onclick=run
 addEventListener('keydown',e=>{
  if(modal.open||e.repeat)return
@@ -1294,7 +1539,7 @@ async function prepare(){
  let live=await navigator.serviceWorker.ready
  if(live.scope!==reg.scope)await new Promise((resolve,reject)=>{let w=reg.installing||reg.waiting||reg.active;if(!w)return reject();if(w.state==='activated')resolve();else w.addEventListener('statechange',()=>{if(w.state==='activated')resolve();if(w.state==='redundant')reject()})})
  let ch=new MessageChannel()
- ch.port1.onmessage=e=>{clearTimeout(timer);if(e.data==='coast-v3-1')ready();else{offline='Reload online to finish saving';report()}}
+ ch.port1.onmessage=e=>{clearTimeout(timer);if(e.data==='coast-v4-1')ready();else{offline='Reload online to finish saving';report()}}
  reg.active.postMessage('check',[ch.port2])
  }catch{offline='Offline setup failed · reopen in Safari while online';report()}
 }
