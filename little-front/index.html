@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Little Front · Three Bridges</title>
+<title>Little Front · Iron Coast</title>
 <meta name="theme-color" content="#102533"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Little Front">
 <link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./192.png">
 <style>
@@ -90,6 +90,134 @@ dialog .item{width:100%;padding:9px 10px;background:#2a465b;border:1px solid #7d
 #cmd span,#send span{font-size:14px}#cam{left:var(--l);right:auto;bottom:var(--bt)}#msg,body.zoomed #msg{left:var(--l);top:calc(var(--top) + 103px);transform:none;max-width:200px}#start{right:var(--rt);left:auto;transform:none}
 #radar{top:var(--top);width:68px;height:90px}
 }
+:root{--blue:#7fddff;--red:#ff9586;--sea:#6cf1c8;--gold:#ffdc73}
+#hud,#dock{background:linear-gradient(#1a3447f7,#0a1d30fb);border-color:#668391;max-width:476px}
+#hud .faction{padding:0 2px}
+#hud .faction canvas{width:30px;height:30px}
+#hud .bar{height:5px}
+#hud .faction strong{font-weight:800}
+#hud small{font-weight:650}
+#actions #cmd{flex:.86}
+#actions #send{flex:1.17}
+#actions #tech{flex:1.17;position:relative;overflow:hidden;gap:4px;background:linear-gradient(#29605c,#1c494b);box-shadow:inset 0 0 0 1px #75ebba48}
+#tech>i{display:block;position:absolute;height:3px;bottom:0;left:0;background:var(--sea);transition:width .2s}
+#tech small{color:#a3f0d5}
+#actions button{gap:4px}
+#actions canvas{width:29px;height:29px}
+#actions button>span{display:flex;flex-direction:column;align-items:flex-start;font-size:14px;line-height:1.25}
+#actions #cash{font-size:13px}
+#actions #opts{width:43px}
+#connect{bottom:12px;right:10px;pointer-events:none}
+#lanes button{gap:5px;min-height:41px;font-size:14px;position:relative;flex-direction:column;line-height:1.08}
+#lanes button.c0{box-shadow:inset 0 -2px var(--blue)}
+#lanes button.c1{box-shadow:inset 0 -2px var(--red)}
+#lanes span{letter-spacing:0;font-size:12px}
+#lanes button.on{border-color:#ffd26a;color:#ffe090;background:linear-gradient(#645031,#473624)}
+#lanes button.air::before{content:'';position:absolute;right:5px;top:4px;width:7px;height:11px;clip-path:polygon(50% 0,63% 35%,100% 59%,100% 73%,62% 58%,58% 85%,80% 92%,85% 100%,50% 95%,15% 100%,20% 92%,42% 85%,38% 58%,0 73%,0 59%,37% 35%);background:var(--sea)}
+#msg{font-size:13px;padding:6px 10px}
+#cam,#start{bottom:calc(var(--bt) + 118px)}
+#modal{background:linear-gradient(180deg,#162e41,#0a1b2d);padding:14px 15px 15px;box-shadow:inset 0 1px #8bc6ec4d,0 12px 44px #0007}
+#modal .row h2{flex:1}
+#modal .row{gap:6px}
+#modal .row b{font-size:16px}
+#modal section{padding:10px 0}
+#modal .item{border:1px solid #426477;background:linear-gradient(#25465b,#21384d);border-radius:10px;gap:8px}
+#modal .item:disabled{opacity:.62}
+#modal .item strong{font-weight:750}
+#modal .item b{font-size:14px}
+#modal .primary:not(:disabled){background:linear-gradient(#ffe189,#ffbb45);color:#392811;box-shadow:inset 0 -3px #ce7d2e}
+#modal .primary:disabled{background:#213b4c;color:#bdd0de}
+#modal .mini{min-width:40px;min-height:40px;padding:4px 8px}
+#modal .mint{color:var(--sea)}
+.tag{color:#a7c4d8;font-size:12px;font-weight:750}
+#modal.tree{width:min(464px,calc(100vw - 12px));padding:12px 14px 14px}
+#modal.tree::backdrop{background:#09142679}
+.tree .row small{margin:0}
+#labSummary{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:14px;font-weight:700;margin-top:12px}
+#labSummary b{font-size:15px}
+#labTrack{height:7px;margin:6px 0 3px;border-radius:3px;background:#081827;overflow:hidden}
+#labTrack i{display:block;height:100%;background:linear-gradient(90deg,#28bfa8,#83ecc6);transition:width .18s}
+#labInfo{display:flex;justify-content:space-between;flex-wrap:wrap}
+#types,#graph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}
+#types{text-align:center;margin:14px 0 6px}
+#types span{font-size:12px;font-weight:800;letter-spacing:1.4px;color:#9dc3d9}
+#graph{--step:clamp(67px,10.6dvh,88px);--space:16px;position:relative;isolation:isolate;grid-template-rows:repeat(3,var(--step)) minmax(45px,auto);row-gap:var(--space)}
+#graph>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible}
+#graph>button{min-width:0;line-height:1.1;flex-direction:column;gap:2px;position:relative;padding:3px 1px;background:#192f43;border:1px solid #38566b;border-radius:9px;color:#bbd1db;box-shadow:inset 0 1px #ffffff12,0 2px #071725;font-size:14px}
+#graph>button:last-child{grid-column:1/4;flex-direction:row;gap:9px;font-size:15px}
+#graph canvas{width:38px;height:38px;max-height:calc(var(--step) - 39px);object-fit:contain}
+#graph>button small{font:650 12px/1.12 system-ui;margin:0;color:#a0bbc9}
+#graph>button.selected{outline:2px solid var(--gold);outline-offset:1px;color:#ffe29a}
+#graph>button.done{background:#113c40;border-color:#2e8d7d;color:#d4fff1}
+#graph>button.done small{color:var(--sea)}
+#graph>button.current{background:#215353;border-color:#68ecc0;color:#fff}
+#graph>button.current small{color:var(--sea)}
+#graph>button.planned:not(.current){border:1px dashed #61d6be}
+#graph .nodebar{position:absolute;bottom:0;left:6%;max-width:88%;height:3px;border-radius:3px;background:#5ce9be}
+#goalInfo{margin:12px 0 8px;line-height:1.3}
+#goalInfo strong{font-size:15px;color:var(--gold)}
+#goalInfo p{font-size:14px;margin:3px 0 4px;line-height:1.3}
+#goalInfo small{font-size:13px;color:#a3c2d3}
+#planActions{display:flex;gap:7px}
+#planActions button{margin:0;min-height:46px;flex:1;padding:6px;font-size:14px;font-weight:750;background:#25465d}
+#planActions button:disabled{opacity:.72}
+#labToast{font-size:13px;color:#7ce5cb;min-height:16px;padding-top:6px;text-align:center}
+#modal .stats{background:#0b2032;border:1px solid #2e485e;border-radius:10px;margin:8px 0;padding:10px 12px}
+#modal .stats p{margin:5px 0;font-size:14px}
+#modal .sub{line-height:1.35}
+#modal .slots{display:flex;gap:4px;flex-wrap:wrap}
+#modal .slots span{display:flex;align-items:center;font-size:13px;gap:4px;background:#102537;padding:5px 8px;border-radius:6px}
+#modal .slots canvas{width:25px;height:25px}
+@media(min-width:720px){#cam{bottom:var(--bt)}#start{bottom:calc(var(--bt) + 132px)}}
+@media(max-height:760px) and (orientation:portrait){#modal.tree{padding:8px 12px}#graph{--step:66px;--space:13px}#labSummary{margin-top:6px}#types{margin-top:9px}#graph>button{font-size:13px}#goalInfo{margin-top:8px}}
+@media(max-width:408px){#actions canvas{width:24px;height:24px}#actions button>span{font-size:14px}#hud .faction canvas{width:24px;height:24px}#actions #opts{width:39px}#actions #tech canvas{display:none}}
+@media(max-width:365px){#actions #cmd canvas{display:none}#graph>button{font-size:12px}#hud .faction canvas{width:18px;height:19px}#lanes button{font-size:13px}#lanes button.air::before{right:3px}#actions button>span{font-size:13px}#types span{font-size:11px}#modal.tree{padding:8px 10px}}
+@media(orientation:landscape) and (max-height:580px){#cam{bottom:var(--bt)}#hud .faction canvas{display:none}#start{bottom:calc(var(--bt) + 120px)}#msg{max-width:155px}#actions button>span{font-size:13px}#actions button small{font-size:12px}#actions #opts{width:34px}#lanes button{font-size:12px}#modal.tree{width:min(94vw,720px);padding:8px 12px}#labPanel{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}#types{margin:6px 0}#graph{--step:62px;--space:13px;grid-template-rows:repeat(3,var(--step)) 35px}#graph>button{font-size:13px}#graph>button:last-child{min-height:35px;font-size:13px}#labSummary{margin-top:4px}}
+#modal #planActions button{margin:0;min-height:46px;font-size:14px}
+#modal.tree #labPanel{overflow-wrap:anywhere}
+#modal .mini{font-variant-numeric:tabular-nums}
+#graph>button{overflow:visible}
+#tech,#cmd,#send{min-width:0}
+#types>span{color:#9dc3d9}
+#graph>button small{display:block}
+#labInfo{gap:6px}
+#graph>button.planned:not(.current) small{color:var(--sea)}
+#graph>button .nodebar{pointer-events:none}
+#labInfo span{line-height:1.38}
+@media(max-width:359px){
+#graph>button small{font-size:11px}
+#modal #planActions button{font-size:13px}
+#types,#graph{column-gap:7px}
+#hud{gap:3px;padding-inline:4px}
+#hud .faction{gap:2px}
+#actions #send canvas{display:none}
+}
+#modal #labInfo{font-size:12px}
+#labUpgrade{display:flex;gap:6px;align-items:center;margin:8px 0 0}
+#labUpgrade button{font-size:13px;border:1px solid #48677e;padding:5px 8px;flex:1;background:#112739;min-height:36px}
+#labUpgrade small{min-width:30%;margin:0;color:#dce7ee}
+#labUpgrade small b{color:var(--red)}
+#labUpgrade button:disabled{opacity:.76}
+#labToast{min-height:0}
+@media(max-height:720px) and (orientation:portrait){
+ #modal.tree{margin:auto;max-height:calc(100dvh - var(--top) - var(--bt));padding:7px 10px}
+ #graph{--step:62px;--space:12px;grid-template-rows:repeat(3,var(--step)) 33px}
+ #graph>button:last-child{min-height:33px;font-size:13px}
+ #labUpgrade{margin-top:5px}#labToast{font-size:12px}
+ #goalInfo p{font-size:13px;line-height:1.27}
+ #goalInfo small{font-size:12px}#goalInfo{margin:4px 0 6px}
+ #modal .mini,#modal #close{min-width:36px;min-height:36px}
+ #modal h2{font-size:17px}
+ #modal #planActions button{min-height:39px}
+}
+@media(max-height:609px) and (orientation:portrait){
+ #graph{--step:54px;--space:10px}
+ #graph>button canvas{max-height:18px}
+ #labToast{display:none}
+ #modal #planActions{position:sticky;bottom:0;background:#0a1b2d}
+ #labUpgrade button{font-size:12px}
+ #graph>button{padding:2px}
+}
 </style></head>
 <body>
 <canvas id=cv width=576 height=768 aria-label="Battlefield. Ember in the north, Azure in the south. Tap a route to select it, drag to pan or pinch to zoom."></canvas>
@@ -102,14 +230,16 @@ dialog .item{width:100%;padding:9px 10px;background:#2a465b;border:1px solid #7d
 <div id=radar hidden><canvas id=mini width=168 height=224 aria-label="Overview. Tap a location to centre the map."></canvas></div>
 <div id=cam class=glass><button id=minus aria-label="Zoom out" hidden></button><button id=fit aria-label="Show full battlefield" hidden></button><button id=plus aria-label="Zoom in" hidden></button><button id=zoom aria-label="Zoom controls"></button></div>
 <button class=glass id=start></button>
-<footer class="float glass" id=dock><nav id=lanes aria-label="Select crossing"></nav><nav id=actions>
+<footer class="float glass" id=dock><nav id=lanes aria-label="Select front"></nav><nav id=actions>
 <button id=cmd><canvas></canvas><span>Base<small><i class=coin></i><span id=cash></span></small></span></button>
+<button id=tech><canvas></canvas><span>Tech tree<small></small></span><i></i></button>
 <button id=send><canvas></canvas><span><strong></strong><small></small></span></button>
 <button id=opts aria-label="Menu"></button><div id=connect></div>
 </nav></footer>
 <button class=glass id=peek aria-label="Restore controls"></button>
 <dialog id=modal></dialog>
 <script>
+
 'use strict';
 const $=s=>document.querySelector(s),cv=$('#cv'),D=Math.floor,round=Math.round,min=Math.min,max=Math.max,abs=Math.abs,all=Array.from({length:768},(_,i)=>i),X=i=>i%24,Y=i=>D(i/24),idx=(u,v)=>u>=0&&u<24&&v>=0&&v<32?v*24+u:-1,dx=[1,0,-1,0],dy=[0,1,0,-1],nb=(i,d)=>idx(X(i)+dx[d],Y(i)+dy[d]),adj=i=>dx.map((_,d)=>nb(i,d)).filter(j=>j>=0),near=(a,b)=>max(abs(X(a)-X(b)),abs(Y(a)-Y(b)))<=2,link=(a,b)=>(X(a)-X(b))**2+(Y(a)-Y(b))**2<=20;
 let x=cv.getContext('2d'),seed=42;const rand=n=>D((seed=seed*16807%2147483647)/2147483647*n),pick=a=>a[rand(a.length)],ink='#22243b',snow='#fff5cd',gold='#ffcb47',mint='#81f2bf',shade='#17454255';
@@ -143,21 +273,6 @@ function lily(a,b){micro(()=>{a*=2;b*=2;oval(a,b+2,8,4,'#116e85');oval(a,b,8,4,'
 function tuft(a,b){r(a,b,4,1,'#53964a');r(a,b-1,1,1,'#b6d85a');r(a+2,b-2,1,2,'#d3e975')}
 function flower(a,b,col){r(a,b,1,3,'#39804d');r(a-1,b,3,1,col);r(a,b-1,1,3,col);r(a,b,1,1,'#fa9b44')}
 function fence(a,b,n){r(a,b+3,n,2,'#845438');r(a,b+2,n,1,'#ffdd90');for(let j=0;j<n;j+=6){r(a+j,b,2,6,'#925938');r(a+j,b,2,2,'#ffe2a1')}}
-function meadow(){
- r(0,0,W,Ht,'#81c35c')
- // Broad bands of hillside colour are broken up by small, irregular tufts.
- for(let b=0;b<Ht;b+=2)for(let a=0;a<W;a+=3){
- let f=Math.sin(a*.044+Math.cos(b*.061))+Math.cos(b*.088+a*.025)+.6*Math.sin((a-b)*.18)+rand(10)*.065;
- r(a,b,3,2,['#70b85e','#78bf5a','#80c45a','#87c858','#90cc59','#96d05e'][max(0,min(5,D(f+2.6)))])
- }
- micro(()=>{
- for(let j=0;j<28000;j++){let a=rand(W*2),b=rand(Ht*2);r(a,b,1+rand(5),1,pick(['#467e4655','#bee95e88','#d3ef7a60','#539d5b77']))}
- for(let j=0;j<1900;j++){let a=rand(W*2),b=rand(Ht*2);
- for(let k=0;k<3;k++){let u=a+rand(12),v=b+rand(6);r(u,v,5,1,'#528e488a');r(u,v-1,1,2,'#56a24c');r(u+2,v-2,1,2,'#66ac49');r(u+3,v-3,1,2,'#c3e86a');r(u+1,v-1,1,1,'#b6e96c')}}
- for(let j=0;j<250;j++){let a=rand(W*2),b=rand(Ht*2),col=pick(['#fffdda','#ffae8a','#ffef66','#e6baff']);for(let k=0;k<3+rand(4);k++){let u=a+rand(24),v=b+rand(13);r(u-2,v+3,6,1,'#42874b88');r(u,v,1,4,'#387547');r(u-2,v+1,2,1,'#58a043');r(u-1,v-1,3,2,col);r(u,v-2,1,4,col);r(u,v,1,1,'#ff8937')}}
- })
-}
-function roofMark(a,b){for(let j=0;j<4;j++)r(a+4-j,b+j,j*2+2,1,'#bc4940');r(a+2,b+4,6,2,'#bc4940')}
 function oak(i){micro(()=>{
  let j=oakKind(i),p=[['#133e36','#185c46','#27804d','#45a144','#7cc343','#b9dc53'],['#384f31','#626d30','#93912d','#cbab2a','#f7c33d','#ffe478'],['#163e40','#17554a','#1a7860','#309857','#5aba50','#a8da63']][j]
  oval(27,42,21,5,'#234c4366');oval(24,41,15,4,'#25453c99');beam(20,42,25,28,'#854336');beam(28,42,24,26,'#62352b');r(22,28,5,15,'#84442d');r(22,33,2,9,'#cd7740')
@@ -179,37 +294,6 @@ function metal(a,b,w,h){block(a,b,w,h,steel,edge,slate)}
 function rivet(a,b){r(a,b,2,2,ink);r(a,b,1,1,snow)}
 function led(i,a,b,col){r(a,b,3,2,col);if(i>=0)lit(i,a/2,b/2,col)}
 function foot(){oval(26,41,21,5,'#1537424f');oval(24,41,18,3,'#15374260')}
-function home(c,i){
- let l=c.lv,w=14+2*min(l,2),b=27-l*6,L=24-w,R=24+w;
- let [sunny,roof,shadow,trim]=[['#ffac59','#ed603f','#9e3340','#6e3440'],['#81ded6','#3096ad','#275678','#274563'],['#ffabab','#dc4d6d','#972f59','#622d4d'],['#c7abfa','#885ecd','#51428a','#403561']][i%4];
- r(1,7,46,36,'#72b853');r(1,39,46,4,'#5fa347');r(20,41,9,7,'#f0cf96');foot()
- function windowAt(a,y,k){
- let awake=c.pw&&!(late()&&(i+k)%3>0),glass=awake?(night>.18?'#ffc04e':'#77cfea'):'#3e526a';
- box(a,y,5,5,glass);r(a,y,5,1,awake?white:'#7690a4');r(a+2,y,1,5,'#513f5488');r(a-1,y+6,7,1,trim);
- if(awake)lit(i,a/2,y/2,gold)
- }
- box(L,b,2*w,15+l*6,l==3?'#dee4e3':'#ffe4aa');r(R-6,b,6,42-b,l==3?'#95abbf':'#d98f61');r(L,b,2*w,4,'#753f434a');r(L,40,w*2,2,'#8d5749')
- if(l<3){
- block(R-8,b-12,5,12,'#ad4d42','#fc9871','#7b3834');box(R-9,b-13,7,2,trim)
- for(let j=0;j<14;j++){
- let a=round((w+2)*(j+1)/14),y=b-14+j;r(23-a,y,3+2*a,2,ink);r(24-a,y,1+2*a,1,roof);r(25,y,a,1,shadow)
- if(j%4==3)r(24-a,y,1+2*a,1,'#55254370')
- if(j%4==1)for(let u=26-a;u<22+a;u+=6)r(u,y,3,1,'#fff0aa52')
- r(24-a,y,3,1,sunny)
- }
- box(L-2,b,4+2*w,1,trim);r(L-2,b,2*w+3,1,shadow)
- if(l>0){box(21,b-7,6,5,snow);r(22,b-6,4,4,trim);r(23,b-5,2,2,c.pw?gold:'#465177')}
- }else{
- block(4,6,40,4,roof,sunny,shadow);metal(9,2,9,3);for(let u=11;u<17;u+=2)r(u,3,1,2,ink)
- if(i%2){r(35,-4,1,10,ink);r(30,-3,11,1,slate);r(32,0,7,1,slate)}else block(29,1,9,4,'#b76e40','#ffc482','#714338')
- for(let y of [18,28]){r(6,y,36,2,'#738193');r(7,y,29,1,snow)}
- }
- for(let j=0;j<=(l==3?2:l==2?1:0);j++){
- let y=33-j*10;windowAt(L+3,y,j);windowAt(R-9,y,j+1);if(l==3&&j)windowAt(21,y,3+j)
- }
- block(21,33,6,9,trim,shadow,ink);r(22,34,4,3,c.pw?gold:'#58748d');r(25,38,1,1,snow);box(19,31,10,1,roof);r(19,43,10,1,snow)
- for(let a of [5,41]){oval(a,40,4,3,'#235941');oval(a-1,39,3,2,'#4e9a45');r(a-2,37,3,1,'#a5d94d');r(a,39,2,2,sunny)}
-}
 function exhaust(a,b,col){for(let j=0;j<6;j++){let p=(t*.52+j/6)%1,n=2+D(p*6),u=a+round(12*p*p),v=b-round(30*p);x.globalAlpha=.75*(1-p);oval(u,v,n,n-1,col);oval(u-1,v-2,n-1,n-2,'#edf5ff80')}x.globalAlpha=1}
 function rotor(a,b,n,col){
  oval(a,b,n+1,n+1,ink);oval(a,b,n,n,edge);oval(a,b+1,n,n-1,slate);oval(a,b,n-2,n-2,ink)
@@ -256,326 +340,695 @@ function factory(k,c,i){
 }
 const glows=new Map;
 function glow(a,b,c){let q=glows.get(c);if(!q){q=surface(16,14,()=>{x.globalCompositeOperation='lighter';for(let j=7;j>=1;j--){x.globalAlpha=.023+(7-j)*.015;oval(8,7,j,j,c)}x.globalAlpha=1;r(8,7,2,2,c)});glows.set(c,q)}x.drawImage(q,round(a)-8,round(b)-7,16,14)}
-const W=288,Ht=384,colors=['#49c9ff','#ff635b'],names=['Azure','Ember'],routes=['West','Centre','East'],roads=[48,144,240],ages=['Iron','Powder','Steam','Motor'],units=['Guard','Rifle','Cannon','Tank'],key='littleFront.v1',modal=$('#modal')
-let t=0,day=.5,night=0,lights=[],speed=1,paused=false,S,fx=[]
-const nation=()=>({hp:100,gate:[0,0,0],cash:95,age:0,levels:[0,0,0],research:0,queue:[],stock:[3,0,0,0],auto:true})
-function fresh(){S={time:0,sides:[nation(),nation()],army:[],lane:1,next:6,attack:45,result:'',news:'',until:0};fx=[];paused=false;speed=1}
-fresh()
-try{let saved=JSON.parse(localStorage.getItem(key));if(saved?.sides)S=saved}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(S));storageOK=true}catch{storageOK=false}}
-const you=()=>S.sides[0],sum=a=>a.reduce((a,b)=>a+b,0),income=n=>2+n.levels[0]*.9,cost=k=>[10,16,25,36][k],price=n=>[70,130,200][n.age],upgrade=(n,k)=>45+n.levels[k]*35
-function news(msg){S.news=msg;S.until=S.time+5}
-function develop(n,k){let c=upgrade(n,k);if(n.cash<c||n.levels[k]>=3)return;n.cash-=c;n.levels[k]++}
-function research(n){if(n.research||n.age>=3||n.cash<price(n))return;n.cash-=price(n);n.research=32+12*n.age}
-function train(n,k){if(n.queue.length>=5||n.cash<cost(k)||k>n.age)return;n.cash-=cost(k);n.queue.push({k,left:[7,9,14,18][k]})}
-function deploy(side,lane,count){
- let n=S.sides[side]
- for(let k=3;k>=0;k--)while(count>0&&n.stock[k]){
-  count--;n.stock[k]--
-  let hp=[38,33,48,102][k],offset=[-9,9,0][count%3]
-  let start=side?70:314
-  while(S.army.some(v=>v.side==side&&v.lane==lane&&v.offset==offset&&abs(v.y-start)<11))start+=side?-11:11
-  S.army.push({side,lane,k,y:start,hp,full:hp,cd:0,offset})
+// Simulation coordinates are independent of the screen and camera.
+const W=576,Ht=768,roads=[59,177,294,465],routes=['West','Central','East','Sea'],colors=['#36c6ff','#ff6159'],names=['Azure','Ember']
+const TRUCE=60,MAX=1000,key='littleFront.coast.v3',modal=$('#modal'),clamp=(v,a,b)=>min(b,max(a,v))
+let S,t=0,day=.4,night=0,lights=[],paused=true,speed=1,storageOK=true,fx=[],begun=false
+// Costs are in research points. Parents are required together.
+const tech=[
+ ['Tanks',25,[],'tank','Your first tank joins the reserve. Factories now produce tanks to hold the bridges.'],
+ ['Airfields',38,[],'plane','Launch propeller aircraft from your airfield. They strike the front you choose.'],
+ ['Destroyers',32,[],'destroyer','Escort ships with destroyers. They detect submerged boats and fire at incoming aircraft.'],
+ ['Artillery',55,[0],'gun','Build mobile guns that outrange coastal bunkers. Keep armour ahead of them.'],
+ ['Jet fighters',72,[1],'jet','Faster strikes with more damage. Jets can intercept enemy aircraft attacking the same front.'],
+ ['Submarines',64,[2],'sub','Ambush ships, especially carriers. Submarines dive between attacks. Destroyers can still detect them.'],
+ ['Battle tanks',97,[3],'heavy','Replace light tanks with heavy armour. These tanks withstand more hits and hit harder.'],
+ ['Air defence',91,[4],'radar','Radar protects all four fronts. It weakens incoming strikes and shortens airfield turnaround.'],
+ ['Carriers',129,[4,5],'carrier','Launch extra jet strikes from the sea. Escort carriers with destroyers to spot submarines.'],
+ ['Joint command',135,[6,7,8],'hq','Production and flight tempo rise 25%. Hold two or more fronts for 60s in total to win.']
+]
+const types={
+ // name, hit points, speed, range, damage, reload, base damage
+ scout:['Scout car',62,14,40,9,1.7,3],tank:['Tank',105,11,53,16,2,5],gun:['Artillery',64,8,137,30,3.3,7],heavy:['Battle tank',165,10,62,23,2.1,6],
+ boat:['Patrol boat',97,14,60,14,2.3,4],destroyer:['Destroyer',168,11,78,24,2.8,6],sub:['Submarine',103,12,96,36,4.6,6],carrier:['Carrier',276,7,38,11,2.2,2],
+ plane:['Attack plane'],jet:['Jet fighter']
+}
+const title=k=>types[k]?.[0]||k,has=(n,k)=>n.work[k]>=tech[k][1],count=n=>tech.filter((_,k)=>has(n,k)).length
+const you=()=>S.sides[0],sea=k=>['boat','destroyer','sub','carrier'].includes(k)
+function nation(side){
+ return {side,hp:MAX,cash:92,lev:[0,0,0],work:tech.map(()=>0),goal:side?2:0,
+ reserve:[['scout','scout'],['boat']],line:[0,0],dt:[8,19,0],gate:[0,0,0,0],air:side?3:1,
+ auto:true,orders:15,boost:0,aiBuild:25,aiOrder:0,kills:0,flights:0,hold:0}
+}
+function fresh(carry=false){
+ let old=S
+ S={time:0,result:'',sides:[nation(0),nation(1)],lane:1,army:[],planes:[],zones:[0,0,0,0],news:'',until:0,seq:0,round:carry?old.round+1:1}
+ fx=[];paused=true;speed=1;begun=false
+ for(let n of S.sides){
+  if(carry){n.work=old.sides[n.side].work.slice();n.goal=old.sides[n.side].goal;n.reserve=[[pickLine(n,0),pickLine(n,0)],[pickLine(n,1)]]}
+  for(let j=0;j<4;j++)spawn(n,j,carry?pickLine(n,+(j===3)):j===3?'boat':'scout',26)
  }
 }
-function ai(){
- let n=S.sides[1],a=S.time
- if(a>=S.next){
-  S.next=a+4
-  if(n.levels[0]<2&&n.cash>=upgrade(n,0))develop(n,0)
-  if(a>27+55*n.age)research(n)
-  if(a>75&&n.research>0&&n.levels[2]<2&&n.cash>=upgrade(n,2)+40)develop(n,2)
-  if(a>115&&n.research>0&&n.levels[1]<2&&n.cash>=upgrade(n,1)+60)develop(n,1)
+function save(){try{localStorage.setItem(key,JSON.stringify(S));storageOK=true}catch{storageOK=false}}
+function news(s){S.news=s;S.until=S.time+4.5}
+function path(n,k,arr=[]){
+ if(k<0||has(n,k)||arr.includes(k))return arr
+ for(let p of tech[k][2])path(n,p,arr)
+ arr.push(k);return arr
+}
+function project(n){
+ if(n.goal<0||has(n,n.goal)){
+  const order=n.side?[2,0,1,5,4,8,3,6,7,9]:[0,1,2,3,4,5,8,6,7,9]
+  return order.find(i=>!has(n,i))??-1
  }
- if(a>=S.attack){
-  let counts=roads.map((_,j)=>S.army.reduce((v,u)=>v+(u.lane==j?(u.side?-1:1):0),0))
-  let lane=max(...counts)>0?counts.indexOf(max(...counts)):D(a/13)%3
-  deploy(1,lane,3);S.attack=a+13
+ return n.goal
+}
+const active=n=>path(n,project(n))[0]??-1
+const owns=n=>S.zones.filter(v=>v===(n.side?-1:1)).length
+const income=n=>1.65+n.lev[0]*.65+owns(n)*.14,science=n=>.9+.22*n.lev[1]+owns(n)*.055,
+production=n=>(1+n.lev[2]*.17)*(has(n,9)?1.25:1),sortie=n=>(has(n,7)?1.25:1)*(has(n,9)?1.25:1),
+upgrade=(n,i)=>[75,89,106][i]+n.lev[i]*67
+function develop(n,i){
+ let c=upgrade(n,i)
+ if(n.lev[i]>=3||n.cash<c)return false
+ n.cash-=c;n.lev[i]++;return true
+}
+function study(n,add){
+ while(add>0){
+  let id=active(n);if(id<0)return
+  let task=tech[id],d=min(task[1]-n.work[id],add)
+  n.work[id]+=d;add-=d
+  if(!has(n,id))return
+  let k=task[3]
+  if(types[k]?.length>1){
+   let q=n.reserve[+sea(k)]
+   q.unshift(k)
+  }
+  if(id===1||id===4)n.dt[2]=0
+  if(!n.side||id==8)news((n.side?'Ember · ':'')+task[0]+' ready')
  }
+}
+function boost(n){
+ if(n.cash<45||active(n)<0||n.boost>0)return
+ n.cash-=45;n.boost=12;study(n,12)
+}
+function pickLine(n,water){
+ let j=n.line[water]
+ if(water){
+  if(has(n,8)&&j%4===0&&!n.reserve[1].includes('carrier')&&!S.army.some(u=>u.side===n.side&&u.k==='carrier'))return 'carrier'
+  if(has(n,5)&&j%2)return 'sub'
+  return has(n,2)?'destroyer':'boat'
+ }
+ if(has(n,3)&&j%3===2)return 'gun'
+ return has(n,6)?'heavy':has(n,0)?'tank':'scout'
+}
+function spawn(n,lane,k,advance=0){
+ let side=n.side,dir=side?1:-1
+ let peers=S.army.filter(v=>v.side==side&&v.lane==lane)
+ let offset=(lane==3?(k==='carrier'?38:k==='sub'?-31:0):[0,-14,14][peers.length%3])
+ let start=(side?108:660)+advance*dir
+ while(peers.some(u=>abs(u.y-start)<21&&u.offset==offset)&&start>=70&&start<=698)start-=dir*22
+ let u={id:++S.seq,side,k,lane,y:clamp(start,65,703),hp:types[k][1],offset,cd:0,deck:3,reveal:0,walk:false}
+ S.army.push(u);return u
+}
+function deploy(n,j,amount=2){
+ let q=n.reserve[+(j===3)],sent=0
+ while(q.length&&sent<amount){spawn(n,j,q.shift());sent++}
+ return sent
+}
+function strength(j,side){
+ return S.army.reduce((v,u)=>v+(u.lane===j&&u.side===side?u.hp:0),0)
+}
+function priority(n){
+ let scores=roads.map((_,j)=>strength(j,1-n.side)-strength(j,n.side)+(((D(S.time/16)+n.side)%3===j)?20:0))
+ return scores.indexOf(max(...scores.slice(0,3)))
+}
+function ai(n){
+ if(S.time>=n.aiBuild){
+  n.aiBuild=S.time+18
+  let i=[0,2,1,0,1,2][n.aiOrder]
+  if(i!=null&&develop(n,i))n.aiOrder++
+
+  n.air=priority(n)
+  if(strength(3,0)>strength(3,1)+80)n.air=3
+ }
+}
+const spotted=u=>u.k!='sub'||u.reveal>0||S.army.some(v=>v.side!==u.side&&v.k==='destroyer'&&abs(v.y-u.y)<156)
+function mark(n,j){
+ let targets=S.army.filter(u=>u.lane===j&&u.side!==n.side&&spotted(u))
+ targets.sort((a,b)=>((b.k==='carrier')-(a.k==='carrier'))||((n.side?1:-1)*(a.y-b.y)))
+ return targets[0]
+}
+function fly(n,deck=null){
+ if(S.time<TRUCE||!has(n,1))return false
+ let lane=n.air,jet=deck!=null||has(n,4)
+ let x0=deck?ux(deck):232,y0=deck?deck.y:n.side?56:712
+ let foe=mark(n,lane)
+ let y1=foe?.y??(n.side?663:105),x1=foe?ux(foe):roads[lane]
+ let eta=clamp(Math.hypot(x1-x0,y1-y0)/(jet?112:76),2.2,9)
+ S.planes.push({id:++S.seq,side:n.side,jet,lane,x0,y0,x1,y1,eta,clock:0,deck:deck?.id||0,hit:false,target:foe?.id||0})
+ n.flights++
+ if(!deck)n.dt[2]=jet?22:26
+ return true
+}
+function shot(a,b,c,d,k){
+ fx.push({a,b,c,d,k,life:.38})
+}
+function airTick(dt,hits){
+ for(let f of S.planes){
+  let n=S.sides[f.side],enemy=S.sides[1-f.side],target=S.army.find(o=>o.id===f.target&&spotted(o))
+  if(!f.hit&&target){f.x1=ux(target);f.y1=target.y}
+  f.clock+=dt
+  if(f.hit||f.clock<f.eta)continue
+  f.hit=true
+  let p=S.planes.find(g=>!g.hit&&g.side!==f.side&&g.lane===f.lane)
+  if(f.jet&&p&&!p.jet){p.hit=true;p.clock=p.eta*2;let [a,b]=airXY(p,1);shot(f.x1,f.y1,a,b,'jet')}
+  let guard=S.army.find(v=>v.k==='destroyer'&&v.side!==n.side&&abs(v.y-f.y1)<144&&f.lane===3)
+  let loss=(has(enemy,7)?.44:0)+(guard?.28:0)
+  if(loss)shot(guard?ux(guard):roads[f.lane],guard?.y??(n.side?664:104),f.x1,f.y1,'aa')
+  if(f.target&&!target)continue
+  let power=(target?(f.jet?53:32):(f.jet?13:8))*(1-loss)
+  hits.push([target||enemy,power])
+  shot(f.x1-12,f.y1-12,f.x1,f.y1,'bomb')
+ }
+ S.planes=S.planes.filter(f=>f.clock<2*f.eta)
+}
+function airXY(f,override){
+ let v=override??f.clock/f.eta,q=1-abs(1-v),arc=Math.sin(v*Math.PI)
+ return [f.x0+(f.x1-f.x0)*q+arc*40,f.y0+(f.y1-f.y0)*q+arc*12]
 }
 function tick(dt){
  if(S.result)return
- S.time+=dt;ai()
- S.sides.forEach((n,i)=>{
- n.cash+=dt*income(n)
- if(n.research>0&&(n.research=max(0,n.research-dt*(1+n.levels[1]*.4)))===0){n.age++;news(names[i]+' entered the '+ages[n.age]+' age · '+units[n.age]+' unlocked')}
- let q=n.queue[0]
- if(q&&(q.left-=dt*(1+n.levels[2]*.4))<=0){n.stock[q.k]++;n.queue.shift()}
- if(n.auto&&!n.queue.length&&sum(n.stock)<15)train(n,n.age)
- })
+ S.time+=dt
+ for(let n of S.sides){
+  n.cash+=dt*income(n);n.boost=max(0,n.boost-dt)
+  study(n,dt*science(n));if(n.side)ai(n)
+  for(let i of [0,1]){
+   if(n.reserve[i].length>=(i?4:7))continue
+   n.dt[i]-=dt*production(n)
+   if(n.dt[i]<=0){
+    let k=pickLine(n,i);n.reserve[i].push(k);n.line[i]++
+    n.dt[i]=i?(k==='carrier'?41:29):13
+   }
+  }
+  if(n.auto&&S.time>=n.orders){
+   n.orders=S.time+9
+   let q=n.reserve[0]
+   if(q.length)deploy(n,priority(n),q.length>=4?2:1)
+   if(n.reserve[1].length)deploy(n,3,1)
+  }
+  n.dt[2]=max(0,n.dt[2]-dt*sortie(n))
+  if(n.dt[2]<=0)fly(n)
+ }
  let hits=[]
- // Gate defenders shoot at the nearest attacker in each lane.
- S.sides.forEach((n,i)=>roads.forEach((a,j)=>{
- let y=i?70:314
- n.gate[j]=max(0,n.gate[j]-dt)
- if(n.gate[j])return
- let v=S.army.filter(u=>u.side!=i&&u.lane==j&&abs(u.y-y)<50).sort((u,v)=>abs(u.y-y)-abs(v.y-y))[0]
- if(v){hits.push([v,5+n.age]);n.gate[j]=1.4;fx.push({a,b:y,c:ux(v),d:v.y,life:.25})}
- }))
- for(let u of S.army){u.walk=false;
- let dir=u.side?1:-1,range=[12,40,65,36][u.k],foe=null,d=Infinity
- for(let v of S.army)if(v.side!=u.side&&v.lane==u.lane&&abs(v.y-u.y)<d){d=abs(v.y-u.y);foe=v}
- let end=u.side?314:70
- if(d<=range||abs(u.y-end)<=range*.55){
- u.cd-=dt
- if(u.cd<=0){
- u.cd=[1,1.55,2.9,2][u.k]
- let target=d<=range?foe:S.sides[1-u.side]
- hits.push([target,target===foe?[6,10,23,24][u.k]:[1,2,4,5][u.k]])
- fx.push({a:ux(u),b:u.y,c:target.lane==null?roads[u.lane]:ux(target),d:target.y??end,life:.25})
+ for(let n of S.sides)roads.forEach((a,j)=>{
+  n.gate[j]=max(0,n.gate[j]-dt)
+  if(n.gate[j])return
+  let b=n.side?101:667
+  let foe=S.army.filter(v=>v.side!==n.side&&v.lane===j&&abs(v.y-b)<97&&spotted(v)).sort((p,q)=>abs(p.y-b)-abs(q.y-b))[0]
+  if(foe){n.gate[j]=1.25;hits.push([foe,8+count(n)*.59]);shot(a,b,ux(foe),foe.y,'gate')}
+ })
+ for(let u of S.army){
+  u.walk=false;u.cd=max(0,u.cd-dt);u.reveal=max(0,u.reveal-dt)
+  const [name,hp,vel,reach,dmg,reload,baseDmg]=types[u.k],dir=u.side?1:-1,n=S.sides[u.side]
+  if(u.k==='carrier'&&(u.deck-=dt*sortie(n))<=0&&fly(n,u))u.deck=17
+  let foes=S.army.filter(v=>v.lane===u.lane&&v.side!==u.side&&abs(v.y-u.y)<=reach&&spotted(v))
+  const rank=v=>(u.k==='sub'&&v.k==='carrier'?-200:u.k==='destroyer'&&v.k==='sub'?-180:0)+abs(v.y-u.y)
+  let target=foes.sort((a,b)=>rank(a)-rank(b))[0],end=u.side?664:104
+  if(target||abs(end-u.y)<=reach*.78){
+   if(u.cd<=0){
+    u.cd=reload;u.reveal=2.55
+    let mult=u.k==='sub'&&target?.k==='carrier'?2.3:u.k==='destroyer'&&target?.k==='sub'?1.85:1
+    hits.push([target||S.sides[1-u.side],target?dmg*mult:baseDmg])
+    shot(ux(u),u.y,target?ux(target):roads[u.lane],target?.y??end,u.k)
+   }
+  }else{
+   let stop=S.time<TRUCE?(u.side?316:452):u.k==='carrier'?(u.side?286:482):end
+   let jam=S.army.some(v=>v.side===u.side&&v.lane===u.lane&&v.offset===u.offset&&(v.y-u.y)*dir>0&&abs(v.y-u.y)<(u.lane===3?42:24))
+   let step=jam?0:min(vel*dt,max(0,(stop-u.y)*dir))
+   u.y+=dir*step;u.walk=step>0
+  }
  }
- }else{
- let limit=S.time<45?(u.side?159:225):end
- let step=[6,5,3.5,5.5][u.k]*dt
- let gap=min(99,...S.army.filter(v=>v.lane==u.lane&&v.side==u.side&&dir*(v.y-u.y)>0&&abs(u.offset-v.offset)<8).map(v=>abs(v.y-u.y)))
- if(gap>10){u.walk=abs(limit-u.y)>.1;u.y+=dir*min(step,abs(limit-u.y))}
+ airTick(dt,hits)
+ for(let [v,loss] of hits)v.hp=max(0,v.hp-loss)
+ for(let u of S.army)if(u.hp<=0){
+  S.sides[1-u.side].kills++;shot(ux(u),u.y,ux(u),u.y,'bomb')
  }
- }
- for(let [v,h] of hits)v.hp=max(0,v.hp-h)
  S.army=S.army.filter(u=>u.hp>0)
+ for(let j=0;j<4;j++){
+  let north=S.army.some(u=>u.lane===j&&u.side&&u.y>=384),south=S.army.some(u=>u.lane===j&&!u.side&&u.y<=384)
+  let control=north===south?0:south?1:-1
+  if(control!==S.zones[j]&&control===1)S.sides[0].cash+=4
+  if(control!==S.zones[j]&&control===-1)S.sides[1].cash+=4
+  S.zones[j]=control
+ }
  fx=fx.filter(f=>(f.life-=dt)>0)
+ for(let n of S.sides)if(has(n,9)&&owns(n)>=2)n.hold=min(60,n.hold+dt)
  let [a,b]=S.sides
- if(!a.hp||!b.hp){S.result=!a.hp&&!b.hp?'Draw':a.hp?'Victory':'Defeat';save();finish()}
+ if(a.hp<=0||b.hp<=0){S.result=!a.hp&&!b.hp?'Draw':a.hp?'Victory':'Defeat';paused=true;save();finish()}
+ else if(a.hold>=60||b.hold>=60){S.result=a.hold>=60?'Victory':'Defeat';paused=true;save();finish()}
 }
-const sidePad=560,vertPad=260,TW=W+sidePad*2,TH=Ht+vertPad*2
-const water=a=>192+round(5*Math.sin(a*.076)+3*Math.sin(a*.13)+4*Math.cos(a*.029))
-const widthAt=a=>16+round(2*Math.sin(a*.21)+4*Math.cos(a*.058))
-const bend=(j,v)=>round(Math.sin((v-70)*Math.PI/122)*(j==1?-1:1)*(j==0?8:j==1?4:7)*Math.min(1,Math.abs(v-192)/44))
-const groves=Array.from({length:32},(_,j)=>surface(28,28,()=>at(2,2,()=>oak(j))))
-function treeAt(a,b,s,i){x.drawImage(groves[i%32],round(a-14*s),round(b-24*s),28*s,28*s)}
-function peaks(a,b,s){
+fresh()
+try{
+ let s=JSON.parse(localStorage.getItem(key))
+ if(s?.sides?.length===2&&s.sides.every(n=>n.work?.length===tech.length)&&Array.isArray(s.planes)){S=s;begun=S.time>0}
+}catch{}
+// North and south bases share the same transport links. The outer sea
+// and the hills extend past the play area so the camera can fill a wide display.
+const sidePad=590,vertPad=240,TW=W+sidePad*2,TH=Ht+vertPad*2
+const coast=y=>round(367+13*Math.sin(y*.026)+9*Math.cos(y*.05)+4*Math.cos(y*.14)+2*Math.sin(y*.32))
+const river=a=>384+round(12*Math.sin(a*.043)+6*Math.sin(a*.089)+4*Math.cos(a*.138))
+const widthAt=a=>round(21+3*Math.cos(a*.17)+6*Math.sin(a*.078)+max(0,(a-311)*.28))
+const bend=(j,v)=>j===3?round(6*Math.cos(v*.024)):round(Math.sin((v-104)*Math.PI/140)*[9,-12,8][j]*Math.min(1,Math.abs(v-384)/45))
+const ux=u=>roads[u.lane]+bend(u.lane,u.y)+u.offset
+const bank=i=>i?104:664,deep='#194a72',sand='#f5d28c',aqua='#69dfd4',charcoal='#162c40',teal='#50d6c3'
+const tint=i=>i?'#ad3642':'#156697'
+const atlas=Array.from({length:35},(_,j)=>surface(28,28,()=>at(2,2,()=>oak(j))))
+function treeAt(a,b,s,i){x.drawImage(atlas[i%35],round(a-14*s),round(b-24*s),28*s,28*s)}
+function ridge(a,b,s){
  x.save();x.translate(a,b);x.scale(s,s)
- for(let i=-40;i<=40;i++){
- let h=round(50-1.15*abs(i)+2*Math.cos(i*.5)+1.5*Math.sin(i*.76))
- let b=i<0?'#6e96a2':'#3e5975'
- r(i,-h,1,h,b)
- let q=D((41-abs(i))*.55)
- r(i,-h+q,1,max(1,h-q),i<0?'#58788a':'#344e6b')
- if(h>28)r(i,-h,1,round((h-25)*(.4+abs(Math.sin(i*.48))*.5)),i<0?'#f4f7df':'#a3c3d0')
- if(i%4==0)r(i,-h+q,1,5,'#23374b45')
+ oval(4,0,39,8,'#2a493b65')
+ for(let j=-34;j<=34;j++){
+ let h=round(48-1.23*abs(j)+2*Math.cos(j*.34)+1.36*Math.sin(j*.81))
+ for(let l=0;l<h;l+=2){
+ let sunlit=j+6+Math.sin(j*.5+l*.2)*4+l*.3<0
+ let ridge=clamp(D(1.7*Math.sin(j*.21+l*(sunlit?.12:-.12))+1.2*rand(3)+(sunlit?3:.3)),0,6)
+ let col=['#314863','#435a73','#526e80','#718b94','#8b9b9e','#adbbb4','#c4ccb9'][ridge]
+ if(h-l>33+4*Math.sin(j*.7))col=sunlit?'#fffceb':'#c7dfde'
+ if(l>h-5)col=l>h-3?'#4c7541':'#375741'
+ r(j,-h+l,1,2,col)
+ }
  }
  x.restore()
 }
-function patch(a,b,w,h){
- r(a-2,b-2,w+4,h+4,'#597a38');r(a,b,w,h,'#ad6d30')
- for(let j=1;j<h;j+=3){r(a,b+j,w,2,'#e2a137');for(let i=0;i<w;i+=2)r(a+i,b+j-rand(2),1+rand(2),2,pick(['#fff18b','#ffc54a','#e48c24']))}
- for(let j=0;j<w;j+=9)fence(a+j,b+h-3,min(9,w-j))
+function fields(a,b,w,h,j){
+ let c=j?['#45693b','#759d42','#b4c45b']:['#975b30','#d99736','#ffda62']
+ r(a-1,b-1,w+2,h+2,'#675323');r(a,b,w,h,c[0])
+ for(let v=1;v<h-1;v+=4){
+ r(a+1,b+v,w-2,3,c[1]);for(let u=1;u<w-3;u+=3)r(a+u,b+v-rand(2),2,2,c[2])}
+ for(let i=0;i<w-5;i+=12)fence(a+i,b+h-3,min(12,w-i))
 }
-function stones(a,b,w){for(let i=0;i<w;i++){let u=rand(16);rock(a+u,b+rand(6),rand(5)+4)}}
-function bridge(a,j){
- let stone=j==1
- r(a-16,163,36,65,'#102d4759')
+function runway(a,b){
+ box(a-16,b-50,32,101,slate);r(a-14,b-50,28,100,'#465365')
+ for(let u of [-13,12]){r(a+u,b-50,1,100,snow);for(let j=-49;j<=49;j+=9)r(a+u-1,b+j,3,2,gold)}
+ for(let j=-45;j<46;j+=11)r(a-1,b+j,2,6,'#e7dbc4')
+ for(let j of [-44,38])for(let u=-10;u<11;u+=4)r(a+u,b+j,2,6,white)
+}
+function apron(b,i){
+ r(14,b-28,302,57,'#4d644a');r(15,b-27,300,55,'#75838a')
+ for(let j=15;j<315;j+=15)r(j,b-26,1,53,'#66767d')
+ for(let j=-26;j<27;j+=13)r(16,b+j,298,1,'#556d70')
+ for(let j=-21;j<=21;j+=42){r(14,b+j,300,2,ink);for(let a=20;a<310;a+=6)r(a,b+j,4,2,gold)}
+ for(let a of [170,199,260]){box(a-10,b-10,20,20,slate);r(a-9,b-9,18,2,white)}
+ runway(232,b)
+ for(let v of [-12,11]){box(316,b+v,105,10,slate);r(317,b+v,103,2,edge);for(let a=320;a<=419;a+=9)r(a,b+v+3,2,5,gold)}
+ for(let a=324;a<367;a+=14)for(let j=-8;j<8;j+=7){
+ let c=pick(['#be4435','#d07835','#bfbca5','#4e89a1'])
+ block(a,b+j,12,6,c,edge,ink);for(let u=1;u<10;u+=3)r(a+u,b+j+1,1,3,'#03061b69')
+ }
+}
+function crossing(a,j){
+ // Steel girders with painted carriageways and reinforced concrete ends.
+ let w=21
+ r(a-w-1,336,2*w+9,104,'#0c274c70')
+ for(let d of [-1,1])for(let v=337;v<433;v+=20){r(a+(w+2)*d-3,v,6,12,ink);r(a+(w+2)*d-1,v,2,10,snow)}
+ box(a-w,333,2*w+1,102,'#50586a');r(a-18,334,37,100,'#727780')
+ for(let b=335;b<433;b+=6){r(a-17,b,35,1,'#606672');r(a,b,1,3,'#ffe291')}
  for(let d of [-1,1]){
- let v=a+d*16
- box(v-1,158,3,69,stone?slate:'#683724')
- for(let b of [161,179,202,221]){oval(v+1,b+2,4,4,'#21465987');block(v-3,b,7,6,steel,edge,slate)}
+ r(a+15*d,334,1,100,'#fff4ca')
+ let u=a+(w-2)*d
+ box(u-2,333,5,102,j==1?'#ac5241':steel)
+ for(let b=335;b<431;b+=16){r(u-2,b,5,2,slate);beam(u-2,b+2,u+2,b+14,j===1?'#ff8e55':edge,slate)}
+ for(let b of [334,365,401,428]){block(u-4,b,9,7,steel,edge,slate);r(u-2,b+1,5,2,gold)}
  }
- if(stone){
- box(a-15,159,31,66,'#565466')
- for(let b=159;b<225;b+=6)for(let i=0;i<3;i++){
- let v=a-15+i*10;block(v,b,10,6,pick(['#b4ac94','#afa694','#bdbfa7']),'#e9deb9','#78797b')
+ for(let v of [333,431]){r(a-w,v,w*2,3,ink);for(let j=0;j<w*2;j+=6)r(a-w+j,v,3,2,gold)}
+}
+const islands=[[556,254,25,42],[387,503,15,21],[563,518,22,31],[394,204,11,13],[546,389,17,13],[634,90,38,84],[741,322,60,29],[816,638,55,71],[714,722,20,22],[875,190,45,69],[983,431,37,54],[554,-40,26,32],[537,858,23,39]]
+function island(a,b,w,h){
+ for(let y=-h-15;y<=h+15;y++){
+ for(let [k,col] of [[15,'#158aa9'],[10,'#27b8c0'],[6,aqua],[4,'#d2fbe4'],[3,sand],[1,'#e6b167'],[-1,'#798740'],[-3,'#81b955']]){
+ if(abs(y)>h+k)continue
+ let sw=round((w+k)*Math.sqrt(1-(y/(h+k))**2)+2*Math.sin(y*.32)+Math.cos(y*.69))
+ r(a-sw,b+y,sw*2,1,col)
+ }}
+ for(let j=0;j<w*h/9;j++){
+ let u=rand(round(w*1.65))-.825*w,v=rand(round(h*1.65))-.825*h
+ if((u/w)**2+(v/h)**2<.59)r(a+u,b+v,2+rand(3),1,pick(['#528d5280','#e4ed7977','#30594660']))
  }
- }else{
- for(let b=159;b<224;b+=4){box(a-15,b,31,3,pick(['#a96337','#ad6337','#c77c46']));r(a-15,b,31,1,'#ffd188');r(a-9+rand(14),b+1,7,1,'#844829')}
- for(let d of [-1,1]){r(a+d*9,158,2,67,'#7744339f');for(let b=161;b<224;b+=8)r(a+d*12,b,1,1,ink)}
- }
- for(let d of [-1,1]){
- let v=a+d*16
- box(v-1,158,2,68,stone?'#d6c8a1':'#b86c32')
- for(let b of [158,177,203,222])block(v-2,b,5,5,stone?'#b6bac8':'#db954a',snow,stone?slate:'#793925')
- }
+ if(w>29)ridge(a-2,b+1,w/65)
+ for(let j=0;j<max(3,w*h/105);j++)treeAt(a+rand(w)-w/2,b+rand(h)-h/2+4,.55+rand(6)*.1,rand(30))
 }
 const land=surface(TW,TH,()=>{
  x.translate(sidePad,vertPad)
- r(-sidePad,-vertPad,TW,TH,'#6eb151')
- for(let b=-vertPad;b<TH-vertPad;b+=4)for(let a=-sidePad;a<TW-sidePad;a+=4)r(a,b,4,4,pick(['#6caf51','#67a950','#74b454','#72b456']))
- meadow()
- r(-sidePad,-vertPad,TW,vertPad-33,'#66839a');for(let a=-sidePad;a<TW-sidePad;a+=40)peaks(a,-54-rand(22),1.3+rand(8)*.1)
- for(let a=-sidePad;a<TW-sidePad;a+=46)peaks(a,-28-rand(12),1+rand(6)*.1)
- for(let v of [-24,390]){
- for(let a=-sidePad;a<TW-sidePad;a++){
- let h=round(5*Math.sin(a*.074)+2*Math.cos(a*.24))
- r(a,v+h,1,18,'#49643c');r(a,v+h,1,13,pick(['#726248','#806847','#95704e']));r(a,v+h,1,rand(8)+4,'#ad8b5a');r(a,v+h,1,3,'#a7d35e');r(a,v+h+16,1,2,'#477142')
+ r(-sidePad,-vertPad,TW,TH,'#689d54')
+ for(let b=-vertPad;b<TH-vertPad;b+=4)for(let a=-sidePad;a<415;a+=5){
+ let f=Math.sin(a*.021+Math.cos(b*.016))+Math.cos(b*.03+a*.026)+.62*Math.sin((a-b)*.08)+rand(10)*.067
+ r(a,b,5,4,['#518e50','#5f9f50','#68a854','#76b555','#81bc53','#8ac356'][clamp(D(f+2.5),0,5)])
+ }
+ for(let j=0;j<24800;j++){
+ let a=rand(420+sidePad)-sidePad,b=rand(TH)-vertPad
+ r(a,b,1+rand(5),1,pick(['#467e4655','#b1e45e88','#d3ef7a60','#539d5b77']))
+ if(j%6===0)tuft(a,b);if(j%43===0)flower(a,b,pick([snow,gold,'#c578a9']))
+ }
+ for(let v=-vertPad;v<TH-vertPad;v++){
+ let u=coast(v)
+ r(u-12,v,30,1,'#507a43')
+ for(let [k,col] of [[-8,'#855b35'],[-6,'#c28b4f'],[-3,sand],[2,'#e9ffdd'],[4,'#8be9d1'],[8,'#40d8bf'],[15,'#25b5bd'],[24,'#1b9ab3'],[33,'#1d84ad'],[45,'#1a739e'],[64,'#1b6893'],[99,'#145988']]){
+  let w=k<11?k:k+round((k*.18)*Math.sin(v*.09)+4*Math.cos(v*.04))
+  r(u+w+rand(2),v,TW-sidePad-u-w,1,col)
  }
  }
- for(let a=-sidePad;a<TW-sidePad;a++){
- let c=water(a),w=widthAt(a)
- for(let [k,col] of [[11,'#78b94f'],[8,'#538448'],[6,'#765432'],[5,'#d99b50'],[3,'#ffdd82'],[1,'#fff3c4'],[0,'#7fe3cf'],[-2,'#39c8c2'],[-4,'#23a7c6'],[-7,'#178abd'],[-10,'#2367a5']]){let h=w+k+rand(2);r(a,c-h,1,2*h,col)}
- for(let j=0;j<6;j++)r(a,c+rand(2*w)-w,2+rand(4),.5,pick(['#95efec62','#075fa265','#cecda622']))
+ for(let a=-sidePad;a<408;a++){
+ let c=river(a),w=widthAt(a)
+ for(let [k,col] of [[9,'#577c43'],[7,'#845735'],[5,'#d39b55'],[3,'#f9d88c'],[2,'#fff4cc'],[1,'#8ce8d0'],[-2,'#3bccc2'],[-6,'#25a8bd'],[-10,'#1b91b6'],[-15,'#177eac'],[-20,'#1872a0']]){
+ let h=w+k+rand(2);if(h<=0)continue
+ if(a>348&&k>0)continue
+ r(a,c-h,1,2*h,col)
+ }
+ for(let j=0;j<5;j++)r(a,c+rand(2*w)-w,2+rand(4),.5,pick(['#95efec62','#075fa265','#cecda622']))
+ }
+ for(let j=0;j<20700;j++){
+ let a=rand(825)+347,b=rand(TH)-vertPad
+ if(a<coast(b)+1)continue
+ let w=rand(7)+2;r(a,b,w,1,pick(['#76d7da35','#0d385639','#0795b739','#aceeee45']));if(j%17===1)r(a+2,b+2,w*.45,.5,'#bafffbbc')
+ }
+ for(let p of islands)island(...p)
+ for(let i of [0,1]){
+ let b=i?83:685
+ r(-sidePad,b-8,sidePad+346,16,'#69604a');r(-sidePad,b-6,sidePad+346,12,'#7b8079')
+ for(let a=-sidePad;a<352;a+=10)r(a,b,5,1,snow)
+ for(let a of [87,189,310]){r(a,b-59,6,118,'#736653');r(a+1,b-59,4,118,'#b9a37e')}
  }
  for(let j=0;j<3;j++){
  let a=roads[j]
- for(let v=43;v<342;v++){
+ for(let v=78;v<690;v++){
+ if(v>=334&&v<=433)continue
  let u=a+bend(j,v)
- if(v>160&&v<224)continue
- for(let [w,c] of [[16,'#969641'],[14,'#c18d4a'],[12,'#e0ac62'],[10,'#edbe76']])r(u-w-rand(2),v,2*w+rand(3),1,c)
- for(let d of [-1,1]){r(u+d*6+rand(2),v,2,1,'#b67d435e');if(rand(5)==1)r(u+d*rand(13),v,rand(3)+1,1,pick(['#ffe4a6','#cd924f']))}
+ for(let [w,c] of [[23,'#9f9b51'],[20,'#bf945d'],[19,'#dec080'],[17,'#765f4b'],[16,'#777775'],[15,'#777a77']]){
+ let k=w<18?0:rand(3);r(u-w-k,v,2*w+k,1,c)}
+ for(let d of [-1,1]){r(u+d*14,v,1,1,'#e9dca8');r(u+7*d+rand(2),v,3,1,'#353d4620')}
+ if(v%11<6)r(u,v,1,1,'#ffe396')
+ if(v%19===0)for(let d of [-1,1])box(u+d*18,v,1,2,snow)
  }
+ crossing(a,j)
  }
- for(let b of [37,346]){
- r(-sidePad,b-5,TW,10,'#b07845');r(-sidePad,b-4,TW,7,'#eabe75')
- for(let j=0;j<300;j++)r(rand(TW)-sidePad,b-3+rand(6),2,1,'#a2674380')
- }
- for(let j=0;j<roads.length;j++)bridge(roads[j],j)
- for(let a=-sidePad;a<TW-sidePad;a+=7)if(roads.every(v=>abs(v-a)>21)){
- let v=water(a)+pick([1,-1])*(widthAt(a)+1)
- if(rand(4)==0)lily(a,v+(v>water(a)?-5:5))
- else if(rand(4)==0)rock(a,v,6)
+ let crops=[[8,172,21,42],[103,182,41,29],[210,146,43,25],[213,173,40,24],[98,519,37,36],[97,558,38,21],[216,581,36,25],[3,540,26,36],[330,466,17,29]]
+ for(let j=0;j<crops.length;j++)fields(...crops[j],j%2)
+ for(let a=-sidePad;a<346;a+=8)if(roads.every(z=>abs(z-a)>28)){
+ let v=river(a)+pick([1,-1])*(widthAt(a)+3)
+ if(rand(4)==0)lily(a,v+(v>river(a)?-7:7))
+ else if(rand(5)==0)rock(a,v,5+rand(5))
  else for(let i=0;i<4;i++){let h=rand(7)+3;r(a+i*2,v-h,1,h,'#437044');r(a+i*2,v-h,1,2,i%2?'#ffe075':'#99552e')}
  }
- for(let a=-sidePad;a<TW-sidePad;a+=88){
- if(a< -60||a>300){patch(a,80,47,35);patch(a+22,270,36,32);peaks(a,155,1.15);peaks(a+30,316,1.15)}
+ for(let v of [-55,3,837,932])for(let a=-sidePad;a<342;a+=44)ridge(a,v-rand(22),1+rand(8)*.1)
+ for(let b of [152,249,321,503,636,718])for(let a=-sidePad;a<-20;a+=59)ridge(a,b-rand(27),1.2+rand(10)*.1)
+ for(let [a,b,s] of [[113,284,.91],[225,547,.85],[119,498,.68],[5,626,.72],[232,239,.74],[3,277,.81],[337,299,.55]])ridge(a,b,s)
+ let trees=[]
+ for(let v=-vertPad;v<TH-vertPad;v+=10)for(let a=-sidePad;a<382;a+=12){
+ let u=a+rand(10),b=v+rand(9)
+ if(u>=coast(b)-10||abs(b-river(u))<widthAt(u)+12||abs(b-83)<6||abs(b-685)<6)continue
+ if(u< -3||b<10||b>790){
+ if(rand(4)&&!(b<0&&b>-90||b>805&&b<930))trees.push([u,b,.88+rand(5)*.1,rand(35)])
+ }else if(b>138&&b<648&&roads.every((v,j)=>abs(u-v-bend(j,b))>31)&&rand(5)<3&&
+ !crops.some(([cx,cy,w,h])=>u>cx-6&&u<cx+w+6&&b>cy-2&&b<cy+h+13))trees.push([u,b,.68+rand(8)*.09,rand(35)])
  }
- for(let [a,b] of [[4,84],[261,270],[77,253],[181,91],[94,89],[177,260]])patch(a,b,23,20)
- for(let [a,b] of [[84,146],[181,224],[269,116],[6,245],[189,135],[92,301],[260,238]])stones(a,b,6)
- let forest=[]
- for(let v=-vertPad;v<TH-vertPad+24;v+=10)for(let a=-sidePad;a<TW-sidePad;a+=12){
- let u=a+rand(9),b=v+rand(7)
- if(abs(b-water(u))<widthAt(u)+13||abs(b-37)<7||abs(b-346)<7)continue
- if(b< -20&&b> -100)continue
- let edge=u< -4||u>292||b<1||b>413
- if(edge&&rand(4))forest.push([u,b,.8+rand(6)/10,rand(80)])
- else if(!edge&&b>89&&b<314&&roads.every((v,j)=>abs(u-v-bend(j,b))>25)&&rand(5)<3&&!(b<120&&b>88||b>250&&b<287))forest.push([u,b,.6+rand(6)/10,rand(80)])
+ trees.sort((a,b)=>a[1]-b[1]).forEach(v=>treeAt(...v))
+ for(let i of [0,1]){
+ let y=i?49:719
+ apron(y,i)
+ for(let a of [16,110,150,208,255,332])treeAt(a,i?118:663,.98,rand(33))
+ for(let j=0;j<3;j++)for(let d of [-1,1]){
+ let u=roads[j]+d*29,v=bank(i)
+ for(let k=0;k<4;k++)block(u+d*k*4,v+(i?-1:1)*k*3,5,5,'#916e52',sand,'#5b4740')
  }
- forest.sort((a,b)=>a[1]-b[1]).forEach(a=>treeAt(...a))
- for(let j of [0,1]){
- let b=j?48:328
- for(let i=0;i<3;i++){let a=roads[i];for(let d of [-1,1]){let u=a+d*30;fence(u-10,b+6,21);treeAt(u,b+7,.78,i+5)}}
- for(let a of [3,51,98,188,237,284])treeAt(a,j?33:379,.84,a)
  }
 })
+// Pixel sprites share the palette and drawing primitives from Little Grid.
 function flag(a,b,i,s=1){
  x.save();x.translate(a,b);x.scale(s,s)
- box(0,0,1,21,steel);box(-1,-2,3,2,gold)
- for(let j=1;j<=15;j++){let v=round(Math.sin(j*.42+t*3));r(j,v,1,10,ink);r(j,v+1,1,8,colors[i]);r(j,v+7,1,2,i?'#a7353d':'#156998');if(j>3&&j<10)r(j,v+4-((j-4)%3==2),1,2,snow)}
+ box(0,0,1,21,steel);box(-1,-2,3,2,white)
+ for(let j=1;j<=16;j++){let v=round(Math.sin(j*.42+t*3));r(j,v,1,10,ink);r(j,v+1,1,8,colors[i]);r(j,v+7,1,2,tint(i));if(j>3&&j<10)r(j,v+4-((j-4)%3==2),1,2,snow)}
  x.restore()
 }
-function fort(a,b,i,n){
- let c=colors[i],dark=i?'#922d3f':'#164877'
- x.save();x.translate(a,b);oval(1,10,26,5,'#18331e69')
- block(-21,-5,42,15,'#989294','#edd9b3','#61586c')
- for(let y=-3;y<9;y+=4)for(let j=-19;j<20;j+=6)r(j+(y%3),y,5,3,pickStone(j+y))
- box(-7,-1,14,11,ink);oval(0,0,7,5,ink)
- for(let j of [-5,-2,1,4])r(j,-2,1,6,steel)
- for(let d of [-1,1]){
- let u=d*15
- block(u-6,-12,12,23,'#b5ab9a','#ffebc5','#766779')
- for(let v=0;v<4;v++)r(u-5,v*5-9,10,1,'#76677970')
- box(u-7,-13,14,4,slate);r(u-7,-13,14,1,snow)
- for(let j of [-6,-1,4])block(u+j-1,-17,4,5,'#b8b2a3',snow,slate)
- if(n.age>=1){for(let j=0;j<9;j++){r(u-j,-23+j,2*j+1,1,ink);r(u-j+1,-22+j,2*j,1,dark);r(u-j+1,-22+j,j,1,c)}}
- box(u-2,-6,4,7,dark);r(u-2,-6,4,2,c);r(u-1,2,2,4,ink)
- if(n.age>=2){metal(u-4,5,8,4);box(u-1,4,2,8,slate)}
- if(n.hp<45)for(let v=0;v<9;v++)r(u+3+round(Math.sin(v*2)),v-2,1,2,ink)
- r(d*8,4,2,3,ink);r(d*8,3,2,2,gold);lights.push([a+d*8,b+3,'#ffb040'])
+function radar(a,b,i){
+ block(a-9,b+3,18,6,steel,edge,slate);block(a-3,b-10,6,15,steel,snow,slate)
+ let w=round(3+10*abs(Math.cos(t*1.5)))
+ block(a-w,b-12,w*2,7,colors[i],white,tint(i))
+ for(let j=-w+2;j<w;j+=3)r(a+j,b-11,1,4,slate)
+ r(a-1,b-14,3,2,gold)
+}
+function bunker(a,b,i,n){
+ x.save();x.translate(a,b);let c=colors[i],d=tint(i)
+ oval(1,7,24,10,'#23343069')
+ for(let j of [-21,11]){
+ block(j,-10,10,22,'#7b8583','#e8deba','#495464')
+ r(j+1,-7,7,5,c);r(j+1,4,8,2,ink);r(j+1,6,8,1,gold)
  }
- box(-8,-9,16,3,c);flag(-3,-26,i,.85)
- if(n.hp<30)exhaust(12,-12,'#594956')
+ block(-14,-13,28,24,'#8e9a9e','#e8eadc','#445564')
+ block(-10,-9,20,14,d,c,charcoal)
+ for(let j=-8;j<8;j+=4)r(j,-6,3,5,ink)
+ box(-9,4,18,3,c)
+ box(-4,i?2:-21,8,18,slate)
+ for(let u of [-3,1]){r(u,i?6:-21,2,16,edge);r(u,i?19:-21,2,3,ink)}
+ oval(0,-2,9,7,ink);oval(0,-3,8,6,c);oval(0,-4,5,3,slate);r(-3,-6,5,1,white)
+ if(n.hp<MAX*.42){r(-10,-5,4,2,ink);r(-8,-3,3,3,ink);exhaust(12,0,'#625557')}
+ if(has(n,7))radar(-22,i?-10:5,i)
+ flag(15,-26,i,.8)
  x.restore()
 }
-const pickStone=j=>['#a19a94','#b4ab9d','#837e86'][abs(j)%3]
+function command(a,b,i){
+ block(a-21,b-15,42,31,steel,edge,slate)
+ block(a-17,b-20,34,28,'#597187',white,charcoal)
+ for(let j=-14;j<=14;j+=5){box(a+j,b-14,3,8,ink);r(a+j,b-12,3,4,colors[i])}
+ block(a-9,b,18,13,slate,edge,ink)
+ for(let v=2;v<12;v+=3)r(a-7,b+v,13,1,steel)
+ r(a-16,b-21,32,4,colors[i])
+ flag(a-9,b-38,i,1.1)
+}
+function refinery(a,b){
+ for(let j of [-13,4]){
+ block(a+j,b-9,13,22,'#b7c1bf',white,slate)
+ oval(a+j+6,b-9,7,4,ink);oval(a+j+6,b-10,6,3,'#e0e1c9')
+ r(a+j,b,13,4,'#de713f');r(a+j+1,b-5,2,16,'#fffcd780')
+ }
+}
+function crane(a,b,i){
+ for(let d of [-1,1])beam(a+9*d,b+16,a+2*d,b-22,gold)
+ block(a-6,b-14,13,12,'#c88632',gold,'#754535')
+ box(a-16,b-21,48,4,gold);beam(a-12,b-21,a,b-30,snow);beam(a,b-30,a+30,b-21,snow)
+ box(a-8,b-20,10,6,colors[i]);r(a+25,b-16,1,18,ink);box(a+23,b,5,3,slate)
+}
 function town(i,n){
- let y=i?20:362
- for(let [a,k,m] of [[25,'mine',0],[74,'dc',1],[216,'coal',2],[262,'house',0],[117,'house',1],[166,'house',2]]){
- at(a-12,y-12,()=>micro(()=>{foot();if(k=='house')home({lv:n.age,pw:true},i?4:1);else factory(k,{gen:1},-1)}))
- lights.push([a,y+4,k=='dc'?'#7adbff':'#ffa936'])
- if(k!='house')for(let j=0;j<n.levels[m];j++)box(a-7+j*6,y+13,4,2,gold)
+ let b=i?49:719
+ for(let [a,k,m] of [[36,'mine',0],[88,'dc',1],[284,'coal',2]]){
+ at(a-12,b-12,()=>{x.translate(12,12);x.scale(.75,.75);x.translate(-24,-24);foot();factory(k,{gen:1},-1)})
+ lights.push([a,b+6,k=='dc'?'#7adbff':'#ffa936'])
+ for(let j=0;j<n.lev[m];j++)box(a-11+j*8,b+19,6,3,gold)
  }
- for(let a of roads)fort(a,i?60:325,i,n)
- flag(139,y-13,i)
+ command(143,b,i);refinery(191,b);crane(353,b,i)
+ if(has(n,1)){
+ x.save();x.translate(232,b);if(i)x.rotate(Math.PI);x.scale(.67,.67);planeArt(i,has(n,4));x.restore()
+ }
+ if(has(n,7))radar(175,b-13,i)
+ for(let j=0;j<3;j++){
+ let a=roads[j],v=bank(i);bunker(a,v,i,n)
+ lights.push([a-16,v+6,gold],[a+16,v+6,gold])
+ }
+ let v=bank(i)
+ block(359,v-12,119,24,'#5c6c7b',edge,ink)
+ for(let j=365;j<=468;j+=10)r(j,v-10,5,3,gold)
+ for(let a of [374,403])block(a,v-10,21,16,tint(i),colors[i],ink)
+ bunker(465,v,i,n)
+ lights.push([406,v,gold],[232,b+15,gold])
 }
-function soldier(k,c,d,step){
- let dark=d>0?'#a93237':'#17558e'
- oval(0,6,7,3,shade)
- if(k<2){
- for(let j of [-3,1])box(j,3,2,3+(j<0?step:-step),slate)
- block(-4,-2,9,7,c,snow,dark);box(-3,-6,7,5,'#ecac6e');r(-2,-4,1,1,ink);r(2,-4,1,1,ink)
- box(-4,-8,9,3,c);r(-3,-9,7,1,snow);r(-5,-6,11,1,ink)
- if(k){beam(-4,3,5,-6,'#884930');beam(4,-5,6,-9,steel);r(-2,1,4,1,gold)}
- else{beam(5,4,6,-10,'#eac080');r(5,-11,3,2,white);box(-6,0,5,5,dark);r(-5,1,3,3,c);r(-4,1,1,3,snow);r(-2,-10,4,1,c)}
+function vehicle(k,i,moving){
+ let c=colors[i],d=tint(i),small=k==='scout',w=small?9:k==='heavy'?15:12,h=small?12:k==='heavy'?18:15
+ for(let j of [-w-2,w-3]){
+ block(j,-h,6,2*h,charcoal,steel,ink)
+ for(let v=-h+1;v<h-2;v+=4)r(j,v+(moving?D(t*13)%3:0),5,2,slate)
+ if(small)for(let v of [-10,6])box(j-1,v,6,6,charcoal)
+ }
+ block(-w+2,-h+1,2*w-4,h*2-2,d,c,slate)
+ r(-w+4,-h+2,w*2-8,h*2-6,c)
+ for(let j of [-w+3,w-6]){r(j,-h+2,3,2,snow);r(j,h-4,3,2,'#ff9d59')}
+ for(let j=h-8;j<h-2;j+=2)r(-5,j,10,1,slate)
+ if(small){
+ block(-6,-8,12,12,steel,edge,slate);box(-5,-6,10,3,charcoal);r(-4,-6,7,1,'#93eaff')
+ r(-4,-1,7,4,c);box(2,-13,2,12,ink)
  }else{
- for(let j of [-8,5]){block(j,-6,4,13,slate,edge,ink);for(let v=0;v<4;v++)r(j+1,-5+3*v+step,2,1,steel)}
- block(-5,-6,10,13,k==3?c:'#996036',snow,dark)
- box(-2,d<0?-13:0,4,14,steel);oval(0,0,5,4,ink);oval(0,0,4,3,c);r(-2,-2,4,1,white);r(-1,-1,2,3,dark)
+ let len=k==='gun'?35:k==='heavy'?29:24
+ box(-2,-len,5,len,slate);r(-2,-len,2,len,edge);box(-3,-len,7,4,charcoal)
+ if(k==='gun')for(let u of [-7,5])block(u,-21,3,17,steel,edge,slate)
+ block(-w+3,-10,2*w-6,16,'#5c7180',snow,charcoal)
+ block(-w+5,-9,2*w-10,13,c,white,d)
+ oval(-1,-4,5,5,charcoal);oval(-1,-5,4,3,steel)
+ r(-4,-7,5,1,snow);r(-4,2,8,2,d)
+ if(k==='heavy')for(let d of [-1,1]){box(11*d-1,-8,3,15,slate);r(11*d,-8,1,12,gold)}
  }
 }
-function ux(u){return roads[u.lane]+bend(u.lane,u.y)+u.offset*1.34}
-function unit(u){
- x.save();x.translate(round(ux(u)),round(u.y))
- x.scale(.82,.82);soldier(u.k,colors[u.side],u.side?1:-1,u.walk?round(Math.sin(t*13+u.offset)):0)
- if(u.hp<u.full){r(-7,-15,14,3,ink);r(-6,-14,round(12*u.hp/u.full),1,u.hp<u.full*.3?'#ff8651':mint)}
- x.restore()
+function planeArt(i,jet){
+ let c=colors[i],d=tint(i)
+ for(let j of [-1,1]){
+ let hw=jet?20:22
+ for(let a=3;a<hw;a++){
+ let v=jet?round(-11+a*.72):-6+D(a*.11),h=jet?round(14-a*.46):8
+ r(a*j,v-1,2,h+2,ink);r(a*j,v,1,h,a>hw-5?c:'#ced7d1');r(a*j,v+h-2,1,2,a>hw-5?d:steel)
+ if(a<11){r(a*j,9+D(a*.36),1,7,ink);r(a*j,10+D(a*.36),1,4,c)}
+ }
+ if(jet){box(j*5-1,3,3,11,slate);r(j*5-1,14,3,2,orange);r(j*5,16,1,2+D(t*13)%3,snow)}
+ else{box(j*9-1,-9,4,12,slate);r(j*9-6,-10,12,1,white)}
+ }
+ for(let b=-22;b<16;b++){
+ let w=b< -11?1+D((22+b)/3):b>7?3:4
+ r(-w-1,b,2*w+3,1,ink);r(-w,b,2*w+1,1,b<-15?c:'#e5e8d6');r(w-1,b,2,1,steel)
+ }
+ oval(0,-6,3,7,ink);oval(0,-7,2,5,d);r(-1,-11,2,5,'#8df0ff');r(-1,5,3,9,c)
 }
-let cx=144,cy=192,z=1,vw,vh,base,mx,my,scale,dpr,zoomOpen=false,clear=false
-const clamp=(v,a,b)=>min(b,max(a,v)),mini=$('#mini'),mapCtx=mini.getContext('2d')
+function vessel(k,i){
+ let c=colors[i],d=tint(i)
+ if(k==='carrier'){
+ for(let v=-48;v<49;v++){
+ let w=round(v<-39?12+(v+48)*.65:v>36?19-(v-36)*.35:19)
+ r(-w,v,w*2,1,ink);r(-w+2,v,w*2-4,1,'#9eafad');r(-w+4,v,w*2-8,1,'#4a6175')
+ }
+ for(let u of [-13,4])r(u,-42,1,84,snow)
+ for(let u=-12;u<=3;u+=3){r(u,-38,2,7,white);r(u,32,2,7,white)}
+ for(let v=-27;v<31;v+=7)r(-5,v,2,4,gold)
+ for(let v of [-33,-14,12,30])box(15,v,6,10,steel)
+ block(7,-14,11,27,steel,edge,ink);block(8,-9,12,14,d,c,slate)
+ box(11,-7,5,7,ink);r(11,-6,5,2,white);r(12,-20,2,14,ink)
+ for(let j of [-47,42])r(-12,j,24,4,c)
+ for(let v of [-21,4,23]){x.save();x.translate(-7,v);x.scale(.37,.37);planeArt(i,true);x.restore()}
+ return
+ }
+ let w=k==='sub'?9:k==='boat'?10:13,h=k==='boat'?19:k==='sub'?30:34
+ for(let v=-h;v<=h;v++){
+ let half=round(w*(k==='sub'?Math.sqrt(1-(v/(h+1))**2):min(1,.13+(v+h)*.053,1-(v-h*.68)*.022)))
+ r(-half-1,v,2*half+3,1,ink);r(-half,v,2*half+1,1,k==='sub'?'#45617b':'#bdd1d1')
+ r(-half+1,v,2*half-1,1,k==='sub'?'#203a50':'#70869a')
+ }
+ if(k==='sub'){
+ r(-5,-18,2,35,'#5f8497');box(-4,-10,8,13,slate);r(-4,-10,8,4,c);r(1,-13,2,10,edge);box(-8,17,16,3,d);r(-7,18,12,1,c)
+ }else{
+ block(-w+3,-9,w*2-6,21,steel,snow,slate);block(-6,-7,12,13,c,edge,d)
+ r(-5,-5,10,3,ink);r(-4,-5,7,1,white);r(-4,8,9,3,ink)
+ for(let v of k==='boat'?[-12]:[-22,19]){oval(0,v,5,5,ink);oval(0,v-1,4,4,edge);box(-1,v-9,3,8,slate)}
+ r(-w+3,h-7,2*w-6,4,c);if(k!=='boat')r(-5,0,10,2,gold)
+ }
+}
+function unit(u){
+ let a=round(ux(u)),b=round(u.y),water=u.lane===3,carrier=u.k==='carrier',diving=u.k==='sub'&&!spotted(u)
+ x.save();x.translate(a,b)
+ if(u.side)x.rotate(Math.PI)
+ if(u.walk)for(let j=0;j<13;j++){
+ let q=D((j*3+t*18)%39),v=(water?carrier?40:18:12)+q
+ for(let d of [-1,1])r(d*(6+q*.4),v,water?3:2,3,water?'#e1fffc88':'#d0b58955')
+ }
+ if(diving)x.globalAlpha=u.side?.28:.64
+ if(water)vessel(u.k,u.side)
+ else{oval(3,4,16,16,'#10192a56');vehicle(u.k,u.side,u.walk)}
+ x.restore()
+ if(u.hp<types[u.k][1]){
+ let y=b-(carrier?55:water?38:23)
+ box(a-13,y,26,3,ink);r(a-13,y,round(26*u.hp/types[u.k][1]),3,u.hp<types[u.k][1]*.34?'#ff845b':colors[u.side])
+ if(u.hp<types[u.k][1]*.35)exhaust(a+6,b+4,'#715e4e')
+ }
+}
+function plane(f){
+ let [a,b]=airXY(f),v=f.clock/f.eta,rot=Math.atan2(f.x1-f.x0,f.y0-f.y1)+Math.PI*clamp((v-.89)*4.5,0,1)
+ x.save();x.translate(round(a),round(b))
+ x.save();x.translate(10,16);x.rotate(rot);r(-3,-19,7,33,'#0c223951');r(-19,-4,38,8,'#0c223951');x.restore()
+ x.rotate(rot)
+ for(let d of [-1,1])for(let j=0;j<6;j++)r(d*12,9+j*5,1,4,'#eefaff55')
+ planeArt(f.side,f.jet);x.restore()
+}
+let cx=W/2,cy=Ht/2,z=1,vw,vh,base,mx,my,scale,dpr,zoomOpen=false,clear=false,frameW,frameH
+const mini=$('#mini'),mapCtx=mini.getContext('2d')
 function position(){
  scale=z*base
- cx=clamp(cx,144-(144-144/z),144+(144-144/z))
- cy=clamp(cy,192/z,384-192/z)
+ let w=min(W/2,frameW/(2*scale)),h=min(Ht/2,frameH/(2*scale))
+ cx=clamp(cx,w,W-w);cy=clamp(cy,h,Ht-h)
 }
 function layout(){
- vw=innerWidth;vh=innerHeight;dpr=min(3,devicePixelRatio||1,Math.sqrt(4800000/(vw*vh)))
+ vw=innerWidth;vh=innerHeight;dpr=min(3,devicePixelRatio||1,Math.sqrt(4600000/(vw*vh)))
  cv.width=round(vw*dpr);cv.height=round(vh*dpr)
  let landscape=vw>vh&&vh<=580
  let a=landscape?6:$('#hud').getBoundingClientRect().bottom+7
  let b=landscape?vh-6:$('#dock').getBoundingClientRect().top-9
  if(clear){a=6;b=vh-6}
- mx=vw/2;my=(a+b)/2;base=min(vw/271,(b-a)/386)
+ mx=vw/2;my=(a+b)/2;frameW=vw;frameH=b-a;base=min(vw/560,(b-a)/748)
  position();draw()
 }
 function zoomTo(v,a=mx,b=my){
- let old=scale;z=clamp(v,1,3.6);if(z<1.035)z=1
+ let old=scale;z=clamp(v,1,4.5);if(z<1.03)z=1
  cx+=(a-mx)*(1/old-1/(base*z));cy+=(b-my)*(1/old-1/(base*z))
  position();cameraUI();draw()
 }
-function focus(j){cx=roads[j];cy=192;position();draw()}
+function focus(j){cx=roads[j];cy=384;position();draw()}
 function cameraUI(){
- $('#fit').textContent=round(z*100)+'%';$('#minus').disabled=z==1;$('#plus').disabled=z>=3.6
+ $('#fit').textContent=round(z*100)+'%';$('#minus').disabled=z==1;$('#plus').disabled=z>=4.5
  for(let k of ['minus','fit','plus'])$('#'+k).hidden=!zoomOpen
  $('#zoom').innerHTML=icon(zoomOpen?'x':'zoom')
  mini.parentElement.hidden=z===1;document.body.classList.toggle('zoomed',z>1)
- $('#start').hidden=begun||zoomOpen
+ $('#start').hidden=begun||zoomOpen||z>1
 }
+const mapStamp=surface(84,112,()=>x.drawImage(land,sidePad*2,vertPad*2,W*2,Ht*2,0,0,84,112))
 function overview(){
- let q=mapCtx;q.imageSmoothingEnabled=true;q.drawImage(land,sidePad*2,vertPad*2,576,768,0,0,168,224)
+ let q=mapCtx,f=168/W;q.drawImage(mapStamp,0,0)
  for(let i=0;i<2;i++){
- q.fillStyle=colors[i];for(let a of roads)q.fillRect(a*7/12-9,i?28:185,18,6)
+ q.fillStyle=colors[i];for(let a of roads)q.fillRect(a*f-9,bank(i)*f,18,6)
  }
- for(let u of S.army){q.fillStyle=colors[u.side];q.fillRect(ux(u)*7/12-3,u.y*7/12-3,7,7)}
- let w=168/z,h=224/z;q.lineWidth=3;q.strokeStyle=snow;q.strokeRect(cx*7/12-w/2,cy*7/12-h/2,w,h)
+ for(let u of S.army){q.fillStyle=colors[u.side];q.fillRect(ux(u)*f-3,u.y*f-3,6,6)}
+ let w=min(164,frameW/scale*f),h=min(220,frameH/scale*f)
+ q.lineWidth=3;q.strokeStyle=snow;q.strokeRect(cx*f-w/2,cy*f-h/2,w,h)
+}
+function flash(f){
+ let p=1-f.life/.38,a=f.a+(f.c-f.a)*min(p*1.5,1),b=f.b+(f.d-f.b)*min(p*1.5,1)
+ if(p<.67){
+ let water=f.k==='sub'
+ line(a,b,a+(f.a-a)*.38,b+(f.b-b)*.38,water?aqua:gold)
+ oval(a,b,3,3,water?snow:orange);r(a-1,b-1,3,3,snow)
+ if(p<.25)oval(f.a,f.b,3,3,gold)
+ }else{
+ let big=f.k==='bomb'?1.6:1
+ oval(f.c,f.d,round(8*big),round(6*big),'#71373ab0')
+ oval(f.c,f.d,round(5*big),round(5*big),orange);oval(f.c-1,f.d-2,3,3,snow)
+ for(let j=0;j<8;j++)r(f.c+Math.cos(j)*p*12*big,f.d+Math.sin(j)*p*12*big,3,3,gold)
+ }
 }
 function draw(){
- t=S.time;day=(.33+t/180)%1;night=clamp(.25-1.65*Math.sin((day-.25)*Math.PI*2),0,1);lights=[]
+ t=S.time;day=(.34+t/220)%1;night=clamp(.26-1.7*Math.sin((day-.25)*Math.PI*2),0,1);lights=[]
  x.save();let s=scale*dpr
  x.setTransform(s,0,0,s,round((mx-cx*scale)*dpr),round((my-cy*scale)*dpr));x.imageSmoothingEnabled=false
  let L=D(cx-mx/scale)-2,T=D(cy-my/scale)-2,ww=Math.ceil(vw/scale)+5,hh=Math.ceil(vh/scale)+5
- if(L<-sidePad||T<-vertPad||L+ww>W+sidePad||T+hh>Ht+vertPad){r(L,T,ww,hh,'#264536')}
+ if(L<-sidePad||T<-vertPad||L+ww>W+sidePad||T+hh>Ht+vertPad){
+ r(L,T,ww,hh,'#467245');r(420,T,ww,hh,'#145988')
+ }
  x.drawImage(land,-sidePad,-vertPad,TW,TH)
- for(let j=0;j<110;j++){let a=(j*83+t*7)%800-240;if(roads.every(v=>abs(a-v)>21))r(a,water(a)+(j*17%17.7)-9,2+j%5,.75,j%3?'#a9f9fa96':'#efffffc2')}
+ for(let j=0;j<110;j++){let a=(j*103+t*11)%960-566;if(roads.every(v=>abs(a-v)>27))r(a,river(a)+(j*17%26)-13,2+j%6,1,j%3?'#a9f9fa96':'#efffffc2')}
+ for(let j=0;j<214;j++){
+ let u=391+j*13%484+round(7*Math.sin(t+j)),v=j*107%862-44
+ if(u<coast(v)+6||islands.some(([a,b,w,h])=>abs(a-u)<w+6&&abs(b-v)<h+4))continue
+ r(u,v,4+j%9,1,j%4?'#73ded65c':'#a3f8f595');if(j%5==0)r(u+4,v-1,5,1,'#87efeeba')
+ }
  for(let i=0;i<2;i++)town(i,S.sides[i])
- if(!clear)for(let d of [-1,1]){
- let a=roads[S.lane]+d*(24+round(1.5*Math.sin(t*4)))
- for(let j=0;j<6;j++){r(a+j*d,186+j,2,13-j*2,ink);if(j>0)r(a+j*d,188+j,1,max(1,9-j*2),gold)}
- for(let v of [156,219])box(roads[S.lane]+d*16-2,v,5,6,gold)
+ for(let j=0;j<4;j++){
+ let a=roads[j],w=j===3?55:26,col=S.zones[j]===0?snow:S.zones[j]>0?colors[0]:colors[1]
+ for(let d of [-1,1]){
+ let u=a+w*d
+ box(u-3,381,7,7,slate);r(u-2,381,5,5,col)
+ if(j===S.lane&&!clear){
+ for(let v=0;v<9;v++){let bx=u+d*(7+v+round(2*Math.sin(t*4)));r(bx,375+v,3,19-v*2,ink);if(v>0)r(bx,377+v,2,max(1,15-v*2),gold)}
+ for(let b of [335,427]){box(u-4,b,9,6,gold);r(u-3,b,6,2,snow)}
+ }
+ }
  }
  for(let u of S.army)unit(u)
- x.globalAlpha=max(0,1-min(abs(day-.27),abs(day-.74))*14)*.24;r(L,T,ww,hh,'#ff8039')
- x.globalAlpha=night*.48;r(L,T,ww,hh,'#0a124e');x.globalAlpha=1
+ x.globalAlpha=max(0,1-min(abs(day-.27),abs(day-.74))*14)*.23;r(L,T,ww,hh,'#ff8039')
+ x.globalAlpha=night*.41;r(L,T,ww,hh,'#0a124e');x.globalAlpha=1
  if(night>.04){
  x.globalCompositeOperation='lighter';x.globalAlpha=night
  for(let [a,b,c] of lights)glow(a,b,c)
- for(let a of roads)for(let d of [-16,16])for(let b of [160,224])glow(a+d,b,gold)
+ for(let j=0;j<4;j++)for(let d of [-1,1])for(let b of [336,428])glow(roads[j]+d*(j===3?55:24),b,gold)
+ for(let u of S.army)if(u.k!=='sub')glow(ux(u),u.y,colors[u.side])
  x.globalAlpha=1;x.globalCompositeOperation='source-over'
  }
- for(let f of fx){
- let p=1-f.life/.25
- if(p<.48){let v=p*2;line(f.a,f.b,f.a+(f.c-f.a)*v,f.b+(f.d-f.b)*v,snow);oval(f.a,f.b,2,2,gold)}
- else{oval(f.c,f.d,3,3,orange);oval(f.c,f.d,2,2,snow);for(let j=0;j<6;j++)r(f.c+Math.cos(j)*p*8,f.d+Math.sin(j)*p*8,1,2,gold)}
- }
+ for(let f of S.planes)plane(f)
+ for(let f of fx)flash(f)
  x.restore();if(z>1)overview()
 }
 const pts=new Map()
-let moved=false,lastTap=-500,pinch=0,px=0,py=0,tapX,tapY
+let moved=false,lastX=-999,lastY=-999,lastTap=-500,pinch=0,px=0,py=0,tapX,tapY
 function pair(){
  let [a,b]=pts.values();px=(a.x+b.x)/2;py=(a.y+b.y)/2;pinch=Math.hypot(a.x-b.x,a.y-b.y)
 }
@@ -600,14 +1053,14 @@ cv.onpointerup=e=>{
  if(clear)return toggleClear()
  if(zoomOpen){zoomOpen=false;cameraUI();return}
  let now=performance.now(),a=e.clientX,b=e.clientY
- if(now-lastTap<285){zoomTo(z>1?1:2,a,b);lastTap=-500;return}
- lastTap=now;let u=cx+(a-mx)/scale,v=cy+(b-my)/scale
- if(v>345&&v<383&&u>5&&u<236){baseTab(u<98?0:u>195?2:1);return}
- if(v>=0&&v<=384&&u>=0&&u<288)choose(D(u/96))
+ if(now-lastTap<285&&Math.hypot(lastX-a,lastY-b)<32){zoomTo(z>1?1:2,a,b);lastTap=-500;return}
+ lastTap=now;lastX=a;lastY=b;let u=cx+(a-mx)/scale,v=cy+(b-my)/scale
+ if(v>690&&v<752&&u>5&&u<372){u<65?baseTab():u<116?tree():u>252?dispatch():baseTab();return}
+ if(v>=0&&v<=Ht&&u>=0&&u<W)choose(u>354?3:D(u/118))
 }
 cv.onwheel=e=>{e.preventDefault();zoomTo(z*Math.exp(-e.deltaY*.0014),e.clientX,e.clientY)}
 function jump(e){
- let b=mini.getBoundingClientRect();cx=(e.clientX-b.x)*288/b.width;cy=(e.clientY-b.y)*384/b.height;position();draw()
+ let b=mini.getBoundingClientRect();cx=(e.clientX-b.x)*W/b.width;cy=(e.clientY-b.y)*Ht/b.height;position();draw()
 }
 mini.onpointerdown=e=>{mini.setPointerCapture(e.pointerId);jump(e)};mini.onpointermove=e=>{if(mini.hasPointerCapture(e.pointerId))jump(e)}
 $('#zoom').onclick=()=>{zoomOpen=!zoomOpen;cameraUI()}
@@ -617,52 +1070,76 @@ $('#peek').onclick=toggleClear
 addEventListener('resize',layout)
 const paths={zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6',plus:'M4 12h16M12 4v16',minus:'M4 12h16',x:'M5 5l14 14M5 19L19 5',menu:'M3 5h18M3 12h18M3 19h18',pause:'M7 4h2v16H7zM15 4h2v16h-2z',play:'M6 4l13 8-13 8z',eye:'M2 12Q12 -3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
-let notice=0,begun=S.time>0,offline='Preparing offline play…',artKey=-1,storageOK=true
-paused=true
-function picture(q,fn){let keep=x;q.width=q.height=48;x=q.getContext('2d');x.scale(2,2);fn();x=keep}
-function shield(c){for(let i=0;i<20;i++){let w=9-max(0,i-12);r(12-w,2+i,2*w,1,ink);if(i>0&&i<19){r(13-w,2+i,2*w-2,1,c);r(12,2+i,w-1,1,'#0003')}}r(11,5,2,12,white);r(6,9,12,2,white)}
-function sprite(k){x.translate(12,13);soldier(k,colors[0],-1,0)}
-for(let [i,id] of ['blue','red'].entries())picture($('#'+id+' canvas'),()=>shield(colors[i]))
-picture($('#cmd canvas'),()=>micro(()=>home({lv:1,pw:true},1)))
+let notice=0,offline='Preparing offline play…',artKey='',mode='',selected=0
+function picture(q,fn){let keep=x;q.width=q.height=96;x=q.getContext('2d');x.scale(2,2);fn();x=keep}
+function badge(c){
+ for(let j=0;j<3;j++)for(let i=-16;i<=16;i++){
+  let v=5+11*j+D(abs(i)*.48)
+  r(24+i,v,1,7,ink);r(24+i,v,1,5,c);r(24+i,v,1,1,white)
+ }
+}
+function portrait(k){
+ x.save();x.translate(24,24)
+ if(k==='hq'){x.scale(.91,.91);command(0,5,0)}
+ else if(k==='radar'){x.scale(1.5,1.5);radar(0,3,0)}
+ else if(k==='plane'||k==='jet'){x.rotate(.56);x.scale(.93,.93);planeArt(0,k==='jet')}
+ else if(sea(k)){
+  x.rotate(.84);let s=k==='carrier'?.51:k==='boat'?1:.75;x.scale(s,s);vessel(k,0)
+ }else{x.rotate(.62);x.translate(0,4);if(k==='gun')x.scale(.83,.83);vehicle(k,0,false)}
+ x.restore()
+}
+for(let [i,id] of ['blue','red'].entries())picture($('#'+id+' canvas'),()=>badge(colors[i]))
+picture($('#cmd canvas'),()=>portrait('hq'))
 for(let k of ['minus','plus'])$('#'+k).innerHTML=icon(k)
 $('#opts').innerHTML=icon('menu');$('#peek').innerHTML=icon('eye')
 $('#start').innerHTML=icon('play')+'Start campaign'
-const laneBar=$('#lanes'),timeStr=a=>D(a/60)+':'+String(D(a)%60).padStart(2,'0')
+const laneBar=$('#lanes'),timeStr=a=>D(a/60)+':'+String(D(a%60)).padStart(2,'0')
+const price=c=>'◆ '+c,roundUp=v=>Math.ceil(max(0,v)),pct=n=>Math.ceil(n.hp/MAX*100)
 routes.forEach((name,j)=>{let b=document.createElement('button');b.onclick=()=>{choose(j);if(z>1)focus(j)};laneBar.append(b)})
-function choose(j){S.lane=j;ui();draw();save()}
+function choose(j){
+ if(S.result)return
+ S.lane=j;you().air=j;ui();draw();save()
+}
 function html(q,s){if(q.innerHTML!==s)q.innerHTML=s}
 function ui(){
- let n=you(),q=n.queue[0],a=D(S.time),r=sum(n.stock),end=!!S.result
+ let n=you(),a=D(S.time),j=S.lane,f=+(j===3),res=n.reserve[f],end=!!S.result,k=active(n)
  $('#cash').textContent=D(n.cash)
- let txt=end?S.result:!begun?'Truce':paused?'Paused':a<45?'Truce':speed===2?'War · 2×':'At war'
- let time=a<45?timeStr(45-a):timeStr(a)
+ let txt=end?S.result:!begun?'Truce':paused?'Paused':a<TRUCE?'Truce':speed===2?'War · 2×':'At war'
+ let time=a<TRUCE?timeStr(TRUCE-a):timeStr(a)
  html($('#pause'),icon(paused||end?'play':'pause')+'<span>'+time+'<small>'+txt+'</small></span>')
  $('#pause').setAttribute('aria-label',end?'Results':paused?'Resume':'Pause')
- $('#start').hidden=begun||zoomOpen
+ $('#start').hidden=begun||zoomOpen||z>1
  S.sides.forEach((v,i)=>{
  let b=$(i?'#red':'#blue')
- b.querySelector('strong span').textContent=v.hp
- b.querySelector('.bar i').style.width=v.hp+'%'
- b.querySelector('small').textContent=ages[v.age]+(v.research?' · '+Math.ceil(v.research/(1+.4*v.levels[1]))+'s':' age')
+ b.querySelector('strong span').textContent=pct(v)+'%'
+ b.querySelector('.bar i').style.width=pct(v)+'%'
+ b.querySelector('small').textContent=has(v,9)?'Hold '+D(v.hold)+'/60s':'Tech '+count(v)+'/10'
  })
- routes.forEach((v,j)=>{let b=laneBar.children[j];b.className=j==S.lane?'on':'';b.setAttribute('aria-pressed',j==S.lane)
- let counts=S.sides.map((_,i)=>S.army.filter(u=>u.side==i&&u.lane==j).length)
- html(b,v+'<span><em>'+counts[0]+'</em> / <u>'+counts[1]+'</u></span>')})
- let k=max(0,n.stock.reduce((a,v,i)=>v?i:a,0))
- if(k!=artKey){picture($('#send canvas'),()=>sprite(k));artKey=k}
- $('#send strong').textContent=end?'Results':r?'Deploy '+min(3,r):'Training'
- $('#send small').textContent=end?S.result:r?routes[S.lane]+' · '+r+' ready':q?units[q.k]+' · '+Math.ceil(q.left/(1+.4*n.levels[2]))+'s':'Open arsenal'
- if(!r&&!q&&!end)$('#send strong').textContent='Recruit'
- let m=$('#msg'),alert=S.army.find(u=>u.side&&u.y>275)
- let note=end?S.result+' · Tap Results':S.until>S.time?S.news:!begun?notice>performance.now()?offline:'You command Azure · Choose a bridge':paused?'Paused · Tap the clock to resume':alert?routes[alert.lane]+' gate under attack':''
+ routes.forEach((v,i)=>{let b=laneBar.children[i];b.className=(i===j?'on ':'')+(S.zones[i]===0?'':S.zones[i]===1?'c0 ':'c1 ')+(n.air===i&&has(n,1)?'air':'');b.setAttribute('aria-pressed',i===j)
+ let nums=S.sides.map((_,p)=>S.army.filter(u=>u.side===p&&u.lane===i).length)
+ html(b,v+'<span><em>'+nums[0]+'</em> / <u>'+nums[1]+'</u></span>')})
+ let unit=res[0]||pickLine(n,f),art=[unit,k].join('/')
+ if(art!==artKey){
+  picture($('#send canvas'),()=>portrait(unit))
+  picture($('#tech canvas'),()=>portrait(tech[k]?.[3]||'hq'));artKey=art
+ }
+ let progress=k<0?1:n.work[k]/tech[k][1]
+ $('#tech i').style.width=100*progress+'%'
+ $('#tech small').textContent=k<0?'Complete':timeStr(roundUp((tech[k][1]-n.work[k])/science(n)/speed))+' left'
+ $('#send strong').textContent=end?'Results':'Orders'
+ $('#send small').textContent=end?S.result:res.length?res.length+' ready':(f?'Sea ':'Land ')+roundUp(n.dt[f]/production(n)/speed)+'s'
+ let m=$('#msg'),alert=S.army.find(u=>u.side&&u.y>577)
+ let note=end?S.result+' · Tap Results':S.until>S.time?S.news:!begun?notice>performance.now()?offline:'Iron Coast · You lead Azure':paused?'Paused · Tap the clock to resume':has(n,9)?'Hold 2 fronts · '+owns(n)+' held · '+D(n.hold)+'/60s':alert?routes[alert.lane]+' under attack':''
  m.hidden=!note;m.textContent=note
+ if(mode==='tree'&&modal.open)updateTree()
 }
-function close(){modal.close();save();ui();draw()}
-function panel(title,txt,actions=[],tabs=-1){
- let head='<div class=row><h2>'+title+'</h2><button id=close aria-label="Close">'+icon('x')+'</button></div>'
- modal.innerHTML=head+(tabs>=0?'<div id=tabs></div>':'')+txt
+function close(){mode='';modal.close();save();ui();draw()}
+function panel(title,txt,actions=[],kind='panel'){
+ mode=kind;modal.className=kind
+ let clock=kind==='tree'?'<button class=mini id=labRun></button><button id=labSpeed class=mini></button>':''
+ let head='<div class=row><h2>'+title+'</h2>'+clock+'<button id=close aria-label="Close">'+icon('x')+'</button></div>'
+ modal.innerHTML=head+txt
  $('#close').onclick=close
- if(tabs>=0)['Develop','Research','Arsenal'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.className=i===tabs?'on':'';b.onclick=()=>baseTab(i);$('#tabs').append(b)})
  for(let [label,fn,disabled,art] of actions){
  let b=document.createElement('button');b.className='item';b.innerHTML=(art?'<canvas></canvas>':'')+label
  if(art)picture(b.firstChild,art)
@@ -670,44 +1147,126 @@ function panel(title,txt,actions=[],tabs=-1){
  }
  if(!modal.open)modal.showModal();modal.scrollTop=0
 }
+modal.addEventListener('cancel',e=>{e.preventDefault();close()})
 modal.addEventListener('click',e=>{if(e.target!==modal)return;let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close()})
 function item(a,b,c=''){return '<span>'+a+'<small>'+b+'</small></span><b>'+c+'</b>'}
-function baseTab(i=0){
- if(S.result)return finish()
- let n=you(),title='Azure · <b>◆ '+D(n.cash)+'</b>',acts=[]
- if(i===0){
- acts=['Mine','Academy','Foundry'].map((v,j)=>[item(v+' · '+n.levels[j]+'/3',['+0.9 coins per second','+40% research speed','+40% training speed'][j],n.levels[j]==3?'Max':'◆ '+upgrade(n,j)),()=>{develop(n,j);baseTab(i)},n.levels[j]>=3||n.cash<upgrade(n,j),()=>micro(()=>factory(['mine','dc','coal'][j],{gen:1},-1))])
- panel(title,'<p>Income <b>+'+income(n).toFixed(1)+'/s</b> · '+ages[n.age]+' age</p>',acts,i)
- }else if(i===1){
- let j=n.age+1
- if(j<=3)acts.push([item(n.research?'Research in progress':'Enter the '+ages[j]+' age','Unlock '+units[j].toLowerCase()+' units in '+Math.ceil((n.research||32+12*n.age)/(1+n.levels[1]*.4))+'s',n.research?'':'◆ '+price(n)),()=>{research(n);baseTab(i)},n.research||n.cash<price(n),()=>sprite(j)])
- panel(title,'<p>'+ages.map((v,j)=>(j<=n.age?'✓ ':'')+v+' · '+units[j]+'<small>'+['Close combat','Ranged infantry','Long range, slow advance','Armoured assault'][j]+'</small>').join('</p><p>')+'</p>',acts,i)
- }else{
- acts=[[item('Auto training','Produce the most advanced unit, up to 15 reserves.',n.auto?'On':'Off'),()=>{n.auto=!n.auto;baseTab(i)}],...units.map((v,k)=>[item(v+' · '+n.stock[k]+' ready',k>n.age?'Requires '+ages[k]+' age':'Train one · '+Math.ceil([7,9,14,18][k]/(1+.4*n.levels[2]))+'s','◆ '+cost(k)),()=>{train(n,k);baseTab(i)},k>n.age||n.cash<cost(k)||n.queue.length>=5,()=>sprite(k)])]
- panel(title,'<p>Queue '+n.queue.length+'/5 · '+(n.queue.map(q=>units[q.k]).join(' · ')||'Empty')+'</p>',acts,i)
+// The lab is a live, playable research screen. Other panels pause the clock.
+function tree(){
+ let n=you()
+ selected=project(n)<0?9:project(n)
+ panel('Tech tree',
+ '<div id=labPanel><div><div id=types><span>Armour</span><span>Aviation</span><span>Navy</span></div><div id=graph><svg id=branches aria-hidden=true></svg></div></div>'+
+ '<div><div id=labSummary></div><div id=labTrack><i></i></div><small id=labInfo></small><div id=goalInfo></div>'+
+ '<div id=planActions><button class=primary id=plan></button><button id=boost></button></div><div id=labUpgrade><button id=labLevel></button><small></small></div><div id=labToast role=status></div></div></div>',[],'tree')
+ tech.forEach(([label,cost,pr,k],i)=>{
+  let b=document.createElement('button');b.innerHTML='<canvas></canvas><span>'+label+'</span><small></small><i class=nodebar></i>'
+  b.onclick=()=>{selected=i;updateTree()};b.id='node'+i;picture(b.firstChild,()=>portrait(k));$('#graph').append(b)
+ })
+ $('#plan').onclick=()=>{
+  if(S.result){close();return}
+  if(has(n,selected)){selected=project(n)<0?9:project(n);updateTree();return}
+  n.goal=selected
+  if(paused)run()
+  save();ui()
  }
+ $('#boost').onclick=()=>{boost(n);save();ui()}
+ $('#labLevel').onclick=()=>{develop(n,1);save();ui()};$('#labRun').onclick=run;$('#labSpeed').onclick=()=>{speed=speed===2?1:2;updateTree()}
+ updateTree()
 }
-function reset(){panel('Start over?','<p>This replaces your current campaign.</p>',[['New campaign',()=>{fresh();begun=false;paused=true;artKey=-1;zoomOpen=false;zoomTo(1);close()}],['Cancel',close]])}
+function wires(){
+ let graph=$('#graph'),svg=$('#branches'),n=you(),plan=path(n,project(n)),body=''
+ function node(i){let q=$('#node'+i);return [q.offsetLeft+q.offsetWidth/2,q.offsetTop,q.offsetHeight]}
+ function pathLine(d,c){body+='<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-linejoin="round"/>'}
+ for(let i=3;i<tech.length;i++){
+  let [a,b]=node(i)
+  for(let j of tech[i][2]){
+   let [u,v,h]=node(j),y=v+h,g=round((y+b)/2)
+   let c=has(n,i)?'#49ab98':plan.includes(i)||active(n)===i?'#6cf1c8':'#48677e'
+   pathLine('M'+u+' '+y+' V'+g+' H'+a+' V'+b,c)
+  }
+ }
+ if(svg.dataset.shape!==body){svg.dataset.shape=body;svg.innerHTML=body}
+}
+function updateTree(){
+ let n=you(),goal=project(n),k=active(n),plan=path(n,goal),sel=selected,d=tech[sel],route=path(n,sel)
+ let remaining=route.reduce((s,i)=>s+tech[i][1]-n.work[i],0)
+ $('#labRun').innerHTML=icon(paused?'play':'pause')
+ $('#labRun').setAttribute('aria-label',paused?'Run research':'Pause research')
+ $('#labSpeed').textContent=speed+'×'
+ $('#labRun').disabled=!!S.result;$('#labSpeed').disabled=!!S.result
+ tech.forEach(([label,cost],i)=>{
+  let b=$('#node'+i),p=n.work[i]/cost
+  b.className=(i===sel?'selected ':'')+(has(n,i)?'done':i===k?'current':plan.includes(i)?'planned':'')
+  b.setAttribute('aria-pressed',i===sel)
+  b.querySelector('small').textContent=has(n,i)?'✓ Ready':i===k||p>0?D(n.work[i])+' / '+cost:cost+' RP'
+  b.querySelector('i').style.width=(p>=1?0:88*p)+'%'
+ })
+ wires()
+ let rest=k<0?0:tech[k][1]-n.work[k]
+ html($('#labSummary'),'<span>'+(k<0?'Tree complete':(paused?'Paused · ':'')+tech[k][0])+'</span><b>'+(k<0?'10 / 10':timeStr(roundUp(rest/science(n)/speed))+' left')+'</b>')
+ $('#labTrack i').style.width=(k<0?100:n.work[k]*100/tech[k][1])+'%'
+ html($('#labInfo'),'<span>'+science(n).toFixed(2)+' RP/s · '+count(n)+'/10</span><b>'+price(D(n.cash))+'</b>')
+ let summary=has(n,sel)?'Unlocked':(route.length>1?'Via '+route.slice(0,-1).map(i=>tech[i][0]).join(' · ')+'<br>':'')+roundUp(remaining)+' RP remaining · about '+timeStr(roundUp(remaining/science(n)/speed))
+ html($('#goalInfo'),'<strong>'+d[0]+'</strong><p>'+d[4]+'</p><small>'+summary+'</small>')
+ let complete=has(n,sel),isGoal=goal===sel
+ $('#plan').textContent=S.result?'Back to map':k<0?'All complete':complete?'View goal':paused?(isGoal?'Start research':'Plan & start'):isGoal?'Current goal':'Set goal'
+ $('#plan').disabled=!S.result&&(k<0||isGoal&&!paused)
+ $('#boost').textContent=n.boost>0?'Boost in '+roundUp(n.boost/speed)+'s':'+12 RP · ◆ 45'
+ $('#boost').disabled=!!S.result||k<0||n.cash<45||n.boost>0
+ $('#labLevel').textContent=n.lev[1]===3?'Lab at max level':'Lab +0.22 RP/s · '+price(upgrade(n,1))
+ $('#labLevel').disabled=!!S.result||k<0||n.lev[1]>=3||n.cash<upgrade(n,1)
+ html($('#labUpgrade small'),'<b>Ember</b> · '+count(S.sides[1])+'/10')
+ $('#labToast').textContent=k<0?'Hold two fronts · '+D(n.hold)+' / 60s':goal!==sel?'Research goal · '+tech[goal][0]+' · Boost applies to '+tech[k][0]:paused?'Choose a goal. Its prerequisites run automatically.':'Working on '+tech[k][0]+' · '+pct(n)+'% HQ'
+}
+function baseTab(){
+ let n=you()
+ if(S.result)return finish()
+ let entries=['Refinery','Research lab','Factory'].map((v,j)=>[
+ item(v+' · '+n.lev[j]+'/3',['+0.65 credits per second','+0.22 research points per second','+17% land and sea production speed'][j],n.lev[j]===3?'Max':price(upgrade(n,j))),
+ ()=>{develop(n,j);baseTab()},n.cash<upgrade(n,j)||n.lev[j]===3,()=>factory(['mine','dc','coal'][j],{gen:1},-1)])
+ panel('Base · <b>'+price(D(n.cash))+'</b>','<p>+'+income(n).toFixed(2)+' credits/s · '+science(n).toFixed(2)+' RP/s</p>',[...entries,
+ [item('Research tree','Choose an upgrade path or fund a prototype.',count(n)+'/10'),tree],
+ [item('Reinforcements','Dispatch ground units and ships as they arrive.',n.auto?'Auto':'Manual'),()=>{n.auto=!n.auto;baseTab()}]])
+}
+function dispatch(){
+ let n=you(),j=S.lane,i=+(j===3),q=n.reserve[i],r=q.length,kind=pickLine(n,i),cost=kind==='carrier'?210:i?105:70
+ if(S.result)return finish()
+ let desc='<div class=stats><strong>'+(i?'Fleet':'Ground reserves')+' · '+r+'</strong><div class=slots>'+q.map((k,id)=>'<span><canvas id=crate'+id+'></canvas>'+title(k)+'</span>').join('')+'</div><small>'+(r>=(i?4:7)?'Reserve full':title(kind)+' in '+roundUp(n.dt[i]/production(n)/speed)+'s')+'</small></div>'
+ let acts=[[item(r?'Send '+min(r,2)+' to '+routes[j]:'No units ready',i?'Ships sail from the southern port.':'Armour advances along the selected road.'),()=>{deploy(n,j,2);if(!begun)run();news('Reinforcements · '+routes[j]);close()},!r,()=>portrait(q[0]||kind)],
+ [item('Rush '+title(kind),'Add one to the front of your reserve.',price(cost)),()=>{n.cash-=cost;q.unshift(kind);n.line[i]++;dispatch()},n.cash<cost||r>=(i?4:7)],
+ [item('Auto deploy','Send reserves to threatened fronts every 9s.',n.auto?'On':'Off'),()=>{n.auto=!n.auto;dispatch()}]]
+ if(has(n,1)){
+  let soon=S.time<TRUCE?'after truce':'in '+roundUp(n.dt[2]/sortie(n)/speed)+'s'
+  acts.push([item('Air support · '+routes[n.air],'Next flight '+soon+'. Select a front on the map to redirect future strikes.','Auto'),close,false,()=>portrait(has(n,4)?'jet':'plane')])
+ }else acts.push([item('Unlock air support','Choose Airfields in the tech tree.'),()=>{tree();selected=1;updateTree()},false,()=>portrait('plane')])
+ panel(routes[j]+' · <b>'+price(D(n.cash))+'</b>',desc,acts)
+ q.forEach((k,id)=>picture($('#crate'+id),()=>portrait(k)))
+}
+function reset(carry=false){
+ panel(carry?'Next battle?':'New campaign?',carry?'<p>Both nations keep their research and start with new bases and units.</p>':'<p>This starts a new Iron Coast campaign from basic vehicles and clears the current tech tree.</p>',[[carry?'Keep research and play':'Start fresh',()=>{fresh(carry);artKey='';zoomOpen=false;zoomTo(1);close()}],['Cancel',close]])
+}
 function guide(){
- panel('How to play','<p>You lead <em>Azure</em> in the south. Take <u>Ember</u> from 100 defence to zero. All three gates share one defence bar.</p><p><b>Prepare</b><br>Tap Base to improve income, research weapons or manage training. Menus pause both nations.</p><p><b>Deploy</b><br>Tap a road or lane, then send up to three of your strongest units. Blue and red counts show troops on each route. Troops hold at the river until the 45-second truce ends.</p><p><b>Fight</b><br>Units march and fight automatically. Gates fire back. Reinforce a weak crossing or attack another one.</p><p><b>Map</b><br>Pinch or double-tap to zoom, then drag to pan. Tap the small map to jump, or the percentage to reset.</p>',[['Back to map',close]])
+ panel('How to play','<p>You lead <em>Azure</em> from the south. Destroy <u>Ember’s</u> HQ or finish Joint command and hold two fronts for 60 seconds in total.</p><p><b>Research</b><br>Tap Tech tree and select a goal. Your labs earn research points (RP) as the clock runs. You can switch goals without losing progress. Fund the active step with 45 credits for 12 RP.</p><p><b>Hold ground</b><br>After the 60s truce, units cross the river. If only your units have crossed a front, its markers turn blue and you earn more credits and research. Enemy breakthroughs turn them red.</p><p><b>Air and sea</b><br>Tap a road or Sea to aim future flights. Destroyers spot submarines and defend ships from aircraft. Carriers launch extra jets. Tap Orders to reinforce a front yourself.</p><p><b>Map</b><br>Pinch or double-tap to zoom, drag to pan and tap the minimap to jump. Tap the clock to pause. The battle continues in the tech tree. Rates use game time. Research countdowns adjust to your speed.</p>',[['Back to map',close]])
 }
 function details(){
- panel('Field report',S.sides.map((v,i)=>'<p><b>'+names[i]+' · '+ages[v.age]+' age</b><br>Defence '+v.hp+'/100 · Income '+income(v).toFixed(1)+'/s<small>'+sum(v.stock)+' ready · '+S.army.filter(u=>u.side==i).length+' deployed · '+v.queue.length+' in training</small></p>').join('')+'<p>Time '+timeStr(S.time)+' · '+(night>.55?'Night':'Day')+'</p>',[['View full map',()=>{zoomTo(1);close()}],['How to play',guide]])
+ panel('Field report',S.sides.map(n=>'<div class=stats><b>'+names[n.side]+' · '+pct(n)+'% HQ</b><p>'+count(n)+'/10 technologies · '+owns(n)+' fronts<br>'+S.army.filter(u=>u.side===n.side).length+' units · '+n.flights+' flights · '+n.kills+' units defeated</p><small>'+(has(n,9)?'Joint command · '+D(n.hold)+'/60s':'Developing '+tech[active(n)][0])+'</small></div>').join('')+'<p>Battle '+S.round+' · '+timeStr(S.time)+' · '+(night>.55?'Night':'Day')+'</p>',[['Tech tree',tree],['How to play',guide]])
 }
 function menu(){
- panel('Little Front','<div class=tag>Three Bridges · v2</div><div id=offline></div>',[
- [item('Game speed','Tap to switch speed',speed+'×'),()=>{speed=speed===1?2:1;menu()}],
- ['How to play',guide],['Field report',details],['Full map',()=>{zoomTo(1);close()}],['Hide controls · tap map to restore',()=>{close();toggleClear()}],['Restart campaign',reset]])
+ panel('Little Front','<div class=tag>Iron Coast · v3</div><div id=offline></div>',[
+ [item('Game speed','Tap to change speed',speed+'×'),()=>{speed=speed===1?2:1;menu()}],
+ ['How to play',guide],['Field report',details],['Full map',()=>{zoomTo(1);close()}],['Hide controls · tap map to restore',()=>{close();toggleClear()}],['Restart campaign',()=>reset()]])
  report()
 }
-function finish(){panel(S.result,'<p>Campaign time · '+timeStr(S.time)+'<br>Azure '+you().hp+' · Ember '+S.sides[1].hp+'<br>Final age · '+ages[you().age]+'</p>',[['New campaign',reset],['Review map',close]])}
+function finish(){
+ panel(S.result,'<p>'+(S.sides.some(n=>n.hold>=60)?'Joint command · two fronts held for 60s':'HQ destroyed')+'</p><p>Battle time · '+timeStr(S.time)+'<br>Azure '+pct(you())+'% · Ember '+pct(S.sides[1])+'%<br>'+count(you())+' technologies · '+you().flights+' flights</p>',[['Next battle · keep research',()=>reset(true)],['New campaign · from scratch',()=>reset()],['Review map',close]])
+}
 function run(){if(S.result)return finish();begun=true;paused=!paused;ui();save()}
-$('#cmd').onclick=()=>baseTab(0);$('#opts').onclick=menu;$('#blue').onclick=$('#red').onclick=details
-$('#send').onclick=()=>{if(S.result)return finish();if(!sum(you().stock))return baseTab(2);deploy(0,S.lane,3);if(!begun)run();news('Reinforcements sent · '+routes[S.lane]);save();ui();draw()}
+$('#cmd').onclick=baseTab;$('#tech').onclick=tree;$('#opts').onclick=menu;$('#blue').onclick=$('#red').onclick=details
+$('#send').onclick=dispatch
 $('#pause').onclick=$('#start').onclick=run
 addEventListener('keydown',e=>{
  if(modal.open||e.repeat)return
- if(['1','2','3'].includes(e.key))choose(+e.key-1)
+ if(['1','2','3','4'].includes(e.key))choose(+e.key-1)
  if(e.code==='Space'){e.preventDefault();run()}
  if(e.key==='+'||e.key==='=')zoomTo(z*1.35)
  if(e.key==='-')zoomTo(z/1.35)
@@ -718,9 +1277,9 @@ addEventListener('keydown',e=>{
 let last=performance.now(),shown=0,acc=0
 function frame(now){
  let d=min(.15,(now-last)/1000)*speed;last=now
- if(!document.hidden&&!modal.open&&!paused&&!S.result){
+ if(!document.hidden&&(!modal.open||mode==='tree')&&!paused&&!S.result){
  acc+=d;while(acc>=.05&&!S.result){tick(.05);acc-=.05}
- if(now-shown>32){draw();shown=now}
+ if(now-shown>(modal.open?120:32)){draw();shown=now}
  }
  requestAnimationFrame(frame)
 }
@@ -735,13 +1294,15 @@ async function prepare(){
  let live=await navigator.serviceWorker.ready
  if(live.scope!==reg.scope)await new Promise((resolve,reject)=>{let w=reg.installing||reg.waiting||reg.active;if(!w)return reject();if(w.state==='activated')resolve();else w.addEventListener('statechange',()=>{if(w.state==='activated')resolve();if(w.state==='redundant')reject()})})
  let ch=new MessageChannel()
- ch.port1.onmessage=e=>{clearTimeout(timer);if(e.data==='front-v2-ok')ready();else{offline='Reload online to finish saving';report()}}
+ ch.port1.onmessage=e=>{clearTimeout(timer);if(e.data==='coast-v3-1')ready();else{offline='Reload online to finish saving';report()}}
  reg.active.postMessage('check',[ch.port2])
  }catch{offline='Offline setup failed · reopen in Safari while online';report()}
 }
 ui();cameraUI();layout()
-if(S.result)finish()
+if(S.result)finish();else if(new URLSearchParams(location.search).get('view')==='tree')tree()
 setInterval(ui,300);setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();paused=true;ui()}})
 requestAnimationFrame(frame);prepare()
 
-</script></body></html>
+</script>
+</body>
+</html>
