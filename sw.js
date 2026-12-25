@@ -1,9 +1,9 @@
-const cache='little-grid-v15'
+const cache='little-grid-v17'
 const root=new URL('./',self.location.href)
 const start=new URL('./index.html',root)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Use a versioned fetch so a stale CDN homepage cannot replace a working offline game.
- const page=await fetch(new URL('./?v=15',root),{cache:'reload'})
+ const page=await fetch(new URL('./?v=17',root),{cache:'reload'})
  if(!page.ok||!(await page.clone().text()).includes(cache))throw Error('Inconsistent release')
  const c=await caches.open(cache)
  await c.addAll(['./manifest.json','./192.png','./512.png'].map(u=>new Request(new URL(u,root),{cache:'reload'})))
@@ -24,7 +24,7 @@ self.addEventListener('fetch',e=>{
   const c=await caches.open(cache)
   const hit=await c.match(req)
   if(hit)return hit
-  if(home&&url.searchParams.get('v')==='15')return await c.match(start)||fetch(req)
+  if(home&&url.searchParams.get('v')==='17')return await c.match(start)||fetch(req)
   try{return await fetch(req)}catch(err){if(home)return await c.match(start)||Response.error();throw err}
  })())
 })
