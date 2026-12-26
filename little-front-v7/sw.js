@@ -1,4 +1,4 @@
-const version='open-front-v7-simple-01', files=['./index.html','./manifest.json','./192.png','./512.png',...['land','men','ships','build','cities','planes','icons','horizon','workers','infantry'].map(k=>'./art/'+k+'.webp')]
+const version='open-front-v7-armour-01', files=['./index.html','./manifest.json','./192.png','./512.png',...['land','men','ships','build','cities','planes','icons','horizon','workers','armoured'].map(k=>'./art/'+k+'.webp')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})))
@@ -12,7 +12,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('message',e=>{if(e.data==='check')e.waitUntil((async()=>{
  const c=await caches.open(version),resp=await Promise.all(files.map(f=>c.match(f)))
  const ok=resp.every(r=>r&&r.ok)&& (await resp[0].text()).includes('Little Front · Open Front')
- e.ports[0].postMessage(ok?'open-v7-simple-1':'error')
+ e.ports[0].postMessage(ok?'open-v7-armour-1':'error')
 })())})
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
