@@ -856,9 +856,12 @@ function unpack(txt){
 // ================================================================ PICTURE
 const $=q=>document.querySelector(q),cv=$('#cv'),mini=$('#mini'),dlg=$('#dlg'),KEY='littleFront.open.v1'
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
-const ART={land:0,men:0,ships:0,build:0,cities:0,planes:0,icons:0}
+const ART={land:0,men:0,ships:0,build:0,cities:0,planes:0,icons:0,workers:0,infantry:0}
 const MEN=['citizen','troops','atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','granary','mill','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2
-const artReady=Promise.all(Object.keys(ART).map(async k=>{let q=new Image();q.src='./art/'+k+'.webp';await q.decode();ART[k]=q}))
+const artReady=Promise.all(Object.keys(ART).map(async k=>{
+ try{let q=new Image();q.src='./art/'+k+'.webp';await q.decode();ART[k]=q}
+ catch(e){if(k!=='workers'&&k!=='infantry')throw e} // fall back to men.webp
+}))
 const RC={food:'#d9b23f',timber:'#a9743f',metal:'#aab4bb',wealth:'#f0cf4a',know:'#6fb7f2',oil:'#5b5568'}
 const RI={food:'<path d="M12 22V9M12 13c-4 0-5-3-5-5 3 0 5 2 5 5zm0 0c4 0 5-3 5-5-3 0-5 2-5 5zm0-5c-2-2-2-4 0-6 2 2 2 4 0 6zm0 10c-4 0-5-3-5-5 3 0 5 2 5 5zm0 0c4 0 5-3 5-5-3 0-5 2-5 5z" fill="#e8c14c" stroke="#7a5a14"/>',timber:'<rect x="2" y="12" width="20" height="7" rx="3.5" fill="#9b6a38" stroke="#4d3013"/><rect x="5" y="5" width="16" height="7" rx="3.5" fill="#b98550" stroke="#4d3013"/><circle cx="19" cy="15.500" r="2" fill="#e2bd86"/>',metal:'<path d="M2 18l3-8h14l3 8z" fill="#b9c3c9" stroke="#4b565d"/><path d="M6 10l2-5h8l2 5z" fill="#dfe6ea" stroke="#4b565d"/>',wealth:'<circle cx="12" cy="12" r="9" fill="#f3cb48" stroke="#8a6314"/><circle cx="12" cy="12" r="5.500" fill="none" stroke="#a87c1f" stroke-width="1.600"/>',know:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14" fill="#dcebf8" stroke="#2f6aa3" stroke-width="1.600"/>',oil:'<path d="M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" fill="#33303d" stroke="#a49cb8"/>'}
 const svg=(p,a='')=>'<svg viewBox="0 0 24 24" aria-hidden=true '+a+'>'+p+'</svg>'
@@ -1116,15 +1119,106 @@ function details(b){
  }
 }
 
+// Render-only animation. Never store a pose on a unit (including in saves)
+// or sample the simulation RNG. All five miniatures share one squad order.
+const poses=new WeakMap()
+const formation=[[-8,6],[4,8],[-4,-3],[9,-1],[0,-12]]
+const rank=formation.map(()=>({}))
+function faceStep(from,to,limit){
+ const delta=to-from
+ return from+clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-limit,limit)
+}
+function workerFacing(u,site){
+ let tx=site.x,ty=site.y
+ if(u.o.a==='work'&&(site.k==='camp'||site.k==='mine')){
+  // workSpot places these workers around the nearest grove or outcrop.
+  let best=Infinity
+  for(let [a,b] of site.k==='camp'?WOODS:HILLS){
+   const d=dist(site.x,site.y,a,b)
+   if(d<best){best=d;tx=a;ty=b}
+  }
+ }
+ return Math.atan2(tx-u.x,(u.y-ty)*YK)
+}
+function drawPeople(u,a,b,f,citizen){
+ const img=citizen?ART.workers:ART.infantry
+ if(!img)return false
+ const now=S.t+.1*f,seed=(u.i*.618034)%1
+ const moving=u.mv&&Math.abs(u.x-u.px)+Math.abs(u.y-u.py)>.005
+ const fast=!citizen&&moving&&speedOf(u)>U.troops[8]+.1
+ const site=citizen&&u.dig&&u.o&&byId.get(u.o.id)
+ const heading=u.a??(u.h||0)*TAU/8
+ let pose=poses.get(u)
+ if(!pose||now-pose.time>.4||now<pose.time){
+  pose={time:now,x:a,y:b,step:seed,yaw:heading,line:heading}
+  poses.set(u,pose)
+ }
+ if(site&&pose.site!==site){pose.jobAngle=workerFacing(u,site)}
+ pose.site=site||null
+ const dt=now-pose.time
+ if(moving){
+  const travel=Math.hypot(a-pose.x,(b-pose.y)*YK)
+  pose.step=(pose.step+min(travel,dt*34)/(citizen?16.12:fast?17.42:12.58))%1
+  pose.line=faceStep(pose.line,heading,dt*2.9)
+ }
+ pose.yaw=faceStep(pose.yaw,site?pose.jobAngle:heading,dt*6.4)
+ pose.x=a;pose.y=b;pose.time=now
+ const facing=Math.round(pose.yaw*16/TAU)&15
+ const idle=now*.39+seed
+ if(citizen){
+  let col=u.s*16+facing,row=moving?4+D(pose.step*10):D(idle*4)%4
+  if(site){
+   const job=u.o.a==='build'?3:site.k==='farm'?2:site.k==='camp'?1:0
+   const phase=D((now*[1.05,.91,.77,1.34][job]+seed)*10)%10
+   row=14+5*job+(phase>>1)
+   col=(phase&1)*16+u.s*8+(Math.round(pose.yaw*8/TAU)&7)
+  }
+  x.drawImage(img,col*88,row*80,88,80,a-22,b-28,44,40)
+  return true
+ }
+ const c=Math.cos(pose.line)*1.3,s=Math.sin(pose.line)*1.3
+ for(let j=0;j<5;j++){
+  const [dx,dy]=formation[j],p=rank[j]
+  p.j=j;p.x=a+c*dx+s*dy;p.y=b+.574*(s*dx-c*dy)
+ }
+ rank.sort((p,q)=>p.y-q.y||p.j-q.j)
+ // shoot() refreshes show for three seconds on an actual shot. Time the
+ // five recoil poses off that event, including the final shot at a target.
+ const since=u.show>0?3-u.show+.1*f:Infinity
+ // A passing squad can fire to one side. Match the existing tracer on
+ // the firing tick, without turning its formation or consulting hidden units.
+ if(since<.1){
+  const flash=fx.find(v=>v.k==='gunfire'&&v.a===u.px&&v.b===u.py-5)
+  if(flash)pose.shot=Math.round(Math.atan2(flash.c-flash.a,(flash.b-flash.d)*YK)*16/TAU)&15
+  else pose.shot=facing
+ }
+ const brace=!moving&&(since<.85||u.tg||u.o?.a==='hit')
+ for(let p of rank){
+  const offset=p.j*.382,shot=since-((u.i+p.j*3)%5)*.035
+  let row=moving?(fast?14:4)+D((pose.step+offset)*10)%10:D((idle+offset)*4)%4
+  if(shot>=0&&shot<.21)row=25+D(shot/.07)
+  else if(brace)row=24
+  const bearing=row>=24&&since<.36?(pose.shot??facing):facing
+  x.drawImage(img,(u.s*16+bearing)*64,row*56,64,56,p.x-16,p.y-20,32,28)
+  if(shot>=0&&shot<.062){
+   const angle=bearing*TAU/16,dx=Math.cos(angle),dy=Math.sin(angle)
+   const mx=p.x+1.7*dx+12.3*dy,my=p.y-9.9+.574*(1.7*dy-12.3*dx)
+   puff(mx,my,3,'#ffae32',.95);disc(mx,my,1.05,.85,'#fff5b4')
+  }
+ }
+ return true
+}
 function drawUnit(u,f){
  let a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f,k=u.boat?'transport':u.k,h=u.h||0,on=sel.includes(u.i),big=naval(u.k)||u.boat
  if(on)halo(a,b+1,big?26:civ(u.k)?9:16,'#baff92',1.85)
  if(u.mv&&u.k!=='heli'){let q=h*Math.PI/4,dx=Math.sin(q),dy=-Math.cos(q)*.62;if(big)wake(a,b,dx,dy,k,u.i);else if(!civ(u.k)&&cls(u.k)!=='inf'&&at(a,b)!==1)for(let j=0;j<2;j++){let p=(t*.9+j/2+u.i*.13)%1;puff(a-dx*(8+p*12),b-dy*(8+p*12)+3,3+5*p,'#cdb88a',.45*(1-p))}}
  let bob=(u.dig&&u.k==='citizen')?abs(Math.sin(t*5+u.i))*1.6:0,sunk=u.k==='sub'&&!(u.show>0);if(sunk)x.globalAlpha=.55
- let lift=u.k==='heli'?Math.sin(t*2+u.i)*1.2:0;sprite(k,u.s,h,a,b-bob-lift);x.globalAlpha=1
+ let lift=u.k==='heli'?Math.sin(t*2+u.i)*1.2:0
+ if((k!=='citizen'&&k!=='troops')||!drawPeople(u,a,b,f,k==='citizen'))sprite(k,u.s,h,a,b-bob-lift)
+ x.globalAlpha=1
  if(u.k==='heli'){let q=t*34;disc(a,b-17-lift,15,8,'#e9f0ee',.24);for(let j of [0,1]){let v=q+j*Math.PI/2;stroke([[a-15*Math.cos(v),b-17-lift-8*Math.sin(v)],[a+15*Math.cos(v),b-17-lift+8*Math.sin(v)]],'#2b3134aa',1.2)}}
  if(u.k==='merchant'&&u.on!=null){x.fillStyle=u.s?'#ff5a4a':'#3f9bff';x.fillRect(a-1,b-32,1.6,14);x.fillRect(a,b-32,10,6)}
- let r=u.hp/maxHp(u.s,u.k);if(on||r<.995&&(S.t-(u.hit||-99)<8||r<.6)){let w=big?26:16;bar(a,b-(big?26:u.k==='heli'?34:civ(u.k)?22:20),w,r,u.s?'#ff6a5a':hpc(r))}if(r<.35&&!civ(u.k)&&cls(u.k)!=='inf')smoke(a+2,b-6)
+ let r=u.hp/maxHp(u.s,u.k);if(on||r<.995&&(S.t-(u.hit||-99)<8||r<.6)){let w=big?26:16;bar(a,b-(big?26:u.k==='heli'?34:k==='troops'?28:k==='citizen'?26:civ(u.k)?22:20),w,r,u.s?'#ff6a5a':hpc(r))}if(r<.35&&!civ(u.k)&&cls(u.k)!=='inf')smoke(a+2,b-6)
  if(u.att&&u.s===0){x.fillStyle='#ff7a5f';x.font='700 9px sans-serif';x.fillText('▼',a+8,b-16)}
 }
 function drawCity(b){
@@ -1480,7 +1574,7 @@ async function prepare(){
  let set=s=>{offline=s;let q=$('#offline');if(q)q.textContent=s}
  if(location.protocol==='file:'||!('serviceWorker' in navigator))return set('No offline cache here')
  try{let reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});await navigator.serviceWorker.ready
-  let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='open-v7-visual-1'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
+  let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='open-v7-motion-1'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
  }catch{set('Offline setup failed. Reload while online')}
 }
 let resumed=false;try{let q=localStorage.getItem(KEY);if(q)resumed=unpack(q)}catch{}
