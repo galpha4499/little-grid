@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Little Front · Open Front</title>
-<meta name="theme-color" content="#102533"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Little Front">
+<title>The Singularity</title>
+<meta name="theme-color" content="#102533"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Singularity">
 <link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./192.png">
 <style>
 :root{color-scheme:dark;--t:max(6px,env(safe-area-inset-top));--b:max(8px,env(safe-area-inset-bottom));--l:max(6px,env(safe-area-inset-left));--r:max(6px,env(safe-area-inset-right));--ink:#1a130a;--gold:#f2cf7a;--soft:#cdbf9f;--line:#7d6538;--paper:#2b2114}
@@ -157,7 +157,6 @@ dialog[data-k=start] h2{
  color:white;font:1000 clamp(28px,7.7vw,40px)/.98 "Arial Black",var(--face);text-transform:uppercase;letter-spacing:-1.35px;
  text-shadow:0 2px 2px #091a26,0 4px 14px #091a2699
 }
-dialog[data-k=start] h2::after{content:"OPEN FRONT";display:inline-block;border-left:1px solid #ffc775b3;margin-left:12px;padding:3px 0 3px 11px;vertical-align:middle;letter-spacing:1.9px;font:800 11px/1 var(--face);color:#ffda8b}
 dialog[data-k=start] .row:first-child button{position:absolute;right:10px;top:10px;background:#0d1e2dc9;border:1px solid #fff5;border-radius:50%;box-shadow:none;width:34px;min-height:34px}
 dialog[data-k=start] p{font-size:14px;line-height:1.36;margin:0}
 .pick{gap:7px}
@@ -194,7 +193,7 @@ td{border-bottom:1px solid #bfddeb24}
  dialog.wood{--pad:11px}dialog[data-k=start]>.row:first-child{min-height:clamp(80px,15svh,112px)}
  .pick button{padding:6px 7px;font-size:12.5px}.pick button strong{margin-bottom:2px}.pick strong svg{width:20px;height:20px}
  dialog h3{margin:10px 0 5px}dialog[data-k=start] p{font-size:13px}
- dialog[data-k=start] h2{font-size:25px}dialog[data-k=start] h2::after{font-size:10px;letter-spacing:1.6px}
+ dialog[data-k=start] h2{font-size:25px}
  .three button{min-height:36px}.big{margin-top:7px;min-height:40px}
 }
 @media(max-width:352px){#stat{gap:3px;font-size:11.5px}#res svg{width:12px;height:12px}#res span{font-size:12px}.pick:not(.three) .on::after{display:none}}
@@ -1669,9 +1668,9 @@ function renamePage(i){
 dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.value)})
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
 function startPage(){
- paused=true;let st=dlg.scrollTop;page('Little Front','<p>Lead your nation from one city to a nation. Gather, expand your border, advance through the ages and take Ember’s capital.</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue this war · '+D(S.t/60)+' min</button>':'')+'<h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Ember</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new war</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
+ paused=true;let st=dlg.scrollTop;page('The Singularity','<p>Build a great nation from one city. Gather, expand your border, advance through the ages and take Ember’s capital.</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue this war · '+D(S.t/60)+' min</button>':'')+'<h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Ember</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new war</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
 }
-function menu(){paused=true;let n=N(0);page(nameOf(0),'<table><tr><td>Age</td><td>'+AGES[age(n)]+'</td></tr><tr><td>Population</td><td>'+popOf(0)+' of '+popCap(n)+'</td></tr><tr><td>Land</td><td>'+Math.round(n.land*100)+'%</td></tr><tr><td>Time</td><td>'+D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0')+'</td></tr></table><button class="btn big go" data-a=resume>Back to the war</button><button class="btn big" data-a="rename:0">Rename nation</button><button class="btn big" data-a=speed>Speed: '+(speed===1?'normal':'double')+'</button><button class="btn big" data-a=help>How to play</button><button class="btn big" data-a=report>Report</button><button class="btn big" data-a=tipset>Advice: '+(tips?'on':'off')+'</button><button class="btn big" data-a=autoset>Idle citizens find work: '+(N(0).auto?'on':'off')+'</button><button class="btn big" data-a=new>New war</button><p>v7.1 Open Front · <span id=offline>'+offline+'</span></p>','menu');ui()}
+function menu(){paused=true;let n=N(0);page(nameOf(0),'<table><tr><td>Age</td><td>'+AGES[age(n)]+'</td></tr><tr><td>Population</td><td>'+popOf(0)+' of '+popCap(n)+'</td></tr><tr><td>Land</td><td>'+Math.round(n.land*100)+'%</td></tr><tr><td>Time</td><td>'+D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0')+'</td></tr></table><button class="btn big go" data-a=resume>Back to the war</button><button class="btn big" data-a="rename:0">Rename nation</button><button class="btn big" data-a=speed>Speed: '+(speed===1?'normal':'double')+'</button><button class="btn big" data-a=help>How to play</button><button class="btn big" data-a=report>Report</button><button class="btn big" data-a=tipset>Advice: '+(tips?'on':'off')+'</button><button class="btn big" data-a=autoset>Idle citizens find work: '+(N(0).auto?'on':'off')+'</button><button class="btn big" data-a=new>New war</button><p>The Singularity v7.1 · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>Ember</td></tr>'+r('Power',n=>POWERS[n.power][0])+r('Age',n=>AGES[age(n)])+r('Cities',n=>cities(n.s).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r('Wonder points',n=>wonderPts(n.s))+'</table><p>Nuclear launches left before Armageddon: '+S.doom+'</p><button class="btn big" data-a=resume>Back to the war</button>')}
 function over(){paused=true;let w=S.won,h={conquest:'Every city has fallen.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',armageddon:'One nuclear launch too many. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>Ember</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New war</button>','over')}
 function help(){paused=true;page('How to play',[
@@ -1708,7 +1707,7 @@ async function prepare(){
  let set=s=>{offline=s;let q=$('#offline');if(q)q.textContent=s}
  if(location.protocol==='file:'||!('serviceWorker' in navigator))return set('No offline cache here')
  try{let reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});await navigator.serviceWorker.ready
-  let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='open-v7-corps-1'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
+  let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='open-v7-singularity-1'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
  }catch{set('Offline setup failed. Reload while online')}
 }
 let resumed=false;try{let q=localStorage.getItem(KEY);if(q)resumed=unpack(q)}catch{}
