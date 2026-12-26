@@ -890,11 +890,11 @@ function unpack(txt){
 // ================================================================ PICTURE
 const $=q=>document.querySelector(q),cv=$('#cv'),mini=$('#mini'),dlg=$('#dlg'),KEY='littleFront.open.v1'
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
-const ART={land:0,men:0,ships:0,build:0,cities:0,planes:0,icons:0,workers:0,infantry:0}
+const ART={land:0,men:0,ships:0,build:0,cities:0,planes:0,icons:0,workers:0,armoured:0}
 const MEN=['citizen','troops','atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','granary','mill','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2
 const artReady=Promise.all(Object.keys(ART).map(async k=>{
  try{let q=new Image();q.src='./art/'+k+'.webp';await q.decode();ART[k]=q}
- catch(e){if(k!=='workers'&&k!=='infantry')throw e} // fall back to men.webp
+ catch(e){if(k!=='workers'&&k!=='armoured')throw e} // fall back to men.webp
 }))
 const RC={food:'#d9b23f',timber:'#a9743f',metal:'#aab4bb',wealth:'#f0cf4a',know:'#6fb7f2',oil:'#5b5568'}
 const RI={food:'<path d="M12 22V9M12 13c-4 0-5-3-5-5 3 0 5 2 5 5zm0 0c4 0 5-3 5-5-3 0-5 2-5 5zm0-5c-2-2-2-4 0-6 2 2 2 4 0 6zm0 10c-4 0-5-3-5-5 3 0 5 2 5 5zm0 0c4 0 5-3 5-5-3 0-5 2-5 5z" fill="#e8c14c" stroke="#7a5a14"/>',timber:'<rect x="2" y="12" width="20" height="7" rx="3.5" fill="#9b6a38" stroke="#4d3013"/><rect x="5" y="5" width="16" height="7" rx="3.5" fill="#b98550" stroke="#4d3013"/><circle cx="19" cy="15.500" r="2" fill="#e2bd86"/>',metal:'<path d="M2 18l3-8h14l3 8z" fill="#b9c3c9" stroke="#4b565d"/><path d="M6 10l2-5h8l2 5z" fill="#dfe6ea" stroke="#4b565d"/>',wealth:'<circle cx="12" cy="12" r="9" fill="#f3cb48" stroke="#8a6314"/><circle cx="12" cy="12" r="5.500" fill="none" stroke="#a87c1f" stroke-width="1.600"/>',know:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14" fill="#dcebf8" stroke="#2f6aa3" stroke-width="1.600"/>',oil:'<path d="M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" fill="#33303d" stroke="#a49cb8"/>'}
@@ -909,7 +909,18 @@ function bar(a,b,w,f,c){let k=clamp(1/z,.68,1.6);x.fillStyle='#071b2ce8';x.fillR
 const hpc=f=>f<.34?'#ff6a45':f<.67?'#f0c04a':'#79c95a'
 let shown=[],picks=[]
 const onscreen=(a,b,m)=>a>cx-vw/2/z-m&&a<cx+vw/2/z+m&&b>cy-vh/2/z-m&&b<cy+vh/2/z+m
+// Match the 16 bearings and the two 16-frame gaits in render_armour.py.
+function infantryFrame(g,side,bearing,row,a,b){
+ g.drawImage(ART.armoured,(side*16+bearing)*80,row*70,80,70,a-16,b-20,32,28)
+}
 function sprite(k,s,h,a,b,g=x){
+ if(k==='troops'&&ART.armoured){
+  // Compact squad portrait for barracks, selection and training queues.
+  infantryFrame(g,s,h*2,5,a-8,b+1)
+  infantryFrame(g,s,h*2,14,a+6,b+3)
+  infantryFrame(g,s,h*2,1,a-1,b+10)
+  return
+ }
  let i=MEN.indexOf(k==='merchant'?'van':k);if(i>=0){let f=2.1;g.drawImage(ART.men,i*62*f,(s*8+h)*62*f,62*f,62*f,a-31,b-35,62,62)}
  else{i=SHIPS.indexOf(k);let f=1.7;g.drawImage(ART.ships,i*108*f,(s*8+h)*108*f,108*f,108*f,a-54,b-58,108,108)}
 }
@@ -1175,7 +1186,7 @@ function workerFacing(u,site){
  return Math.atan2(tx-u.x,(u.y-ty)*YK)
 }
 function drawPeople(u,a,b,f,citizen){
- const img=citizen?ART.workers:ART.infantry
+ const img=citizen?ART.workers:ART.armoured
  if(!img)return false
  const now=S.t+.1*f,seed=(u.i*.618034)%1
  const moving=u.mv&&Math.abs(u.x-u.px)+Math.abs(u.y-u.py)>.005
@@ -1229,14 +1240,14 @@ function drawPeople(u,a,b,f,citizen){
  const brace=!moving&&(since<.85||u.tg||u.o?.a==='hit')
  for(let p of rank){
   const offset=p.j*.382,shot=since-((u.i+p.j*3)%5)*.035
-  let row=moving?(fast?14:4)+D((pose.step+offset)*10)%10:D((idle+offset)*4)%4
-  if(shot>=0&&shot<.21)row=25+D(shot/.07)
-  else if(brace)row=24
-  const bearing=row>=24&&since<.36?(pose.shot??facing):facing
-  x.drawImage(img,(u.s*16+bearing)*64,row*56,64,56,p.x-16,p.y-20,32,28)
+  let row=moving?(fast?20:4)+D((pose.step+offset)*16)%16:D((idle+offset)*4)%4
+  if(shot>=0&&shot<.21)row=37+D(shot/.07)
+  else if(brace)row=36
+  const bearing=row>=36&&since<.36?(pose.shot??facing):facing
+  infantryFrame(x,u.s,bearing,row,p.x,p.y)
   if(shot>=0&&shot<.062){
    const angle=bearing*TAU/16,dx=Math.cos(angle),dy=Math.sin(angle)
-   const mx=p.x+1.7*dx+12.3*dy,my=p.y-9.9+.574*(1.7*dy-12.3*dx)
+   const mx=p.x+1.65*dx+10.15*dy,my=p.y-11.9+.574*(1.65*dy-10.15*dx)
    puff(mx,my,3,'#ffae32',.95);disc(mx,my,1.05,.85,'#fff5b4')
   }
  }
@@ -1643,7 +1654,7 @@ async function prepare(){
  let set=s=>{offline=s;let q=$('#offline');if(q)q.textContent=s}
  if(location.protocol==='file:'||!('serviceWorker' in navigator))return set('No offline cache here')
  try{let reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});await navigator.serviceWorker.ready
-  let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='open-v7-simple-1'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
+  let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='open-v7-armour-1'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
  }catch{set('Offline setup failed. Reload while online')}
 }
 let resumed=false;try{let q=localStorage.getItem(KEY);if(q)resumed=unpack(q)}catch{}
