@@ -6,7 +6,7 @@ const {join}=require('node:path')
 const bearings=16,rows=40
 // Suppress low-alpha noise from the shadow catcher. Keep the contact
 // shadows within their own cell, including the outermost headings.
-function finishAtlas(im){
+function finishAtlas(im,bearings=16,rows=40){
  const {width:w,height:h}=im, c=createCanvas(w,h),g=c.getContext('2d')
  g.drawImage(im,0,0)
  const data=g.getImageData(0,0,w,h),src=data.data.slice(),t=data.data,side=w/bearings,ht=h/rows
@@ -44,6 +44,12 @@ async function bake(){
  const atlas=createCanvas(80*bearings*2,70*rows),a=atlas.getContext('2d')
  a.imageSmoothingQuality='high'
  a.drawImage(blue,0,0,atlas.width/2,atlas.height)
+ recolour(data)
+ g.putImageData(data,0,0)
+ a.drawImage(blue,atlas.width/2,0,atlas.width/2,atlas.height)
+ writeFileSync(join(__dirname,'armoured.webp'),atlas.toBuffer('image/webp',94))
+}
+function recolour(data){
  // Only tinted fabric has this much blue chroma. Preserve lighting,
  // graphite plates and amber visors, even in the recoil frames.
  const t=data.data
@@ -55,8 +61,6 @@ async function bake(){
   t[i+1]=green+(r+.23*(b-r)-green)*weight
   t[i+2]=b+(r+.10*(b-r)-b)*weight
  }
- g.putImageData(data,0,0)
- a.drawImage(blue,atlas.width/2,0,atlas.width/2,atlas.height)
- writeFileSync(join(__dirname,'armoured.webp'),atlas.toBuffer('image/webp',94))
 }
-bake().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={finishAtlas,recolour}
+if(require.main===module)bake().catch(e=>{console.error(e);process.exitCode=1})
