@@ -7,11 +7,11 @@ job,out=sys.argv[1:3];spp=int(sys.argv[3]) if len(sys.argv)>3 else 32
 EL=math.radians(35);SY=1/math.sin(EL);CZ=1/math.cos(EL)
 random.seed(7);rng=np.random.default_rng(7)
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene
-S.render.engine='CYCLES';C=S.cycles;C.samples=spp;C.use_denoising=True;C.max_bounces=4;C.diffuse_bounces=2;C.glossy_bounces=2;S.render.threads_mode='AUTO'
+S.render.engine='CYCLES';C=S.cycles;C.samples=spp;C.use_denoising=False;C.use_adaptive_sampling=True;C.adaptive_threshold=.07;C.adaptive_min_samples=min(spp,4);C.max_bounces=4;C.diffuse_bounces=2;C.glossy_bounces=2;S.render.threads_mode='AUTO'
 S.view_settings.view_transform='Standard'
-W=bpy.data.worlds.new('w');S.world=W;W.use_nodes=True;bg=W.node_tree.nodes['Background'];bg.inputs[0].default_value=(.60,.70,.86,1);bg.inputs[1].default_value=.62
-L=bpy.data.lights.new('sun','SUN');L.energy=3.45;L.angle=.02;L.color=(1,.91,.74);lo=bpy.data.objects.new('sun',L);S.collection.objects.link(lo)
-lo.rotation_euler=Vector((-.70,-.22,-1.02)).to_track_quat('-Z','Y').to_euler()   # light from the right, shadows fall left
+W=bpy.data.worlds.new('w');S.world=W;W.use_nodes=True;bg=W.node_tree.nodes['Background'];bg.inputs[0].default_value=(.52,.70,1.0,1);bg.inputs[1].default_value=.76
+L=bpy.data.lights.new('sun','SUN');L.energy=3.95;L.angle=.068;L.color=(1,.88,.66);lo=bpy.data.objects.new('sun',L);S.collection.objects.link(lo)
+lo.rotation_euler=Vector((-.74,-.31,-1.02)).to_track_quat('-Z','Y').to_euler()   # light from the right, shadows fall left
 def lin(c):
     if isinstance(c,str):c=[int(c[i:i+2],16)/255 for i in (0,2,4)]
     return [v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in c]
@@ -75,8 +75,8 @@ def at(g,x,y,yaw=0,k=1,z=0):
 # ---------------------------------------------------------------- materials
 stone=mat('d3b583');stone2=mat('bb9864');pale=mat('e8d7ad');brick=mat('a8603f');brick2=mat('8c5138');white=mat('e9e4d4',vary=.06);wood=mat('80603c',scale=1.2);dark=mat('38342f');soot=mat('4b443d')
 tile=mat('ad5232',scale=1.4,vary=.3);tile2=mat('91452f',scale=1.4,vary=.3);slate=mat('66707a',scale=1.2,vary=.25);conc=mat('b9b19d');conc2=mat('9a9384');glassb=mat('4d8794',.12,.55,.12);glassd=mat('2f4d5a',.15,.4,.1);win=mat('33454d',.2,.3,0);gold=mat('d9a53a',.35,.8,.1);steel=mat('8b9296',.4,.6,.15);steel2=mat('5d666b',.5,.5,.2);green=mat('7f8a52');asphalt=mat('6d6a62')
-TEAM=[(mat('2468c4',.55,vary=.08),mat('174a92',.55,vary=.08)),(mat('c72f25',.55,vary=.08),mat('8f211b',.55,vary=.08))]
-HULL=[mat('4d76ad',.55,vary=.1),mat('b34a3b',.55,vary=.1)]
+TEAM=[(mat('117bf2',.55,vary=.08),mat('1648a5',.55,vary=.08)),(mat('f03925',.55,vary=.08),mat('8f211b',.55,vary=.08))]
+HULL=[mat('446fa2',.55,vary=.1),mat('b74736',.55,vary=.1)]
 def windows(g,x,y,z,w,d,h,m,sx=3.6,sz=4.6,ww=1.7,wh=2.6):
     'Recessed panes on the two faces the camera sees, plus the far two.'
     for i in range(max(1,int((w-2)/sx))):
@@ -92,6 +92,11 @@ def house(g,w,d,h,k):
     g.box(0,0,0,w+1.4,d+1.4,1,stone2);g.box(0,0,1,w,d,h,wall);windows(g,0,0,1,w,d,h,win)
     g.gable(0,0,h+1,w,d,d*.5,roof,wall);g.box(w*.25,d*.18,h+d*.2,2,2,d*.38,brick2);g.box(0,-d/2-.5,1,2.4,1,4,wood)
     if k%3==0:g.box(w/2+3,-1,0,6,d*.7,h*.6,wall);g.box(w/2+3,-1,h*.6,7,d*.8,.9,roof)
+    g.box(0,-d/2-1,5.2,4.8,2.7,.7,roof)
+    for j in (-1,1):
+        g.box(j*w*.32,-d/2-.4,2.3,2.9,.7,.6,white)
+        g.box(j*w*.32,-d/2-.5,3,1.5,.24,2.1,mat('ffcf69',glow=.45) if k%4==0 else glassd)
+    g.box(0,0,h+1+d*.5,w+.8,1,.65,brick2)
 def block(g,w,d,h,k):
     wall=[brick,stone,conc,pale][k%4]
     g.box(0,0,0,w+2,d+2,1.2,stone2);g.box(0,0,1,w,d,h,wall);windows(g,0,0,3,w,d,h-3,win,3.2,4.4)
@@ -133,11 +138,23 @@ def tank_c(g,c,c2,k):
         g.box(x*s,0,.6,5*s,31*s,5.6*s,dark,1,.86)
         for j in range(6):g.cyl(x*s-2.8*s,(-11.5+j*4.6)*s,2.9*s,2.1*s,5.6*s,steel2,axis='x',n=12)
     g.box(0,0,3.4*s,13*s,28*s,4.6*s,c,.94,.9);g.box(0,11*s,5*s,12*s,7*s,2.6*s,c,.9,.5);g.box(0,-10*s,7.8*s,11*s,6*s,1.2*s,c2)
+    for side in (-1,1):
+        g.box(side*8*s,0,5.5*s,5*s,30*s,1.4,c)
+        for j in range(5):g.box(side*10*s,(j*5.6-11)*s,3.6*s,1.7,5*s,3*s,c2 if j==2 else c)
+        g.box(side*7.8*s,14.7*s,5.8*s,2.4,1.2,1.3,mat('fff2aa',glow=.8))
+        g.box(side*7.8*s,-14.7*s,5.6*s,2.4,1.2,1.5,mat('e7411f',glow=.45))
+        g.box(side*8*s,8*s,6.9*s,4*s,3*s,.3,c2)
+    for j in range(4):g.box(0,(-12+1.3*j)*s,9*s,7*s,.6,.4,steel2)
     if k=='gun':
         g.box(0,-3,8,13,14,7,c,.85,.8);g.cyl(0,2,12,1.3,30,steel2,1,12,'y');g.cyl(0,29,12,1.9,4,dark,axis='y',n=12)
     else:
         g.box(0,-1*s,8*s,12*s,14*s,5*s,c,.76,.8);g.cyl(2.5*s,-3*s,13*s,2.2*s,1.4*s,c2);g.cyl(0,5*s,10.4*s,1.15*s,19*s,steel2,.9*s,12,'y');g.cyl(0,22*s,10.4*s,1.6*s,3*s,dark,axis='y',n=12)
         g.cyl(-4*s,-6*s,12*s,.25,9,dark,.15,6)
+        g.cyl(-2.8*s,-2*s,13*s,1.9*s,.9,steel2,n=12)
+        g.box(0,.6*s,13*s,10*s,2*s,.25,c2)
+        g.box(0,-7*s,10*s,10*s,2.5,2,mat('867a5c'))
+        g.box(2.5*s,-3*s,14.5*s,1.25,6,1.35,steel2)
+        g.cyl(0,9*s,10.4*s,1.55*s,3*s,c2,axis='y',n=12)
         if k=='heavy':
             for x in (-8.4,8.4):g.box(x*s,-1,6*s,1.6,24*s,3.4,c2)
 def truck_c(g,c,c2,k):
@@ -166,10 +183,25 @@ def scout_c(g,c,c2):
     for y in (8,-8):
         for x in (-8,5.2):g.cyl(x,y,3.2,3.2,2.8,dark,axis='x',n=14)
     g.box(0,0,3.4,12,25,4.4,c,.9,.9);g.box(0,-1,7.8,10.5,12,4,c,.8,.75);g.box(0,4.2,8.6,8,1,2.4,win);g.cyl(0,-2,11.8,2.6,2,c2);g.cyl(0,-1,13,.6,11,dark,axis='y',n=8);g.box(0,-13.4,4,5,2,5,dark)
+    for d in (-1,1):
+        g.box(d*5.95,-1,4,1.25,18,3,c2)
+        g.box(d*4.5,0,8.5,1.2,6,2,glassd)
+        g.box(d*4,12.5,5,2,1.2,1.8,mat('ffea9b',glow=.6))
+        g.box(d*4,-12.4,5,2,1.1,1.5,mat('f34528',glow=.38))
+    g.cyl(-4,-6,8,.22,11.5,dark,n=6)
+    g.box(0,8,7.9,11,2.3,.35,c2)
 def men_c(g,c,c2):
     for i,(x,y) in enumerate([(-8,6),(4,8),(-4,-3),(9,-1),(0,-12)]):
         for d in (-1,1):g.box(x+d*1.1,y+d*(1.1 if i%2 else -1),0,1.6,1.9,4.6,mat('5a5136'))
-        g.box(x,y,4.4,4.6,3.2,5.2,c,.85);g.box(x,y-2.2,5,3.6,1.8,4,wood);g.dome(x,y,9.7,1.8,mat('d9a77c',vary=0),1.2,10,4);g.dome(x,y,11,2.2,c2,.85,12,4);g.box(x+2,y+2.4,6.6,.8,9,.9,dark)
+        g.box(x,y,4.4,4.6,3.2,5.2,c,.85);g.box(x,y-2.2,5,3.6,1.8,4,green)
+        g.cyl(x,y,9.5,1.9,2.7,mat('c69265' if i%2 else '87523a',vary=0),n=10)
+        g.dome(x,y,11.4,2.5,c2,.86,12,4);g.cyl(x,y,11.2,2.55,.55,c2,n=12)
+        g.box(x,y+1.55,10.3,3,.65,.8,glassd);g.box(x,y-3.1,7.6,3.8,.54,.9,c2)
+        for d in (-1,1):
+            g.box(x+d*2.4,y+.45,6.2,1.6,2.5,3,c2)
+            g.box(x+d*2.2,y+2,6.6,1.5,2.6,1.5,c)
+            g.box(x+d*1.15,y+d*(1.1 if i%2 else -1)+.4,.2,1.9,2.8,1.4,dark)
+        g.box(x+2,y+2.4,7.4,1.1,10,1.2,dark);g.cyl(x+2,y+7,7.9,.4,3,steel2,n=6,axis='y')
 def heli_c(g,c,c2):
     g.M=g.M@Matrix.Translation((0,0,15));g.dome(0,3,0,5.2,c,1);g.box(0,0,-3.6,8,22,8,c,.7,.8);g.box(0,8.5,0,6,7,4,glassd,.7,.6);g.box(0,-17,.6,2.6,20,3,c,.8);g.box(0,-26,0,1.4,5,9,c2);g.cyl(1.4,-26,6,3.6,.4,steel,axis='x',n=12)
     for x in (-9,9):g.box(x*.6,1,-1.6,9,4,1.2,c2);g.cyl(x,-3,-3,1.8,9,green,axis='y',n=12);g.box(x*.55,1,-6,.8,18,.8,dark)
@@ -196,11 +228,23 @@ def ship_c(g,c,c2,k):
     if k=='carrier':
         g.box(0,0,h,w,ln*.92,1.2,deck);g.box(-3,0,h+1.25,.9,ln*.84,.1,white)
         for j in range(9):g.box(-10,-50+j*12.5,h+1.25,.7,6,.1,gold)
+        for side in (-1,1):
+            g.box(side*16,0,h+1.25,.8,115,.2,c)
+            for j in range(11):g.box(side*17.25,-52+j*10,h-1,1.6,6,2.5,hull)
+        g.box(13,4,h+13,7,15,1.8,win)
+        g.box(13,-11,h+3,5,4,10,hull);g.dome(13,-11,h+13,3,white)
+        for j in range(4):g.box(-6,42+j*3,h+1.24,10,.9,.2,white)
         g.box(13,2,h+1,7,24,10,hull);g.box(13,4,h+11,6,14,5,c);g.cyl(13,2,h+16,.7,13,steel,n=8);g.box(13,2,h+24,8,1,3,steel)
         for x,y in ((-9,-38),(3,-42),(-9,-16),(3,-20),(-10,30)):
             g.box(x,y,h+2,1.8,12,1.6,white,.6);g.box(x,y-1,h+2.3,11,4,.6,steel,.9,.5);g.box(x,y-5,h+2.5,4.6,2,.6,c)
         return
     g.box(0,-ln*.04,h,w*.68,ln*.36,5,hull);g.box(0,ln*.05,h+5,w*.55,ln*.16,5,white);g.box(0,ln*.115,h+7,w*.5,1,1.8,win);g.box(0,ln*.05,h+10,w*.6,ln*.12,1,c)
+    for s in (-1,1):
+        g.box(s*w*.33,-ln*.04,h+2,1.3,ln*.34,1.5,c)
+        g.box(s*w*.269,ln*.041,h+7,1,ln*.14,1.8,win)
+        if k=='destroyer':
+            for j in range(4):g.cyl(s*5,-16+2*j,h+3,.9,3,steel2,n=8)
+    if k=='destroyer':g.dome(0,-ln*.18,h+5,3.5,white)
     g.cyl(0,-ln*.1,h+5,2.4 if k!='boat' else 1.6,8,c2,1.9,12);g.cyl(0,ln*.03,h+10,.5,13,steel,n=8);g.box(0,ln*.03,h+18,6,.8,2.4,steel)
     for v in ((.29,) if k=='boat' else (.3,-.33)):
         g.cyl(0,ln*v,h,3.2,3,hull,2.6,14);d=1 if v>0 else -1;g.cyl(0,ln*v+(0 if d>0 else -11),h+2.6,.65,11,steel2,axis='y',n=8)
@@ -416,7 +460,7 @@ if job=='land':
     bp=n.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.5;bp.inputs['Distance'].default_value=3;ms=n.nodes.new('ShaderNodeMath');ms.operation='MULTIPLY';n.links.new(nt.outputs['Fac'],ms.inputs[0]);n.links.new(mr.outputs[0],ms.inputs[1]);n.links.new(ms.outputs[0],bp.inputs['Height']);n.links.new(bp.outputs[0],b.inputs['Normal'])
     me.materials.append(gm);S.collection.objects.link(bpy.data.objects.new('ground',me))
     # trees: rough crowns, five shapes, thousands of instances
-    leaf=[mat(c,.9,vary=.45,scale=.55) for c in ('5b6b2c','6c7a33','4d6130','7c7c38','596a35')];pine=mat('3f5632',.9,vary=.4,scale=.6);bark=mat('5b452c')
+    leaf=[mat(c,.9,vary=.40,scale=.75) for c in ('437337','7d9936','266342','9eaa42','457d34')];pine=mat('235644',.9,vary=.35,scale=.7);bark=mat('584133')
     import bmesh
     def blob(g,x,y,z,r,m,sq=.85,seed=0):
         bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=3,radius=1);q=random.Random(seed)
@@ -431,7 +475,11 @@ if job=='land':
             for j in range(5):a=j*1.3+i;blob(g,3.6*math.cos(a)*(j>0),3.6*math.sin(a)*(j>0),11+q.random()*4+(j==0)*4,4.6+q.random()*1.6,leaf[i],.85,i*9+j)
         else:
             g.cyl(0,0,0,.9,6,bark,.6,7)
-            for j in range(4):blob(g,0,0,6+j*4.2,5.4-j*1.15,pine,.62,i*9+j)
+            for j in range(5):
+                r=6-j*1.05
+                g.cyl(0,0,4+j*4.2,r,9-j*.6,pine if j<3 else mat('407856',vary=.36),.1,11)
+                for a in range(6):
+                    g.cyl(.55*r*math.cos(a+j),.55*r*math.sin(a+j),3.2+j*4.2,r*.53,4.5,pine,.1,5)
         o=g.make('t');o.hide_render=True;kinds.append(o.data);o.location=(0,0,-500)
     def clear(x,y,r=0):
         if x>float(coast(y))-9 or abs(y-float(river(x)))<float(rwidth(x))+7:return False

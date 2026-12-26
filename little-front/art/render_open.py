@@ -35,8 +35,18 @@ if job=='mask':
     open(out+'/map.js','w').write("const MAP='"+o+"',WOODS="+json.dumps(WOODS)+",HILLS="+json.dumps(HILLS)+",OILS="+json.dumps(OILS)+",RIGS="+json.dumps(RIGS)+",RARE="+json.dumps(RARE)+"\n");print(len(o))
 # ---------------------------------------------------------------- moving things: eight headings, two nations
 def citizen_c(g,c,c2):
-    for d in (-1,1):g.box(d*1.5,d*1.3,0,2.2,2.6,6.4,mat('5a5136'))
-    g.box(0,0,6,6.4,4.4,7,c,.85);g.dome(0,0,13.2,2.5,mat('d9a77c',vary=0),1.2,12,5);g.cyl(0,0,15,4,.7,mat('d8b86a'),n=14);g.dome(0,0,15.4,2.4,mat('d8b86a'),.8,12,4);g.cyl(4,3,1,.45,15,wood,n=6);g.box(4,3,14.5,1.2,6,1.4,steel2)
+    skin=mat('c88b60',vary=0)
+    for d in (-1,1):
+        g.box(d*1.5,d*.95,0,2.2,2.6,6.4,mat('4b493c'))
+        g.box(d*1.5,d*.95+.55,0,2.5,3.5,2,wood)
+        g.box(d*3.15,0,9,2.1,3.2,3.5,white,.75)
+        g.box(d*3.3,.6,7.3,1.7,2.6,2.8,skin)
+    g.box(0,0,6,6,4.4,7,c,.88);g.box(0,0,6.7,6.4,4.6,.85,wood)
+    g.box(0,-2.16,7.8,4.6,1.9,3.8,c2);g.box(0,-3,10.5,4.3,.7,.8,pale)
+    g.cyl(0,0,12.9,2.24,3,skin,n=14);g.box(0,-1.7,14,3.7,1,2.1,wood)
+    g.cyl(0,0,15.8,3.9,.55,mat('eebc59'),n=16);g.dome(0,0,16.2,2.7,mat('ffcd66'),.93,12,4)
+    g.cyl(0,0,16.2,2.85,.8,wood,n=16)
+    g.cyl(3.8,2,1,.5,14,wood,n=7);g.box(3.8,2,14.3,1.7,6.5,1.5,steel2)
 def general_c(g,c,c2):
     truck_c(g,c,c2,'atgm');g.box(0,-4,8,10,9,5,c2);flagpole(g,-3,-6,10,0 if c is TEAM[0][0] or c is HULL[0] else 1,20);g.cyl(3,-2,13,.3,12,dark,n=6)
 def van_c(g,c,c2):
@@ -202,32 +212,43 @@ if job=='land':
         return t/z
     st=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
     col=lambda c:np.array([int(c[i:i+2],16) for i in (0,2,4)],'f4')
-    A=np.empty((h,w,3),'f4');A[:]=col('878c46')
+    A=np.empty((h,w,3),'f4');A[:]=col('80a749')
     def lay(c,m):m=np.clip(m,0,1)[...,None];A[:]=A*(1-m)+col(c)*m
     m1,m2,m3,fine,grit=fbm(150,1),fbm(70,2),fbm(38,3),noise(3.2,4),noise(1.6,5)
-    lay('68783a',st(.50,.66,m1));lay('a79a52',st(.50,.68,m2));lay('bf9f5e',st(.60,.76,m3)*.7);lay('7a8a3c',st(.54,.7,fbm(50,8))*.6);lay('9d7a47',st(.68,.82,fbm(44,9))*.6)
-    for p in WOODS:lay('5c6331',1-st(.8,1.25,ell(X,Y,p)+(m3-.5)*.5))
+    # Broad grassy terraces, fine tufts and the cooler forest understory.
+    lay('43834a',st(.44,.70,m1));lay('b0b355',st(.46,.70,m2));lay('d1ae68',st(.58,.78,m3)*.8);lay('669847',st(.5,.7,fbm(50,8))*.6);lay('a9804c',st(.63,.80,fbm(44,9))*.65)
+    patch=fbm(10,102,3)
+    lay('d8ca68',st(.61,.79,patch)*st(.40,.64,m2)*.6)
+    lay('467643',st(.56,.75,patch)*st(.45,.58,m1)*.5)
+    for p in WOODS:lay('446d3f',1-st(.72,1.46,ell(X,Y,p)+(m3-.5)*.75))
     for p in HILLS:lay('8d7a58',1-st(.8,1.4,ell(X,Y,p)+(m3-.5)*.6))
     for a,b in OILS:lay('3a3226',(1-st(.55,1,ell(X,Y,(a,b,19,12))+(m3-.5)*.7))*.85)
     for a,b in RARE:lay('d9c27a',(1-st(.6,1,ell(X,Y,(a,b,24,15))+(m3-.5)*.5))*.6)
     cs=coast(Y).astype('f4');rv=np.abs(Y-river(X))-rwidth(X)+(noise(14,31)-.5)*5;rv=np.where(X<cs+30,rv,99).astype('f4')
-    lay('7e8a40',1-st(6,18,rv));lay('c3a86a',1-st(1,7,rv));lay('6fa39a',1-st(-2,1.2,rv));lay('3f8791',1-st(-9,-2,rv));lay('2c6b80',1-st(-22,-8,rv))
+    lay('558044',1-st(6,17,rv));lay('dfbb7a',1-st(1,7,rv));lay('7dccba',1-st(-2,1.2,rv));lay('239fa4',1-st(-9,-2,rv));lay('15688c',1-st(-22,-8,rv))
     sea=X-cs-(noise(26,41)-.5)*9;wat=st(0,1.5,sea);isl=np.full_like(X,199)
     for a,b,rw,rh in [ISLE]+ISLETS:isl=np.minimum(isl,(ell(X,Y,(a,b,rw+3,rh+3))-1)*min(rw,rh)+(noise(17,51)-.5)*7)
     shore=np.where(sea>0,np.minimum(sea,isl),sea)
-    lay('c9b077',st(-9,-1,sea)*(sea<40)*st(1,4,rv+(sea>0)*9));G0=A.copy()
-    mouth=st(1,6,rv+(sea>9)*9);lay('8fc3b4',st(-.5,1.5,sea)*mouth);lay('4fa3a6',st(3,14,shore)*(sea>0));lay('2f7f98',st(12,34,shore)*(sea>0));lay('21648a',st(30,75,shore)*(sea>0));lay('1b5478',st(80,190,shore+m1*60)*(sea>0))
+    lay('e8c283',st(-14,-2,sea+(patch-.5)*10)*(sea<40)*st(1,4,rv+(sea>0)*9))
+    mouth=st(1,6,rv+(sea>9)*9)
+    depth=shore+(m3-.5)*22+(patch-.5)*6
+    lay('a5e2c9',st(-.5,1.5,sea)*mouth);lay('30beba',st(1,14,depth)*(sea>0));lay('088e9e',st(12,36,depth)*(sea>0));lay('146692',st(26,76,depth)*(sea>0));lay('123e69',st(70,185,shore+m1*60)*(sea>0))
+    lay('f9ffed',(1-st(0,1.75,abs(shore-1.5+(patch-.5)*5)))*st(4,15,rv)*.88)
+    lay('c8f9f2',(1-st(0,1.2,abs(shore-8-(m3-.5)*12)))*st(4,15,rv)*st(.37,.61,patch)*.46)
     foam=(1-st(0,1.3,np.abs(shore-3.4-2*np.sin(m2*40))))*(sea>0)*st(3,9,rv)*st(.4,.6,noise(8,61));lay('e6f1e4',foam*.8)
-    on=(sea>0);lay('d6bd84',(1-st(-1,1,isl))*on);lay('8d9447',(1-st(-9,-4,isl))*on);lay('6d8038',(1-st(-14,-8,isl))*on*st(.45,.6,m2))
+    on=(sea>0);lay('ebcb89',(1-st(-1,1,isl))*on);lay('93ab48',(1-st(-9,-4,isl))*on);lay('558039',(1-st(-14,-8,isl))*on*st(.45,.6,m2))
     for a,b in RIGS:lay('122f3d',(1-st(.5,1,ell(X,Y,(a,b,22,14))+(m3-.5)*.7))*.75)
     for a,b in OILS[-1:]:lay('3a3226',(1-st(.55,1,ell(X,Y,(a,b,19,12))+(m3-.5)*.7))*.85)
     for p in [HILLS[-1]]:lay('8d7a58',1-st(.8,1.4,ell(X,Y,p)+(m3-.5)*.6))
     water=np.maximum(st(-1,1,-rv),wat*st(0,1,isl));rip=noise(5,71)*.6+noise(2.3,72)*.4;A[:]*=1+((rip-.5)*.16*water)[...,None]
-    lay('d9efe8',water*st(.80,.9,noise(7,73)*.6+noise(3,74)*.4)*.22)
+    lay('d9efe8',water*st(.78,.9,noise(7,73,4)*.6+noise(3,74,3)*.4)*.38)
+    lay('76c6c2',water*st(.45,.74,fbm(40,123,4))*.18)
+    lay('0c4768',water*st(.45,.66,fbm(28,126,4))*.19)
     H=fbm(90,81,5);ax=np.gradient(H,axis=1)*q*9;ay=np.gradient(H,axis=0)*q*9
     A[:]*=1+(np.clip(-ax*1.2+ay*.6,-.12,.12)*(1-water))[...,None];A[:]*=1+(((fine-.5)*.13+(grit-.5)*.17)*(1-water))[...,None]
     img=bpy.data.images.new('paint',w,h);px=np.ones((h,w,4),'f4');px[...,:3]=np.clip(A,0,255)[::-1]/255;img.pixels.foreach_set(px.ravel());img.pack()
-    nx,ny=700,800;gx=np.linspace(-60,WW+60,nx);gy=np.linspace(-60,WH+200,ny);GX,GY=np.meshgrid(gx,gy)
+    del X,Y,A,px,patch,fine,grit,water,rv,sea,isl,depth,foam,shore,wat,ax,ay,cs,rip,H,on,mouth,m1,m2,m3
+    nx,ny=720,820;gx=np.linspace(-60,WW+60,nx);gy=np.linspace(-60,WH+200,ny);GX,GY=np.meshgrid(gx,gy)
     def ridged(x,y,seed=5):
         r=np.random.default_rng(seed);t=np.zeros_like(x)
         for i in range(5):f=.022*2**i;p=r.random(4)*6.28;t+=(1-np.abs(np.sin(x*f+p[0]+1.3*np.sin(y*SY*f*.7+p[1]))*np.cos(y*SY*f+p[2]+1.1*np.sin(x*f*.8+p[3]))))**2*.5**i
@@ -241,7 +262,11 @@ if job=='land':
     src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'render.py')).read()
     # Ground shader and tree shapes are taken straight from the first map.
     a=src.index("    gm=bpy.data.materials.new('ground')");b=src.index("    def clear(x,y,r=0):");import textwrap;exec(textwrap.dedent(src[a:b]).replace("me.materials.append(gm)","me.materials.append(gm)"),globals())
-    mr.inputs['From Min'].default_value=6;mr.inputs['From Max'].default_value=24
+    mr.inputs['From Min'].default_value=3;mr.inputs['From Max'].default_value=17
+    cr.color_ramp.elements[0].color=lin('565656')+[1]
+    cr.color_ramp.elements[1].color=lin('d1ceb3')+[1]
+    # A separate random stream keeps all pre-existing landmarks fixed.
+    rnd=random.Random(101)
     def tree(x,y,k,i):
         o=bpy.data.objects.new('t',kinds[i]);o.location=(x,-y*SY,float(height(x,y)));o.scale=(k,k,k*random.uniform(.9,1.15));o.rotation_euler=(0,0,random.random()*6.28);S.collection.objects.link(o)
     cnt=0
@@ -257,11 +282,63 @@ if job=='land':
     for p in HILLS:
         for i in range(9):a=random.random()*6.28;at(g,p[0]+p[2]*1.02*math.cos(a),p[1]+p[3]*1.02*math.sin(a));blob(g,0,0,1,random.uniform(2.5,5),rock,.8,i)
     for b in BR:
-        at(g,b,800);ln=92*SY;s0=1.5;g.box(0,0,.6,31*s0,ln,1.6,conc);g.box(0,0,2.2,25*s0,ln,.35,mat('a59a82',vary=.25,scale=.8))
+        at(g,b,800);ln=92*SY;s0=1.5;g.box(0,0,.6,31*s0,ln,1.6,conc);g.box(0,0,2.2,25*s0,ln,.35,mat('62686a',vary=.22,scale=.8))
+        for j in range(12):g.box(0,-ln/2+6+j*ln/12,2.6,1.35,7,.12,mat('ffcf54'))
         for s in (-1,1):
-            g.box(s*14.6*s0,0,2,2.4,ln,4,stone)
-            for i in range(9):g.box(s*14.6*s0,-ln/2+i*ln/8,0,4.4,5,9 if i%2==0 else 7,pale)
+            g.box(s*16.5,0,2.6,1,ln,.12,white)
+            g.box(s*21,0,2,2.4,ln,4,steel2);g.box(s*21,0,6,1.2,ln,1,white)
+            for i in range(9):
+                u=-ln/2+i*ln/8
+                g.box(s*21,u,0,4.4,5,10 if i%2==0 else 7,conc)
+                g.box(s*21,u,10 if i%2==0 else 7,4,4,1.2,brick)
+                if i%2==0:
+                    g.cyl(s*21,u,11,.52,9,steel2,n=8)
+                    g.box(s*20,u,20,3.2,2,1.3,mat('fff7cf',glow=.55))
     g.make('things',.18)
+    # Rock outcrops on the existing mountain meshes, broken scree around the toes.
+    g=Mesh();stones=[mat(c,vary=.3,scale=.5) for c in ('717470','858787','aea999','716859')]
+    for p in HILLS:
+        for j in range(78):
+            a=rnd.random()*6.28;d=rnd.random()**.55
+            xx=p[0]+math.cos(a)*p[2]*d;yy=p[1]+math.sin(a)*p[3]*d
+            zz=float(height(xx,yy));at(g,xx,yy,rnd.uniform(-50,50),1,zz*.8)
+            r=rnd.uniform(3,10)*min(1,p[2]/42)
+            g.box(0,0,-3,r*1.45,r*1.9,r*1.6+4,rnd.choice(stones),rnd.uniform(.18,.74),.5)
+    g.make('outcrops',.48)
+    # Brush and wildflower clumps are instanced meshes, never map obstacles.
+    clumps=[]
+    for i in range(9):
+        g=Mesh();base=mat(['6e943e','91ad40','c6b858','4b8132','d1c769','6b9238','98ac44','60833c','72a051'][i],vary=.33)
+        for j in range(14):
+            X0,Y0=rnd.uniform(-4,4),rnd.uniform(-2.8,2.8);r=rnd.uniform(.45,1.15)
+            g.cyl(X0,Y0,-.2,r,r*2.9,base,.05,4)
+            if i>5 and j%3==0:g.dome(X0,Y0,r*2.5,.66,white if i==6 else mat('fabe32'),1,5,2)
+        if i in (3,7):
+            for j in range(3):blob(g,j*2,-1,1,2.5,base,.78,i+j)
+        if i==8:
+            g=Mesh()
+            for j in range(4):g.box(j*2,rnd.uniform(-2,2),0,rnd.uniform(1,4),rnd.uniform(2,5),rnd.uniform(1,3),rnd.choice(stones),.56,.68)
+        ob=g.make('clump');ob.hide_render=True;clumps.append(ob.data)
+    def tuft(x,y,k,i):
+        ob=bpy.data.objects.new('v',clumps[i]);ob.location=(x,-y*SY,0);ob.scale=(k,k,k);ob.rotation_euler.z=rnd.random()*6.28;S.collection.objects.link(ob)
+    for j in range(1320):
+        x,y=rnd.uniform(0,990),rnd.uniform(0,1600)
+        if x>float(coast(y))-22 or abs(y-800)<42:continue
+        kind=rnd.randrange(8)
+        for r in range(rnd.randrange(2,7)):tuft(x+rnd.gauss(0,6.5),y+rnd.gauss(0,3.5),rnd.uniform(.4,1.12),kind if r==0 else rnd.randrange(6))
+    for p in WOODS+HILLS:
+        for j in range(46):
+            a=rnd.random()*6.28;d=rnd.uniform(.96,1.22)
+            tuft(p[0]+math.cos(a)*p[2]*d,p[1]+math.sin(a)*p[3]*d,rnd.uniform(.55,1.6),rnd.choice([3,7,8]))
+    for j in range(460):
+        y=rnd.uniform(0,WH)
+        if abs(y-800)>66:tuft(float(coast(y))+rnd.uniform(-13,4),y,rnd.uniform(.38,1.35),rnd.choice([8,8,2,3]))
+    for j in range(230):
+        x=rnd.uniform(0,992)
+        if all(abs(x-b)>29 for b in BR):tuft(x,float(river(x))+rnd.choice([-1,1])*(float(rwidth(x))+rnd.uniform(0,7)),rnd.uniform(.35,1.07),rnd.choice([3,8,8,2]))
+    if len(sys.argv)>5 and sys.argv[5]=='full':
+        camera(WW/2,WH/2,WW,WH,K,'land.png')
+        sys.exit(0)
     # Two overlapping halves, each best run on its own (add 0 or 1 as a fifth argument) to stay within memory. They join once both exist.
     for i in ([int(sys.argv[5])] if len(sys.argv)>5 else (0,1)):camera(WW/2,WH*(.25+.5*i)+(20 if i==0 else -20),WW,WH/2+40,K,'half%d.png'%i)
     from PIL import Image
