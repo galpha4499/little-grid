@@ -204,11 +204,14 @@ def track(k):
     tube(2.38,-2.02,top+1,.64,1.22,black)
     block(2.38,-1.58,top+2,1.16,3.55,.85,gun)
     tube(2.38,-.21,top+2.51,.24,4.37,black,axis='y')
-   with local(0,4.21,top*.55,rx=19 if arty else 3):
-    barrel=24.3 if arty else 18.85
+   with local(0,4.21,top*.55,rx=29 if arty else 3):
+    barrel=28 if arty else 18.85
     block(0,1.78,-1.52,4.05,5.67,3.18,shade)
     tube(0,2,0,1.35,6.12,gun,1.12,'y')
-    tube(0,7,0,.94,barrel-7,steel if arty else gun,.75,'y')
+    tube(0,7,0,1.3 if arty else .94,barrel-7,steel if arty else gun,1.0 if arty else .75,'y')
+    if arty:
+     tube(0,3,1.7,.75,8.5,slate,axis='y');tube(0,3,-1.7,.75,8.5,slate,axis='y');tube(0,9,0,1.75,3,team,axis='y')
+     block(0,barrel-3.4,-1.6,4.3,1.1,3.2,gun);block(0,barrel-.6,-1.6,4.3,1.1,3.2,gun)
     for y in [7,8.13,barrel-4.15]:tube(0,y,0,1.09,.68,team if y==7 else black,axis='y')
     tube(0,barrel-1.76,0,1.19,2.44,shade,axis='y')
     tube(0,barrel+.63,0,.79,.12,black,axis='y')
