@@ -890,11 +890,15 @@ function unpack(txt){
 // ================================================================ PICTURE
 const $=q=>document.querySelector(q),cv=$('#cv'),mini=$('#mini'),dlg=$('#dlg'),KEY='littleFront.open.v1'
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
-const ART={land:0,men:0,ships:0,build:0,cities:0,planes:0,icons:0,workers:0,armoured:0}
-const MEN=['citizen','troops','atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','granary','mill','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2
+const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0}
+const MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','granary','mill','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2
 const artReady=Promise.all(Object.keys(ART).map(async k=>{
  try{let q=new Image();q.src='./art/'+k+'.webp';await q.decode();ART[k]=q}
- catch(e){if(k!=='workers'&&k!=='armoured')throw e} // fall back to men.webp
+ catch(e){
+  if(k!=='artisan'&&k!=='armoured')throw e
+  // Only decode the legacy people sheet if an optional animation fails.
+  const q=new Image();q.src='./art/men.webp';await q.decode();ART.men=q
+ }
 }))
 const RC={food:'#d9b23f',timber:'#a9743f',metal:'#aab4bb',wealth:'#f0cf4a',know:'#6fb7f2',oil:'#5b5568'}
 const RI={food:'<path d="M12 22V9M12 13c-4 0-5-3-5-5 3 0 5 2 5 5zm0 0c4 0 5-3 5-5-3 0-5 2-5 5zm0-5c-2-2-2-4 0-6 2 2 2 4 0 6zm0 10c-4 0-5-3-5-5 3 0 5 2 5 5zm0 0c4 0 5-3 5-5-3 0-5 2-5 5z" fill="#e8c14c" stroke="#7a5a14"/>',timber:'<rect x="2" y="12" width="20" height="7" rx="3.5" fill="#9b6a38" stroke="#4d3013"/><rect x="5" y="5" width="16" height="7" rx="3.5" fill="#b98550" stroke="#4d3013"/><circle cx="19" cy="15.500" r="2" fill="#e2bd86"/>',metal:'<path d="M2 18l3-8h14l3 8z" fill="#b9c3c9" stroke="#4b565d"/><path d="M6 10l2-5h8l2 5z" fill="#dfe6ea" stroke="#4b565d"/>',wealth:'<circle cx="12" cy="12" r="9" fill="#f3cb48" stroke="#8a6314"/><circle cx="12" cy="12" r="5.500" fill="none" stroke="#a87c1f" stroke-width="1.600"/>',know:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14" fill="#dcebf8" stroke="#2f6aa3" stroke-width="1.600"/>',oil:'<path d="M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" fill="#33303d" stroke="#a49cb8"/>'}
@@ -913,7 +917,7 @@ const onscreen=(a,b,m)=>a>cx-vw/2/z-m&&a<cx+vw/2/z+m&&b>cy-vh/2/z-m&&b<cy+vh/2/z
 function infantryFrame(g,side,bearing,row,a,b){
  g.drawImage(ART.armoured,(side*16+bearing)*80,row*70,80,70,a-16,b-20,32,28)
 }
-function sprite(k,s,h,a,b,g=x){
+function sprite(k,s,h,a,b,g=x,bearing=h*2){
  if(k==='troops'&&ART.armoured){
   // Compact squad portrait for barracks, selection and training queues.
   infantryFrame(g,s,h*2,5,a-8,b+1)
@@ -921,8 +925,17 @@ function sprite(k,s,h,a,b,g=x){
   infantryFrame(g,s,h*2,1,a-1,b+10)
   return
  }
- let i=MEN.indexOf(k==='merchant'?'van':k);if(i>=0){let f=2.1;g.drawImage(ART.men,i*62*f,(s*8+h)*62*f,62*f,62*f,a-31,b-35,62,62)}
- else{i=SHIPS.indexOf(k);let f=1.7;g.drawImage(ART.ships,i*108*f,(s*8+h)*108*f,108*f,108*f,a-54,b-58,108,108)}
+ if(k==='citizen'||k==='troops'){
+  if(k==='citizen'&&ART.artisan)g.drawImage(ART.artisan,(s*16+bearing)*72,0,72,64,a-18,b-24,36,32)
+  else if(ART.men)g.drawImage(ART.men,k==='troops'?130.2:0,(s*8+h)*130.2,130.2,130.2,a-31,b-35,62,62)
+  return
+ }
+ const i=MOTOR.indexOf(k)
+ if(i>=0)g.drawImage(ART.motor,bearing*128,(s*12+i)*128,128,128,a-32,b-36,64,64)
+ else{
+  const n=SHIPS.indexOf(k)
+  if(n>=0)g.drawImage(ART.fleet,(s*8+(bearing&7))*180,(n*2+(bearing>>3))*180,180,180,a-54,b-58,108,108)
+ }
 }
 function house(k,s,a,b,f=1,g=x){let i=BUILD.indexOf(k),q=2,sx=i%12*112*q,sy=(D(i/12)*2+s)*112*q,top=112*(1-f)*.86;g.drawImage(ART.build,sx,sy+top*q,112*q,(112-top)*q,a-56,b-74+top,112,112-top)}
 // Decorative meshes are cached in local coordinates. They never enter the world
@@ -1186,7 +1199,7 @@ function workerFacing(u,site){
  return Math.atan2(tx-u.x,(u.y-ty)*YK)
 }
 function drawPeople(u,a,b,f,citizen){
- const img=citizen?ART.workers:ART.armoured
+ const img=citizen?ART.artisan:ART.armoured
  if(!img)return false
  const now=S.t+.1*f,seed=(u.i*.618034)%1
  const moving=u.mv&&Math.abs(u.x-u.px)+Math.abs(u.y-u.py)>.005
@@ -1211,14 +1224,14 @@ function drawPeople(u,a,b,f,citizen){
  const facing=Math.round(pose.yaw*16/TAU)&15
  const idle=now*.39+seed
  if(citizen){
-  let col=u.s*16+facing,row=moving?4+D(pose.step*10):D(idle*4)%4
+  let col=u.s*16+facing,row=moving?4+D(pose.step*16):D(idle*4)%4
   if(site){
    const job=u.o.a==='build'?3:site.k==='farm'?2:site.k==='camp'?1:0
    const phase=D((now*[1.05,.91,.77,1.34][job]+seed)*10)%10
-   row=14+5*job+(phase>>1)
-   col=(phase&1)*16+u.s*8+(Math.round(pose.yaw*8/TAU)&7)
+   row=20+5*job+(phase>>1)
+   col=u.s*16+(phase&1)*8+(Math.round(pose.yaw*8/TAU)&7)
   }
-  x.drawImage(img,col*88,row*80,88,80,a-22,b-28,44,40)
+  x.drawImage(img,col*72,row*64,72,64,a-18,b-24,36,32)
   return true
  }
  const c=Math.cos(pose.line)*1.3,s=Math.sin(pose.line)*1.3
@@ -1253,15 +1266,44 @@ function drawPeople(u,a,b,f,citizen){
  }
  return true
 }
+// Follow the existing steering angle between ticks. Display bearings are
+// never written into a unit or used for pathfinding, aim, sight or selection.
+const headings=new WeakMap()
+function vehicleAngle(u,f){
+ const time=S.t+f*.1,angle=u.a??(u.h||0)*TAU/8
+ let p=headings.get(u)
+ if(!p||time-p.time>.4||time<p.time){
+  p={time,yaw:angle};headings.set(u,p)
+ }
+ p.yaw=faceStep(p.yaw,angle,(time-p.time)*5.7);p.time=time
+ return p.yaw
+}
+function rotor(a,b,yaw,id){
+ x.save();x.translate(a,b-16.54)
+ const spin=t*33+id
+ disc(0,0,18,10.35,'#e2eff2',.16)
+ for(let j=0;j<4;j++){
+  const v=spin+j*Math.PI/2,c=Math.cos(v),s=Math.sin(v)*.574
+  stroke([[c,s],[c*16,s*16]],'#101923bd',1.17)
+  stroke([[c*16,s*16],[c*18,s*18]],'#ffe4a9bd',.98)
+ }
+ disc(0,0,1.53,1,'#b8c8ca')
+ x.restore()
+ const cx=a-22*Math.sin(yaw),cy=b+12.63*Math.cos(yaw)-11.52
+ const r=Math.cos(spin*1.68)*3.24,dy=Math.sin(spin*1.68)*3.24
+ stroke([[cx-r*Math.sin(yaw),cy-dy],[cx+r*Math.sin(yaw),cy+dy]],'#182126bb',.88)
+}
 function drawUnit(u,f){
  let a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f,k=u.boat?'transport':u.k,h=u.h||0,on=sel.includes(u.i),big=naval(u.k)||u.boat
  if(on)halo(a,b+1,big?26:civ(u.k)?9:16,'#baff92',1.85)
- if(u.mv&&u.k!=='heli'){let q=h*Math.PI/4,dx=Math.sin(q),dy=-Math.cos(q)*.62;if(big)wake(a,b,dx,dy,k,u.i);else if(!civ(u.k)&&cls(u.k)!=='inf'&&at(a,b)!==1)for(let j=0;j<2;j++){let p=(t*.9+j/2+u.i*.13)%1;puff(a-dx*(8+p*12),b-dy*(8+p*12)+3,3+5*p,'#cdb88a',.45*(1-p))}}
+ const human=k==='citizen'||k==='troops',yaw=human?h*TAU/8:vehicleAngle(u,f)
+ const bearing=Math.round(yaw*16/TAU)&15
+ if(u.mv&&u.k!=='heli'){let q=yaw,dx=Math.sin(q),dy=-Math.cos(q)*.62;if(big)wake(a,b,dx,dy,k,u.i);else if(!civ(u.k)&&cls(u.k)!=='inf'&&at(a,b)!==1)for(let j=0;j<2;j++){let p=(t*.9+j/2+u.i*.13)%1;puff(a-dx*(8+p*12),b-dy*(8+p*12)+3,3+5*p,'#cdb88a',.45*(1-p))}}
  let bob=(u.dig&&u.k==='citizen')?abs(Math.sin(t*5+u.i))*1.6:0,sunk=u.k==='sub'&&!(u.show>0);if(sunk)x.globalAlpha=.55
  let lift=u.k==='heli'?Math.sin(t*2+u.i)*1.2:0
- if((k!=='citizen'&&k!=='troops')||!drawPeople(u,a,b,f,k==='citizen'))sprite(k,u.s,h,a,b-bob-lift)
+ if(!human||!drawPeople(u,a,b,f,k==='citizen'))sprite(k,u.s,h,a,b-bob-lift,x,bearing)
  x.globalAlpha=1
- if(u.k==='heli'){let q=t*34;disc(a,b-17-lift,15,8,'#e9f0ee',.24);for(let j of [0,1]){let v=q+j*Math.PI/2;stroke([[a-15*Math.cos(v),b-17-lift-8*Math.sin(v)],[a+15*Math.cos(v),b-17-lift+8*Math.sin(v)]],'#2b3134aa',1.2)}}
+ if(u.k==='heli')rotor(a,b-lift,bearing*TAU/16,u.i)
  if(u.k==='merchant'&&u.on!=null){x.fillStyle=u.s?'#ff5a4a':'#3f9bff';x.fillRect(a-1,b-32,1.6,14);x.fillRect(a,b-32,10,6)}
  let r=u.hp/maxHp(u.s,u.k);if(on||r<.995&&(S.t-(u.hit||-99)<8||r<.6)){let w=big?26:16;bar(a,b-(big?26:u.k==='heli'?34:k==='troops'?28:k==='citizen'?26:civ(u.k)?22:20),w,r,u.s?'#ff6a5a':hpc(r))}if(r<.35&&!civ(u.k)&&cls(u.k)!=='inf')smoke(a+2,b-6)
  if(u.att&&u.s===0){x.fillStyle='#ff7a5f';x.font='700 9px sans-serif';x.fillText('▼',a+8,b-16)}
@@ -1276,13 +1318,25 @@ function drawBuilding(b){
  pad(b)
  if(b.done<1){house('site',b.s,b.x,b.y);if(b.done>.12)house(b.k,b.s,b.x,b.y,b.done);return bar(b.x,b.y+22,30,b.done,'#ffd45e')}
  house(b.k,b.s,b.x,b.y);details(b);if(['factory','smelter'].includes(b.k))smoke(b.x+8,b.y-38,'#6a625a',.32)
- if(b.planes)b.planes.slice(0,5).forEach((p,i)=>{if(!p.out)x.drawImage(ART.planes,(b.s*5+(p.k==='jet'?1:0))*64*PX,0,64*PX,64*PX,b.x-6+i*8,b.y+14-i*9,17,14)})
+ if(b.planes)b.planes.slice(0,5).forEach((p,i)=>{if(!p.out)x.drawImage(ART.aviation,(b.s*5+(p.k==='jet'?1:0))*256,0,256,256,b.x-6+i*8,b.y+14-i*9,17,14)})
  if(b.hp<b.mx*.6)smoke(b.x-6,b.y-14);if(b.hp<b.mx*.35)blaze(b.x-6,b.y-10,.9)
 }
 let dark=null
-function flyer(i,a,b,rot,size,lift){
- if(!dark){dark=document.createElement('canvas');dark.width=ART.planes.width;dark.height=ART.planes.height;let c=dark.getContext('2d');c.drawImage(ART.planes,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#17160c';c.fillRect(0,0,dark.width,dark.height)}
- let put=(img,u,v,k)=>{x.save();x.globalAlpha=k;x.translate(u,v);x.scale(1,.78);x.rotate(rot);x.drawImage(img,i*64*PX,0,64*PX,64*PX,-size/2,-size/2,size,size);x.restore()}
+const banking=new WeakMap()
+function bankAngle(p){
+ let r=banking.get(p)
+ if(!r||t<r.time||t-r.time>.4){r={yaw:p.a,time:t,bank:0,turn:0,tick:S.t};banking.set(p,r)}
+ if(S.t>r.tick){
+  const d=p.a-r.yaw
+  r.turn=clamp(Math.atan2(Math.sin(d),Math.cos(d))/(S.t-r.tick),-2.5,2.5)*.23
+  r.tick=S.t;r.yaw=p.a
+ }
+ r.bank+=(r.turn-r.bank)*min(1,(t-r.time)*6);r.time=t
+ return r.bank
+}
+function flyer(i,a,b,rot,size,lift,bank=0){
+ if(!dark){dark=document.createElement('canvas');dark.width=ART.aviation.width;dark.height=ART.aviation.height;let c=dark.getContext('2d');c.drawImage(ART.aviation,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#17160c';c.fillRect(0,0,dark.width,dark.height)}
+ let put=(img,u,v,k)=>{x.save();x.globalAlpha=k;x.translate(u,v);x.scale(1,.78);x.rotate(rot);if(bank)x.transform(Math.cos(bank),Math.sin(bank)*.55,0,1,0,0);x.drawImage(img,i*256,0,256,256,-size/2,-size/2,size,size);x.restore()}
  put(dark,a-lift*.55,b+lift,.32)
  if(i%5===1){
   x.save();x.translate(a,b);x.scale(1,.78);x.rotate(rot)
@@ -1294,7 +1348,7 @@ function flyer(i,a,b,rot,size,lift){
   }
   puff(0,14,5,'#ef9c54',.68);x.restore()
  }
- put(ART.planes,a,b,1)
+ put(ART.aviation,a,b,1)
 }
 function drawMissile(m){
  let at_=f=>{let v=clamp(f,0,1),arc=Math.sin(v*Math.PI)*(m.k==='nuke'?210:70);return [m.x0+(m.x-m.x0)*v,m.y0+(m.y-m.y0)*v-arc]},f=m.t/m.T,[a,b]=at_(f),[c,d]=at_(f+.02)
@@ -1369,7 +1423,7 @@ function draw(f=1){
  list.sort((a,b)=>a[0]-b[0]);for(let [,k,o] of list)k?drawUnit(o,f):drawBuilding(o)
  for(let u of S.u)if(sel.includes(u.i)&&u.o&&(u.o.a==='go'||u.o.a==='hit')){let g=u.o.a==='hit'?byId.get(u.o.id):u.o;if(g&&S.t-(view.ord||-9)<1.6)ring(g.x,g.y,7+3*Math.sin(t*8),u.o.a==='hit'||u.o.atk?'#ff9d7a':'#b9ff8a',1.6)}
  for(let [,k,b] of list)if(!k)plate(b)
- for(let p of S.p)if(p.s===0||S.reveal||vis[tcell(p.x,p.y)]){let a=p.px+(p.x-p.px)*f,b=p.py+(p.y-p.py)*f;flyer(p.s*5+(p.k==='jet'?1:0),a,b-24,p.a,p.k==='jet'?40:50,26);if(p.hp<U[p.k][4]*.5)smoke(a,b-24)}
+ for(let p of S.p)if(p.s===0||S.reveal||vis[tcell(p.x,p.y)]){let a=p.px+(p.x-p.px)*f,b=p.py+(p.y-p.py)*f;flyer(p.s*5+(p.k==='jet'?1:0),a,b-24,p.a,p.k==='jet'?40:50,26,bankAngle(p));if(p.hp<U[p.k][4]*.5)smoke(a,b-24)}
  for(let m of S.m)drawMissile(m)
  for(let q of fx)if(onscreen(q.c,q.d,160)&&(S.reveal||vis[tcell(q.c,q.d)]))drawFx(q)
  if(!S.reveal){x.imageSmoothingEnabled=true;x.drawImage(fogC,0,0,W,H)}
@@ -1462,9 +1516,9 @@ const btn=(a,label,pic,{c,off,on,n}={})=>'<button class="act'+(off?' off':'')+(o
 const order_=(ty,k,b,label,pic)=>btn('q:'+ty+':'+k,label,pic,{c:cost(0,ty,k),off:!!why(0,ty,k,b)})
 const ORDERB=['farm','camp','mine','city','univ','market','barracks','well','plant','factory','dock','fort','smelter','library','airbase','refinery','rig','silo','tower','liberty','collider','space']
 function paint(el){
- for(let c of el.querySelectorAll('canvas[data-p]')){let g=c.getContext('2d'),[k,s='0']=c.dataset.p.split(','),n=c.width;s=+s;g.clearRect(0,0,n,n);if(!ART.men)continue;g.save();g.scale(n/36,n/36)
-  if(k==='city'&&s)g.drawImage(ART.cities,(340+96)*PX,(130+28)*PX,70*PX,74*PX,0,-1,36,38);else if(k==='jet'||k==='bomber'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.planes,(s*5+(k==='jet'?1:0))*64*PX,0,64*PX,64*PX,-19,-19,38,38)}else if(k==='cruise'||k==='nuke'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.planes,(s*5+(k==='nuke'?4:3))*64*PX,0,64*PX,64*PX,-22,-22,44,44)}
-  else if(MEN.includes(k)||k==='merchant'){let q=k==='citizen'?1.25:.88;g.scale(q,q);sprite(k,s,3,18/q,20/q+(k==='citizen'?6:2),g)}else if(SHIPS.includes(k)){let q=k==='boat'||k==='transport'?.68:.44;g.scale(q,q);sprite(k,s,3,18/q,20/q,g)}
+ for(let c of el.querySelectorAll('canvas[data-p]')){let g=c.getContext('2d'),[k,s='0']=c.dataset.p.split(','),n=c.width;s=+s;g.clearRect(0,0,n,n);if(!ART.motor)continue;g.save();g.scale(n/36,n/36)
+  if(k==='city'&&s)g.drawImage(ART.cities,(340+96)*PX,(130+28)*PX,70*PX,74*PX,0,-1,36,38);else if(k==='jet'||k==='bomber'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='jet'?1:0))*256,0,256,256,-19,-19,38,38)}else if(k==='cruise'||k==='nuke'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='nuke'?4:3))*256,0,256,256,-22,-22,44,44)}
+  else if(MOTOR.includes(k)||k==='troops'||k==='citizen'){let q=k==='citizen'?1.25:.88;g.scale(q,q);sprite(k,s,3,18/q,20/q+(k==='citizen'?6:2),g)}else if(SHIPS.includes(k)){let q=k==='boat'||k==='transport'?.68:.44;g.scale(q,q);sprite(k,s,3,18/q,20/q,g)}
   else if(BUILD.includes(k)){let q=['tower','liberty','space'].includes(k)?.36:.52;g.scale(q,q);house(k,s,18/q,(q<.4?31:25)/q,1,g)}
   else{let i=['city','lab','works','tanks','radar','shield','cyber','drone','cruise','nuke','truck','market'].indexOf(k);if(i>=0)g.drawImage(ART.icons,(i*60+5)*2.6,3*2.6,53*2.6,55*2.6,0,0,35,36)}
   g.restore()}
@@ -1654,7 +1708,7 @@ async function prepare(){
  let set=s=>{offline=s;let q=$('#offline');if(q)q.textContent=s}
  if(location.protocol==='file:'||!('serviceWorker' in navigator))return set('No offline cache here')
  try{let reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});await navigator.serviceWorker.ready
-  let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='open-v7-armour-1'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
+  let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='open-v7-corps-1'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
  }catch{set('Offline setup failed. Reload while online')}
 }
 let resumed=false;try{let q=localStorage.getItem(KEY);if(q)resumed=unpack(q)}catch{}
