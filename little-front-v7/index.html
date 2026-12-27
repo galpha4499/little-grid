@@ -23,6 +23,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 #stat{display:flex;gap:5px;align-items:center;padding-top:4px;font-size:13px;color:var(--soft)}
 #stat b{color:#f6eed9}
 #stat .sp{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stat button.auto{min-width:46px;font-size:12px;color:#c9ff9a;border-color:#8fd14f88}
 #stat button{min-width:36px;height:30px;border-radius:7px;background:#0005;border:1px solid #7d653866;font-weight:750}
 #mini{position:absolute;left:var(--l);top:calc(var(--t) + 84px);width:96px;height:110px;border-radius:8px;border:2px solid var(--line);touch-action:none;background:#0b1a20}
 #msg{position:absolute;left:calc(var(--l) + 104px);right:var(--r);top:calc(var(--t) + 84px);display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
@@ -947,6 +948,7 @@ function second(){
  if(S.sec%4===0)for(let s of [0,1])if((s||N(0).auto)&&!(s&&S.zed))rebalance(s)
  for(let c of S.b)if(c.k==='city'&&c.done>=1){let m=B.city[2]*(1+.25*level(c)+.25*age(N(c.s))+(c.cap0?.25:0));if(m>c.mx){c.hp+=m-c.mx;c.mx=m}}
  for(let s of [0,1])if((s||S.demo)&&!(s&&S.zed))brain(s)
+ if(!S.demo&&N(0).autoLv)brain(0,AUTO[N(0).autoLv][1])
  if(S.zed)plague()
  // Ways to win
  for(let s of [0,1]){if(S.zed)break;let n=N(s),foe=N(1-s)
@@ -1036,19 +1038,20 @@ function plague(){
 // ================================================================ EMBER'S GENERAL STAFF
 const force=(s,fn=()=>1)=>S.u.filter(u=>u.s===s&&armed(u.k)&&u.k!=='citizen'&&!naval(u.k)&&fn(u))
 const might=l=>l.reduce((v,u)=>v+u.hp*(1+U[u.k][5]/U[u.k][6]/14),0)
-function brain(s){
- let n=N(s),a=n.ai,pace=s||!S.demo?DIFF[S.diff][2]:1;a.next--
- campaign(s,n,a)
+// With P, the player's own automation runs only the parts chosen: eco, army and def. It never attacks or launches.
+function brain(s,P){
+ let n=N(s),a=n.ai,pace=P?1.5:s||!S.demo?DIFF[S.diff][2]:1,E=!P||P.eco,M=!P||P.army;a.next--
+ if(!P)campaign(s,n,a);else if(P.def)guard(s,a)
  if(a.next>0)return;a.next=pace
  let homes=cities(s);if(!homes.length)return
  let main=homes.find(c=>c.cap0)||homes[0],have=k=>mine(s,k).length,cits=S.u.filter(u=>u.s===s&&u.k==='citizen'),nc=homes.length
  let jobs=S.b.reduce((v,b)=>v+(b.s===s&&b.done>=1?slots(b):0),0),qc=homes.reduce((v,c)=>v+c.q.length,0)
  let ready=age(n)<2&&techs(n)>=AGENEED[age(n)]&&!built(s,'library')[0]?.q.length
- if(cits.length+qc<min(jobs+3,14+nc*7,ready?20+10*age(n):40))for(let c of homes)if(!c.as&&c.q.length<1&&order(c,'u','citizen'))break
+ if(E&&cits.length+qc<min(jobs+3,14+nc*7,ready?20+10*age(n):40))for(let c of homes)if(!c.as&&c.q.length<1&&order(c,'u','citizen'))break
  // Builders
  let cap=comCap(n),raw=n.raw,A=age(n),L=techs(n),sites=S.b.filter(b=>b.s===s&&b.done<1),save=A<2&&L>=AGENEED[A]?cost(s,'t','age'):null
- for(let b of sites)if(!S.u.some(u=>u.o?.a==='build'&&u.o.id===b.i))for(let u of crewFor(s,b,2))give(u,{a:'build',id:b.i})
- if(sites.length<2+(A>0)){
+ if(E)for(let b of sites)if(!S.u.some(u=>u.o?.a==='build'&&u.o.id===b.i))for(let u of crewFor(s,b,2))give(u,{a:'build',id:b.i})
+ if(E&&sites.length<2+(A>0)){
   let farms=min(nc*5,Math.ceil(cap/16)),plan=[['farm',5],['camp',1],['mine',1],['univ',1],['barracks',1],['market',1],['city',2],['farm',min(9,farms)],['camp',2],['univ',nc>1?2:1],['well',1],['plant',1],['data',A?1:0],['mine',2],['fort',L>3?1:0],['factory',L>2?1:0],['silo',A&&n.lv.mil>3?1:0],['farm',farms],['city',cityCap(n)],['well',2+A],['smelter',1],['univ',nc],['dock',L>4?1:0],['airbase',A?1:0],['camp',2+A],['mine',2+A],['barracks',2],['refinery',A],['plant',A?2:1],['smelter',nc],['rig',A?2:0],['fort',1+A],['liberty',A>1&&S.t>900?1:0],['space',A>1&&S.t>1300?1:0]]
   let seenK={}
   for(let [k,want] of plan){if(have(k)>=want||seenK[k])continue
@@ -1066,34 +1069,41 @@ function brain(s){
   }}
  // Library and upgrades
  let lib=built(s,'library')[0]
- if(lib&&!lib.q.length){
+ if(E&&lib&&!lib.q.length){
   if(!order(lib,'t','age')){
    let w={mil:popOf(s)>popCap(n)-9?-2:.5,civ:nc>=cityCap(n)?-.6:.4,com:RES.some(r=>r!=='know'&&raw[r]>cap*.92)?-1:0,sci:.1}
    let ks=Object.keys(TRACK).filter(k=>n.lv[k]<2*(A+1)).sort((p,q)=>n.lv[p]+w[p]-n.lv[q]-w[q])
    if(!(techs(n)>=AGENEED[A]&&n.res.know>cost(s,'t','age').know*.6))for(let k of ks.slice(0,2))if(order(lib,'l',k))break
    if(ks[0])save??=cost(s,'l',ks[0])}
  }
- for(let u of built(s,'univ'))if(u.q.length<1&&n.res.wealth>60)order(u,'sch')
- for(let k in T)if(k!=='age'&&T[k][1]!=='library'&&Math.random()<.12){let b=built(s,T[k][1])[0];if(b&&!b.q.length&&n.res.know>(cost(s,'t',k).know||0)+20)order(b,'t',k)}
+ if(E)for(let u of built(s,'univ'))if(u.q.length<1&&n.res.wealth>60)order(u,'sch')
+ if(E)for(let k in T)if(k!=='age'&&T[k][1]!=='library'&&Math.random()<.12){let b=built(s,T[k][1])[0];if(b&&!b.q.length&&n.res.know>(cost(s,'t',k).know||0)+20)order(b,'t',k)}
  // The AI is fed from what the library can spare
- let dc=centre(s);if(dc&&!dc.q.length&&(n.mind||0)<5){let c=cost(s,'ai',n.mind||0),spare=A<2&&L>=AGENEED[A]-1?cost(s,'t','age').know:60;if(has(s,'silo')&&!N(s).nukes&&S.doom>2&&!S.b.some(q=>q.s===s&&q.miss?.includes('nuke')))spare+=300;if(n.res.know>c.know+spare&&n.res.oil>c.oil+50)order(dc,'ai',n.mind||0)}
+ let dc=centre(s);if(E&&dc&&!dc.q.length&&(n.mind||0)<5){let c=cost(s,'ai',n.mind||0),spare=A<2&&L>=AGENEED[A]-1?cost(s,'t','age').know:60;if(has(s,'silo')&&!N(s).nukes&&S.doom>2&&!S.b.some(q=>q.s===s&&q.miss?.includes('nuke')))spare+=300;if(n.res.know>c.know+spare&&n.res.oil>c.oil+50)order(dc,'ai',n.mind||0)}
  let mk=built(s,'market')[0]
- if(mk&&!mk.q.length){order(mk,'u','van')||S.u.filter(u=>u.s===s&&u.k==='merchant').length<3&&order(mk,'u','merchant')
+ if(E&&mk&&!mk.q.length){order(mk,'u','van')||S.u.filter(u=>u.s===s&&u.k==='merchant').length<3&&order(mk,'u','merchant')
   for(let r of ['food','timber','metal','oil'])if(n.res[r]>700)trade(s,r,false);let low=['food','timber','metal'].filter(r=>n.res[r]<40)[0];if(low&&n.res.wealth>320)trade(s,low,true);if(A&&n.res.oil<40&&n.res.wealth>320)trade(s,'oil',true)}
  // Army: a mixed force that answers what the enemy fields
  let army=force(s),foe=S.u.filter(u=>u.s!==s&&armed(u.k)),share=c=>foe.filter(u=>c.includes(cls(u.k))).length/max(1,foe.length)
  let own=k=>S.u.filter(u=>u.s===s&&u.k===k).length+S.b.reduce((v,b)=>v+(b.s===s?b.q.filter(q=>q.k===k).length:0),0)
  let rich=!save||Object.keys(save).every(k=>n.res[k]>save[k]*.7),floor=min(4+S.t/50,ready?9+6*A:24)
- if(rich||army.length<floor||a.mood==='defend'){
+ if(M&&(rich||army.length<floor||a.mood==='defend')){
   let want=[['troops',.34+share(['at'])*.2],['atgm',.14+share(['armour'])*.35],['tank',.24],['heavy',.3+share(['inf','light'])*.2],['gun',.16],['mlrs',.1],['sam',share(['heli','air'])*.6+(S.p.some(p=>p.s!==s)?.12:0)],['scout',.05+share(['at','arty'])*.2],['heli',.14],['mech',.1]].map(([k,v])=>[k,v*max(8,army.length)-own(k)]).sort((p,q)=>q[1]-p[1])
   if(army.length>7&&!own('truck'))want.unshift(['truck',9]);if(army.length>8&&!own('general')&&has(s,'fort'))want.unshift(['general',8])
   for(let [k,v] of want){if(v<=0)break;let b=built(s,U[k][1]).filter(b=>b.q.length<2&&!cityOf(b)?.as).sort((p,q)=>p.q.length-q.q.length)[0];if(b)order(b,'u',k)}
  }
- let dk=built(s,'dock')[0];if(dk&&dk.q.length<1){let ships=S.u.filter(u=>u.s===s&&naval(u.k)).length;if(ships<2+A*2){let k=['carrier','destroyer','sub','boat'].filter(k=>k!=='carrier'||!own(k))[D(Math.random()*4)]||'boat';order(dk,'u',k)||order(dk,'u','boat')}}
- let ab=built(s,'airbase')[0];if(ab&&ab.q.length<1&&rich)order(ab,'u',Math.random()<.5?'jet':'bomber')
- let si=built(s,'silo')[0];if(si&&!si.q.length&&rich){if((si.miss||[]).length<2)S.doom>2&&!si.miss.includes('nuke')&&n.res.know>400&&order(si,'m','nuke')||order(si,'m','cruise')
+ let dk=built(s,'dock')[0];if(M&&dk&&dk.q.length<1){let ships=S.u.filter(u=>u.s===s&&naval(u.k)).length;if(ships<2+A*2){let k=['carrier','destroyer','sub','boat'].filter(k=>k!=='carrier'||!own(k))[D(Math.random()*4)]||'boat';order(dk,'u',k)||order(dk,'u','boat')}}
+ let ab=built(s,'airbase')[0];if(M&&ab&&ab.q.length<1&&rich)order(ab,'u',Math.random()<.5?'jet':'bomber')
+ let si=built(s,'silo')[0];if(!P&&si&&!si.q.length&&rich){if((si.miss||[]).length<2)S.doom>2&&!si.miss.includes('nuke')&&n.res.know>400&&order(si,'m','nuke')||order(si,'m','cruise')
   if(!R(n,'shield')&&(N(1-s).nukes||n.res.know>900))order(si,'t','shield')}
 }
+function guard(s,a){
+ if(S.sec%2)return
+ let free=S.u.filter(u=>u.s===s&&!u.o&&!u.explore&&!u.fly&&!u.tg&&armed(u.k)&&!civ(u.k)&&!naval(u.k)),spots=[...cities(s),...S.b.filter(b=>b.s===s&&b.k==='gate')]
+ for(let c of spots){let l=[];around(c.x,c.y,260,u=>{if(u.s!==s&&!u.fly&&armed(u.k)&&!naval(u.k)&&!flies(u.k))l.push(u)});if(!l.length)continue
+  let near=free.filter(u=>gap(u,c)<750).slice(0,max(4,l.length));if(near.length){for(let u of near)u.post??=[u.x,u.y];send(near,l[0].x,l[0].y);free=free.filter(u=>!near.includes(u))}}
+}
+const AUTO=[['Off',null],['Economy',{eco:1}],['Economy and defence',{eco:1,def:1}],['Economy, army and defence',{eco:1,army:1,def:1}]]
 const crewFor=(s,p,n)=>S.u.filter(u=>u.s===s&&u.k==='citizen'&&u.o?.a!=='build'&&gap(u,p)<700).sort((a,b)=>gap(a,p)+(a.o?60:0)-gap(b,p)-(b.o?60:0)).slice(0,n)
 // On Easy, Ember answers these weapons but never uses them first
 const provoked=s=>S.diff>0||S.first===1-s
@@ -2119,7 +2129,7 @@ function ui(force){
  // The bar carries stocks only. Income, population, land and time live in the menu.
  let short=v=>v>=10000?D(v/1000)+'k':v>=1000?(D(v/100)/10).toFixed(1)+'k':D(v),oil=age(n)||mine(0,'well').length||mine(0,'plant').length
  put($('#res'),RES.filter(r=>r!=='know'&&(r!=='oil'||oil)).map(r=>'<button data-a="res:'+r+'" class="'+(n.raw[r]>=cap?'cap':'')+'" aria-label="'+RNAME[r]+'">'+svg(RI[r])+'<span>'+short(n.res[r])+'</span></button>').join(''))
- put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>')
+ put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>'+(n.autoLv?'<button data-a=autolv class=auto aria-label="Automation '+AUTO[n.autoLv][0]+'">Auto</button>':''))
  let Z=S.zed,zl=Z&&(Z.wave>=ZED.final?S.u.filter(u=>u.fw).length:0),alert=Z?(Z.wave>=ZED.final?(zl?'Final horde · '+zl+' left':''):Z.next-S.t<=45?(Z.wave+1>=ZED.final?'Final horde in ':'Horde in ')+clock(Z.next-S.t):''):n.capT?'Capital held '+n.capT+'/'+CAPTIME:n.landT?'70% land '+n.landT+'/'+LANDTIME:n.wonT?'Wonders '+n.wonT+'/'+WONDERTIME:N(1).capT?'Retake your capital! '+(CAPTIME-N(1).capT):N(1).landT?'Ember 70% land '+N(1).landT+'/'+LANDTIME:N(1).wonT?'Ember wonders '+N(1).wonT+'/'+WONDERTIME:n.singT?'Singularity '+n.singT+'/'+HOLD:N(1).singT?'Ember’s Singularity '+N(1).singT+'/'+HOLD+'. Destroy her data centre':''
  let bomb=S.m.filter(m=>m.k==='nuke'&&m.s===1).sort((a,b)=>a.T-a.t-b.T+b.t)[0],foeC=N(1).singT&&centre(1)
  let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=built(0,'library')[0]
@@ -2202,7 +2212,7 @@ function doBuild(k){let w=why(0,'b',k);if(w){toast(B[k][0]+': '+w);return}
 function act(s){
  let [v,k,q]=s.split(':'),n=N(0),b=one()
  if(v==='clear')menuPage&&sel.length?(menuPage='',mode=null,ui(true)):choose([]);else if(v==='back'){menuPage='';ui(true)}else if(v==='unfold'){fold(false);ui(true)}else if(v==='menu'&&k){fold(false);menuPage=k;if(k!=='trade')sel=sel.filter(i=>!byId.get(i)?.q);if(k==='train')sel=[];ui(true)}
- else if(v==='menu')menu();else if(v==='speed'){speed=speed===1?2:1;ui();if(dlg.open)menu()}else if(v==='pause'){if(S.won!=null)return over();paused=!paused;started=true;ui()}
+ else if(v==='menu')menu();else if(v==='autolv'){n.autoLv=((n.autoLv||0)+1)%AUTO.length;if(n.autoLv)n.ai.next=0;toast(n.autoLv?'Automation: '+AUTO[n.autoLv][0].toLowerCase()+'. You can still give any order yourself':'Automation is off');if(dlg.open)menu()}else if(v==='speed'){speed=speed===1?2:1;ui();if(dlg.open)menu()}else if(v==='pause'){if(S.won!=null)return over();paused=!paused;started=true;ui()}
  else if(v==='box'){choose([]);boxMode=true;if(boxMode)toast('Drag across units to select them');ui(true)}
  else if(v==='army'){let L=S.u.filter(u=>u.s===0&&!civ(u.k)&&!naval(u.k)&&u.k!=='scout'),all=sel.length===L.length&&L.length&&L.every(u=>sel.includes(u.i));if(all)L=S.u.filter(u=>u.s===0&&naval(u.k)).length?S.u.filter(u=>u.s===0&&naval(u.k)):L;if(!L.length)return toast('No army yet. Build a barracks');choose(L.map(u=>u.i));let g=L.reduce((a,u)=>[a[0]+u.x/L.length,a[1]+u.y/L.length],[0,0]);let c=nearest(L,...g).o;look(c.x,c.y)}
  else if(v==='idle'){let L=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o);if(!L.length)return toast('Everyone is working');let i=L.findIndex(u=>u.i===sel[0]);let u=L[(i+1)%L.length];choose([u.i]);look(u.x,u.y)}
@@ -2283,7 +2293,7 @@ function startPage(){
  paused=true;let st=dlg.scrollTop;page('The Singularity','<p>'+(setup.mode?'A plague has turned Ember’s people into the dead. Build up from one city, hold out against the hordes and cleanse their hives.':'Build a great nation from one city. Gather, expand your border, advance through the ages and take Ember’s capital.')+'</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue this war · '+D(S.t/60)+' min</button>':'')+'<h3>Mode</h3><div class="pick">'+[['War','Fight Ember for the world.'],['Plague','Hold out against hordes of the dead.']].map(([a,b],i)=>'<button data-a="mode:'+i+'" class="'+(setup.mode===i?'on':'')+'"><strong>'+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>'+(setup.mode?'The dead':'Ember')+'</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new '+(setup.mode?'plague':'war')+'</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
 }
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
- page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+(S.zed?st('Horde',S.zed.wave+' of '+ZED.final)+st('Next horde',S.zed.wave>=ZED.final?'None':clock(S.zed.next-S.t))+st('Hives left',hives().length):st('Land',Math.round(n.land*100)+'%'))+st('Your AI',STAGE(n))+(S.zed?'':st('Ember’s AI',STAGE(N(1))))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New war','›')+'</div><p class=ver>The Singularity v8.3 · <span id=offline>'+offline+'</span></p>','menu');ui()}
+ page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+(S.zed?st('Horde',S.zed.wave+' of '+ZED.final)+st('Next horde',S.zed.wave>=ZED.final?'None':clock(S.zed.next-S.t))+st('Hives left',hives().length):st('Land',Math.round(n.land*100)+'%'))+st('Your AI',STAGE(n))+(S.zed?'':st('Ember’s AI',STAGE(N(1))))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New war','›')+'</div><p class=ver>The Singularity v8.3 · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Power',n=>POWERS[n.power][0])+r('Age',n=>AGES[age(n)])+r('Cities',n=>cities(n.s).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r('Wonder points',n=>wonderPts(n.s))+'</table><p>Nuclear launches left before Armageddon: '+S.doom+'</p><button class="btn big" data-a=resume>Back to the war</button>')}
 function over(){paused=true;let w=S.won,h=S.zed?{conquest:w===0?'Every hive has been cleansed.':'The dead have overrun your last city.',survived:'You held out against the final horde.',singularity:'Your AI found a cure. The plague is over.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how]:{conquest:'Every city has fallen.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New war</button>','over')}
 function help(){paused=true;page('How to play',[
@@ -2294,6 +2304,7 @@ function help(){paused=true;page('How to play',[
 ['War','Tanks beat infantry. Missile teams beat tanks. Scout cars beat missile teams and artillery. Artillery beats cities and forts. Helicopters beat tanks. Mobile SAM beats anything that flies. Hits from the side and rear hurt more, and infantry digs in when it stands still. In the Information Age, with Military level 5, the auto plant builds death robots: slow walking machines whose cannons hit a whole area. Four at most, and missile teams still beat them.'],
 ['Taking cities','Bring the walls down with tanks, or artillery later on, then stand infantry beside the city with more strength than its defenders. A captured city needs 60 seconds to assimilate.'],
 ['Attrition','From the Modern Age, an army inside the enemy border loses health unless a supply truck is close by. A general makes nearby units tougher and can order a forced march.'],
+['Automation','Open the menu and tap Automation to choose how much runs by itself: the economy (citizens, buildings, research and trade), the economy and defence (idle soldiers answer any attack on a city or gate), or the army as well (a mixed force is trained for you). Automation never attacks or launches missiles, and any order you give still counts. While it runs, an Auto button sits beside the menu; tap it to step to the next setting.'],
 ['Explorers and special forces','Select soldiers or vehicles and tap Explore: they keep heading for ground you have never seen until the map is known, or until you give them another order. In the Modern Age, research Airborne training at a barracks to train special forces. Select them, tap Airdrop, then tap any ground you have seen: they fly there and parachute in. Each squad can drop once a minute.'],
 ['Sea and air','Once you own a dock, land units cross water by themselves, but they cannot fight from their transports. Aircraft fly from an airbase, strike and return. Select the airbase, tap Air strike, then a target.'],
 ['Missiles','Silos launch cruise and nuclear missiles. Nuclear missiles need Military level 4, and each one costs more than the last. They take at least nine seconds to land, so move your army when the warning shows. The ground they burn harms everyone for a minute. A missile shield stops one missile, then recharges for three minutes.'],
