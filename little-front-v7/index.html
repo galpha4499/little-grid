@@ -23,6 +23,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 #stat{display:flex;gap:5px;align-items:center;padding-top:4px;font-size:13px;color:var(--soft)}
 #stat b{color:#f6eed9}
 #stat .sp{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stat button.auto{min-width:46px;font-size:12px;color:#c9ff9a;border-color:#8fd14f88}
 #stat button{min-width:36px;height:30px;border-radius:7px;background:#0005;border:1px solid #7d653866;font-weight:750}
 #mini{position:absolute;left:var(--l);top:calc(var(--t) + 84px);width:96px;height:110px;border-radius:8px;border:2px solid var(--line);touch-action:none;background:#0b1a20}
 #msg{position:absolute;left:calc(var(--l) + 104px);right:var(--r);top:calc(var(--t) + 84px);display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
@@ -368,7 +369,8 @@ const B={
  airbase:['Airbase',{timber:130,metal:100},560,26,28,22,1,'Builds and houses five aircraft. Also builds helicopters.'],
  refinery:['Refinery',{timber:100,metal:60},340,22,22,15,1,'Every oil well gathers 33% more. Two count.'],
  silo:['Missile silo',{metal:180,know:150},620,34,26,18,1,'Builds and launches missiles.'],
- wall:['Wall',{timber:8},500,2,8,6,0,'Stops the dead. Your own units walk through. Tap where it starts, then where it ends.'],
+ wall:['Wall',{timber:8},500,2,8,6,0,'A palisade that stops the dead and your own units. Tap where it starts, then where it ends.'],
+ gate:['Gate',{timber:30},700,4,11,7,0,'Your units pass through and the dead do not. Place it on a wall to swap that stretch for a gate.'],
  data:['Data centre',{timber:120,metal:140,wealth:80},700,34,26,18,1,'Trains your AI with knowledge and oil. One for each nation.'],
  tower:['Iron Tower',{timber:400,metal:400,wealth:300},1500,110,26,20,2,'Wonder, 2 points. Your border reaches 20% further.'],
  liberty:['Liberty Statue',{metal:500,wealth:500},1500,130,22,18,2,'Wonder, 3 points. Your army suffers no attrition.'],
@@ -381,6 +383,7 @@ const JOB={farm:'food',camp:'timber',mine:'metal',well:'oil',rig:'oil'},WAR=['ba
 const U={
  citizen:['Citizen','city',{food:25},8,45,2,1.5,16,23,'civ',[0,0],'Gathers, builds and repairs.'],
  troops:['Infantry','barracks',{food:40,timber:15},8,78,6,1,62,18,'inf',[0,0],'Captures cities. Digs in when it stands still.'],
+ sf:['Special forces','barracks',{food:60,metal:40,wealth:40},14,92,13,1.1,72,22,'inf',[1,3],'Elite soldiers. They can airdrop onto any ground you have seen, once a minute.'],
  atgm:['Missile team','barracks',{food:35,metal:30},10,64,15,2.3,86,19,'at',[0,1],'Beats tanks and helicopters.'],
  scout:['Scout car','plant',{food:30,timber:25},8,78,7,1,60,42,'light',[0,0],'Fast eyes. Hunts missile teams and artillery.'],
  tank:['Tank','plant',{metal:55,oil:35},14,150,17,2,72,24,'armour',[0,1],'Beats infantry and light vehicles.'],
@@ -436,6 +439,8 @@ const T={
  pat:['Patriotism','fort',{food:100,know:50},24,3,'Invaders wear down faster inside your border.'],
  workT:['Better tools','smelter',{wealth:80,know:60},20,3,'All farms, camps and mines gather 25% more.'],
  oilT:['Cracking','refinery',{wealth:90,know:90},24,2,'All wells gather 25% more.'],
+ para:['Airborne training','barracks',{food:120,metal:80,know:80},30,1,'Unlocks special forces, who airdrop onto any ground you have seen.'],
+ stone:['Stone walls','city',{timber:200,metal:120,know:60},30,1,'Every wall and gate becomes stone, more than twice as strong. New ones cost metal too.'],
  shield:['Missile shield','silo',{metal:250,know:350},40,1,'Stops one missile over your land, then recharges for three minutes. Adds two to the doomsday clock.']}
 const MISSILE={cruise:['Cruise missile',{metal:90,know:40},18,1,'One heavy blow to a building or unit.'],nuke:['Nuclear missile',{metal:220,know:220},45,1,'Flattens everything around the target, yours included, and burns the ground. Stops your market for 60s.']}
 // Nuclear weapons and AI share one doomsday clock. Every balance figure for both is here.
@@ -455,12 +460,12 @@ const LANDGOAL=.7,LANDTIME=120,CAPTIME=120,WONDERLEAD=6,WONDERTIME=150,CITYGAP=2
 const DIFF=[['Easy',.7,3],['Normal',1,1.6],['Hard',1.25,1]]
 // Plague mode, by difficulty: first horde, gap between hordes, horde size, hives, hive health, guards per hive, seconds per guard
 const ZED={first:[300,240,200],gap:[170,150,130],size:[.7,1,1.3],hives:[3,4,5],hp:[3200,4500,6000],guard:[5,8,11],guardT:[26,20,15],final:12,spots:[[470,270],[150,510],[780,470],[560,670],[190,200]]}
-const zed=k=>U[k]?.[9]==='zed'
+const zed=k=>U[k]?.[9]==='zed',WALLS=['wall','gate'],STONE=2.4
 // How many of the dead rise from each unit they destroy
 const CREW={troops:2,atgm:2,scout:2,tank:3,heavy:4,mech:2,gun:3,mlrs:3,sam:2,truck:2,general:1,citizen:1,van:1,merchant:1}
 // ================================================================ STATE
 let graves=[]                             // for the picture only, never saved
-let S,byId=new Map(),hash=[],bl=new Uint8Array(GW*GH),wl=new Uint8Array(GW*GH),walls_=-1,holdBlock=0,splats=[],fields=new Map(),fx=[],news=[],view={dirty:true}
+let S,byId=new Map(),hash=[],bl=new Uint8Array(GW*GH),wl=new Uint8Array(GW*GH),gl=new Uint8Array(GW*GH),walls_=-1,holdBlock=0,splats=[],fields=new Map(),fx=[],news=[],view={dirty:true}
 const TW=70,TH=80,TC=20
 let inf=[new Float32Array(TW*TH),new Float32Array(TW*TH)],owner=new Int8Array(TW*TH),seen=new Uint8Array(TW*TH),vis=new Uint8Array(TW*TH)
 const landCell=(()=>{let q=new Uint8Array(TW*TH),n=0;for(let i=0;i<q.length;i++){let x=i%TW*TC+10,y=D(i/TW)*TC+10;if(at(x,y)!==1){q[i]=1;n++}}q.total=n;return q})()
@@ -481,7 +486,7 @@ function cost(s,type,k){
   f=1+own*(k==='citizen'?.025:k==='van'||k==='merchant'?.12:.035)
   if(['light','armour','arty','aa'].includes(c)&&rare(s,1))f*=.9;if(['arty','aa'].includes(c)&&rare(s,0))f*=.9
   if((c==='inf'||c==='at')&&rare(s,3))f*=.9;if(flies(k)&&rare(s,2))f*=.8;if(flies(k)&&n.power===5)f*=.75;if(naval(k)&&n.power===4)f*=.75
- }else if(type==='b'){base=B[k][1];let own=mine(s,k).length;f=1+(k==='city'?max(0,own-1)*.45:WONDERS[k]||k==='wall'?0:own*(k==='farm'?.06:.18));if(n.power===0)f*=.8}
+ }else if(type==='b'){base=WALLS.includes(k)&&R(n,'stone')?(k==='gate'?{timber:20,metal:20}:{timber:6,metal:4}):B[k][1];let own=mine(s,k).length;f=1+(k==='city'?max(0,own-1)*.45:WONDERS[k]||WALLS.includes(k)?0:own*(k==='farm'?.06:.18));if(n.power===0)f*=.8}
  else if(type==='sch')return {wealth:Math.round(24*(1+.04*S.b.reduce((v,b)=>v+(b.s===s?b.sch||0:0),0)))}
  else if(type==='m'){base=MISSILE[k][1];if(has(s,'space'))f*=.5;if(rare(s,4))f*=.75;if(rare(s,0))f*=.9;if(k==='nuke')f*=1+NUKE.rise*(n.nukes||0)}
  else if(type==='ai')base=MIND[k][1]
@@ -497,20 +502,21 @@ function why(s,type,k,b){
  let n=N(s)
  if(b&&b.as)return 'This city is still being assimilated'
  if(type==='u'){let [a,m]=U[k][10]
-  if(k==='tank'&&age(n)>0)return 'Battle tanks have replaced these';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(n.lv.mil<m)return 'Needs Military level '+m
+  if(k==='tank'&&age(n)>0)return 'Battle tanks have replaced these';if(k==='sf'&&!R(n,'para'))return 'Research Airborne training at a barracks';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(n.lv.mil<m)return 'Needs Military level '+m
   if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Research Military'
   if(k==='mech'&&S.u.filter(u=>u.s===s&&u.k==='mech').length+S.b.reduce((v,q)=>v+(q.s===s?q.q.filter(z=>z.k==='mech').length:0),0)>=4)return 'Four death robots is the limit'
   if(air(k)&&b&&(b.planes||[]).length+b.q.filter(q=>air(q.k)).length>=5)return 'This airbase is full'
   if(k==='van'){let c=cities(s).length;if(S.u.filter(u=>u.s===s&&u.k==='van').length>=c*(c-1)/2)return c<2?'Trade needs two cities':'Every trade route has a caravan'}
  }
- if(type==='b'){let a=B[k][6];if(k==='wall'&&!S.zed)return 'Needs the plague';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(k==='city'&&mine(s,'city').length>=cityCap(n))return 'City limit. Research Civics'
+ if(type==='b'){let a=B[k][6];if(WALLS.includes(k)&&!S.zed)return 'Needs the plague';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(k==='city'&&mine(s,'city').length>=cityCap(n))return 'City limit. Research Civics'
   if((k==='library'||k==='data')&&mine(s,k).length)return 'You already have a '+B[k][0].toLowerCase();if(WONDERS[k]&&S.b.some(q=>q.k===k))return 'Already built somewhere in the world';if(k==='rig'&&!has(s,'dock'))return 'Needs a dock';if(k==='refinery'&&mine(s,k).length>=2)return 'Two refineries is the limit'}
  if(type==='sch'){if((b.sch||0)+b.q.filter(q=>q.ty==='sch').length>=7)return 'Seven scholars is the limit';if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Research Military'}
  if(type==='m'){let a=MISSILE[k][3];if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(k==='nuke'&&n.lv.mil<NUKE.mil)return 'Needs Military level '+NUKE.mil;if((b.miss?.length||0)+b.q.length>=4)return 'The silo is full';if(k==='nuke'&&S.b.some(q=>q.s===s&&(q.miss?.includes('nuke')||q.q.some(z=>z.k==='nuke'))))return 'One nuclear missile at a time'}
  if(type==='ai'){if(k>=5||k!==(n.mind||0))return 'Complete';if(age(n)<MIND[k][3])return 'Needs the '+AGES[MIND[k][3]]+' Age';if(b?.q.length)return 'In progress'}
  if(type==='l'){let l=n.lv[k];if(l>=6)return 'Complete';if(l>=2*(age(n)+1))return 'Needs the '+AGES[age(n)+1]+' Age';if(S.b.some(q=>q.s===s&&q.q.some(z=>z.k===k&&z.ty==='l')))return 'In progress'}
  if(type==='t'){let l=R(n,k);if(l>=T[k][4])return 'Complete';if(k==='age'&&techs(n)<AGENEED[l])return 'Needs '+AGENEED[l]+' library levels. You have '+techs(n)
-  if(k!=='age'&&k!=='shield'&&l>age(n))return 'Needs the '+AGES[l]+' Age';if(k==='shield'&&age(n)<1)return 'Needs the Modern Age';if(S.b.some(q=>q.s===s&&q.q.some(z=>z.k===k&&z.ty==='t')))return 'In progress'}
+  if(k==='stone'&&!S.zed)return 'Needs the plague';if(k==='stone'&&age(n)<1)return 'Needs the Modern Age';if(k==='para'&&age(n)<1)return 'Needs the Modern Age'
+  if(k!=='age'&&k!=='shield'&&k!=='stone'&&k!=='para'&&l>age(n))return 'Needs the '+AGES[l]+' Age';if(k==='shield'&&age(n)<1)return 'Needs the Modern Age';if(S.b.some(q=>q.s===s&&q.q.some(z=>z.k===k&&z.ty==='t')))return 'In progress'}
  let c=cost(s,type,k);if(!can(n,c))return 'Needs more '+lacks(n,c).join(' and ');return ''
 }
 const queued=s=>S.b.reduce((v,b)=>v+(b.s===s?b.q.filter(q=>q.ty==='u'||q.ty==='sch').length:0),0)
@@ -522,7 +528,7 @@ function order(b,type,k){
 function cancel(b,i=b.q.length-1){let q=b.q[i];if(q){pay(N(b.s),q.c,-1);b.q.splice(i,1)}}
 // ================================================================ MOVEMENT
 // One distance field is shared by everyone heading to the same place. 0 land, 1 land with transports, 2 sea.
-function step(dom,c){let g=ground[c];if(dom===3)return g||wl[c]?0:bl[c]?5:1;if(dom===2)return g===1?1:0;if(g>1)return 0;if(g===1)return dom?1:0;return bl[c]?5:1}
+function step(dom,c){let g=ground[c];if(dom===3)return g||wl[c]?0:bl[c]?5:1;if(dom<2&&wl[c]&&!gl[c])return 0;if(dom===2)return g===1?1:0;if(g>1)return 0;if(g===1)return dom?1:0;return bl[c]?5:1}
 const OUT=1e9,DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1]
 let budget=6
 // Costs per cell with a solid rim, so the search never has to check the map edge.
@@ -576,11 +582,12 @@ function turn(u,dx,dy){if(abs(dx)+abs(dy)<.01)return;let a=Math.atan2(dx,-dy*1.3
 function speedOf(u){let v=U[u.k][8];if(u.boat)v=26;if(N(u.s).march>0&&!civ(u.k)&&!naval(u.k))v*=1.5;return u.pace?min(v,u.pace):v}
 // ================================================================ PLACES
 function footprint(k,x,y,fn){let [,,,,hx,hy]=B[k];for(let b=y-hy*.7;b<=y+hy*.7;b+=C/2)for(let a=x-hx*.8;a<=x+hx*.8;a+=C/2)fn(a,b)}
-function block(){if(holdBlock)return;bl.fill(0);wl.fill(0);let nw=0
+function block(){if(holdBlock)return;bl.fill(0);wl.fill(0);gl.fill(0);let nw=0
  for(let b of S.b)if(b.k==='wall'){nw++;for(let a of [-6,0,6])for(let c of [-4,0,4]){let i=cell(b.x+a,b.y+c);wl[i]=bl[i]=1}}
- // Paths for the dead are planned around walls, so they are redrawn when walls change.
- if(nw!==walls_){walls_=nw;for(let k of [...fields.keys()])if(k>=3*GW*GH)fields.delete(k)}
- for(let b of S.b)if(b.k!=='wall'&&!['farm','dock','rig','well'].includes(b.k))footprint(b.k,b.x,b.y,(a,c)=>{if(b.k!=='city'||abs(a-b.x)<30&&abs(c-b.y)<18)bl[cell(a,c)]=1});survey()}
+ for(let b of S.b)if(b.k==='gate'){nw+=1000;for(let a of [-10,-5,0,5,10])for(let c of [-4,0,4]){let i=cell(b.x+a,b.y+c);wl[i]=gl[i]=1;bl[i]=0}}
+ // Every path is planned around walls, so paths are redrawn when walls or gates change.
+ if(nw!==walls_){walls_=nw;fields.clear();linkWalls()}
+ for(let b of S.b)if(!WALLS.includes(b.k)&&!['farm','dock','rig','well'].includes(b.k))footprint(b.k,b.x,b.y,(a,c)=>{if(b.k!=='city'||abs(a-b.x)<30&&abs(c-b.y)<18)bl[cell(a,c)]=1});survey()}
 const nearest=(list,x,y)=>{let best=null,d=1e9;for(let q of list){let e=dist(q.x,q.y,x,y);if(e<d){d=e;best=q}}return best&&{o:best,d}}
 const spot=(list,x,y,r)=>list.findIndex(([a,b])=>dist(a,b,x,y)<r)
 const slots=b=>b.k==='farm'||b.k==='well'||b.k==='rig'?1:b.k==='camp'||b.k==='mine'?b.cap||4:0
@@ -589,10 +596,10 @@ function place(s,k,x,y){
  let [,,,,hx,hy]=B[k];if(x<hx+4||x>W-hx-4||y<hy+16||y>H-hy-8)return 'Too close to the edge'
  let who=ownerAt(x,y)
  if(who===1-s)return 'Inside the enemy border'
- if(who!==s&&k!=='city'&&k!=='rig'&&k!=='well')return 'Outside your border'
+ if(who!==s&&k!=='city'&&k!=='rig'&&k!=='well'&&!WALLS.includes(k))return 'Outside your border'
  if(k==='well'){let i=spot(OILS,x,y,16);if(i<0)return 'Place it on an oil patch';if(S.b.some(b=>dist(b.x,b.y,...OILS[i])<20))return 'This patch is taken';return ''}
  if(k==='rig'){let i=spot(RIGS,x,y,20);if(i<0)return 'Place it on an oil patch at sea';if(S.b.some(b=>dist(b.x,b.y,...RIGS[i])<20))return 'This patch is taken';return ''}
- if(S.b.some(b=>k==='wall'&&b.k==='wall'?dist(b.x,b.y,x,y)<9:abs(b.x-x)<(b.k==='city'?B.city[4]:B[b.k][4])*.92+hx*.92&&abs(b.y-y)<B[b.k][5]*.92+hy*.92))return 'Something is already here'
+ if(S.b.some(b=>k==='gate'&&b.k==='wall'?false:k==='gate'&&b.k==='gate'?dist(b.x,b.y,x,y)<18:k==='wall'&&b.k==='wall'?dist(b.x,b.y,x,y)<9:abs(b.x-x)<(b.k==='city'?B.city[4]:B[b.k][4])*.92+hx*.92&&abs(b.y-y)<B[b.k][5]*.92+hy*.92))return 'Something is already here'
  let bad=0,wet=0,n=0;footprint(k,x,y,(a,b)=>{n++;let g=at(a,b);if(g>1)bad++;if(g===1)wet++})
  if(bad||(k!=='dock'&&wet))return 'The ground is blocked'
  if(k!=='well'&&OILS.some(([a,b])=>abs(a-x)<hx+8&&abs(b-y)<hy+6))return 'Keep the oil patch clear'
@@ -611,7 +618,7 @@ function suggest(s,k,x,y,R0=420,rnd=0){
  return null
 }
 function erect(s,k,x,y,done=0){
- let full=B[k][2],b={i:++S.seq,k,s,x,y,mx:full,hp:done?full:full*.1,done,q:[],hit:-99,cd:0}
+ let full=B[k][2]*(WALLS.includes(k)&&R(N(s),'stone')?STONE:1),b={i:++S.seq,k,s,x,y,mx:full,hp:done?full:full*.1,done,q:[],hit:-99,cd:0}
  if(k==='camp'||k==='mine'){let g=k==='camp'?WOODS:HILLS,q=g.map(([a,b,c,d])=>({x:a,y:b,z:c*d})),n=nearest(q,x,y).o;b.cap=clamp(Math.round(n.z/(k==='camp'?480:420)),4,8)}
  if(k==='univ')b.sch=0;if(k==='airbase')b.planes=[];if(k==='silo')b.miss=[]
  if(k==='city'){b.name=CITYNAMES[s][mine(s,'city').length%CITYNAMES[s].length];b.lay=S.seq%2;b.city=b.i}
@@ -666,7 +673,7 @@ function economy(n){
  for(let r in n.price)n.price[r]+=(100-n.price[r])*.012;n.embargo=max(0,n.embargo-1)
 }
 const cityOf=b=>b.k==='city'?b:byId.get(b.city)
-const level=c=>{let n=S.b.filter(b=>b.city===c.i&&b.i!==c.i&&b.done>=1&&b.k!=='farm'&&b.k!=='wall').length;return n>=6?2:n>=3?1:0}
+const level=c=>{let n=S.b.filter(b=>b.city===c.i&&b.i!==c.i&&b.done>=1&&b.k!=='farm'&&!WALLS.includes(b.k)).length;return n>=6?2:n>=3?1:0}
 function trade(s,r,buy){let n=N(s),p=n.price[r];if(n.embargo>0||!has(s,'market'))return false
  if(buy){let c=Math.round(p);if(n.res.wealth<c)return false;n.res.wealth-=c;n.res[r]+=100;n.price[r]=min(300,p*1.14)}
  else{if(n.res[r]<100)return false;n.res[r]-=100;n.res.wealth+=Math.round(p*.55);n.price[r]=max(30,p*.88)}return true}
@@ -694,7 +701,7 @@ const radius=t=>t.q?B[t.k][4]*.75:0
 function pick(u,r){
  // Best target nearby: what this unit beats, then what is close.
  let best=null,score=-1e9,A=u.k
- around(u.x,u.y,r,v=>{if(v.s===u.s||!seesAt(u.s,v.x,v.y))return;let m=mult(A,targetClass(v));if(!m||hidden(v,u.s))return;let q=m*60-gap(u,v)*.7+(armed(v.k)?35:0)+(v.i===u.tg?14:0);if(q>score){score=q;best=v}})
+ around(u.x,u.y,r,v=>{if(v.s===u.s||v.fly||!seesAt(u.s,v.x,v.y))return;let m=mult(A,targetClass(v));if(!m||hidden(v,u.s))return;let q=m*60-gap(u,v)*.7+(armed(v.k)?35:0)+(v.i===u.tg?14:0);if(q>score){score=q;best=v}})
  if(['aa'].includes(cls(A)))return best
  for(let b of S.b)if(b.s!==u.s&&!(b.k==='city'&&b.hp<=0)){let d=gap(u,b)-radius(b);if(d>r||!seesAt(u.s,b.x,b.y))continue;let m=mult(A,'bld');if(!m)continue;let q=m*(b.k==='city'||b.k==='fort'?46:22)-d*.7;if(q>score){score=q;best=b}}
  return best
@@ -726,7 +733,21 @@ function fight(u,t,dt){
  let [x,y]=flies(u.k)?[t.x,t.y]:snap(domain(u),t.x,t.y);if(d>r+30){x=D(x/40)*40+20;y=D(y/40)*40+20;[x,y]=flies(u.k)?[x,y]:snap(domain(u),x,y)}
  u.pace=0;if(go(u,x,y,dt)&&d>r+6)return false;return true
 }
+// Special forces in the air: carried along the flight line, then dropped by parachute.
+const DROPWAIT=60
+function airdrop(L,x,y){let n=0;for(let [i,u] of L.entries()){if(u.k!=='sf'||u.dropT>S.t||u.fly)continue;let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);u.fly={x0:u.x,y0:u.y,x1:a,y1:b,t:0,T:3+dist(u.x,u.y,a,b)/260,lead:n===0};give(u,null);u.explore=0;n++}if(n)say(0,'Special forces are in the air',x,y);return n}
+// Explorers head for the nearest ground your side has never seen, and keep going until none is left.
+function explore(u){
+ // One distance map from where the explorer stands tells which unseen ground it can actually reach.
+ // Enemy land comes last, so explorers map the open country before they walk into a hive or a capital.
+ let bad=u.xbad||(u.xbad=[]),dom=domain(u),f=field(dom,u.x,u.y);if(!f){u.idle=.3;return}
+ let best=[]
+ for(let i=0;i<seen.length;i++){if(seen[i]||!landCell[i]||bad.includes(i))continue;let x0=i%TW*TC+10,y0=D(i/TW)*TC+10,d=f[cell(x0,y0)];if(d>=OUT)continue;if(owner[i]===1-u.s)d+=4000;if(best.length<6||d<best[5][0]){best.push([d,i,x0,y0]);best.sort((p,q)=>p[0]-q[0]);if(best.length>6)best.pop()}}
+ if(!best.length){u.explore=0;say(0,'Your explorers have seen everything they can reach',u.x,u.y);return}
+ let [,i,x0,y0]=best[D(Math.random()*min(3,best.length))];u.xgoal=i;give(u,{a:'go',x:x0,y:y0,atk:false})
+}
 function think(u,dt){
+ if(u.fly){let f=u.fly;f.t+=dt;let q=min(1,f.t/f.T);u.x=f.x0+(f.x1-f.x0)*q;u.y=f.y0+(f.y1-f.y0)*q;turn(u,f.x1-f.x0,f.y1-f.y0);u.mv=1;if(q>=1){u.fly=null;u.dropT=S.t+DROPWAIT;u.still=0}return}
  u.cd-=dt;u.mv=0;u.still+=dt;u.look-=dt;if(u.show>0)u.show-=dt
  let o=u.o,war=U[u.k][5]>0&&u.k!=='citizen'&&!u.boat
  if(o?.a==='hit'){let t=byId.get(o.id);if(!t||t.hp<=0&&t.k!=='city'||t.s===u.s||t.k==='city'&&t.hp<=0||!t.q&&hidden(t,u.s)){if(t&&t.k==='city'&&t.s!==u.s)give(u,{a:'go',x:t.x,y:t.y+30,atk:true});else give(u,null)}
@@ -736,7 +757,7 @@ function think(u,dt){
   let t=u.tg&&byId.get(u.tg);if(t&&t.hp>0&&t.s!==u.s&&!(t.k==='sub'&&hidden(t,u.s))){if(!o&&!u.post)u.post=[u.x,u.y];if(fight(u,t,dt))return}
   u.tg=0;if(!o&&u.post){if(dist(u.x,u.y,...u.post)>30&&dist(u.x,u.y,...u.post)<330){if(go(u,...u.post,dt))u.post=null;return}u.post=null}
  }else if(war&&o?.a==='go'&&u.cd<=0){let t=pick(u,reach(u));if(t){shoot(u,t);u.cd=U[u.k][6]*1.5}}   // firing on the move
- if(!o){u.idle=(u.idle||0)+dt;if(u.k==='citizen'&&u.idle>2.5&&(u.s||N(0).auto)){u.idle=0;employ(u)}if(u.k==='merchant'&&u.idle>1)claim(u);if(u.k==='van'&&u.idle>1)route(u);return}
+ if(!o){u.idle=(u.idle||0)+dt;if(u.explore&&u.s===0&&u.idle>.5){u.idle=0;if(u.xgoal!=null&&!seen[u.xgoal]){(u.xbad||(u.xbad=[])).push(u.xgoal);if(u.xbad.length>30)u.xbad.shift()}u.xgoal=null;explore(u);return}if(u.k==='citizen'&&u.idle>2.5&&(u.s||N(0).auto)){u.idle=0;employ(u)}if(u.k==='merchant'&&u.idle>1)claim(u);if(u.k==='van'&&u.idle>1)route(u);return}
  if(o.a==='go'){if(u.post)u.post=null;if(go(u,o.x,o.y,dt,o.gx,o.gy))give(u,o.next||null);return}
  if(o.a==='build'){let b=byId.get(o.id);if(!b||b.s!==u.s)return give(u,null)
   let r=radius(b)+16,ang=(u.i*2.4)%TAU,x=b.x+Math.cos(ang)*r,y=b.y+Math.sin(ang)*r*.7;if(b.k!=='rig')[x,y]=snap(domain(u),x,y)
@@ -790,7 +811,7 @@ function complete(b,q){
  else if(q.ty==='t'){
   n.r[q.k]=R(n,q.k)+1
   if(q.k==='age'){say(-1,(s?'Ember enters':'Welcome to')+' the '+AGES[age(n)]+' Age'+(s?'':age(n)===1?'. Artillery, ships, aircraft, missiles and the data centre are open. Bring supply trucks into enemy land':'. Wonders and the last two stages of AI are open'),b.x,b.y,s?'war':'lab');if(age(n)===1)for(let u of S.u)if(u.s===s&&u.k==='tank'){u.k='heavy';u.hp=u.hp/U.tank[4]*U.heavy[4]}}
-  else{if(q.k==='shield')S.doom+=2;say(s,T[q.k][0]+' '+(T[q.k][4]>1?n.r[q.k]+' ':'')+'ready',b.x,b.y,'lab')}
+  else{if(q.k==='shield')S.doom+=2;if(q.k==='stone'){for(let w of S.b)if(w.s===s&&WALLS.includes(w.k)){w.mx*=STONE;w.hp*=STONE};view.dirty=true}say(s,T[q.k][0]+' '+(T[q.k][4]>1?n.r[q.k]+' ':'')+'ready',b.x,b.y,'lab')}
   if(['inf','arm','nav'].includes(q.k)){let c={inf:['inf','at'],arm:['light','armour'],nav:['ship','sub']}[q.k],f=(1+.15*n.r[q.k])/(.85+.15*n.r[q.k]);for(let u of S.u)if(u.s===s&&c.includes(cls(u.k)))u.hp*=f}
  }else if(q.ty==='sch')b.sch++
  else if(q.ty==='ai')wake_(b,q.k)
@@ -807,7 +828,7 @@ function structure(b,dt){
  if(b.off>0){b.off-=dt;if(b.off<=0)b.off=0;return b.k==='city'?siege(b,dt):undefined}
  b.cd-=dt;let c=cityOf(b),wild=S.rogue&&S.rogue.foe===b.s
  if(b.as>0){b.as-=dt;if(b.as<=0){b.as=0;S.stale=1;say(b.s,b.name+' now answers to you',b.x,b.y)}}
- if((b.k==='city'||b.k==='fort')&&b.hp>0&&!b.as&&!b.hive&&b.cd<=0){let best=null,d0=b.k==='fort'?185:150;around(b.x,b.y,d0,v=>{if((v.s===b.s)!==!!wild||hidden(v,b.s))return;let d=gap(b,v)-(armed(v.k)?40:0);if(!best||d<best.d)best={v,d}});if(best){b.cd=1.1;hurt(best.v,(b.k==='fort'?17:11)*(1+.35*age(N(b.s)))*(cls(best.v.k)==='armour'?.65:1),b,b.s);fx.push({k:'shot',a:b.x,b:b.y-26,c:best.v.x,d:best.v.y-4,l:.34,m:.34})}else b.cd=.35}
+ if((b.k==='city'||b.k==='fort')&&b.hp>0&&!b.as&&!b.hive&&b.cd<=0){let best=null,d0=b.k==='fort'?185:150;around(b.x,b.y,d0,v=>{if((v.s===b.s)!==!!wild||v.fly||hidden(v,b.s))return;let d=gap(b,v)-(armed(v.k)?40:0);if(!best||d<best.d)best={v,d}});if(best){b.cd=1.1;hurt(best.v,(b.k==='fort'?17:11)*(1+.35*age(N(b.s)))*(cls(best.v.k)==='armour'?.65:1),b,b.s);fx.push({k:'shot',a:b.x,b:b.y-26,c:best.v.x,d:best.v.y-4,l:.34,m:.34})}else b.cd=.35}
  if(S.t-b.hit>9&&b.hp<b.mx&&(b.k==='city'||b.k==='fort'))b.hp=min(b.mx,b.hp+b.mx*.009*dt)
  for(let p of b.planes||[])if(p.rest>0)p.rest-=dt
  if(b.k==='airbase')scramble(b)
@@ -906,7 +927,7 @@ function tick(dt){
  S.t+=dt;budget=5;rehash()
  for(let u of S.u){u.px=u.x;u.py=u.y;u.dig=0;if(u.hp>0)zed(u.k)?zthink(u,dt):think(u,dt)}
  // Keep units from standing inside one another.
- for(let u of S.u){if(u.at||u.k==='merchant'&&u.on!=null)continue;let r=naval(u.k)?34:air(u.k)?0:u.k==='heli'?26:civ(u.k)?9:zed(u.k)?u.k==='brute'?16:10:19;around(u.x,u.y,r,v=>{if(v===u||v.at||naval(v.k)!==naval(u.k)||(v.k==='heli')!==(u.k==='heli')||civ(u.k)!==civ(v.k))return;let d=gap(u,v)||.1,p=(r-d)*.16*(u.mv?.6:1),a=u.x+(d<.2?Math.sin(u.i):(u.x-v.x)/d)*p,b=u.y+(d<.2?Math.cos(u.i):(u.y-v.y)/d)*p;if(flies(u.k)||step(domain(u),cell(a,b))&&(at(a,b)===1)===(at(u.x,u.y)===1)){u.x=clamp(a,5,W-5);u.y=clamp(b,8,H-5)}})}
+ for(let u of S.u){if(u.at||u.fly||u.k==='merchant'&&u.on!=null)continue;let r=naval(u.k)?34:air(u.k)?0:u.k==='heli'?26:civ(u.k)?9:zed(u.k)?u.k==='brute'?16:10:19;around(u.x,u.y,r,v=>{if(v===u||v.at||naval(v.k)!==naval(u.k)||(v.k==='heli')!==(u.k==='heli')||civ(u.k)!==civ(v.k))return;let d=gap(u,v)||.1,p=min(1.2,(r-d)*(zed(u.k)||cls(u.k)==='inf'||cls(u.k)==='at'?.08:.16)*(u.mv?.6:1)),a=u.x+(d<.2?Math.sin(u.i):(u.x-v.x)/d)*p,b=u.y+(d<.2?Math.cos(u.i):(u.y-v.y)/d)*p;if(flies(u.k)||step(domain(u),cell(a,b))&&(at(a,b)===1)===(at(u.x,u.y)===1)){u.x=clamp(a,5,W-5);u.y=clamp(b,8,H-5)}})}
  for(let p of S.p){p.px=p.x;p.py=p.y}
  for(let b of S.b)structure(b,dt);skies(dt)
  for(let m of S.m){m.t+=dt;if(m.t>=m.T){m.gone=1;if(!stopped(m))impact(m)}}S.m=S.m.filter(m=>!m.gone)
@@ -927,6 +948,7 @@ function second(){
  if(S.sec%4===0)for(let s of [0,1])if((s||N(0).auto)&&!(s&&S.zed))rebalance(s)
  for(let c of S.b)if(c.k==='city'&&c.done>=1){let m=B.city[2]*(1+.25*level(c)+.25*age(N(c.s))+(c.cap0?.25:0));if(m>c.mx){c.hp+=m-c.mx;c.mx=m}}
  for(let s of [0,1])if((s||S.demo)&&!(s&&S.zed))brain(s)
+ if(!S.demo&&N(0).autoLv)brain(0,AUTO[N(0).autoLv][1])
  if(S.zed)plague()
  // Ways to win
  for(let s of [0,1]){if(S.zed)break;let n=N(s),foe=N(1-s)
@@ -935,7 +957,7 @@ function second(){
   if(wonderPts(s)-wonderPts(1-s)>=WONDERLEAD){n.wonT++;if(n.wonT>=WONDERTIME)win(s,'wonders')}else n.wonT=0}
  if(S.doom<=0&&!S.m.length&&S.won==null)win(-1,'armageddon')
 }
-function attrition(){for(let u of S.u){if(naval(u.k)||flies(u.k)||u.boat||u.k==='truck'||u.k==='scout'||u.k==='merchant')continue;let foe=1-u.s;u.att=0
+function attrition(){for(let u of S.u){if(u.fly||naval(u.k)||flies(u.k)||u.boat||u.k==='truck'||u.k==='scout'||u.k==='merchant')continue;let foe=1-u.s;u.att=0
  if(ownerAt(u.x,u.y)===foe){if(u.hj>0||age(N(u.s))<1||has(u.s,'liberty')||S.u.some(v=>v.s===u.s&&v.k==='truck'&&gap(u,v)<135))continue;u.att=1;u.hp-=maxHp(u.s,u.k)*.007*(1+R(N(foe),'pat'))*(N(foe).power===3?2:1);if(u.hp<=0)N(foe).kills++,N(u.s).lost++}
  else if(ownerAt(u.x,u.y)===u.s&&S.t-(u.hit||-99)>8)u.hp=min(maxHp(u.s,u.k),u.hp+maxHp(u.s,u.k)*.012)}}
 // ================================================================ THE DEAD
@@ -955,7 +977,7 @@ function zmove(u,x,y,dt){
     if(best===e)break;let a=best%GW*C+5,b=((best/GW)|0)*C+5;if(i&&!clearLine(3,u.x,u.y,a,b))break;e=best;tx=a;ty=b}
    if(e===c&&d<90)return true}}
  }
- let vx=tx-u.x,vy=(ty-u.y)*YK,m=Math.hypot(vx,vy)||1,v=min(U[u.k][8]*dt*(u.k==='runner'?1:.55+.75*Math.abs(Math.sin(S.t*2.2+u.i))),m);turn(u,vx,vy)
+ let vx=tx-u.x,vy=(ty-u.y)*YK,m=Math.hypot(vx,vy)||1,v=min(U[u.k][8]*dt*(u.k==='runner'?1:.85+.3*((u.i*.618034)%1)),m);turn(u,vx,vy)
  let a=u.x+vx/m*v,b=u.y+vy/m*v/YK
  if(zpass(u.x,u.y,a,b)){u.x=a;u.y=b}else if(zpass(u.x,u.y,a,u.y)){u.x=a}else if(zpass(u.x,u.y,u.x,b)){u.y=b}else u.blocked=S.t
  u.mv=1;return false
@@ -964,7 +986,7 @@ function zmove(u,x,y,dt){
 function zpick(u){
  let h=u.home&&byId.get(u.home);if(h&&!u.w&&gap(u,h)>340)return 0
  let R0=u.w?200:150,best=0,sc=1e9
- around(u.x,u.y,R0,v=>{if(v.s!==0||flies(v.k)||naval(v.k)||v.boat)return;let q=gap(u,v)-(v.i===u.tg?25:0);if(q<sc){sc=q;best=v.i}})
+ around(u.x,u.y,R0,v=>{if(v.s!==0||v.fly||flies(v.k)||naval(v.k)||v.boat)return;let q=gap(u,v)-(v.i===u.tg?25:0);if(q<sc){sc=q;best=v.i}})
  let far=S.t-(u.blocked||-9)<3?520:R0
  for(let b of S.b)if(b.s===0&&(b.hp>0||b.k==='city'&&b.done>=1)){let q=gap(u,b)-radius(b);if(q>far)continue;q+=b.k==='city'&&b.hp<=0?-40:30;if(q<sc){sc=q;best=b.i}}
  return best
@@ -1016,19 +1038,20 @@ function plague(){
 // ================================================================ EMBER'S GENERAL STAFF
 const force=(s,fn=()=>1)=>S.u.filter(u=>u.s===s&&armed(u.k)&&u.k!=='citizen'&&!naval(u.k)&&fn(u))
 const might=l=>l.reduce((v,u)=>v+u.hp*(1+U[u.k][5]/U[u.k][6]/14),0)
-function brain(s){
- let n=N(s),a=n.ai,pace=s||!S.demo?DIFF[S.diff][2]:1;a.next--
- campaign(s,n,a)
+// With P, the player's own automation runs only the parts chosen: eco, army and def. It never attacks or launches.
+function brain(s,P){
+ let n=N(s),a=n.ai,pace=P?1.5:s||!S.demo?DIFF[S.diff][2]:1,E=!P||P.eco,M=!P||P.army;a.next--
+ if(!P)campaign(s,n,a);else if(P.def)guard(s,a)
  if(a.next>0)return;a.next=pace
  let homes=cities(s);if(!homes.length)return
  let main=homes.find(c=>c.cap0)||homes[0],have=k=>mine(s,k).length,cits=S.u.filter(u=>u.s===s&&u.k==='citizen'),nc=homes.length
  let jobs=S.b.reduce((v,b)=>v+(b.s===s&&b.done>=1?slots(b):0),0),qc=homes.reduce((v,c)=>v+c.q.length,0)
  let ready=age(n)<2&&techs(n)>=AGENEED[age(n)]&&!built(s,'library')[0]?.q.length
- if(cits.length+qc<min(jobs+3,14+nc*7,ready?20+10*age(n):40))for(let c of homes)if(!c.as&&c.q.length<1&&order(c,'u','citizen'))break
+ if(E&&cits.length+qc<min(jobs+3,14+nc*7,ready?20+10*age(n):40))for(let c of homes)if(!c.as&&c.q.length<1&&order(c,'u','citizen'))break
  // Builders
  let cap=comCap(n),raw=n.raw,A=age(n),L=techs(n),sites=S.b.filter(b=>b.s===s&&b.done<1),save=A<2&&L>=AGENEED[A]?cost(s,'t','age'):null
- for(let b of sites)if(!S.u.some(u=>u.o?.a==='build'&&u.o.id===b.i))for(let u of crewFor(s,b,2))give(u,{a:'build',id:b.i})
- if(sites.length<2+(A>0)){
+ if(E)for(let b of sites)if(!S.u.some(u=>u.o?.a==='build'&&u.o.id===b.i))for(let u of crewFor(s,b,2))give(u,{a:'build',id:b.i})
+ if(E&&sites.length<2+(A>0)){
   let farms=min(nc*5,Math.ceil(cap/16)),plan=[['farm',5],['camp',1],['mine',1],['univ',1],['barracks',1],['market',1],['city',2],['farm',min(9,farms)],['camp',2],['univ',nc>1?2:1],['well',1],['plant',1],['data',A?1:0],['mine',2],['fort',L>3?1:0],['factory',L>2?1:0],['silo',A&&n.lv.mil>3?1:0],['farm',farms],['city',cityCap(n)],['well',2+A],['smelter',1],['univ',nc],['dock',L>4?1:0],['airbase',A?1:0],['camp',2+A],['mine',2+A],['barracks',2],['refinery',A],['plant',A?2:1],['smelter',nc],['rig',A?2:0],['fort',1+A],['liberty',A>1&&S.t>900?1:0],['space',A>1&&S.t>1300?1:0]]
   let seenK={}
   for(let [k,want] of plan){if(have(k)>=want||seenK[k])continue
@@ -1046,34 +1069,41 @@ function brain(s){
   }}
  // Library and upgrades
  let lib=built(s,'library')[0]
- if(lib&&!lib.q.length){
+ if(E&&lib&&!lib.q.length){
   if(!order(lib,'t','age')){
    let w={mil:popOf(s)>popCap(n)-9?-2:.5,civ:nc>=cityCap(n)?-.6:.4,com:RES.some(r=>r!=='know'&&raw[r]>cap*.92)?-1:0,sci:.1}
    let ks=Object.keys(TRACK).filter(k=>n.lv[k]<2*(A+1)).sort((p,q)=>n.lv[p]+w[p]-n.lv[q]-w[q])
    if(!(techs(n)>=AGENEED[A]&&n.res.know>cost(s,'t','age').know*.6))for(let k of ks.slice(0,2))if(order(lib,'l',k))break
    if(ks[0])save??=cost(s,'l',ks[0])}
  }
- for(let u of built(s,'univ'))if(u.q.length<1&&n.res.wealth>60)order(u,'sch')
- for(let k in T)if(k!=='age'&&T[k][1]!=='library'&&Math.random()<.12){let b=built(s,T[k][1])[0];if(b&&!b.q.length&&n.res.know>(cost(s,'t',k).know||0)+20)order(b,'t',k)}
+ if(E)for(let u of built(s,'univ'))if(u.q.length<1&&n.res.wealth>60)order(u,'sch')
+ if(E)for(let k in T)if(k!=='age'&&T[k][1]!=='library'&&Math.random()<.12){let b=built(s,T[k][1])[0];if(b&&!b.q.length&&n.res.know>(cost(s,'t',k).know||0)+20)order(b,'t',k)}
  // The AI is fed from what the library can spare
- let dc=centre(s);if(dc&&!dc.q.length&&(n.mind||0)<5){let c=cost(s,'ai',n.mind||0),spare=A<2&&L>=AGENEED[A]-1?cost(s,'t','age').know:60;if(has(s,'silo')&&!N(s).nukes&&S.doom>2&&!S.b.some(q=>q.s===s&&q.miss?.includes('nuke')))spare+=300;if(n.res.know>c.know+spare&&n.res.oil>c.oil+50)order(dc,'ai',n.mind||0)}
+ let dc=centre(s);if(E&&dc&&!dc.q.length&&(n.mind||0)<5){let c=cost(s,'ai',n.mind||0),spare=A<2&&L>=AGENEED[A]-1?cost(s,'t','age').know:60;if(has(s,'silo')&&!N(s).nukes&&S.doom>2&&!S.b.some(q=>q.s===s&&q.miss?.includes('nuke')))spare+=300;if(n.res.know>c.know+spare&&n.res.oil>c.oil+50)order(dc,'ai',n.mind||0)}
  let mk=built(s,'market')[0]
- if(mk&&!mk.q.length){order(mk,'u','van')||S.u.filter(u=>u.s===s&&u.k==='merchant').length<3&&order(mk,'u','merchant')
+ if(E&&mk&&!mk.q.length){order(mk,'u','van')||S.u.filter(u=>u.s===s&&u.k==='merchant').length<3&&order(mk,'u','merchant')
   for(let r of ['food','timber','metal','oil'])if(n.res[r]>700)trade(s,r,false);let low=['food','timber','metal'].filter(r=>n.res[r]<40)[0];if(low&&n.res.wealth>320)trade(s,low,true);if(A&&n.res.oil<40&&n.res.wealth>320)trade(s,'oil',true)}
  // Army: a mixed force that answers what the enemy fields
  let army=force(s),foe=S.u.filter(u=>u.s!==s&&armed(u.k)),share=c=>foe.filter(u=>c.includes(cls(u.k))).length/max(1,foe.length)
  let own=k=>S.u.filter(u=>u.s===s&&u.k===k).length+S.b.reduce((v,b)=>v+(b.s===s?b.q.filter(q=>q.k===k).length:0),0)
  let rich=!save||Object.keys(save).every(k=>n.res[k]>save[k]*.7),floor=min(4+S.t/50,ready?9+6*A:24)
- if(rich||army.length<floor||a.mood==='defend'){
+ if(M&&(rich||army.length<floor||a.mood==='defend')){
   let want=[['troops',.34+share(['at'])*.2],['atgm',.14+share(['armour'])*.35],['tank',.24],['heavy',.3+share(['inf','light'])*.2],['gun',.16],['mlrs',.1],['sam',share(['heli','air'])*.6+(S.p.some(p=>p.s!==s)?.12:0)],['scout',.05+share(['at','arty'])*.2],['heli',.14],['mech',.1]].map(([k,v])=>[k,v*max(8,army.length)-own(k)]).sort((p,q)=>q[1]-p[1])
   if(army.length>7&&!own('truck'))want.unshift(['truck',9]);if(army.length>8&&!own('general')&&has(s,'fort'))want.unshift(['general',8])
   for(let [k,v] of want){if(v<=0)break;let b=built(s,U[k][1]).filter(b=>b.q.length<2&&!cityOf(b)?.as).sort((p,q)=>p.q.length-q.q.length)[0];if(b)order(b,'u',k)}
  }
- let dk=built(s,'dock')[0];if(dk&&dk.q.length<1){let ships=S.u.filter(u=>u.s===s&&naval(u.k)).length;if(ships<2+A*2){let k=['carrier','destroyer','sub','boat'].filter(k=>k!=='carrier'||!own(k))[D(Math.random()*4)]||'boat';order(dk,'u',k)||order(dk,'u','boat')}}
- let ab=built(s,'airbase')[0];if(ab&&ab.q.length<1&&rich)order(ab,'u',Math.random()<.5?'jet':'bomber')
- let si=built(s,'silo')[0];if(si&&!si.q.length&&rich){if((si.miss||[]).length<2)S.doom>2&&!si.miss.includes('nuke')&&n.res.know>400&&order(si,'m','nuke')||order(si,'m','cruise')
+ let dk=built(s,'dock')[0];if(M&&dk&&dk.q.length<1){let ships=S.u.filter(u=>u.s===s&&naval(u.k)).length;if(ships<2+A*2){let k=['carrier','destroyer','sub','boat'].filter(k=>k!=='carrier'||!own(k))[D(Math.random()*4)]||'boat';order(dk,'u',k)||order(dk,'u','boat')}}
+ let ab=built(s,'airbase')[0];if(M&&ab&&ab.q.length<1&&rich)order(ab,'u',Math.random()<.5?'jet':'bomber')
+ let si=built(s,'silo')[0];if(!P&&si&&!si.q.length&&rich){if((si.miss||[]).length<2)S.doom>2&&!si.miss.includes('nuke')&&n.res.know>400&&order(si,'m','nuke')||order(si,'m','cruise')
   if(!R(n,'shield')&&(N(1-s).nukes||n.res.know>900))order(si,'t','shield')}
 }
+function guard(s,a){
+ if(S.sec%2)return
+ let free=S.u.filter(u=>u.s===s&&!u.o&&!u.explore&&!u.fly&&!u.tg&&armed(u.k)&&!civ(u.k)&&!naval(u.k)),spots=[...cities(s),...S.b.filter(b=>b.s===s&&b.k==='gate')]
+ for(let c of spots){let l=[];around(c.x,c.y,260,u=>{if(u.s!==s&&!u.fly&&armed(u.k)&&!naval(u.k)&&!flies(u.k))l.push(u)});if(!l.length)continue
+  let near=free.filter(u=>gap(u,c)<750).slice(0,max(4,l.length));if(near.length){for(let u of near)u.post??=[u.x,u.y];send(near,l[0].x,l[0].y);free=free.filter(u=>!near.includes(u))}}
+}
+const AUTO=[['Off',null],['Economy',{eco:1}],['Economy and defence',{eco:1,def:1}],['Economy, army and defence',{eco:1,army:1,def:1}]]
 const crewFor=(s,p,n)=>S.u.filter(u=>u.s===s&&u.k==='citizen'&&u.o?.a!=='build'&&gap(u,p)<700).sort((a,b)=>gap(a,p)+(a.o?60:0)-gap(b,p)-(b.o?60:0)).slice(0,n)
 // On Easy, Ember answers these weapons but never uses them first
 const provoked=s=>S.diff>0||S.first===1-s
@@ -1249,6 +1279,7 @@ function husk(g){
 }
 function drawGround(){
  if(world!==S){world=S;motes=[];scars=[];treads=[];blooms=[];graves=[];splats=[]}
+ if(S.zed)wallShadows()
  for(let q of splats){let e=S.t-q.t;if(e>40||!onscreen(q.x,q.y,20)||!(S.reveal||seen[tcell(q.x,q.y)]))continue;disc(q.x,q.y+2,7*q.r,3.6*q.r,'#3a1a12',.55*min(1,(40-e)/10))}
  for(let f of fx)if(!metFx.has(f)){metFx.add(f);if(S.reveal||f.k==='nuke'||vis[tcell(f.c,f.d)]||vis[tcell(f.a,f.b)])react(f)}
  for(let f of S.burn||[]){let k=f.t>0?1:clamp(1+f.t/120,0,1),n=NUKE.burnR*1.18;if(!onscreen(f.x,f.y,n))continue
@@ -1289,10 +1320,20 @@ const hpc=f=>f<.34?'#ff6a45':f<.67?'#f0c04a':'#79c95a'
 let shown=[],picks=[]
 const onscreen=(a,b,m)=>a>cx-vw/2/z-m&&a<cx+vw/2/z+m&&b>cy-vh/2/z-m&&b<cy+vh/2/z+m
 // Match the 16 bearings and the two 16-frame gaits in render_armour.py.
-function infantryFrame(g,side,bearing,row,a,b){
- g.drawImage(ART.armoured,(side*16+bearing)*80,row*70,80,70,a-16,b-20,32,28)
+let ZSF=null
+function blackOps(){
+ if(ZSF!==null)return ZSF;ZSF=0;if(!ART.armoured)return 0
+ try{let H0=min(ART.armoured.height,42*70),c=document.createElement('canvas');c.width=16*80;c.height=H0;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(ART.armoured,0,0,16*80,H0,0,0,16*80,H0)
+  let d=g.getImageData(0,0,c.width,c.height),p=d.data
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let r=p[i],gg=p[i+1],b=p[i+2],l=.3*r+.59*gg+.11*b,skin=r>gg&&gg>b&&r-b>38;if(skin)continue;let k=l<150?.42:.6;p[i]=l*k;p[i+1]=l*k*1.02;p[i+2]=l*k*.95}
+  g.putImageData(d,0,0);ZSF=c}catch{ZSF=0}
+ return ZSF
+}
+function infantryFrame(g,side,bearing,row,a,b,img=ART.armoured){
+ g.drawImage(img,(side*16+bearing)*80,row*70,80,70,a-16,b-20,32,28)
 }
 function sprite(k,s,h,a,b,g=x,bearing=h*2){
+ if(k==='sf')k='troops'
  if(k==='troops'&&ART.armoured){
   // Compact squad portrait for barracks, selection and training queues.
   infantryFrame(g,s,h*2,5,a-8,b+1)
@@ -1584,11 +1625,12 @@ function drawPeople(u,a,b,f,citizen){
   return true
  }
  const c=Math.cos(pose.line)*1.3,s=Math.sin(pose.line)*1.3
- for(let j=0;j<5;j++){
-  const [dx,dy]=formation[j],p=rank[j]
+ const nf=u.k==='sf'?3:5,rk=rank.slice(0,nf),sheet=u.k==='sf'&&u.s===0&&blackOps()||ART.armoured
+ for(let j=0;j<nf;j++){
+  const [dx,dy]=formation[j],p=rk[j]
   p.j=j;p.x=a+c*dx+s*dy;p.y=b+.574*(s*dx-c*dy)
  }
- rank.sort((p,q)=>p.y-q.y||p.j-q.j)
+ rk.sort((p,q)=>p.y-q.y||p.j-q.j)
  // shoot() refreshes show for three seconds on an actual shot. Time the
  // five recoil poses off that event, including the final shot at a target.
  const since=u.show>0?3-u.show+.1*f:Infinity
@@ -1600,13 +1642,13 @@ function drawPeople(u,a,b,f,citizen){
   else pose.shot=facing
  }
  const brace=!moving&&(since<.85||u.tg||u.o?.a==='hit')
- for(let p of rank){
+ for(let p of rk){
   const offset=p.j*.382,shot=since-((u.i+p.j*3)%5)*.035
   let row=moving?(fast?20:4)+D((pose.step+offset)*16)%16:D((idle+offset)*4)%4
   if(shot>=0&&shot<.21)row=37+D(shot/.07)
   else if(brace)row=36
   const bearing=row>=36&&since<.36?(pose.shot??facing):facing
-  infantryFrame(x,u.s,bearing,row,p.x,p.y)
+  infantryFrame(x,u.s,bearing,row,p.x,p.y,sheet)
   if(shot>=0&&shot<.062){
    const angle=bearing*TAU/16,dx=Math.cos(angle),dy=Math.sin(angle)
    const mx=p.x+1.65*dx+10.15*dy,my=p.y-11.9+.574*(1.65*dy-10.15*dx)
@@ -1683,24 +1725,76 @@ function deadSoldier(){
 }
 // A limping gait: some steps drag, so no two of the dead walk in time.
 const LIMP=[0,1,2,3,3,3,4,5,6,7,7,8,9,10,11,11,11,12,13,14,15,15]
+// Feet and bodies are drawn from an eased position, so pushes and path corners never twitch on screen.
+const eased=new WeakMap()
+function ease_(u,a,b){let now=performance.now(),q=eased.get(u);if(!q||Math.abs(q.x-a)+Math.abs(q.y-b)>40){q={x:a,y:b,t:now,walk:(u.i*.618034)%1,yaw:u.a??0};eased.set(u,q);return q}
+ let dt=min(.1,(now-q.t)/1000),k=1-Math.exp(-dt*13),ox=q.x,oy=q.y;q.x+=(a-q.x)*k;q.y+=(b-q.y)*k;q.t=now;q.moved=Math.hypot(q.x-ox,(q.y-oy)*YK);q.yaw=faceStep(q.yaw,u.a??q.yaw,dt*5);return q}
 function drawDead(u,f){
- let a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f,sol=u.was==='soldier'&&deadSoldier(),img=sol||deadArt(),k=u.k==='brute'?1.7:u.k==='runner'?.92:1,face=Math.round((u.a??0)*16/TAU)&15,seed=(u.i*.618034)%1,run=u.k==='runner'
+ let e=ease_(u,u.px+(u.x-u.px)*f,u.py+(u.y-u.py)*f),a=e.x,b=e.y,sol=u.was==='soldier'&&deadSoldier(),img=sol||deadArt(),k=u.k==='brute'?1.7:u.k==='runner'?.92:1,face=Math.round(e.yaw*16/TAU)&15,seed=(u.i*.618034)%1,run=u.k==='runner'
  if(sel.includes(u.i))halo(a,b+1,10*k,'#ff8a74',1.6)
- let rate=run?2.1:u.k==='brute'?.55:.7,ph=t*rate+seed+.12*Math.sin(t*rate*3.1+seed*9),row=u.mv?4+(run?D(ph*16)%16:LIMP[D(ph*LIMP.length)%LIMP.length]):D((t*.25+seed)*4)%4
+ // One walk cycle per stride length travelled, so feet never slide
+ e.walk=(e.walk+e.moved/(run?22:u.k==='brute'?26:15))%1;let walking=e.moved>.004,ph=e.walk,row=walking?4+(run?D(ph*16)%16:LIMP[D(ph*LIMP.length)%LIMP.length]):D((t*.25+seed)*4)%4
  // Sway from side to side, lean into the walk and lurch on each heavy step
- let sway=Math.sin(t*(run?6:2.2)+seed*7)*(run?.07:.16)*(u.mv?1:.5),lean=Math.sin(u.a??0)*(run?.2:.1)*(u.mv?1:0),lurch=u.mv?Math.abs(Math.sin(t*rate*Math.PI*2+seed*5))*(run?1:2.2):0
+ let sway=Math.sin(ph*TAU+seed*7)*(run?.05:.1)*(walking?1:.4)+(walking?0:Math.sin(t*.9+seed*7)*.04),lean=Math.sin(e.yaw)*(run?.16:.08)*(walking?1:0),lurch=walking?Math.abs(Math.sin(ph*TAU*2))*(run?.8:1.3):0
  x.save();x.translate(a,b+1);x.rotate(sway+lean);x.translate(0,lurch*.5-1)
  if(sol)x.drawImage(sol,face*80,row*70,80,70,-20*k,-25*k,40*k,35*k);else if(img)x.drawImage(img,face*72,row*64,72,64,-18*k,-24*k,36*k,32*k);else{disc(0,-8,4*k,8*k,'#56634a');disc(0,-17*k,3*k,3*k,'#7d8a6a')}
  x.restore()
  if(u.k==='brute'||sel.includes(u.i)){let r=u.hp/maxHp(1,u.k);if(r<.995)bar(a,b-30*k,u.k==='brute'?22:14,r,'#ff6a5a')}
 }
-function drawWall(b,g=x,k=1){
- let a=b.x,c=b.y,h=b.done<1?3+6*b.done:9,dmg=b.hp<b.mx*.4;g.globalAlpha=k*(b.done<1?.6:1)
- g.fillStyle='#0005';g.beginPath();g.ellipse(a,c+3,14,5,0,0,7);g.fill()
- g.fillStyle=dmg?'#4d463c':'#6f6556';g.fillRect(a-12,c-h,24,h+2)
- g.fillStyle=dmg?'#7c705e':'#b2a284';g.beginPath();g.moveTo(a-12,c-h);g.lineTo(a-9,c-h-4);g.lineTo(a+12,c-h-4);g.lineTo(a+12,c-h);g.closePath();g.fill()
- g.fillStyle='#3b342b';for(let j=0;j<3;j++)g.fillRect(a-9+j*8,c-h-7,4,3)
- g.strokeStyle='#2a241d';g.lineWidth=.8;g.strokeRect(a-12,c-h,24,h+2);g.globalAlpha=1
+// Walls are drawn as one joined run: each piece reaches halfway to its neighbours, so a line
+// reads as a single palisade or stone wall at any angle. Pieces grow upward while being built.
+const wallNb=new Map()
+function linkWalls(){wallNb.clear();let L=S.b.filter(b=>WALLS.includes(b.k));for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){let p=L[i],q=L[j],r=p.k==='gate'||q.k==='gate'?27:15.5;if(p.s===q.s&&dist(p.x,p.y,q.x,q.y)<r){if(!wallNb.has(p.i))wallNb.set(p.i,[]);if(!wallNb.has(q.i))wallNb.set(q.i,[]);wallNb.get(p.i).push(q);wallNb.get(q.i).push(p)}}}
+function wallTone(stone,hp,fresh){let c=stone?[138,130,114]:[142,99,56];if(fresh)c=stone?[170,164,150]:[196,150,98];let k=.6+.4*hp;return c.map(v=>v*k|0)}
+const rgb=(c,k=1)=>'rgb('+min(255,c[0]*k|0)+','+min(255,c[1]*k|0)+','+min(255,c[2]*k|0)+')'
+// One stretch of wall from P to Q, h tall, th thick on the ground
+function wallSeg(g,P,Q,h,stone,tone,cap){
+ let dx=Q[0]-P[0],dy=(Q[1]-P[1])*YK,len=Math.hypot(dx,dy);if(len<.5)return;let th=stone?6:4.5,ox=-dy/len*th/2,oy=dx/len*th/2/YK
+ let A=[P[0]+ox,P[1]+oy],B_=[Q[0]+ox,Q[1]+oy],C_=[Q[0]-ox,Q[1]-oy],D_=[P[0]-ox,P[1]-oy],front=A[1]+B_[1]>D_[1]+C_[1]?[A,B_]:[D_,C_],back=front[0]===A?[D_,C_]:[A,B_]
+ let quad=(p,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length;i++)g.lineTo(...p[i]);g.closePath();g.fill()},up=p=>[p[0],p[1]-h]
+ let face=.78+.22*Math.abs(dx/len)
+ quad([front[0],front[1],up(front[1]),up(front[0])],rgb(tone,face))
+ if(cap)quad([front[0],back[0],up(back[0]),up(front[0])],rgb(tone,.62))
+ quad([up(A),up(B_),up(C_),up(D_)],rgb(tone,1.28))
+ let [f0,f1]=front,n=Math.max(1,Math.round(len/(stone?6:4)))
+ g.lineWidth=.55;g.strokeStyle='#00000030';g.beginPath()
+ if(stone){for(let r=1;r<3;r++){let y=h*r/3;g.moveTo(f0[0],f0[1]-y);g.lineTo(f1[0],f1[1]-y)}for(let i=1;i<n;i++){let q=i/n,x0=f0[0]+(f1[0]-f0[0])*q,y0=f0[1]+(f1[1]-f0[1])*q,off=(i%2)*h/3;g.moveTo(x0,y0-off);g.lineTo(x0,y0-off-h/3)}}
+ else for(let i=1;i<n;i++){let q=i/n,x0=f0[0]+(f1[0]-f0[0])*q,y0=f0[1]+(f1[1]-f0[1])*q;g.moveTo(x0,y0);g.lineTo(x0,y0-h)}
+ g.stroke()
+ // Crenellations or stake points along the top
+ g.fillStyle=rgb(tone,stone?.95:1.12)
+ for(let i=0;i<n;i++){let q=(i+.5)/n,x0=f0[0]+(f1[0]-f0[0])*q,y0=f0[1]+(f1[1]-f0[1])*q-h;if(stone){if(i%2===0)g.fillRect(x0-1.6,y0-3,3.2,3)}else{g.beginPath();g.moveTo(x0-1.8,y0);g.lineTo(x0,y0-3.2);g.lineTo(x0+1.8,y0);g.closePath();g.fill()}}
+}
+function drawWall(b,g=x,k=1,nb=null){
+ let stone=b.stone??(S&&R(N(b.s??0),'stone')>0),hp=clamp(b.hp/(b.mx||1),0,1),fresh=b.done<1,grow=fresh?.2+.8*b.done:1,P=[b.x,b.y]
+ g.globalAlpha=k
+ if(b.k==='gate'){let h=(stone?17:15)*grow
+  for(let e of [-1,1]){let px=b.x+e*11;wallSeg(g,[px-3,b.y],[px+3,b.y],h+3,stone,wallTone(stone,hp,fresh),1)}
+  g.fillStyle=rgb([108,74,42],.6+.4*hp);g.fillRect(b.x-8,b.y-h+3,16,h-1);g.strokeStyle='#2a1c10';g.lineWidth=.7;g.beginPath();for(let j=-1;j<=1;j++){g.moveTo(b.x+j*5,b.y-h+3);g.lineTo(b.x+j*5,b.y+2)}g.stroke()
+  g.fillStyle='#2b2b2b';g.fillRect(b.x-8,b.y-h*.6,16,1.5);g.fillRect(b.x-8,b.y-h*.25,16,1.5)
+  if(!fresh){g.fillStyle=b.s?'#d0483b':'#2f86e0';g.fillRect(b.x+.5,b.y-h-9,7,4);g.fillStyle='#e9f3f8';g.fillRect(b.x,b.y-h-10,1,9)}
+  if(fresh){g.setLineDash([2,2]);g.strokeStyle='#ffe9ab99';g.lineWidth=.8;g.strokeRect(b.x-14,b.y-(stone?17:15)-3,28,(stone?17:15)+5);g.setLineDash([])}
+  g.globalAlpha=1;return}
+ let h=(stone?14:12)*grow,tone=wallTone(stone,hp,fresh),L=nb||wallNb.get(b.i)||[]
+ let segs=L.map(q=>q.k==='gate'?(d=>[P,[q.x+(b.x-q.x)/d*13,q.y+(b.y-q.y)/d*13]])(Math.hypot(b.x-q.x,b.y-q.y)||1):[P,[(b.x+q.x)/2,(b.y+q.y)/2]]).sort((p,q)=>(p[1][1]-q[1][1]))
+ if(!segs.length)wallSeg(g,[b.x-6,b.y],[b.x+6,b.y],h,stone,tone,1)
+ for(let [p,q] of segs)wallSeg(g,p,q,h,stone,tone,L.length===1)
+ // A post at every joint hides the seams
+ wallSeg(g,[b.x-2.2,b.y],[b.x+2.2,b.y],h+(stone?2:1.5),stone,wallTone(stone,hp,fresh).map(v=>v*.92|0),1)
+ if(fresh){g.setLineDash([2,2]);g.strokeStyle='#ffe9ab88';g.lineWidth=.8;g.beginPath();g.moveTo(b.x-5,b.y-(stone?14:12));g.lineTo(b.x+5,b.y-(stone?14:12));g.stroke();g.setLineDash([])}
+ if(hp<.5&&!fresh){g.strokeStyle='#1a120a99';g.lineWidth=.8;g.beginPath();g.moveTo(b.x-3,b.y-h+2);g.lineTo(b.x-1,b.y-h*.55);g.lineTo(b.x-3.5,b.y-h*.25);g.stroke()}
+ g.globalAlpha=1
+}
+// Walls cast one soft shadow together, drawn on the ground before anything stands on it
+function wallShadows(){let any=0;x.beginPath();for(let b of S.b)if(WALLS.includes(b.k)&&(b.s===0||b.sn)&&onscreen(b.x,b.y,30)){any=1;x.moveTo(b.x+16,b.y+3);x.ellipse(b.x+3,b.y+3,b.k==='gate'?16:11,4,0,0,7)}if(any){x.fillStyle='#00000038';x.fill()}}
+function drawDrop(u,f){
+ let F=u.fly,q=min(1,(F.t+.1*f)/F.T),a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f,rot=Math.atan2(F.x1-F.x0,-(F.y1-F.y0)*YK)
+ if(q<.78){if(F.lead)flyer(u.s*5+1,a,b-60,rot,46,60,0);return}
+ let k=(q-.78)/.22,lift=60*(1-k)
+ disc(a,b+1,6*k+2,2.4*k+1,'#000',.25*k)
+ x.strokeStyle='#e8e2d0';x.lineWidth=.6;x.beginPath();x.moveTo(a-7,b-lift-20);x.lineTo(a,b-lift-6);x.lineTo(a+7,b-lift-20);x.stroke()
+ x.fillStyle=u.s?'#b04a3a':'#5d6b4a';x.beginPath();x.ellipse(a,b-lift-21,9,5,0,Math.PI,0);x.fill();x.fillStyle='#ffffff30';x.beginPath();x.ellipse(a-2,b-lift-23,4,2,0,Math.PI,0);x.fill()
+ infantryFrame(x,u.s,(Math.round(rot*16/TAU)&15),0,a,b-lift-2,u.s===0&&blackOps()||ART.armoured)
 }
 // The death robot is a small 3D model: shaded polygons, turned to its heading and drawn back to front.
 const MLIGHT=(()=>{let v=[-.45,.35,.82],m=Math.hypot(...v);return v.map(q=>q/m)})(),MCAM=[0,.8,.62],mcol=new Map()
@@ -1763,9 +1857,11 @@ function drawMech(g,a,b,yaw,side,step,flash,k=1){
 }
 function drawUnit(u,f){
  if(zed(u.k))return drawDead(u,f)
- let a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f,k=u.boat?'transport':u.k,h=u.h||0,on=sel.includes(u.i),big=naval(u.k)||u.boat
+ if(u.fly)return drawDrop(u,f)
+ let a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f;if(u.k==='troops'||u.k==='citizen'||u.k==='atgm'||u.k==='sf'){let e=ease_(u,a,b);a=e.x;b=e.y}
+ let k=u.boat?'transport':u.k,h=u.h||0,on=sel.includes(u.i),big=naval(u.k)||u.boat
  if(on)halo(a,b+1,big||u.k==='mech'?26:civ(u.k)?9:16,'#baff92',1.85)
- const human=k==='citizen'||k==='troops',yaw=human?h*TAU/8:vehicleAngle(u,f)
+ const human=k==='citizen'||k==='troops'||k==='sf',yaw=human?h*TAU/8:vehicleAngle(u,f)
  const bearing=Math.round(yaw*16/TAU)&15
  if(u.mv&&u.k!=='heli'){let q=yaw,dx=Math.sin(q),dy=-Math.cos(q)*.62;if(big)wake(a,b,dx,dy,k,u.i);else if(!civ(u.k)&&cls(u.k)!=='inf'&&u.k!=='mech'&&at(a,b)!==1)for(let j=0;j<2;j++){let p=(t*.9+j/2+u.i*.13)%1;puff(a-dx*(8+p*12),b-dy*(8+p*12)+3,3+5*p,'#cdb88a',.45*(1-p))}}
  let bob=(u.dig&&u.k==='citizen')?abs(Math.sin(t*5+u.i))*1.6:0,sunk=u.k==='sub'&&!(u.show>0);if(sunk)x.globalAlpha=.55
@@ -1793,7 +1889,7 @@ function blight(b){x.globalCompositeOperation='multiply';x.globalAlpha=.95;x.dra
 function arcs(a,b,n){x.globalCompositeOperation='lighter';for(let j=0;j<3;j++){let p=(t*.9+j*.37)%1;if(p>.22)continue;let q=j*2.1+D(t*.9+j*.37)*1.7,u=a+Math.cos(q)*n*.6,v=b+Math.sin(q)*n*.35,L=[[u,v]];for(let i=1;i<5;i++)L.push([u+(i*4-8)*Math.cos(q)+Math.sin(i*7+D(t*20))*3,v-i*3+Math.cos(i*5+D(t*20))*3]);stroke(L,'#9fe6ff',1);puff(u,v,14,'#5cc8ff',.4)}x.globalCompositeOperation='source-over'}
 function drawBuilding(b){
  if(b.k==='city'){drawCity(b);if(b.hive)blight(b);return}
- if(b.k==='wall'){drawWall(b);if(b.done<1)bar(b.x,b.y+10,18,b.done,'#ffd45e');return}
+ if(WALLS.includes(b.k))return drawWall(b)
  pad(b)
  if(b.done<1){house('site',b.s,b.x,b.y);if(b.done>.12)house(b.k,b.s,b.x,b.y,b.done);return bar(b.x,b.y+22,30,b.done,'#ffd45e')}
  let h=health(b),i=BUILD.indexOf(b.k),q=112*BX
@@ -1912,13 +2008,15 @@ function draw(f=1){
  if(!S.reveal){x.imageSmoothingEnabled=true;x.drawImage(fogC,0,0,W,H);let E=600;x.drawImage(fogC,0,TH-1,TW,1,0,H,W,E);x.drawImage(fogC,0,0,TW,1,0,-E,W,E);x.drawImage(fogC,0,0,1,TH,-E,0,E,H);x.drawImage(fogC,TW-1,0,1,TH,W,0,E,H);x.fillStyle='#0c1e2deb';for(let [a,b] of [[-E,-E],[W,-E],[-E,H],[W,H]])x.fillRect(a,b,E,E)}
  skylight()
  if(N(0).rally)flag(N(0).rally);for(let i of sel){let b=byId.get(i);if(b?.q&&!b.s&&b.rally)flag(b.rally)}
- if(mode?.m==='build'&&mode.k==='wall'){for(let [a,b,ok] of wallPts())drawWall({x:a,y:b,done:1,hp:1,mx:1},x,ok?.8:.35),ok||ring(a,b+2,10,'#ff6a4a',1.6);if(!mode.a)ring(mode.x,mode.y+3,14,place(0,'wall',mode.x,mode.y)?'#ff6a4a':'#a8ff7a',2.5)}
+ if(mode?.m==='build'&&mode.k==='wall'){let G=wallPts().map(([a,b,ok])=>({x:a,y:b,ok,k:'wall',done:1,hp:1,mx:1,s:0}));G.forEach((p,i)=>{let nb=[G[i-1],G[i+1]].filter(q=>q&&q.ok&&p.ok);drawWall(p,x,p.ok?.8:.35,nb);if(!p.ok)ring(p.x,p.y+2,10,'#ff6a4a',1.6)});if(!mode.a)ring(mode.x,mode.y+3,14,place(0,'wall',mode.x,mode.y)?'#ff6a4a':'#a8ff7a',2.5)}
+ else if(mode?.m==='build'&&mode.k==='gate'){let bad=place(0,'gate',mode.x,mode.y);drawWall({k:'gate',x:mode.x,y:mode.y,done:1,hp:1,mx:1,s:0},x,.85);ring(mode.x,mode.y+3,18,bad?'#ff6a4a':'#a8ff7a',2.5)}
  else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y);x.globalAlpha=.8;if(mode.k==='city')x.drawImage(ART.cities,age(N(0))*170*CX,3*CX,170*CX,125*CX,mode.x-76,mode.y-65,136,100);else house(mode.k,0,mode.x,mode.y);x.globalAlpha=1;let g=mode.k==='city'?60:B[mode.k][4]*1.4;ring(mode.x,mode.y+3,g,bad?'#ff6a4a':'#a8ff7a',3)}
+ if(mode?.m==='drop'&&mode.x){ring(mode.x,mode.y,30,'#c9ff9a',2.2);ring(mode.x,mode.y,6,'#c9ff9a',2)}
  if(mode?.m==='strike'&&mode.x)ring(mode.x,mode.y,mode.k==='hijack'?HIJACKR:95,'#8feaff',2.5);if(mode?.m==='launch'&&mode.x){let w=mode.k==='nuke'?140:38;ring(mode.x,mode.y,w,'#ffd23f',2.5);ring(mode.x,mode.y,6,'#ffd23f',2.5)}
  if(drag?.box){let [a,b]=toWorld(drag.x,drag.y),[c,d]=toWorld(drag.cx,drag.cy);x.strokeStyle='#c9ff9a';x.fillStyle='#b9ff8a22';x.lineWidth=1.6/z;x.fillRect(a,b,c-a,d-b);x.strokeRect(a,b,c-a,d-b)}
 }
 function plate(b){
- if(b.k!=='city'){if((sel.includes(b.i)||S.t-b.hit<8&&(b.k!=='wall'||b.hp<b.mx*.5))&&b.done>=1)bar(b.x,b.y+B[b.k][5]+6,34,b.hp/b.mx,b.s?'#ff6a5a':hpc(b.hp/b.mx));return}
+ if(b.k!=='city'){if((sel.includes(b.i)||S.t-b.hit<8&&(!WALLS.includes(b.k)||b.hp<b.mx*.5))&&b.done>=1)bar(b.x,b.y+B[b.k][5]+6,34,b.hp/b.mx,b.s?'#ff6a5a':hpc(b.hp/b.mx));return}
  let k=clamp(1/z,.55,1.4);x.save();x.translate(b.x,b.y+62);x.scale(k,k)
  x.font='600 11px -apple-system,"SF Pro Text",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle'
  let cap=b.cap0===b.s+1,w=Math.ceil(x.measureText(b.name).width)+(cap?27:16)
@@ -1935,7 +2033,7 @@ function drawMini(){
  if(!ART.land)return;let g=mini.getContext('2d'),f=192/W,h=220/H;g.drawImage(ART.land,0,0,192,220)
  for(let i=0;i<owner.length;i++)if(owner[i]>=0&&(owner[i]===0||seen[i])){g.fillStyle=owner[i]?S.zed?'#6fc23a3d':'#ff3a2a3d':'#2a8bff3d';g.fillRect(i%TW*TC*f,D(i/TW)*TC*h,TC*f+.3,TC*h+.3)}
  if(!S.reveal)g.drawImage(fogC,0,0,192,220)
- for(let b of S.b)if(b.s===0||b.sn){g.fillStyle=b.s?S.zed?'#9be05a':'#ff6b51':'#43b9ff';let r=b.k==='city'?5:b.k==='wall'?1:2;g.fillRect(b.x*f-r,b.y*h-r,r*2,r*2);if(b.k==='city'){g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(b.x*f-r,b.y*h-r,r*2,r*2)}}
+ for(let b of S.b)if(b.s===0||b.sn){g.fillStyle=b.s?S.zed?'#9be05a':'#ff6b51':'#43b9ff';let r=b.k==='city'?5:WALLS.includes(b.k)?1:2;g.fillRect(b.x*f-r,b.y*h-r,r*2,r*2);if(b.k==='city'){g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(b.x*f-r,b.y*h-r,r*2,r*2)}}
  for(let u of S.u)if(u.s===0||vis[tcell(u.x,u.y)]&&!hidden(u,0)){g.fillStyle=u.s?S.zed?'#c3f58a':'#ff8a7a':'#a6d6ff';g.fillRect(u.x*f-1.5,u.y*h-1.5,3,3)}
  for(let q of news)if(q.kind==='war'&&S.t-q.t<8&&q.x){g.strokeStyle='#ffe08a';g.lineWidth=2;g.beginPath();g.arc(q.x*f,q.y*h,6+4*Math.sin(S.t*6),0,7);g.stroke()}
  g.strokeStyle='#061522';g.lineWidth=5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h);g.strokeStyle='#fff5cd';g.lineWidth=2.5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h)
@@ -1967,13 +2065,15 @@ function tap(sx,sy,dbl,right){
  if(mode?.m==='strike'){let q=mode.k==='blackout'&&nearest(S.b.filter(b=>b.s&&b.sn&&b.k==='city'),wx,wy);mode.x=q&&q.d<90?q.o.x:wx;mode.y=q&&q.d<90?q.o.y:wy;return ui(true)}
  if(mode?.m==='launch'){let e=S.b.filter(b=>b.s&&b.sn&&gap(b,{x:wx,y:wy})<40),q=nearest(e,wx,wy)?.o;mode.x=q?q.x:wx;mode.y=q?q.y:wy;return ui(true)}
  let o=hitTest(wx,wy),mineU=units(),b=one()
+ if(mode?.m==='drop'){if(!seen[tcell(wx,wy)]||!step(0,cell(wx,wy)))return toast('Choose open ground you have seen');mode.x=wx;mode.y=wy;return ui(true)}
  if(mode?.m==='air'){if(o&&o.s===1){let n=strikeWith(0,mode.b?[byId.get(mode.b)]:S.b.filter(q=>q.s===0&&q.planes),o);toast(n?n+' aircraft on their way':'No ready aircraft within range');if(n){mode=null;ui(true)}}else toast('Tap an enemy target');return}
  if(o&&o.s===0&&!right){
   if(dbl&&!o.q){let k=o.k;return choose(S.u.filter(u=>u.s===0&&u.k===k&&onscreen(u.x,u.y,0)).map(u=>u.i))}
   let cit=mineU.filter(u=>u.k==='citizen');if(cit.length&&o.q){let n=0,left=slots(o)-workers(o);for(let u of cit){if(o.done<1||o.hp<o.mx-1)give(u,{a:'build',id:o.i}),n++;else if(left-->0)give(u,{a:'work',id:o.i}),n++}if(n){view.ord=S.t;return toast(o.done<1?'Building':o.hp<o.mx-1&&!slots(o)?'Repairing':'Working here')}}
   return choose([o.i])}
+ if(o&&o.s===1)for(let u of mineU)u.explore=0
  if(o&&o.s===1){let army=mineU.filter(u=>armed(u.k)&&u.k!=='citizen');if(army.length){let n=0;for(let u of army)if(o.q?U[u.k][5]&&mult(u.k,'bld'):mult(u.k,targetClass(o))||0)give(u,o.q&&o.k==='city'&&o.hp<=0?{a:'go',x:o.x+(u.i%5-2)*14,y:o.y+34,atk:true}:{a:'hit',id:o.i}),n++;else give(u,{a:'go',x:o.x,y:o.y+40,atk:true});let sup=mineU.filter(u=>u.k==='truck'||u.k==='general'||u.k==='carrier');if(sup.length)send(sup,(o.x*2+mineU[0].x)/3,(o.y*2+mineU[0].y)/3);view.ord=S.t;return}if(!mineU.length||!right)return choose([o.i])}
- if(mineU.length){let R1=mineU.filter(u=>u.k==='merchant'),ri=RARE.findIndex(([a,b])=>dist(a,b,wx,wy)<30);if(R1.length&&ri>=0){R1[0].on=null;give(R1[0],{a:'claim',r:ri});view.ord=S.t;return}
+ if(mineU.length){for(let u of mineU)u.explore=0;let R1=mineU.filter(u=>u.k==='merchant'),ri=RARE.findIndex(([a,b])=>dist(a,b,wx,wy)<30);if(R1.length&&ri>=0){R1[0].on=null;give(R1[0],{a:'claim',r:ri});view.ord=S.t;return}
   for(let u of mineU)if(u.k==='merchant')u.on=null;let g=at(wx,wy);if(g===1&&!mineU.some(u=>naval(u.k)||flies(u.k))&&!has(0,'dock'))return toast('Build a dock and your army can cross water')
   if(g!==1&&mineU.every(u=>naval(u.k)))toast('Ships will wait at the nearest water');send(mineU,wx,wy,dbl?'move':'attack');view.ord=S.t;if(dbl)toast('Moving without stopping to fight');return}
  if(right&&b&&gathers(b))return setRally(b,wx,wy)
@@ -2001,13 +2101,13 @@ let menuPage='',lastHead='',lastActs='',lastSide='',lastRes='',lastStat='',lastM
 const costs=(c)=>Object.entries(c).map(([k,v])=>'<i class="'+(N(0).res[k]<v?'no':'')+'">'+svg(RI[k])+v+'</i>').join('')
 const btn=(a,label,pic,{c,off,on,n}={})=>'<button class="act'+(off?' off':'')+(on?' on':'')+'" data-a="'+a+'"><canvas width=72 height=72 data-p="'+pic+'"></canvas>'+label+(n!=null?'<em>'+n+'</em>':'')+(c?'<span class=c>'+costs(c)+'</span>':'')+'</button>'
 const order_=(ty,k,b,label,pic)=>btn('q:'+ty+':'+k,label,pic,{c:cost(0,ty,k),off:!!why(0,ty,k,b)})
-const ORDERB=['farm','camp','mine','city','univ','market','barracks','wall','well','plant','factory','dock','fort','smelter','library','data','airbase','refinery','rig','silo','tower','liberty','collider','space']
+const ORDERB=['farm','camp','mine','city','univ','market','barracks','wall','gate','well','plant','factory','dock','fort','smelter','library','data','airbase','refinery','rig','silo','tower','liberty','collider','space']
 function paint(el){
  for(let c of el.querySelectorAll('canvas[data-p]')){let g=c.getContext('2d'),[k,s='0']=c.dataset.p.split(','),n=c.width;s=+s;g.clearRect(0,0,n,n);if(!ART.motor)continue;g.save();g.scale(n/36,n/36)
   if(k==='city'&&s)g.drawImage(ART.cities,(340+96)*CX,(130+28)*CX,70*CX,74*CX,0,-1,36,38);else if(k==='jet'||k==='bomber'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='jet'?1:0))*256,0,256,256,-19,-19,38,38)}else if(k==='cruise'||k==='nuke'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='nuke'?4:3))*256,0,256,256,-22,-22,44,44)}
-  else if(MOTOR.includes(k)||k==='troops'||k==='citizen'){let q=k==='citizen'?1.25:.88;g.scale(q,q);sprite(k,s,3,18/q,20/q+(k==='citizen'?6:2),g)}else if(SHIPS.includes(k)){let q=k==='boat'||k==='transport'?.68:.44;g.scale(q,q);sprite(k,s,3,18/q,20/q,g)}
+  else if(MOTOR.includes(k)||k==='troops'||k==='sf'||k==='citizen'){let q=k==='citizen'?1.25:.88;g.scale(q,q);sprite(k,s,3,18/q,20/q+(k==='citizen'?6:2),g)}else if(SHIPS.includes(k)){let q=k==='boat'||k==='transport'?.68:.44;g.scale(q,q);sprite(k,s,3,18/q,20/q,g)}
   else if(k==='mech'){drawMech(g,18,33,2.5,s,0,0,.55)}
-  else if(k==='wall'){g.scale(1.5,1.5);drawWall({x:12,y:16,done:1,hp:1,mx:1},g);drawWall({x:3,y:21,done:1,hp:1,mx:1},g);drawWall({x:21,y:21,done:1,hp:1,mx:1},g)}
+  else if(k==='wall'||k==='gate'){let st=s===1;g.scale(1.5,1.5);if(k==='gate')drawWall({k:'gate',x:12,y:22,done:1,hp:1,mx:1,s:0,stone:st},g);else{let A={x:2,y:24},B0={x:12,y:20},C0={x:22,y:16};for(let [p,nb] of [[A,[B0]],[B0,[A,C0]],[C0,[B0]]])drawWall({...p,done:1,hp:1,mx:1,stone:st},g,1,nb)}}
   else if(zed(k)&&deadArt()){let q=k==='brute'?1.25:1;g.drawImage(ZART,3*72,0,72,64,18-18*q,26-24*q,36*q,32*q)}
   else if(BUILD.includes(k)){let q=['tower','liberty','space'].includes(k)?.36:.52;g.scale(q,q);house(k,s,18/q,(q<.4?31:25)/q,1,g)}
   else if(k.startsWith('ai')){let q=k.slice(2);g.lineJoin=g.lineCap='round';g.fillStyle=q==='rogue'?'#7a1d12':'#123a52';g.strokeStyle=q==='rogue'?'#ff8f73':'#7fe3ff';g.lineWidth=1.6;g.beginPath();g.arc(18,18,14.5,0,7);g.fill();g.stroke();g.lineWidth=2.3;g.strokeStyle='#f3fcff';let P={blackout:'M20 7l-8 12h6l-2 10 8-13h-6z',hijack:'M9 21h18l-3-6H12zM12 25a2 2 0 1 0 .1 0M24 25a2 2 0 1 0 .1 0M18 15V8m-4 3l4-4 4 4',rogue:'M8 18q10-12 20 0-10 12-20 0zM18 14.5a3.5 3.5 0 1 0 .1 0'}[q];g.stroke(new Path2D(P))}
@@ -2029,7 +2129,7 @@ function ui(force){
  // The bar carries stocks only. Income, population, land and time live in the menu.
  let short=v=>v>=10000?D(v/1000)+'k':v>=1000?(D(v/100)/10).toFixed(1)+'k':D(v),oil=age(n)||mine(0,'well').length||mine(0,'plant').length
  put($('#res'),RES.filter(r=>r!=='know'&&(r!=='oil'||oil)).map(r=>'<button data-a="res:'+r+'" class="'+(n.raw[r]>=cap?'cap':'')+'" aria-label="'+RNAME[r]+'">'+svg(RI[r])+'<span>'+short(n.res[r])+'</span></button>').join(''))
- put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>')
+ put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>'+(n.autoLv?'<button data-a=autolv class=auto aria-label="Automation '+AUTO[n.autoLv][0]+'">Auto</button>':''))
  let Z=S.zed,zl=Z&&(Z.wave>=ZED.final?S.u.filter(u=>u.fw).length:0),alert=Z?(Z.wave>=ZED.final?(zl?'Final horde · '+zl+' left':''):Z.next-S.t<=45?(Z.wave+1>=ZED.final?'Final horde in ':'Horde in ')+clock(Z.next-S.t):''):n.capT?'Capital held '+n.capT+'/'+CAPTIME:n.landT?'70% land '+n.landT+'/'+LANDTIME:n.wonT?'Wonders '+n.wonT+'/'+WONDERTIME:N(1).capT?'Retake your capital! '+(CAPTIME-N(1).capT):N(1).landT?'Ember 70% land '+N(1).landT+'/'+LANDTIME:N(1).wonT?'Ember wonders '+N(1).wonT+'/'+WONDERTIME:n.singT?'Singularity '+n.singT+'/'+HOLD:N(1).singT?'Ember’s Singularity '+N(1).singT+'/'+HOLD+'. Destroy her data centre':''
  let bomb=S.m.filter(m=>m.k==='nuke'&&m.s===1).sort((a,b)=>a.T-a.t-b.T+b.t)[0],foeC=N(1).singT&&centre(1)
  let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=built(0,'library')[0]
@@ -2042,6 +2142,7 @@ function ui(force){
  else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y);h=headline(mode.k,B[mode.k][0],bad||B[mode.k][7]);a=''}
  else if(mode?.m==='strike')h=headline('ai'+mode.k,STRIKE[mode.k][0],mode.x?(mode.k==='hijack'?prey(0,mode.x,mode.y).length+' vehicles in reach':nearest(cities(1),mode.x,mode.y)?.d<=90?STRIKE[mode.k][3]:'Tap an enemy city'):mode.k==='hijack'?'Tap a group of enemy vehicles':'Tap an enemy city')
  else if(mode?.m==='launch')h=headline(mode.k,MISSILE[mode.k][0],mode.x?(mode.k==='nuke'?S.doom+' left on the doomsday clock'+(S.doom<=1?'. This one ends the world.':''):MISSILE[mode.k][4]):'Tap a target')
+ else if(mode?.m==='drop')h=headline('sf','Airdrop',mode.x?mode.ids.length+' special forces will drop here':'Tap any ground you have seen',null,'<button data-a=nope>Back</button>')
  else if(mode?.m==='air')h=headline('bomber','Air strike','Tap an enemy building or unit within range',null,X)
  else if(mode?.m==='rally'){let b=byId.get(mode.b);h=headline(b?.k||'troops','Rally point',b?.k==='city'?'Tap where new citizens should go':b?'Tap where new units from here should gather':'Tap where every new army unit should gather',null,((b||n).rally?'<button data-a=norally>Clear</button>':'')+'<button data-a=nope>Back</button>')}
  else if(menuPage==='build'&&!o?.q){h=headline(L[0]?.k||'citizen','Build','Tap a building, then choose the ground',null,X);a=buildMenu()}
@@ -2054,7 +2155,7 @@ function ui(force){
    if(b.k==='library')a+=btn('library','Open library','lab')
    if(b.k==='univ')a+=order_('sch','sch',b,'Scholar','univ')
    for(let k in U)if(U[k][1]===b.k&&k!=='citizen'&&age(n)>=U[k][10][0]&&!(k==='tank'&&age(n))&&!(k==='heavy'&&!age(n)))a+=order_('u',k,b,U[k][0],k)
-   for(let k in T)if(T[k][1]===b.k&&k!=='age')a+=R(n,k)>=T[k][4]||k!=='shield'&&R(n,k)>age(n)?'':order_('t',k,b,T[k][0]+(T[k][4]>1?' '+(R(n,k)+1):''),k==='shield'?'shield':'lab')
+   for(let k in T)if(T[k][1]===b.k&&k!=='age')a+=R(n,k)>=T[k][4]||k==='stone'&&(!S.zed||!age(n))||k!=='shield'&&k!=='stone'&&k!=='para'&&R(n,k)>age(n)?'':order_('t',k,b,T[k][0]+(T[k][4]>1?' '+(R(n,k)+1):''),k==='shield'?'shield':k==='stone'?'wall,1':'lab')
    if(b.k==='market'&&menuPage!=='trade')a+=btn('menu:trade','Trade','market')
    if(b.k==='market'&&menuPage==='trade'){a='';for(let r of ['food','timber','metal','oil'])a+='<button class=act data-a="buy:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Buy 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+Math.round(n.price[r])+'</i></span></button><button class=act data-a="sell:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Sell 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+'+'+Math.round(n.price[r]*.55)+'</i></span></button>'}
    if(menuPage!=='trade'){if(gathers(b))a+=btn('rally:'+b.i,'Rally point','general',{on:!!b.rally});if(b.k==='city')a+=btn('rename:'+b.i,'Rename','library')}
@@ -2065,13 +2166,13 @@ function ui(force){
  }else if(o&&o.s===1){h=headline((o.k)+',1',o.q?(o.k==='city'?o.name:B[o.k][0]):U[o.k][0],(o.hive?'Hive · '+(o.hp<=0?'Walls down. Send infantry to cleanse it.':Math.ceil(max(0,o.hp))+' health'):(S.zed?'The dead · ':'Ember · ')+(o.k==='city'&&o.hp<=0?'Walls down. Send infantry to take it.':Math.ceil(max(0,o.hp))+' health')),max(0,o.hp)/(o.mx||maxHp(1,o.k)),X)}
  else if(L.length){
   let m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>u.still>4&&(cls(u.k)==='inf'||cls(u.k)==='at'))
-  h=headline(k,m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0],att?'Losing health in enemy land. Bring a supply truck.':dug?'Dug in. Takes 40% less damage.':m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11],hp,X)
+  h=headline(k,m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0],att?'Losing health in enemy land. Bring a supply truck.':dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':L.every(u=>u.explore)?'Exploring. Tap the ground to take back control.':m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11],hp,X)
   if(L.some(u=>u.k==='citizen'))a+=btn('menu:build','Build','works')
-  else{a+=btn('stop','Hold here','fort');if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+btn('box','Select more','troops')}
+  else{a+=btn('stop','Hold here','fort');if(L.some(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)))a+=btn('explore',L.every(u=>u.explore)?'Stop exploring':'Explore','scout',{on:L.every(u=>u.explore)});if(L.some(u=>u.k==='sf')){let rd=L.filter(u=>u.k==='sf'&&!(u.dropT>S.t)&&!u.fly).length,wait=L.filter(u=>u.k==='sf'&&u.dropT>S.t).map(u=>u.dropT-S.t);a+=btn('drop','Airdrop'+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+btn('box','Select more','troops')}
   if(L.every(u=>u.k==='citizen'))a=btn('auto','Find work','farm')+a
  }
  put($('#head'),h);let ac=$('#acts');put(ac,a);ac.hidden=!a;$('#panel').hidden=!h;$('#side').hidden=!!h
- let cf=$('#confirm'),c='';if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]).length,bad=mode.a?!L:!!place(0,'wall',mode.x,mode.y);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>'+(mode.a?'Build wall':'Start here')+'</button>'}else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y)||why(0,'b',mode.k);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>Build here</button>'}else if(mode?.m==='launch'||mode?.m==='strike'){let ok=mode.x&&(mode.m!=='strike'||(mode.k==='hijack'?prey(0,mode.x,mode.y).length:nearest(cities(1),mode.x,mode.y)?.d<=90));c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ok?'':' disabled')+'>'+(mode.m==='strike'?'Strike':'Launch')+'</button>'}
+ let cf=$('#confirm'),c='';if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]).length,bad=mode.a?!L:!!place(0,'wall',mode.x,mode.y);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>'+(mode.a?'Build wall':'Start here')+'</button>'}else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y)||why(0,'b',mode.k);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>Build here</button>'}else if(mode?.m==='drop'){c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(mode.x?'':' disabled')+'>Drop here</button>'}else if(mode?.m==='launch'||mode?.m==='strike'){let ok=mode.x&&(mode.m!=='strike'||(mode.k==='hijack'?prey(0,mode.x,mode.y).length:nearest(cities(1),mode.x,mode.y)?.d<=90));c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ok?'':' disabled')+'>'+(mode.m==='strike'?'Strike':'Launch')+'</button>'}
  put(cf,c);cf.hidden=!c;document.body.style.setProperty('--ph',($('#panel').offsetHeight||$('#side').offsetHeight)+'px')
  if(dlg.open&&dlg.dataset.k==='library')libraryPage()
 }
@@ -2082,6 +2183,8 @@ function advice(){
  let n=N(0),k=q=>mine(0,q).length,lib=built(0,'library')[0]
  if(S.zed&&!k('barracks')&&k('mine'))return 'The dead come in waves. Build a barracks before the first horde'
  if(S.zed&&k('barracks')&&!k('wall'))return 'Walls stop the dead. Tap Build, then Wall: tap where it starts, then where it ends'
+ if(S.zed&&k('wall')>8&&!k('gate'))return 'Your units cannot cross walls. Add a gate: tap Build, then Gate, and place it on a wall'
+ if(S.zed&&age(n)&&!R(n,'stone')&&k('wall')>8)return 'Stone walls are ready to research at your city'
  if(!k('mine'))return 'Next: tap Build and place a mine beside a mountain'
  if(lib&&!lib.q.length&&!why(0,'l','com'))return 'The library is free. Commerce raises your income limit'
  if(!k('univ'))return 'Next: a university, for knowledge'
@@ -2109,7 +2212,7 @@ function doBuild(k){let w=why(0,'b',k);if(w){toast(B[k][0]+': '+w);return}
 function act(s){
  let [v,k,q]=s.split(':'),n=N(0),b=one()
  if(v==='clear')menuPage&&sel.length?(menuPage='',mode=null,ui(true)):choose([]);else if(v==='back'){menuPage='';ui(true)}else if(v==='unfold'){fold(false);ui(true)}else if(v==='menu'&&k){fold(false);menuPage=k;if(k!=='trade')sel=sel.filter(i=>!byId.get(i)?.q);if(k==='train')sel=[];ui(true)}
- else if(v==='menu')menu();else if(v==='speed'){speed=speed===1?2:1;ui();if(dlg.open)menu()}else if(v==='pause'){if(S.won!=null)return over();paused=!paused;started=true;ui()}
+ else if(v==='menu')menu();else if(v==='autolv'){n.autoLv=((n.autoLv||0)+1)%AUTO.length;if(n.autoLv)n.ai.next=0;toast(n.autoLv?'Automation: '+AUTO[n.autoLv][0].toLowerCase()+'. You can still give any order yourself':'Automation is off');if(dlg.open)menu()}else if(v==='speed'){speed=speed===1?2:1;ui();if(dlg.open)menu()}else if(v==='pause'){if(S.won!=null)return over();paused=!paused;started=true;ui()}
  else if(v==='box'){choose([]);boxMode=true;if(boxMode)toast('Drag across units to select them');ui(true)}
  else if(v==='army'){let L=S.u.filter(u=>u.s===0&&!civ(u.k)&&!naval(u.k)&&u.k!=='scout'),all=sel.length===L.length&&L.length&&L.every(u=>sel.includes(u.i));if(all)L=S.u.filter(u=>u.s===0&&naval(u.k)).length?S.u.filter(u=>u.s===0&&naval(u.k)):L;if(!L.length)return toast('No army yet. Build a barracks');choose(L.map(u=>u.i));let g=L.reduce((a,u)=>[a[0]+u.x/L.length,a[1]+u.y/L.length],[0,0]);let c=nearest(L,...g).o;look(c.x,c.y)}
  else if(v==='idle'){let L=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o);if(!L.length)return toast('Everyone is working');let i=L.findIndex(u=>u.i===sel[0]);let u=L[(i+1)%L.length];choose([u.i]);look(u.x,u.y)}
@@ -2124,7 +2227,10 @@ function act(s){
  else if(v==='named'){let q=tidy($('#newname').value),b=byId.get(+k);if(!q)return $('#newname').focus();if(b){b.name=q;dlg.close();ui(true)}else{setNation(q);n.name=q;menu()}save()}
  else if(v==='yes'){if(mode.m==='build'&&mode.k==='wall'){if(!mode.a){let w=place(0,'wall',mode.x,mode.y);if(w)return toast(w);mode.a=[mode.x,mode.y];toast('Now tap where the wall ends');return ui(true)}
    let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,3);if(!crew.length)return toast('You need a citizen to build');let n=buildWall(wallPts().filter(p=>p[2]),crew);if(n){view.ord=S.t;choose([]);if(n<wallPts().filter(p=>p[2]).length)toast('Timber ran out after '+n+' pieces')}else toast(why(0,'b','wall')||'No room for a wall there')}
+  else if(mode.m==='build'&&mode.k==='gate'){let w=place(0,'gate',mode.x,mode.y)||why(0,'b','gate');if(w)return toast(w);let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,2);if(!crew.length)return toast('You need a citizen to build')
+   let old=S.b.filter(b=>b.s===0&&b.k==='wall'&&abs(b.x-mode.x)<17&&abs(b.y-mode.y)<10);for(let b of old)byId.delete(b.i);S.b=S.b.filter(b=>!old.includes(b));if(construct(0,'gate',mode.x,mode.y,crew)){view.ord=S.t;choose([])}}
   else if(mode.m==='build'){let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,WONDERS[mode.k]||mode.k==='city'||mode.k==='fort'?3:mode.k==='farm'?1:2);if(!crew.length)return toast('You need a citizen to build');let kk=mode.k;if(construct(0,kk,mode.x,mode.y,crew)){view.ord=S.t;choose([])}else toast(why(0,'b',kk)||place(0,kk,mode.x,mode.y))}
+  else if(mode.m==='drop'){let n=airdrop(mode.ids.map(i=>byId.get(i)).filter(Boolean),mode.x,mode.y);mode=null;if(n)choose([]);else toast('No special forces are ready');ui(true)}
   else if(mode.m==='strike'){let w=strike(0,mode.k,mode.x,mode.y);if(w)toast(w);else mode=null;ui(true)}
   else{let w=launch(byId.get(mode.b),mode.k,mode.x,mode.y);if(w)toast(w);else mode=null;ui(true)}}
  else if(v==='q'){if(k==='ai')q=+q;let w=why(0,k,q,b);if(w)return toast(w);if(b.q.length>=6)return toast('The queue is full');order(b,k,q);if(k==='u'&&!told.has(q)){told.add(q);toast(U[q][11])}ui()}
@@ -2136,7 +2242,9 @@ function act(s){
  else if(v==='strike'){let w=whyStrike(0,k);if(w)return toast(w);if(k==='rogue')return page('Unleash your AI?','<p>For 30 seconds every enemy vehicle and gun obeys you. Then, for 30 seconds, yours turn on you.</p><p>Your data centre burns out, your AI falls back to General AI, and the doomsday clock drops by two'+(S.doom<=2?'. <b>That ends the world, and nobody wins.</b>':' to '+(S.doom-2)+'.')+'</p><div class=row><button class="btn big" data-a=close>Hold it</button><button class="btn big" data-a=unleash>Unleash</button></div>');mode={m:'strike',k,x:0,y:0};ui(true)}
  else if(v==='unleash'){dlg.close();let w=strike(0,'rogue',0,0);if(w)toast(w);choose([])}
  else if(v==='air'){mode={m:'air',b:+k};ui(true)}else if(v==='launch'){mode={m:'launch',k,b:b.i,x:0,y:0};ui(true)}
- else if(v==='stop'){for(let u of units()){give(u,null);u.post=null}}else if(v==='march'){if(n.res.food>=60&&n.march<=0){n.res.food-=60;n.march=20;toast('The whole army moves faster for 20s')}else toast(n.march>0?'Already marching':'Needs 60 food')}
+ else if(v==='stop'){for(let u of units()){give(u,null);u.post=null;u.explore=0}}
+ else if(v==='explore'){let L=units().filter(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)&&!u.fly);if(!L.length)return;let on=L.every(u=>u.explore);for(let u of L){u.explore=on?0:1;give(u,null);u.idle=on?0:1;u.xgoal=null}toast(on?'Exploring stopped':'Exploring. They will keep finding new ground');ui(true)}
+ else if(v==='drop'){let L=units().filter(u=>u.k==='sf'&&!(u.dropT>S.t)&&!u.fly);if(!L.length)return toast('No special forces are ready to drop');mode={m:'drop',ids:L.map(u=>u.i),x:0,y:0};ui(true)}else if(v==='march'){if(n.res.food>=60&&n.march<=0){n.res.food-=60;n.march=20;toast('The whole army moves faster for 20s')}else toast(n.march>0?'Already marching':'Needs 60 food')}
  else if(v==='only')choose(units().filter(u=>u.k===k).map(u=>u.i));else if(v==='home'){let L=units(),c=nearest(cities(0),L[0].x,L[0].y)?.o;if(c)send(L,c.x,c.y+50,'move')}
  else if(v==='auto'){for(let u of units()){give(u,null);employ(u)}choose([])}
  else if(v==='raze'){page('Raze this building?','<p>'+(b.k==='city'?b.name:B[b.k][0])+' will be removed. Nothing is refunded.</p><div class=row><button class="btn big" data-a=close>Keep it</button><button class="btn big" data-a="razeyes:'+b.i+'">Raze</button></div>')}
@@ -2185,7 +2293,7 @@ function startPage(){
  paused=true;let st=dlg.scrollTop;page('The Singularity','<p>'+(setup.mode?'A plague has turned Ember’s people into the dead. Build up from one city, hold out against the hordes and cleanse their hives.':'Build a great nation from one city. Gather, expand your border, advance through the ages and take Ember’s capital.')+'</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue this war · '+D(S.t/60)+' min</button>':'')+'<h3>Mode</h3><div class="pick">'+[['War','Fight Ember for the world.'],['Plague','Hold out against hordes of the dead.']].map(([a,b],i)=>'<button data-a="mode:'+i+'" class="'+(setup.mode===i?'on':'')+'"><strong>'+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>'+(setup.mode?'The dead':'Ember')+'</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new '+(setup.mode?'plague':'war')+'</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
 }
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
- page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+(S.zed?st('Horde',S.zed.wave+' of '+ZED.final)+st('Next horde',S.zed.wave>=ZED.final?'None':clock(S.zed.next-S.t))+st('Hives left',hives().length):st('Land',Math.round(n.land*100)+'%'))+st('Your AI',STAGE(n))+(S.zed?'':st('Ember’s AI',STAGE(N(1))))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New war','›')+'</div><p class=ver>The Singularity v8.2 · <span id=offline>'+offline+'</span></p>','menu');ui()}
+ page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+(S.zed?st('Horde',S.zed.wave+' of '+ZED.final)+st('Next horde',S.zed.wave>=ZED.final?'None':clock(S.zed.next-S.t))+st('Hives left',hives().length):st('Land',Math.round(n.land*100)+'%'))+st('Your AI',STAGE(n))+(S.zed?'':st('Ember’s AI',STAGE(N(1))))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New war','›')+'</div><p class=ver>The Singularity v8.3 · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Power',n=>POWERS[n.power][0])+r('Age',n=>AGES[age(n)])+r('Cities',n=>cities(n.s).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r('Wonder points',n=>wonderPts(n.s))+'</table><p>Nuclear launches left before Armageddon: '+S.doom+'</p><button class="btn big" data-a=resume>Back to the war</button>')}
 function over(){paused=true;let w=S.won,h=S.zed?{conquest:w===0?'Every hive has been cleansed.':'The dead have overrun your last city.',survived:'You held out against the final horde.',singularity:'Your AI found a cure. The plague is over.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how]:{conquest:'Every city has fallen.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New war</button>','over')}
 function help(){paused=true;page('How to play',[
@@ -2196,11 +2304,13 @@ function help(){paused=true;page('How to play',[
 ['War','Tanks beat infantry. Missile teams beat tanks. Scout cars beat missile teams and artillery. Artillery beats cities and forts. Helicopters beat tanks. Mobile SAM beats anything that flies. Hits from the side and rear hurt more, and infantry digs in when it stands still. In the Information Age, with Military level 5, the auto plant builds death robots: slow walking machines whose cannons hit a whole area. Four at most, and missile teams still beat them.'],
 ['Taking cities','Bring the walls down with tanks, or artillery later on, then stand infantry beside the city with more strength than its defenders. A captured city needs 60 seconds to assimilate.'],
 ['Attrition','From the Modern Age, an army inside the enemy border loses health unless a supply truck is close by. A general makes nearby units tougher and can order a forced march.'],
+['Automation','Open the menu and tap Automation to choose how much runs by itself: the economy (citizens, buildings, research and trade), the economy and defence (idle soldiers answer any attack on a city or gate), or the army as well (a mixed force is trained for you). Automation never attacks or launches missiles, and any order you give still counts. While it runs, an Auto button sits beside the menu; tap it to step to the next setting.'],
+['Explorers and special forces','Select soldiers or vehicles and tap Explore: they keep heading for ground you have never seen until the map is known, or until you give them another order. In the Modern Age, research Airborne training at a barracks to train special forces. Select them, tap Airdrop, then tap any ground you have seen: they fly there and parachute in. Each squad can drop once a minute.'],
 ['Sea and air','Once you own a dock, land units cross water by themselves, but they cannot fight from their transports. Aircraft fly from an airbase, strike and return. Select the airbase, tap Air strike, then a target.'],
 ['Missiles','Silos launch cruise and nuclear missiles. Nuclear missiles need Military level 4, and each one costs more than the last. They take at least nine seconds to land, so move your army when the warning shows. The ground they burn harms everyone for a minute. A missile shield stops one missile, then recharges for three minutes.'],
 ['Artificial intelligence','A data centre trains your AI through five stages, and each one helps your nation. Researcher unlocks Blackout, General AI unlocks Hijack, and the Singularity can be held for two minutes to win or unleashed. A strike works only while your AI is ahead of your rival’s. If your data centre falls, your AI sleeps until you build another.'],
 ['Doomsday clock','Nuclear launches take one from the clock and a rogue AI takes two. It starts at four, and each missile shield adds two. If it runs out, nobody wins.'],
-['Plague mode','Ember’s people have turned. Their cities are hives, ringed by the dead. Hordes come on a timer, each bigger than the last, with a warning 30 seconds before saying where from. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Walls stop the dead but not your own units: tap Build, then Wall, then tap where it starts and where it ends. Win by surviving the twelfth and final horde, cleansing every hive by bringing its walls down and sending in infantry, or by holding the Singularity, which finds a cure. Lose your last city and the plague wins.'],
+['Plague mode','Ember’s people have turned. Their cities are hives, ringed by the dead. Hordes come on a timer, each bigger than the last, with a warning 30 seconds before saying where from. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Walls stop the dead and your own units alike, and can stand outside your border: tap Build, then Wall, then tap where it starts and where it ends. A gate lets your units through but not the dead; place one on a wall to swap that stretch. In the Modern Age, research Stone walls at a city to make every wall and gate more than twice as strong. Win by surviving the twelfth and final horde, cleansing every hive by bringing its walls down and sending in infantry, or by holding the Singularity, which finds a cure. Lose your last city and the plague wins.'],
 ['Winning','Take every city, hold Ember’s capital for two minutes, hold 70% of the land for two minutes, lead by six wonder points for two and a half minutes, or hold the Singularity for two minutes.']].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the war':'Back')+'</button>')}
 dlg.addEventListener('cancel',e=>{if(!started||S.won!=null)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if((k==='menu'||k==='renamen')&&S.won==null){paused=false;ui()}else if(k==='rename'){paused=!!view.was;ui(true)}})
 // Buttons are redrawn while the war runs, so presses are matched by action rather than by element.
