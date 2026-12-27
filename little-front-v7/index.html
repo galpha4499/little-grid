@@ -230,6 +230,90 @@ td{border-bottom:1px solid #bfddeb24}
 @media(max-height:520px){#mini{width:64px;height:73px}#msg{left:calc(var(--l) + 74px)}#side button{height:44px}.act{min-height:64px}}
 .siren{animation:siren 1s infinite}@keyframes siren{50%{background:#8f1f12;border-color:#ffd0c4}}
 @media(prefers-reduced-motion:reduce){.siren{animation:none}}
+/* v8.1 • Interface polish. Glass over the map, one type scale, fewer frames. Hit targets stay at 44px or more. */
+:root{--glass:linear-gradient(180deg,#132a3bdb,#0b1c29e6);--glassline:#9fd3ee2e;--hair:#c8e6f51f;--txt2:#a9c0cd}
+.wood{background:var(--glass);border:1px solid var(--glassline);box-shadow:inset 0 1px #ffffff14,0 8px 24px #020b1466;backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+#top,#panel{background:var(--glass)}
+/* Top bar: one slim strip, numbers first */
+#top{padding:3px 4px 3px 8px;border-radius:14px;max-width:500px;gap:6px}
+#res{gap:0}
+#res button{height:36px;padding:0 2px;gap:5px;border-radius:8px;justify-content:center}
+#res svg{width:16px;height:16px;filter:none}
+#res span{font-size:14.5px;font-weight:650;letter-spacing:-.2px;color:#eef7fc}
+#res .cap span{color:var(--gold)}
+#stat{gap:0;background:#ffffff0d;border:1px solid var(--hair);border-radius:10px;padding:0;overflow:hidden}
+#stat button,#stat button:is(*){width:40px;height:36px;min-width:0;border:0;border-radius:0;background:none;box-shadow:none;display:grid;place-items:center;color:#dcecf5}
+#stat button+button{border-left:1px solid var(--hair)}
+#stat svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+/* Minimap: a quiet inset */
+#mini{width:70px;height:80px;border:1px solid #cfe9f766;outline:0;border-radius:10px;box-shadow:0 4px 14px #020b1470}
+#mini,#msg{top:calc(var(--t) + 48px)}
+#msg{left:calc(var(--l) + 78px);gap:5px}
+/* Messages and hints: slim, one or two lines */
+#msg button{font-size:12.5px;line-height:1.3;font-weight:600;padding:6px 10px;max-width:min(280px,100%);border-radius:10px;border:1px solid var(--glassline);border-left:0;background:#0b1c29d9;box-shadow:0 4px 12px #020b1455;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:rise .25s ease-out}
+#msg .tip{display:flex;gap:7px;align-items:flex-start;color:#f3e6c4}
+#msg .tip svg{width:15px;height:15px;flex:none;margin-top:1px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#msg .war{background:#4a1a17e0;border-color:#ff8a7055;color:#ffe1d8}
+@keyframes rise{from{opacity:0;transform:translateY(-4px)}}
+/* Dock: one glass bar at the bottom */
+#side{left:50%;right:auto;transform:translateX(-50%);bottom:var(--b);gap:0;padding:4px;border-radius:18px;pointer-events:auto;background:var(--glass);border:1px solid var(--glassline);box-shadow:inset 0 1px #ffffff14,0 8px 24px #020b1466;backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+#side button{position:relative;flex:none;width:66px;height:50px;border:0;border-radius:13px;background:none;box-shadow:none;font-size:11px;font-weight:600;letter-spacing:.1px;color:var(--txt2);gap:3px}
+#side button span{line-height:1}
+#side svg{width:21px;height:21px;stroke:#d6ecf7;stroke-width:1.9}
+#side button:active{background:#ffffff12}
+#side .hot{color:#ffe0a3;border:0}#side .hot svg{stroke:var(--gold)}
+#side .on{background:#2d6b98aa}
+.badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#2f88c9;color:#fff;font:700 10.5px/17px var(--face);text-align:center;box-shadow:0 0 0 2px #0d2130}
+.badge.warm{background:#e59a2f;color:#1b1206}
+/* Selection panel */
+#panel{padding:8px 8px 8px;border-radius:16px;max-width:560px}
+#head{gap:9px;min-height:40px}
+#head canvas{width:36px;height:36px}
+#head strong{font:700 15.5px/1.15 var(--face);color:#ffe3a8;letter-spacing:0}
+#head .n span{font-size:12px;color:var(--txt2);margin-top:1px}
+#head>button{min-width:34px;height:34px;padding:0 10px;border-radius:17px;background:#ffffff10;border:1px solid var(--hair);box-shadow:none;font-size:12.5px;color:#dbeaf2}
+#head>button[data-a=clear]{width:34px;padding:0;font-size:13px}
+#head>button[data-a=raze]{color:#ffb2a3;border-color:#ff8a7033}
+.hp{height:3px;max-width:140px;margin-top:4px;background:#ffffff14}
+#acts{gap:6px;margin-top:8px;scroll-snap-type:x proximity}
+#acts.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.act{width:68px;min-height:72px;padding:5px 3px 5px;border-radius:12px;border:1px solid #9fd3ee24;background:linear-gradient(180deg,#ffffff12,#ffffff06);box-shadow:inset 0 1px #ffffff10;font-size:11.5px;font-weight:600;line-height:1.15;color:#e4f0f6;scroll-snap-align:start}
+.act canvas{width:34px;height:34px;margin-bottom:3px}
+.act.off{background:#00000026;border-color:#ffffff0f;color:#8ea6b3}
+.act.on{background:linear-gradient(180deg,#3779a7,#1d5480);border-color:#9bdfff}
+.act em{top:3px;right:3px;font-size:10.5px;padding:0 5px;border-radius:8px;border:0;background:#000a;color:#ffe2a0}
+.act .c,.lib .c{font-size:11px;gap:0 6px;color:#d6e6ef;font-weight:650}
+.act .c i::before,.lib .c i::before{content:none}
+.act .c i,.lib .c i{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.act .c svg{width:11px;height:11px}.lib .c svg{width:13px;height:13px}
+.act .c .no,.lib .c .no{color:#ff9d8a}
+.act.q{width:52px;min-height:52px}
+.sep{background:var(--hair)}
+#panel:has(.act:nth-child(4):last-child) .act{flex:1 0 68px}
+#toast{font-size:13px;font-weight:600;padding:8px 14px;border-radius:12px}
+#confirm{border-radius:16px}
+#confirm button{height:44px;border-radius:12px;background:#ffffff10;border:1px solid var(--hair);box-shadow:none}
+/* Dialogs */
+dialog.wood{background:linear-gradient(170deg,#173244f5,#0c1d2af8);border-color:#a9d6ee38;border-radius:18px}
+dialog h2{font-size:22px;letter-spacing:-.4px}
+dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radius:17px;background:#ffffff10;border:1px solid var(--hair);box-shadow:none}
+.btn{border-radius:12px}
+.btn.big:not(.go){background:#ffffff0d;border:1px solid var(--hair);box-shadow:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:12px 0 4px;border-radius:12px;overflow:hidden;background:var(--hair);border:1px solid var(--hair)}
+.stats div{background:#0c1e2b;padding:8px 11px;display:flex;flex-direction:column;gap:1px}
+.stats div:last-child:nth-child(odd){grid-column:1/3}
+.stats span{font-size:11px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;color:#8fa9b7}
+.stats b{font-size:15px;font-weight:650;color:#f1f8fc}
+.sets{border-radius:12px;overflow:hidden;border:1px solid var(--hair);background:#ffffff08}
+.set{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 13px;text-align:left;font-size:15px;font-weight:550;color:#e6f1f7}
+.set+.set{border-top:1px solid var(--hair)}
+.set b{font-weight:600;color:#9fd8f5}
+.ver{font-size:12px;color:#7f98a6;text-align:center;margin-top:12px!important}
+@media(min-width:760px) and (min-height:600px){#side button{width:78px;height:54px;font-size:12px}#res span{font-size:16px}#res svg{width:19px;height:19px}#mini{width:104px;height:119px}#msg{left:124px}.act{width:80px}}
+@media(max-width:380px){#side button{width:60px}#res span{font-size:13.5px}#res svg{width:14px;height:14px}#res button{gap:3px}}
+@media(max-width:352px){#side button{width:56px}#res span{font-size:12.5px}#stat button{width:34px}}
+@media(max-height:520px){#side button{height:44px}#mini{width:60px;height:69px}#msg{left:calc(var(--l) + 68px)}}
+@media(prefers-reduced-motion:reduce){#msg button{animation:none}}
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
@@ -960,6 +1044,9 @@ function unpack(txt){
 }
 // ================================================================ PICTURE
 const $=q=>document.querySelector(q),cv=$('#cv'),mini=$('#mini'),dlg=$('#dlg'),KEY='littleFront.open.v1'
+// Older iPhones lack rounded rectangles on canvas; a plain rectangle stands in.
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h){this.rect(a,b,w,h)}
+$('#acts').addEventListener('scroll',e=>more(e.target),{passive:true})
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
 const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0}
 const MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','data','','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2,CX=2.8,BX=3
@@ -1608,7 +1695,7 @@ function draw(f=1){
  for(let n of blooms)drawBloom(n);blooms=blooms.filter(n=>t-n.t<17)
  for(let m of S.m)drawMissile(m)
  for(let q of fx)if(onscreen(q.c,q.d,160)&&(S.reveal||vis[tcell(q.c,q.d)]))drawFx(q)
- if(!S.reveal){x.imageSmoothingEnabled=true;x.drawImage(fogC,0,0,W,H)}
+ if(!S.reveal){x.imageSmoothingEnabled=true;x.drawImage(fogC,0,0,W,H);let E=600;x.drawImage(fogC,0,TH-1,TW,1,0,H,W,E);x.drawImage(fogC,0,0,TW,1,0,-E,W,E);x.drawImage(fogC,0,0,1,TH,-E,0,E,H);x.drawImage(fogC,TW-1,0,1,TH,W,0,E,H);x.fillStyle='#0c1e2deb';for(let [a,b] of [[-E,-E],[W,-E],[-E,H],[W,H]])x.fillRect(a,b,E,E)}
  skylight()
  if(N(0).rally)flag(N(0).rally);for(let i of sel){let b=byId.get(i);if(b?.q&&!b.s&&b.rally)flag(b.rally)}
  if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y);x.globalAlpha=.8;if(mode.k==='city')x.drawImage(ART.cities,age(N(0))*170*CX,3*CX,170*CX,125*CX,mode.x-76,mode.y-65,136,100);else house(mode.k,0,mode.x,mode.y);x.globalAlpha=1;let g=mode.k==='city'?60:B[mode.k][4]*1.4;ring(mode.x,mode.y+3,g,bad?'#ff6a4a':'#a8ff7a',3)}
@@ -1617,17 +1704,17 @@ function draw(f=1){
 }
 function plate(b){
  if(b.k!=='city'){if((sel.includes(b.i)||S.t-b.hit<8)&&b.done>=1)bar(b.x,b.y+B[b.k][5]+6,34,b.hp/b.mx,b.s?'#ff6a5a':hpc(b.hp/b.mx));return}
- let k=clamp(1/z,.58,1.62);x.save();x.translate(b.x,b.y+65);x.scale(k,k)
- x.font='bold 12.5px -apple-system,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle'
- let cap=b.cap0===b.s+1,w=Math.ceil(x.measureText(b.name).width)+(cap?35:20)
- x.fillStyle='#0a1e2dee';x.strokeStyle=b.s?'#ff8e79':'#69cfff';x.lineWidth=1.45
- x.beginPath();x.moveTo(-w/2+4,-10);x.lineTo(w/2-4,-10);x.lineTo(w/2,-6);x.lineTo(w/2,6);x.lineTo(w/2-4,10);x.lineTo(-w/2+4,10);x.lineTo(-w/2,6);x.lineTo(-w/2,-6);x.closePath();x.fill();x.stroke()
+ let k=clamp(1/z,.55,1.4);x.save();x.translate(b.x,b.y+62);x.scale(k,k)
+ x.font='600 11px -apple-system,"SF Pro Text",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle'
+ let cap=b.cap0===b.s+1,w=Math.ceil(x.measureText(b.name).width)+(cap?27:16)
+ x.fillStyle='#071621c4';x.beginPath();x.roundRect(-w/2,-8,w,16,8);x.fill()
+ x.fillStyle=b.s?'#ff7a64':'#4fc0ff';x.beginPath();x.roundRect(-w/2,-8,3,16,[8,0,0,8]);x.fill()
  if(cap){
   x.fillStyle='#ffd570';x.beginPath()
-  for(let j=0;j<10;j++){let r=j%2?2.8:6.35;x.lineTo(-w/2+12+r*Math.sin(j*Math.PI/5),-r*Math.cos(j*Math.PI/5))}x.closePath();x.fill()
+  for(let j=0;j<10;j++){let r=j%2?2.1:4.8;x.lineTo(-w/2+10.5+r*Math.sin(j*Math.PI/5),-r*Math.cos(j*Math.PI/5))}x.closePath();x.fill()
  }
- x.fillStyle='#f4fbff';x.fillText(b.name,cap?7:0,.6)
- if(b.done<1)bar(0,12,w-2,b.done,'#ffd45e');else if(b.as)bar(0,12,w-2,1-b.as/60,'#ffd45e');else if(b.hp<b.mx-1)bar(0,12,w-2,b.hp/b.mx,b.s?'#ff6a5a':'#5db8ff');x.restore()
+ x.fillStyle='#eef7fc';x.fillText(b.name,cap?6:1,.5)
+ if(b.done<1)bar(0,11,w-6,b.done,'#ffd45e');else if(b.as)bar(0,11,w-6,1-b.as/60,'#ffd45e');else if(b.hp<b.mx-1)bar(0,11,w-6,b.hp/b.mx,b.s?'#ff6a5a':'#5db8ff');x.restore()
 }
 function drawMini(){
  if(!ART.land)return;let g=mini.getContext('2d'),f=192/W,h=220/H;g.drawImage(ART.land,0,0,192,220)
@@ -1695,7 +1782,7 @@ mini.onpointerdown=e=>{mini.setPointerCapture(e.pointerId);jump(e)};mini.onpoint
 addEventListener('keydown',e=>{if(dlg.open||e.target.closest?.('button')&&(e.key===' '||e.key==='Enter'))return;let k=e.key,p=60/z;if(k==='ArrowLeft')cx-=p;else if(k==='ArrowRight')cx+=p;else if(k==='ArrowUp')cy-=p;else if(k==='ArrowDown')cy+=p;else if(k===' '){e.preventDefault();act('pause')}else if(k==='Escape'){choose([])}else if(k==='.')act('idle');else if(k==='l')act('library');else if(k==='a')act('army');else return;clampCam()})
 // ================================================================ PANELS
 let menuPage='',lastHead='',lastActs='',lastSide='',lastRes='',lastStat='',lastMsg='',lastConfirm=''
-const costs=(c)=>Object.entries(c).map(([k,v])=>'<i style="--c:'+RC[k]+'" class="'+(N(0).res[k]<v?'no':'')+'">'+v+'</i>').join('')
+const costs=(c)=>Object.entries(c).map(([k,v])=>'<i class="'+(N(0).res[k]<v?'no':'')+'">'+svg(RI[k])+v+'</i>').join('')
 const btn=(a,label,pic,{c,off,on,n}={})=>'<button class="act'+(off?' off':'')+(on?' on':'')+'" data-a="'+a+'"><canvas width=72 height=72 data-p="'+pic+'"></canvas>'+label+(n!=null?'<em>'+n+'</em>':'')+(c?'<span class=c>'+costs(c)+'</span>':'')+'</button>'
 const order_=(ty,k,b,label,pic)=>btn('q:'+ty+':'+k,label,pic,{c:cost(0,ty,k),off:!!why(0,ty,k,b)})
 const ORDERB=['farm','camp','mine','city','univ','market','barracks','well','plant','factory','dock','fort','smelter','library','data','airbase','refinery','rig','silo','tower','liberty','collider','space']
@@ -1708,7 +1795,8 @@ function paint(el){
   else{let i=['city','lab','works','tanks','radar','shield','cyber','drone','cruise','nuke','truck','market'].indexOf(k);if(i>=0)g.drawImage(ART.icons,(i*60+5)*2.6,3*2.6,53*2.6,55*2.6,0,0,35,36)}
   g.restore()}
 }
-const put=(q,s)=>{if(q.dataset.h!==s){let l=q.scrollLeft;q.innerHTML=s;q.dataset.h=s;paint(q);q.scrollLeft=l;return true}}
+const more=q=>q.classList.toggle('more',q.scrollWidth-q.clientWidth-q.scrollLeft>6)
+const put=(q,s)=>{if(q.dataset.h!==s){let l=q.scrollLeft;q.innerHTML=s;q.dataset.h=s;paint(q);q.scrollLeft=l;if(q.id==='acts')requestAnimationFrame(()=>more(q));return true}}
 function headline(pic,name,sub,hp,extra=''){return '<canvas width=76 height=76 data-p="'+pic+'"></canvas><div class=n data-a=unfold><strong>'+name+'</strong><span>'+sub+'</span>'+(hp!=null?'<div class=hp><i style="width:'+Math.round(hp*100)+'%"></i></div>':'')+'</div>'+extra}
 const X='<button data-a="clear" aria-label="Clear selection">✕</button>'
 function queueHtml(b){return b.q.map((q,i)=>'<button class="act q" data-a="cancel:'+i+'" aria-label="Cancel"><canvas width=72 height=72 data-p="'+(q.ty==='u'||q.ty==='m'?q.k:q.ty==='sch'?'univ':q.ty==='ai'?'data':q.k==='shield'?'shield':'lab')+'"></canvas><u><i style="width:'+Math.round(i?0:q.t/q.T*20)*5+'%"></i></u></button>').join('')+(b.q.length?'<div class=sep></div>':'')}
@@ -1722,13 +1810,13 @@ function ui(force){
  // The bar carries stocks only. Income, population, land and time live in the menu.
  let short=v=>v>=10000?D(v/1000)+'k':v>=1000?(D(v/100)/10).toFixed(1)+'k':D(v),oil=age(n)||mine(0,'well').length||mine(0,'plant').length
  put($('#res'),RES.filter(r=>r!=='know'&&(r!=='oil'||oil)).map(r=>'<button data-a="res:'+r+'" class="'+(n.raw[r]>=cap?'cap':'')+'" aria-label="'+RNAME[r]+'">'+svg(RI[r])+'<span>'+short(n.res[r])+'</span></button>').join(''))
- put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+(paused?'▶':'❚❚')+'</button><button data-a=menu aria-label="Menu">☰</button>')
+ put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>')
  let alert=n.capT?'Capital held '+n.capT+'/'+CAPTIME:n.landT?'70% land '+n.landT+'/'+LANDTIME:n.wonT?'Wonders '+n.wonT+'/'+WONDERTIME:N(1).capT?'Retake your capital! '+(CAPTIME-N(1).capT):N(1).landT?'Ember 70% land '+N(1).landT+'/'+LANDTIME:N(1).wonT?'Ember wonders '+N(1).wonT+'/'+WONDERTIME:n.singT?'Singularity '+n.singT+'/'+HOLD:N(1).singT?'Ember’s Singularity '+N(1).singT+'/'+HOLD+'. Destroy her data centre':''
  let bomb=S.m.filter(m=>m.k==='nuke'&&m.s===1).sort((a,b)=>a.T-a.t-b.T+b.t)[0],foeC=N(1).singT&&centre(1)
  let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=built(0,'library')[0]
- put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>'],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army '+arm,'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Library',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle '+idle,'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="wood'+(hot?' hot':'')+'" data-a="'+a+'">'+svg(p)+l+'</button>').join(''))
+ put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>'],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Library',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="'+(hot?'hot':'')+'" data-a="'+a+'" aria-label="'+l+(a==='army'?' '+arm:a==='idle'?' '+idle:'')+'">'+svg(p)+'<span>'+l+'</span>'+(a==='army'&&arm?'<b class=badge>'+arm+'</b>':a==='idle'?'<b class="badge warm">'+idle+'</b>':'')+'</button>').join(''))
  // Messages, or advice when nothing is happening
- let fresh=news.filter(q=>S.t-q.t<9).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(tips&&!mode&&started?((s)=>s?'<button class=tip data-a=tips>'+s+'</button>':'')(advice()):'')))
+ let fresh=news.filter(q=>S.t-q.t<9).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(tips&&!mode&&started?((s)=>s&&tipShow(s)?'<button class=tip data-a=tips>'+svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>')+'<span>'+s+'</span></button>':'')(advice()):'')))
  // Selection
  let o=one(),L=units(),h='',a=''
  if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y);h=headline(mode.k,B[mode.k][0],bad||B[mode.k][7]);a=''}
@@ -1748,7 +1836,7 @@ function ui(force){
    for(let k in U)if(U[k][1]===b.k&&k!=='citizen'&&age(n)>=U[k][10][0]&&!(k==='tank'&&age(n))&&!(k==='heavy'&&!age(n)))a+=order_('u',k,b,U[k][0],k)
    for(let k in T)if(T[k][1]===b.k&&k!=='age')a+=R(n,k)>=T[k][4]||k!=='shield'&&R(n,k)>age(n)?'':order_('t',k,b,T[k][0]+(T[k][4]>1?' '+(R(n,k)+1):''),k==='shield'?'shield':'lab')
    if(b.k==='market'&&menuPage!=='trade')a+=btn('menu:trade','Trade','market')
-   if(b.k==='market'&&menuPage==='trade'){a='';for(let r of ['food','timber','metal','oil'])a+='<button class=act data-a="buy:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Buy 100<br>'+RNAME[r]+'<span class=c><i style="--c:'+RC.wealth+'">'+Math.round(n.price[r])+'</i></span></button><button class=act data-a="sell:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Sell 100<br>'+RNAME[r]+'<span class=c><i style="--c:'+RC.wealth+'">+'+Math.round(n.price[r]*.55)+'</i></span></button>'}
+   if(b.k==='market'&&menuPage==='trade'){a='';for(let r of ['food','timber','metal','oil'])a+='<button class=act data-a="buy:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Buy 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+Math.round(n.price[r])+'</i></span></button><button class=act data-a="sell:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Sell 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+'+'+Math.round(n.price[r]*.55)+'</i></span></button>'}
    if(menuPage!=='trade'){if(gathers(b))a+=btn('rally:'+b.i,'Rally point','general',{on:!!b.rally});if(b.k==='city')a+=btn('rename:'+b.i,'Rename','library')}
    if(b.planes)a=btn('air:'+b.i,'Air strike','bomber',{n:b.planes.filter(p=>!p.out&&p.rest<=0).length,off:!b.planes.length})+a
    if(b.k==='data'){let m=n.mind||0;if(m<5&&!b.q.length)a+=order_('ai',m,b,'Train '+MIND[m][0],'data')
@@ -1767,6 +1855,9 @@ function ui(force){
  put(cf,c);cf.hidden=!c;document.body.style.setProperty('--ph',($('#panel').offsetHeight||$('#side').offsetHeight)+'px')
  if(dlg.open&&dlg.dataset.k==='library')libraryPage()
 }
+// A hint stays 12 seconds when it changes, then steps aside, and returns every 75 seconds while it still applies.
+let tipNow={s:'',t:0}
+function tipShow(s){let now=performance.now();if(s!==tipNow.s)tipNow={s,t:now};return (now-tipNow.t)%87000<12000}
 function advice(){
  let n=N(0),k=q=>mine(0,q).length,lib=built(0,'library')[0]
  if(!k('mine'))return 'Next: tap Build and place a mine beside a mountain'
@@ -1865,7 +1956,8 @@ dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name
 function startPage(){
  paused=true;let st=dlg.scrollTop;page('The Singularity','<p>Build a great nation from one city. Gather, expand your border, advance through the ages and take Ember’s capital.</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue this war · '+D(S.t/60)+' min</button>':'')+'<h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Ember</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new war</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
 }
-function menu(){paused=true;let n=N(0);page(nameOf(0),'<table><tr><td>Age</td><td>'+AGES[age(n)]+'</td></tr><tr><td>Population</td><td>'+popOf(0)+' of '+popCap(n)+'</td></tr><tr><td>Land</td><td>'+Math.round(n.land*100)+'%</td></tr><tr><td>Your AI</td><td>'+STAGE(n)+'</td></tr><tr><td>Ember’s AI</td><td>'+STAGE(N(1))+'</td></tr><tr><td>Doomsday clock</td><td>'+max(0,S.doom)+' left</td></tr><tr><td>Time</td><td>'+D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0')+'</td></tr></table><button class="btn big go" data-a=resume>Back to the war</button><button class="btn big" data-a="rename:0">Rename nation</button><button class="btn big" data-a=speed>Speed: '+(speed===1?'normal':'double')+'</button><button class="btn big" data-a=help>How to play</button><button class="btn big" data-a=report>Report</button><button class="btn big" data-a=tipset>Advice: '+(tips?'on':'off')+'</button><button class="btn big" data-a=autoset>Idle citizens find work: '+(N(0).auto?'on':'off')+'</button><button class="btn big" data-a=new>New war</button><p>The Singularity v8 · <span id=offline>'+offline+'</span></p>','menu');ui()}
+function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
+ page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Your AI',STAGE(n))+st('Ember’s AI',STAGE(N(1)))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New war','›')+'</div><p class=ver>The Singularity v8.1 · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>Ember</td></tr>'+r('Power',n=>POWERS[n.power][0])+r('Age',n=>AGES[age(n)])+r('Cities',n=>cities(n.s).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r('Wonder points',n=>wonderPts(n.s))+'</table><p>Nuclear launches left before Armageddon: '+S.doom+'</p><button class="btn big" data-a=resume>Back to the war</button>')}
 function over(){paused=true;let w=S.won,h={conquest:'Every city has fallen.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>Ember</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New war</button>','over')}
 function help(){paused=true;page('How to play',[
