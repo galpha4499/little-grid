@@ -315,6 +315,16 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 @media(max-width:352px){#side button{width:56px}#res span{font-size:12.5px}#stat button{width:34px}}
 @media(max-height:520px){#side button{height:44px}#mini{width:60px;height:69px}#msg{left:calc(var(--l) + 68px)}}
 @media(prefers-reduced-motion:reduce){#msg button{animation:none}}
+#divine{position:absolute;left:var(--l);z-index:6;border-radius:14px;background:#0d2234ef;border:1px solid #efcc8290;padding:3px;box-shadow:0 4px 15px #06162266}
+#divine button{font:bold 12px system-ui;padding:3px;min-width:56px;height:44px;color:#ffe3aa;background:none;border:0;border-radius:10px;touch-action:manipulation}
+#divine .lit{background:#f6d590;color:#112432}
+#divine small{display:block;font-size:11px}
+#divine button[value],.divinity #godOpen,.divinity #side,.divinity #panel,.divinity #msg,#godClose{display:none!important}
+.divinity #divine button[value],.divinity #godClose{display:inline-block!important}
+.divinity #divine{top:auto!important;bottom:var(--b);left:50%;transform:translateX(-50%);white-space:nowrap}
+.divinity #toast{bottom:calc(var(--b) + 62px)}
+@media(max-width:360px){#divine button{min-width:48px}}
+#divine small{line-height:14px}#divine{font-variant-numeric:tabular-nums}#divine button{height:auto;min-height:46px}#prayers{color:#ffe6a2;font-size:11px;text-align:center;padding:3px;pointer-events:none}
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
@@ -325,7 +335,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 <div id=toast class=wood hidden></div>
 <div id=confirm class=wood hidden></div>
 <footer id=panel class=wood><div id=head></div><div id=acts></div></footer>
-<dialog id=dlg class=wood></dialog>
+<div id=divine hidden><button aria-label="Toggle God Mode"><span id=godOpen>✦ Faith</span><span id=godClose>Done</span><small id=mana>100</small></button><button value="0">Lift<small>12</small></button><button value="1">Mend<small>25</small></button><button value="2">Ward<small>35</small></button><button value="3">Bolt<small>45</small></button><div id=prayers></div></div><dialog id=dlg class=wood></dialog>
 <script>
 'use strict';
 const MAP='a102b38a102b38a102b38a101b39a101b39a100b40a100b40a4c4a93b39a2c8a78c4a9b33d3b3ac10a76c6a9b31d5b2ac10a75c8a8b30d7bc12a73c10a8b29d7bc12a55c7a11c10a8b29d7bc12a52c13a8c10a8b29d7bc12a51c15a7c10a8b30d5b2ac10a51c17a7c8a9b31d3b3ac10a51c17a8c6a10b37a2c8a52c17a9c4a10b38a4c4a55c15a24b38a64c13a24b39a67c7a27b39a101b39a101b39a100b40a100b40a100b40a99b41a23c5a59d3a8b42a20c11a54d7a5b22d2b19a19c13a52d9a3b22d4b18a19c13a52d9a2b23d4b18a18c15a51d9ab25d2b19a19c13a32d5a15d9b47a19c13a30d9a15d5a2b47a20c11a30d11a21b47a23c5a32d13a20b47a61d11a21b47a11d3a47d11a21b47a8d9a46d7a24b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a7d11a76b37d6b3a7d11a76b38d4b4a8d9a77b38d4b4a10d5a79b46a94b46a95b45a95b45a30c6a60b44a27c12a39c7a11b44a25c16a36c9a11b43a24c18a34c11a10b43a24c18a33c13a10b42a24c18a33c13a10b42a6c5a14c16a35c11a11b42a4c9a14c12a38c9a11b43a3c11a16c6a42c7a12b43a2c13a82b43a2c13a81b44a2c13a81b44a2c13a81b44a3c11a83b43a4c9a84b43a6c5a31d7a12c9a28b42a40d11a9c11a27b42a40d11a9c11a28b41a40d11a9c11a28b41a41d9a11c9a30b40a44d3a53b40a100b40a101b39a101b39a101b20a6b13a102b16a12b10a103b14a11da2b9a102b14ac3a6d5ab8a21b3a58b2a15b16ac5a5d5a2b8a15ba4b6a17b7a4b7a15b7a4ba7b18a2c5a6d3a4b23a4b30a4b29a4b26a3c3a14b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a17b11a15b11a18b25a20b6a39b3a22b3a30b17a20b6a99b16a18b7a102b14a16b8a102b15a14b9a101b17a12b10a101b20a6b13a101b39a42d7a51b40a40d11a49b40a40d11a10c9a30b40a40d11a9c11a28b41a41d9a10c11a28b41a44d3a13c11a27b42a6c5a50c9a28b42a4c9a84b43a3c11a83b43a2c13a81b44a2c13a81b44a2c13a81b44a2c13a82b43a3c11a16c6a42c7a12b43a4c9a14c12a38c9a11b43a6c5a14c16a35c11a11b42a24c18a33c13a10b42a24c18a33c13a10b42a24c18a34c11a10b43a25c16a36c9a11b43a27c12a39c7a11b44a30c6a60b44a95b45a11d3a81b45a8d9a77b46a7d11a76b46a7d11a76b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a8d9a47d5a25b37d6b3a10d5a47d9a23b38d4b4a61d11a22b38d4b4a60d13a20b47a61d11a21b47a23c5a33d11a15d3a3b47a20c11a32d7a15d7ab47a19c13a52d9b47a19c13a52d9b47a18c15a51d9ab25d2b19a19c13a52d9a2b23d4b18a19c13a54d5a5b22d4b18a20c11a66b22d2b19a23c5a70b42a99b41a100b40a100b40a100b40a101b39a101b39a67c7a27b39a64c13a24b39a4c4a55c15a24b38a2c8a52c17a9c4a10b38ac10a51c17a8c6a10b37ac10a51c17a7c8a9b31d3b3c12a51c15a7c10a8b30d5b2c12a52c13a8c10a8b29d7bc12a55c7a11c10a8b29d7bc12a73c10a8b29d7bac10a75c8a8b30d7bac10a76c6a9b31d5b2a2c8a78c4a9b33d3b3a4c4a93b39a100b40a100b40a101b39a101b39a102b38a102b38a102b38',WOODS=[[255, 1285, 72, 42], [705, 1435, 84, 44], [330, 1075, 92, 42], [815, 1070, 62, 40], [85, 1010, 66, 50], [655, 945, 58, 28], [60, 1470, 58, 60], [900, 1470, 48, 50], [255, 315, 72, 42], [705, 165, 84, 44], [330, 525, 92, 42], [815, 530, 62, 40], [85, 590, 66, 50], [655, 655, 58, 28], [60, 130, 58, 60], [900, 130, 48, 50], [1185, 770, 26, 20]],HILLS=[[665, 1235, 58, 34], [125, 1180, 56, 36], [885, 1285, 46, 32], [455, 935, 54, 28], [665, 365, 58, 34], [125, 420, 56, 36], [885, 315, 46, 32], [455, 665, 54, 28], [1285, 770, 24, 17]],OILS=[[385, 1185], [790, 1185], [60, 1330], [560, 1075], [960, 1395], [385, 415], [790, 415], [60, 270], [560, 525], [960, 205], [1260, 845]],RIGS=[[1160, 1130], [1130, 1440], [1160, 470], [1130, 160]],RARE=[[270, 1185], [745, 985], [945, 1180], [470, 1500], [270, 415], [745, 615], [945, 420], [470, 100], [1215, 840]]
@@ -707,6 +717,7 @@ function pick(u,r){
  return best
 }
 function hurt(t,v,from,s){
+ if(t?.s===0&&S.wards?.some(w=>w.end>S.t&&Math.hypot(w.a-t.x,w.b-t.y)<=80))v*=.3
  if(!t||t.hp<=0)return
  if(t.q){t.hp-=v;t.hit=S.t;if(t.k==='city')t.hp=max(0,t.hp);if(t.s===0&&(!(S.alarm>S.t))){S.alarm=S.t+14;say(0,(t.k==='city'?t.name:B[t.k][0])+' is under attack',t.x,t.y,'war')}}
  else{
@@ -750,6 +761,13 @@ function think(u,dt){
  if(u.fly){let f=u.fly;f.t+=dt;let q=min(1,f.t/f.T);u.x=f.x0+(f.x1-f.x0)*q;u.y=f.y0+(f.y1-f.y0)*q;turn(u,f.x1-f.x0,f.y1-f.y0);u.mv=1;if(q>=1){u.fly=null;u.dropT=S.t+DROPWAIT;u.still=0}return}
  u.cd-=dt;u.mv=0;u.still+=dt;u.look-=dt;if(u.show>0)u.show-=dt
  let o=u.o,war=U[u.k][5]>0&&u.k!=='citizen'&&!u.boat
+ if(o?.a==='pray'){
+  let c=byId.get(o.id)
+  if(!c||c.s!==u.s||c.as)return give(u,null)
+  if(!u.at)u.at=go(u,o.x,o.y,dt)?1:0
+  if(u.at){u.mv=0;turn(u,c.x-u.x,c.y-u.y)}
+  return
+ }
  if(o?.a==='hit'){let t=byId.get(o.id);if(!t||t.hp<=0&&t.k!=='city'||t.s===u.s||t.k==='city'&&t.hp<=0||!t.q&&hidden(t,u.s)){if(t&&t.k==='city'&&t.s!==u.s)give(u,{a:'go',x:t.x,y:t.y+30,atk:true});else give(u,null)}
   else if(u.boat){let [x,y]=snap(0,t.x,t.y);go(u,x,y,dt)}else if(!fight(u,t,dt))give(u,null);return}
  if(war&&(!o||o.atk)){
@@ -924,7 +942,7 @@ function win(s,how){if(S.won!=null)return;S.won=s;S.how=how;view.over=1}
 let acc1=0
 function tick(dt){
  if(S.won!=null)return
- S.t+=dt;budget=5;rehash()
+ S.t+=dt;if(S.faith){S.grace=min(faithCap(),S.grace+dt*faithRate());if(S.wards?.length)S.wards=S.wards.filter(w=>w.end>S.t)}budget=5;rehash()
  for(let u of S.u){u.px=u.x;u.py=u.y;u.dig=0;if(u.hp>0)zed(u.k)?zthink(u,dt):think(u,dt)}
  // Keep units from standing inside one another.
  for(let u of S.u){if(u.at||u.fly||u.k==='merchant'&&u.on!=null)continue;let r=naval(u.k)?34:air(u.k)?0:u.k==='heli'?26:civ(u.k)?9:zed(u.k)?u.k==='brute'?16:10:19;around(u.x,u.y,r,v=>{if(v===u||v.at||naval(v.k)!==naval(u.k)||(v.k==='heli')!==(u.k==='heli')||civ(u.k)!==civ(v.k))return;let d=gap(u,v)||.1,p=min(1.2,(r-d)*(zed(u.k)||cls(u.k)==='inf'||cls(u.k)==='at'?.08:.16)*(u.mv?.6:1)),a=u.x+(d<.2?Math.sin(u.i):(u.x-v.x)/d)*p,b=u.y+(d<.2?Math.cos(u.i):(u.y-v.y)/d)*p;if(flies(u.k)||step(domain(u),cell(a,b))&&(at(a,b)===1)===(at(u.x,u.y)===1)){u.x=clamp(a,5,W-5);u.y=clamp(b,8,H-5)}})}
@@ -940,6 +958,43 @@ function tick(dt){
  if(S.zed)rising()
  acc1+=dt;if(acc1>=1){acc1-=1;second()}
 }
+const prayersAt=c=>S.u.filter(u=>!u.s&&u.o?.a==='pray'&&u.o.id===c.i)
+const faithCap=()=>60+10*S.faith.n
+const faithRate=()=>S.faith.n*.5
+function assignPrayer(c,add){
+ let list=prayersAt(c)
+ if(!add){
+  let u=list.pop();if(!u)return toast('No one assigned here')
+  give(u,null);employ(u);return toast('Citizen released from prayer')
+ }
+ if(list.length>=4)return toast('All four places are taken')
+ let score=u=>gap(c,u)+(u.o?220:0)
+ let u=S.u.filter(u=>!u.s&&u.k==='citizen'&&!u.boat&&!u.fly&&(!u.o||u.o.a==='work')&&gap(c,u)<700).sort((a,b)=>score(a)-score(b))[0]
+ if(!u)return toast('Train a citizen or move one closer')
+ let slot=[0,1,2,3].find(i=>!list.some(v=>v.o.slot===i))
+ let [x,y]=snap(0,c.x+32*(slot-1.5),c.y+46)
+ give(u,{a:'pray',id:c.i,slot,x,y});toast('Citizen walking to prayer · '+(1+list.length)+'/4')
+}
+function countPrayer(){
+ let f=S.faith,active=0;f.n=0
+ for(let c of cities(0))if(!c.as&&c.hp>0){
+  let n=prayersAt(c).filter(u=>u.hp>0&&u.at).length
+  if(n)active++;f.n+=n
+ }
+ S.grace=min(S.grace,faithCap())
+ f.hold=f.n>=9&&active>=3?f.hold+1:0
+ if(f.hold===1)toast('Ascension begins · Hold for 90 seconds')
+ if(f.hold>=90)win(0,'ascension')
+}
+function prayerLight(){
+ x.save()
+ for(let u of S.u)if(!u.s&&u.at&&u.o?.a==='pray'){
+  let p=(t*.62+u.i*.23)%1
+  x.fillStyle='#ffde80';x.shadowColor='#ffba33';x.shadowBlur=8;x.globalAlpha=1-p
+  x.beginPath();x.arc(u.x+Math.sin(t*3+u.i)*3,u.y-13-p*30,2.7,0,7);x.fill()
+ }
+ x.restore()
+}
 function second(){
  S.sec=(S.sec||0)+1
  for(let n of S.n){economy(n);n.march=max(0,n.march-1)}
@@ -950,6 +1005,7 @@ function second(){
  for(let s of [0,1])if((s||S.demo)&&!(s&&S.zed))brain(s)
  if(!S.demo&&N(0).autoLv)brain(0,AUTO[N(0).autoLv][1])
  if(S.zed)plague()
+ if(S.faith)countPrayer()
  // Ways to win
  for(let s of [0,1]){if(S.zed)break;let n=N(s),foe=N(1-s)
   let cap=S.b.find(b=>b.cap0===1-s+1&&b.s===s);if(cap){n.capT++;if(n.capT===1)say(-1,(s?'Ember holds your capital. Retake it':'You hold the enemy capital. Keep it')+' within '+CAPTIME+'s',cap.x,cap.y,'war');if(n.capT>=CAPTIME)win(s,'capital')}else n.capT=0
@@ -1104,7 +1160,7 @@ function guard(s,a){
   let near=free.filter(u=>gap(u,c)<750).slice(0,max(4,l.length));if(near.length){for(let u of near)u.post??=[u.x,u.y];send(near,l[0].x,l[0].y);free=free.filter(u=>!near.includes(u))}}
 }
 const AUTO=[['Off',null],['Economy',{eco:1}],['Economy and defence',{eco:1,def:1}],['Economy, army and defence',{eco:1,army:1,def:1}]]
-const crewFor=(s,p,n)=>S.u.filter(u=>u.s===s&&u.k==='citizen'&&u.o?.a!=='build'&&gap(u,p)<700).sort((a,b)=>gap(a,p)+(a.o?60:0)-gap(b,p)-(b.o?60:0)).slice(0,n)
+const crewFor=(s,p,n)=>S.u.filter(u=>u.s===s&&u.k==='citizen'&&u.o?.a!=='build'&&u.o?.a!=='pray'&&gap(u,p)<700).sort((a,b)=>gap(a,p)+(a.o?60:0)-gap(b,p)-(b.o?60:0)).slice(0,n)
 // On Easy, Ember answers these weapons but never uses them first
 const provoked=s=>S.diff>0||S.first===1-s
 function bombard(s,t,army,all){
@@ -1149,7 +1205,9 @@ function campaign(s,n,a){
 // ================================================================ SET-UP AND SAVES
 function newGame(power=0,diff=1,demo=0,plague_=0){
  S={v:1,t:0,seq:0,sec:0,n:[nation(0,power),nation(1,(power+1+D(Math.random()*5))%6)],u:[],b:[],p:[],m:[],doom:4,won:null,how:'',burn:[],rogue:null,diff,demo}
- if(plague_){S.zed={wave:0,next:ZED.first[diff],rise:[],warned:0,from:null};N(1).name='The dead'}
+ godSelect(-1);flashGod=null
+ if(plague_===2){S.faith={n:0,hold:0};S.grace=30}
+ if(plague_===1){S.zed={wave:0,next:ZED.first[diff],rise:[],warned:0,from:null};N(1).name='The dead'}
  byId.clear();fields.clear();fx=[];news=[];seen.fill(0);acc1=0;if(demo)S.reveal=1
  for(let s of [0,1]){
   if(s&&S.zed){infest();continue}
@@ -1997,7 +2055,7 @@ function draw(f=1){
  let list=[];picks=[]
  for(let b of S.b){let v=b.s===0||S.reveal||vis[tcell(b.x,b.y)];if(v&&b.s)b.sn=1;if(!v&&!b.sn)continue;if(onscreen(b.x,b.y,120))list.push([b.k==='farm'?b.y-30:b.y+4,0,b]);if(sel.includes(b.i)){let g=b.k==='city'?64:B[b.k][4]*1.45;halo(b.x,b.y+3,g,b.s?'#ff8a74':'#b9ff8a',2.2);if(b.rally){stroke([[b.x,b.y],[b.rally.x,b.rally.y]],'#ffe9ab88',1.5,[5,5])}}}
  for(let u of S.u){if(u.s&&!S.reveal&&(!vis[tcell(u.x,u.y)]||hidden(u,0)))continue;if(onscreen(u.x,u.y,60))list.push([u.k==='heli'?9999+u.y:u.y,1,u])}
- list.sort((a,b)=>a[0]-b[0]);for(let [,k,o] of list)k?drawUnit(o,f):drawBuilding(o)
+ list.sort((a,b)=>a[0]-b[0]);for(let [,k,o] of list)k?(handGod?.u!==o&&drawUnit(o,f)):drawBuilding(o)
  for(let u of S.u)if(sel.includes(u.i)&&u.o&&(u.o.a==='go'||u.o.a==='hit')){let g=u.o.a==='hit'?byId.get(u.o.id):u.o;if(g&&S.t-(view.ord||-9)<1.6)ring(g.x,g.y,7+3*Math.sin(t*8),u.o.a==='hit'||u.o.atk?'#ff9d7a':'#b9ff8a',1.6)}
  for(let [,k,b] of list)if(!k)plate(b)
  for(let p of S.p)if(p.s===0||S.reveal||vis[tcell(p.x,p.y)]){let a=p.px+(p.x-p.px)*f,b=p.py+(p.y-p.py)*f;flyer(p.s*5+(p.k==='jet'?1:0),a,b-24,p.a,p.k==='jet'?40:50,26,bankAngle(p));if(p.hp<U[p.k][4]*.5)smoke(a,b-24)}
@@ -2007,6 +2065,7 @@ function draw(f=1){
  for(let q of fx)if(onscreen(q.c,q.d,160)&&(S.reveal||vis[tcell(q.c,q.d)]))drawFx(q)
  if(!S.reveal){x.imageSmoothingEnabled=true;x.drawImage(fogC,0,0,W,H);let E=600;x.drawImage(fogC,0,TH-1,TW,1,0,H,W,E);x.drawImage(fogC,0,0,TW,1,0,-E,W,E);x.drawImage(fogC,0,0,1,TH,-E,0,E,H);x.drawImage(fogC,TW-1,0,1,TH,W,0,E,H);x.fillStyle='#0c1e2deb';for(let [a,b] of [[-E,-E],[W,-E],[-E,H],[W,H]])x.fillRect(a,b,E,E)}
  skylight()
+ if(S.faith){paintGod();prayerLight()}
  if(N(0).rally)flag(N(0).rally);for(let i of sel){let b=byId.get(i);if(b?.q&&!b.s&&b.rally)flag(b.rally)}
  if(mode?.m==='build'&&mode.k==='wall'){let G=wallPts().map(([a,b,ok])=>({x:a,y:b,ok,k:'wall',done:1,hp:1,mx:1,s:0}));G.forEach((p,i)=>{let nb=[G[i-1],G[i+1]].filter(q=>q&&q.ok&&p.ok);drawWall(p,x,p.ok?.8:.35,nb);if(!p.ok)ring(p.x,p.y+2,10,'#ff6a4a',1.6)});if(!mode.a)ring(mode.x,mode.y+3,14,place(0,'wall',mode.x,mode.y)?'#ff6a4a':'#a8ff7a',2.5)}
  else if(mode?.m==='build'&&mode.k==='gate'){let bad=place(0,'gate',mode.x,mode.y);drawWall({k:'gate',x:mode.x,y:mode.y,done:1,hp:1,mx:1,s:0},x,.85);ring(mode.x,mode.y+3,18,bad?'#ff6a4a':'#a8ff7a',2.5)}
@@ -2081,7 +2140,7 @@ function tap(sx,sy,dbl,right){
 }
 let pts=new Map(),drag=null,pinch=0,lastTap={t:0,x:0,y:0},hold=0
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(hold)
- if(pts.size===1){drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,box:false,btn:e.button,mouse:e.pointerType==='mouse'};if(boxMode)drag.box=true;else if(!drag.mouse&&!mode)hold=setTimeout(()=>{if(drag&&!drag.moved&&pts.size===1){drag.box=true;navigator.vibrate?.(12);toast('Drag to select units')}},380)}
+ if(pts.size===1&&powerGod>=0){drag=null;return}if(pts.size===1){drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,box:false,btn:e.button,mouse:e.pointerType==='mouse'};if(boxMode)drag.box=true;else if(!drag.mouse&&!mode)hold=setTimeout(()=>{if(drag&&!drag.moved&&pts.size===1){drag.box=true;navigator.vibrate?.(12);toast('Drag to select units')}},380)}
  else{drag=null;let [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);flash0=1}}
 cv.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let dx=e.clientX-p.x,dy=e.clientY-p.y
  if(pts.size>=2){let [a,b]=[...pts.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;p.x=e.clientX;p.y=e.clientY;[a,b]=[...pts.values()];let nx=(a.x+b.x)/2,ny=(a.y+b.y)/2,d=Math.hypot(a.x-b.x,a.y-b.y),[wx,wy]=toWorld(mx,my);z=clamp(z*d/max(1,pinch),.42,2.6);pinch=d;clampCam();cx=wx-(nx-vw/2)/z;cy=wy-(ny-vh/2)/z;clampCam();return}
@@ -2152,6 +2211,7 @@ function ui(force){
   h=headline(b.k,b.k==='city'?b.name:B[b.k][0],sub,b.hp/b.mx,(b.cap0?'':'<button data-a=raze>Raze</button>')+X)
   if(b.done>=1&&!(b.as)){a=queueHtml(b)
    if(b.k==='city')a+=order_('u','citizen',b,'Citizen','citizen')+btn('menu:build','Build','works')
+   if(S.faith&&b.k==='city'){let p=prayersAt(b);a+=btn('pray','Pray','citizen',{n:p.length+'/4'})+btn('release','Return','farm')}
    if(b.k==='library')a+=btn('library','Open library','lab')
    if(b.k==='univ')a+=order_('sch','sch',b,'Scholar','univ')
    for(let k in U)if(U[k][1]===b.k&&k!=='citizen'&&age(n)>=U[k][10][0]&&!(k==='tank'&&age(n))&&!(k==='heavy'&&!age(n)))a+=order_('u',k,b,U[k][0],k)
@@ -2211,6 +2271,7 @@ function doBuild(k){let w=why(0,'b',k);if(w){toast(B[k][0]+': '+w);return}
  mode={m:'build',k,x:p[0],y:p[1],crew:L.map(u=>u.i),a:null};if(!onscreen(p[0],p[1],-50/z)||p[1]>cy+vh*.2/z)look(p[0],p[1]);ui(true)}
 function act(s){
  let [v,k,q]=s.split(':'),n=N(0),b=one()
+ if(S.faith&&(v==='pray'||v==='release')){if(b?.k==='city'&&!b.s&&!b.as&&b.done>=1)assignPrayer(b,v==='pray');ui(true);return}
  if(v==='clear')menuPage&&sel.length?(menuPage='',mode=null,ui(true)):choose([]);else if(v==='back'){menuPage='';ui(true)}else if(v==='unfold'){fold(false);ui(true)}else if(v==='menu'&&k){fold(false);menuPage=k;if(k!=='trade')sel=sel.filter(i=>!byId.get(i)?.q);if(k==='train')sel=[];ui(true)}
  else if(v==='menu')menu();else if(v==='autolv'){n.autoLv=((n.autoLv||0)+1)%AUTO.length;if(n.autoLv)n.ai.next=0;toast(n.autoLv?'Automation: '+AUTO[n.autoLv][0].toLowerCase()+'. You can still give any order yourself':'Automation is off');if(dlg.open)menu()}else if(v==='speed'){speed=speed===1?2:1;ui();if(dlg.open)menu()}else if(v==='pause'){if(S.won!=null)return over();paused=!paused;started=true;ui()}
  else if(v==='box'){choose([]);boxMode=true;if(boxMode)toast('Drag across units to select them');ui(true)}
@@ -2253,7 +2314,8 @@ function act(s){
  else if(v==='nextage'){let l=built(0,'library')[0],w=l?why(0,'t','age',l):'No library';if(w)toastIn(w);else order(l,'t','age');ui()}
  else if(v==='lcancel'){cancel(built(0,'library')[0],+k);ui()}
  else if(v==='power'){setup.power=+k;startPage()}else if(v==='diff'){setup.diff=+k;startPage()}else if(v==='mode'){setup.mode=+k;startPage()}
- else if(v==='begin'){newGame(setup.power,setup.diff,0,setup.mode);N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='continueWorship'){try{save();if(!unpack(localStorage.getItem(worshipKey)))return;setup.mode=2;godSelect(-1);flashGod=null;sel=[];mode=null;let c=cities(0)[0];if(c)look(c.x,c.y);paintFog();act('resume')}catch{toast('Could not restore Worship')}}
+ else if(v==='begin'){save();newGame(setup.power,setup.diff,0,setup.mode);N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
  else if(v==='resume'){dlg.close();started=true;paused=false;ui(true)}
  else if(v==='new')startPage();else if(v==='help')help();else if(v==='report')report();else if(v==='tipset'){tips=!tips;menu()}else if(v==='autoset'){n.auto=!n.auto;menu()}
 }
@@ -2290,12 +2352,13 @@ function renamePage(i){
 dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.value)})
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
 function startPage(){
- paused=true;let st=dlg.scrollTop;page('The Singularity','<p>'+(setup.mode?'A plague has turned Ember’s people into the dead. Build up from one city, hold out against the hordes and cleanse their hives.':'Build a great nation from one city. Gather, expand your border, advance through the ages and take Ember’s capital.')+'</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue this war · '+D(S.t/60)+' min</button>':'')+'<h3>Mode</h3><div class="pick">'+[['War','Fight Ember for the world.'],['Plague','Hold out against hordes of the dead.']].map(([a,b],i)=>'<button data-a="mode:'+i+'" class="'+(setup.mode===i?'on':'')+'"><strong>'+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>'+(setup.mode?'The dead':'Ember')+'</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new '+(setup.mode?'plague':'war')+'</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
+ let worshipSave=false;try{worshipSave=!!localStorage.getItem(worshipKey)}catch{}
+ paused=true;let st=dlg.scrollTop;page('The Singularity','<p>'+(setup.mode===2?'Lead your nation against Ember. Select a city and tap Pray. Each worshipper adds 10 power capacity and restores 0.5 per second. Keep 9 praying across at least 3 cities for 90 seconds to ascend.':setup.mode===1?'A plague has turned Ember’s people into the dead. Build up from one city, hold out against the hordes and cleanse their hives.':'Build a great nation from one city. Gather, expand your border, advance through the ages and take Ember’s capital.')+'</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue '+(S.faith?'Worship':S.zed?'Plague':'War')+' · '+D(S.t/60)+' min</button>':'')+(worshipSave&&!S.faith?'<button class="btn big go" data-a=continueWorship>Continue Worship</button>':'')+'<h3>Mode</h3><div class="pick three">'+[['War','Fight Ember for the world.'],['Plague','Hold out against hordes of the dead.'],['Worship','Grow your faith and cast miracles.']].map(([a,b],i)=>'<button data-a="mode:'+i+'" class="'+(setup.mode===i?'on':'')+'"><strong>'+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>'+(setup.mode===1?'The dead':'Ember')+'</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new '+(setup.mode===2?'worship campaign':setup.mode===1?'plague':'war')+'</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
 }
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
  page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+(S.zed?st('Horde',S.zed.wave+' of '+ZED.final)+st('Next horde',S.zed.wave>=ZED.final?'None':clock(S.zed.next-S.t))+st('Hives left',hives().length):st('Land',Math.round(n.land*100)+'%'))+st('Your AI',STAGE(n))+(S.zed?'':st('Ember’s AI',STAGE(N(1))))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New war','›')+'</div><p class=ver>The Singularity v8.3 · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Power',n=>POWERS[n.power][0])+r('Age',n=>AGES[age(n)])+r('Cities',n=>cities(n.s).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r('Wonder points',n=>wonderPts(n.s))+'</table><p>Nuclear launches left before Armageddon: '+S.doom+'</p><button class="btn big" data-a=resume>Back to the war</button>')}
-function over(){paused=true;let w=S.won,h=S.zed?{conquest:w===0?'Every hive has been cleansed.':'The dead have overrun your last city.',survived:'You held out against the final horde.',singularity:'Your AI found a cure. The plague is over.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how]:{conquest:'Every city has fallen.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New war</button>','over')}
+function over(){paused=true;let w=S.won,h=S.zed?{conquest:w===0?'Every hive has been cleansed.':'The dead have overrun your last city.',survived:'You held out against the final horde.',singularity:'Your AI found a cure. The plague is over.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how]:{ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Every city has fallen.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New war</button>','over')}
 function help(){paused=true;page('How to play',[
 ['Controls','Drag to look around and pinch to zoom. Tap a unit or building to select it. Hold, then drag, to select many units. Build, Train, Army and Library sit at the bottom, and tuck away while something is selected. To choose where new units gather, tap Rally point on a city or military building, or Rally army under Train to set one place for all. Cities can be renamed from their own panel, and your nation from the menu. Dragging the map folds an open panel; tap its name to open it again. Double-tap a unit to select all of that kind on screen. With units selected, tap the ground to advance or an enemy to attack. Double-tap the ground to move without stopping to fight. With a mouse, drag to select, right-click to order and scroll to zoom.'],
 ['Economy','Citizens farm, cut timber, mine metal and pump oil. Scholars gather knowledge. Land, caravans and merchants bring wealth. Tap a resource to see its income, counted every 30 seconds. A gold number has reached the commerce limit. Commerce research raises the limit on every resource except knowledge.'],
@@ -2310,6 +2373,7 @@ function help(){paused=true;page('How to play',[
 ['Missiles','Silos launch cruise and nuclear missiles. Nuclear missiles need Military level 4, and each one costs more than the last. They take at least nine seconds to land, so move your army when the warning shows. The ground they burn harms everyone for a minute. A missile shield stops one missile, then recharges for three minutes.'],
 ['Artificial intelligence','A data centre trains your AI through five stages, and each one helps your nation. Researcher unlocks Blackout, General AI unlocks Hijack, and the Singularity can be held for two minutes to win or unleashed. A strike works only while your AI is ahead of your rival’s. If your data centre falls, your AI sleeps until you build another.'],
 ['Doomsday clock','Nuclear launches take one from the clock and a rogue AI takes two. It starts at four, and each missile shield adds two. If it runs out, nobody wins.'],
+['Worship mode','Select a city and choose Pray to call up to four citizens. Return releases one. Gold lights mark active worshippers. Each adds 10 to your 60 power limit and restores 0.5 per second. Tap Faith below the map to drag a friendly ground unit, Mend 35% health, Ward against 70% of combat damage for 12 seconds or cast Bolt for 55 base damage. Use two fingers to cancel or move the view. Choose Done for ordinary orders. Research Civics to allow a third city. Keep nine citizens praying in at least three cities for 90 consecutive seconds for an additional victory.'],
 ['Plague mode','Ember’s people have turned. Their cities are hives, ringed by the dead. Hordes come on a timer, each bigger than the last, with a warning 30 seconds before saying where from. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Walls stop the dead and your own units alike, and can stand outside your border: tap Build, then Wall, then tap where it starts and where it ends. A gate lets your units through but not the dead; place one on a wall to swap that stretch. In the Modern Age, research Stone walls at a city to make every wall and gate more than twice as strong. Win by surviving the twelfth and final horde, cleansing every hive by bringing its walls down and sending in infantry, or by holding the Singularity, which finds a cure. Lose your last city and the plague wins.'],
 ['Winning','Take every city, hold Ember’s capital for two minutes, hold 70% of the land for two minutes, lead by six wonder points for two and a half minutes, or hold the Singularity for two minutes.']].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the war':'Back')+'</button>')}
 dlg.addEventListener('cancel',e=>{if(!started||S.won!=null)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if((k==='menu'||k==='renamen')&&S.won==null){paused=false;ui()}else if(k==='rename'){paused=!!view.was;ui(true)}})
@@ -2321,15 +2385,108 @@ addEventListener('pointercancel',()=>press=null,true)
 addEventListener('click',e=>{let b=e.target.closest?.('[data-a]');if(b&&performance.now()-(view.pressed||-999)>450&&!b.disabled)act(b.dataset.a)})
 // ================================================================ RUNNING
 function layout(){vw=innerWidth;vh=innerHeight;dpr=min(2.5,devicePixelRatio||1,Math.sqrt(4200000/(vw*vh)));cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);clampCam()}
-function save(){if(!S||S.won!=null)return;try{localStorage.setItem(KEY,pack());storageOK=true}catch{storageOK=false}}
+const worshipKey='singularity.worship.v1',slotKey=()=>S.faith?worshipKey:KEY
+function save(){if(!S||S.won!=null)return;try{localStorage.setItem(slotKey(),pack());storageOK=true}catch{storageOK=false}}
 let last=performance.now(),acc=0,lastUi=0,lastFog=-1
+const divine=$('#divine'), toolsGod=['Lift','Mend','Ward','Bolt'], costsGod=[12,25,35,45], huesGod=['#ffdc8c','#78ffbd','#88dcff','#d2aeff']
+let powerGod=-1,handGod=null,flashGod=null
+function godSelect(i){
+ handGod=null;powerGod=i;document.body.classList.toggle('divinity',i>=0)
+ if(i>=0){choose([]);toast(['Drag a friendly ground unit onto clear land','Touch wounded allies to restore 35% health','Hold to aim a 12-second protective field','Touch visible enemy troops to strike'][i])}
+ for(let b of divine.querySelectorAll('button'))b.classList.toggle('lit',Number(b.value)===i)
+}
+function godUI(){
+ divine.hidden=!S.faith||!started||dlg.open||S.won!=null
+ if(divine.hidden||paused){handGod=null;return}
+ divine.style.top=(mini.getBoundingClientRect().bottom+6)+'px'
+ $('#mana').textContent=Math.floor(S.grace)+' / '+faithCap()
+ $('#prayers').textContent=powerGod<0?S.faith.n+' praying':S.faith.n+' praying · +'+faithRate().toFixed(1)+'/s · Ascension '+S.faith.hold+'/90s'
+ for(let b of divine.querySelectorAll('[value]'))b.style.opacity=(S.grace??100)<costsGod[b.value]?'.55':'1'
+}
+divine.onclick=e=>{let b=e.target.closest('button');if(b)godSelect(b.hasAttribute('value')?+b.value:powerGod<0?0:-1)}
+function visibleGod(a,b){return a>4&&a<W-4&&b>4&&b<H-4&&(S.reveal||vis[tcell(a,b)])}
+function aimGod(e){
+ let [a,b]=toWorld(e.clientX,e.clientY),h=handGod
+ if(!h)return
+ h.a=a;h.b=b;h.reason=''
+ if(!visibleGod(a,b))h.reason='Choose visible terrain'
+ else if(h.i===0){
+ if(!h.u||h.u.s||h.u.hp<=0)h.reason='Start on a friendly land unit'
+ else if(Math.hypot(a-h.u.x,b-h.u.y)>245)h.reason='Move closer to your starting point'
+ else if(at(a,b)!==0||bl[cell(a,b)]||S.b.some(o=>abs(o.x-a)<B[o.k][4]&&abs(o.y-b)<B[o.k][5]))h.reason='Choose open ground'
+ else if(Math.hypot(a-h.u.x,b-h.u.y)<10)h.reason='Drag to move the unit'
+ }
+}
+function castGod(h){
+ let {a,b,i,u,reason}=h
+ if(paused||dlg.open||S.won!=null)return
+ if(reason)return toast(reason)
+ if((S.grace??100)<costsGod[i])return toast('Let divine power recharge')
+ let count=0
+ if(!i){
+ give(u,null);u.x=u.px=a;u.y=u.py=b;u.still=0;rehash()
+ }else if(i===2){
+ S.wards??=[];S.wards.push({a,b,end:S.t+12})
+ }else{
+ for(let v of (i===1?[...S.u,...S.b]:S.u)){
+ if(v.hp<=0||!visibleGod(v.x,v.y)||Math.hypot(a-v.x,b-v.y)>80)continue
+ if(i===1){
+ if(v.s||v.q&&v.done<1)continue
+ let m=v.q?v.mx:maxHp(0,v.k);if(v.hp>=m)continue
+ v.hp=min(m,v.hp+.35*m);v.hit=S.t
+ }else{
+ if(v.s!==1||hidden(v,0))continue
+ hurt(v,55,null,0)
+ }
+ count++
+ }
+ if(!count)return toast(i===1?'No wounded allies here':'No visible enemies here')
+ }
+ S.grace=(S.grace??100)-costsGod[i];flashGod={a,b,i,end:S.t+.9};navigator.vibrate?.(18)
+ toast(['Unit relocated','Restored · '+count,'Ward · 12 seconds','Lightning · '+count+' struck'][i])
+}
+cv.addEventListener('pointerdown',e=>{
+ if(!S.faith||powerGod<0)return
+ if(!e.isPrimary){handGod=null;return}
+ if(paused||dlg.open||S.won!=null){toast('Resume to intervene');return}
+ let [a,b]=toWorld(e.clientX,e.clientY)
+ let u=S.u.filter(v=>!v.s&&!v.fly&&!v.boat&&!naval(v.k)&&!flies(v.k)&&!['merchant','van'].includes(v.k)&&v.hp>0).map(v=>[v,Math.hypot(v.x-a,v.y-5-b)]).sort((a,b)=>a[1]-b[1])[0]
+ handGod={i:powerGod,u:powerGod===0&&u&&u[1]<max(18,26/z)?u[0]:null,id:e.pointerId};aimGod(e)
+},true)
+cv.addEventListener('pointermove',e=>{if(handGod?.id===e.pointerId)aimGod(e)},true)
+cv.addEventListener('pointerup',e=>{if(handGod?.id===e.pointerId){aimGod(e);let h=handGod;handGod=null;if(document.elementFromPoint(e.clientX,e.clientY)===cv)castGod(h)}},true)
+cv.addEventListener('pointercancel',()=>handGod=null,true)
+function paintGod(){
+ x.save()
+ function field(a,b,r,c,alpha){
+ x.save();x.globalAlpha=alpha
+ let g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c+'12');g.addColorStop(.85,c+'33');g.addColorStop(1,c+'88')
+ x.fillStyle=g;x.strokeStyle=c;x.lineWidth=1.7/z;x.beginPath();x.arc(a,b,r,0,7);x.fill();x.stroke()
+ for(let j=0;j<8;j++){let v=t*.8+j*Math.PI/4;x.fillStyle='#fff';x.fillRect(a+r*Math.cos(v)-1.5,b+r*Math.sin(v)-1.5,3,3)}
+ x.restore()
+ }
+ for(let w of S.wards||[])field(w.a,w.b,80,huesGod[2],min(1,w.end-S.t))
+ if(flashGod?.end>S.t){
+ let {a,b,i,end}=flashGod,l=end-S.t
+ field(a,b,(i?80:26)*(1-l*.75),huesGod[i],l)
+ if(i===3){x.save();x.strokeStyle='white';x.shadowColor=huesGod[i];x.shadowBlur=16;x.lineWidth=4*l/z;x.beginPath();x.moveTo(a,b);for(let j=1;j<22;j++)x.lineTo(a+Math.sin(j*21+D(t*14))*16/z,b-j*23/z);x.stroke();x.restore()}
+ }
+ if(handGod){
+ let {a,b,i,u,reason}=handGod,c=reason?'#ff978a':huesGod[i]
+ field(a,b,i?80:16,c,.95)
+ if(u){x.strokeStyle=c;x.lineWidth=2/z;x.setLineDash([4/z,5/z]);x.beginPath();x.moveTo(u.x,u.y);x.lineTo(a,b);x.stroke();x.setLineDash([]);drawUnit({...u,x:a,px:a,y:b-37/z,py:b-37/z},1)}
+ x.fillStyle=c;x.textAlign='center';x.font='bold '+14/z+'px system-ui';x.shadowColor='black';x.shadowBlur=5;x.fillText(reason||toolsGod[i]+'  −'+costsGod[i],a,b-65/z)
+ }
+ x.restore()
+}
+
 function frame(now){
  // Effects step down when frames run late and return once there is room again.
  if(!paused&&now-last<200){pace_+=(now-last-pace_)*.03;ease=pace_>30?2:pace_>23?max(1,ease):pace_<18.5?0:ease}
  let d=min(.12,(now-last)/1000)*speed;last=now
- if(!paused&&!document.hidden&&S&&S.won==null){acc+=d;let n=0;while(acc>=.1&&n++<3){tick(.1);acc-=.1}if(acc>.1)acc=0}
+ if(!paused&&!document.hidden&&S&&S.won==null){acc+=handGod?d*.15:d;let n=0;while(acc>=.1&&n++<3){tick(.1);acc-=.1}if(acc>.1)acc=0}
  if(S.sec!==lastFog){lastFog=S.sec;paintFog();drawMini()}
- if(now-lastUi>220){lastUi=now;ui();drawMini();if(view.over){view.over=0;try{localStorage.removeItem(KEY)}catch{}over()}}
+ if(now-lastUi>220){lastUi=now;ui();godUI();drawMini();if(view.over){view.over=0;try{localStorage.removeItem(slotKey())}catch{}over()}}
  draw(paused?1:min(1,acc/.1));requestAnimationFrame(frame)
 }
 let offline='Preparing offline play…'
