@@ -485,7 +485,7 @@ const N=s=>S.n[s],age=n=>n.r.age||0,techs=n=>n.lv.mil+n.lv.civ+n.lv.com+n.lv.sci
 const mine=(s,k)=>S.b.filter(b=>b.s===s&&(!k||b.k===k)),built=(s,k)=>S.b.filter(b=>b.s===s&&b.k===k&&b.done>=1),cities=s=>built(s,'city')
 const has=(s,k)=>S.b.some(b=>b.s===s&&b.k===k&&b.done>=1&&!b.as)
 const popOf=s=>S.u.reduce((v,u)=>v+((u.hj>0?1-u.s:u.s)===s?1:0),0)+S.b.reduce((v,b)=>v+(b.s===s?(b.sch||0)+(b.planes||[]).length:0),0)
-const popCap=n=>42+18*n.lv.mil,cityCap=n=>2+n.lv.civ,comCap=n=>(100+45*n.lv.com)*(n.power===1?1.25:1)
+const popCap=n=>42+18*n.lv.mil+cities(n.s).reduce((sum,c)=>sum+(c.as?0:district(c).beds),0),cityCap=n=>2+n.lv.civ,comCap=n=>(100+45*n.lv.com)*(n.power===1?1.25:1)
 const rare=(s,k)=>S.u.some(u=>u.s===s&&u.k==='merchant'&&u.on!=null&&RAREKIND[u.on]===k)
 const centre=s=>S.b.find(b=>b.s===s&&b.k==='data'&&b.done>=1),mind=s=>centre(s)?N(s).mind||0:0,STAGE=n=>n.mind?MIND[n.mind-1][0]:'None'
 const say=(s,txt,x,y,kind='')=>{if(s===0||s<0){news.unshift({txt,x,y,kind,t:S.t});if(news.length>6)news.pop()}}
@@ -513,14 +513,14 @@ function why(s,type,k,b){
  if(b&&b.as)return 'This city is still being assimilated'
  if(type==='u'){let [a,m]=U[k][10]
   if(k==='tank'&&age(n)>0)return 'Battle tanks have replaced these';if(k==='sf'&&!R(n,'para'))return 'Research Airborne training at a barracks';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(n.lv.mil<m)return 'Needs Military level '+m
-  if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Research Military'
+  if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Grow a city or research Military'
   if(k==='mech'&&S.u.filter(u=>u.s===s&&u.k==='mech').length+S.b.reduce((v,q)=>v+(q.s===s?q.q.filter(z=>z.k==='mech').length:0),0)>=4)return 'Four death robots is the limit'
   if(air(k)&&b&&(b.planes||[]).length+b.q.filter(q=>air(q.k)).length>=5)return 'This airbase is full'
   if(k==='van'){let c=cities(s).length;if(S.u.filter(u=>u.s===s&&u.k==='van').length>=c*(c-1)/2)return c<2?'Trade needs two cities':'Every trade route has a caravan'}
  }
  if(type==='b'){let a=B[k][6];if(WALLS.includes(k)&&!S.zed)return 'Needs the plague';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(k==='city'&&mine(s,'city').length>=cityCap(n))return 'City limit. Research Civics'
   if((k==='library'||k==='data')&&mine(s,k).length)return 'You already have a '+B[k][0].toLowerCase();if(WONDERS[k]&&S.b.some(q=>q.k===k))return 'Already built somewhere in the world';if(k==='rig'&&!has(s,'dock'))return 'Needs a dock';if(k==='refinery'&&mine(s,k).length>=2)return 'Two refineries is the limit'}
- if(type==='sch'){if((b.sch||0)+b.q.filter(q=>q.ty==='sch').length>=7)return 'Seven scholars is the limit';if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Research Military'}
+ if(type==='sch'){if((b.sch||0)+b.q.filter(q=>q.ty==='sch').length>=7)return 'Seven scholars is the limit';if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Grow a city or research Military'}
  if(type==='m'){let a=MISSILE[k][3];if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(k==='nuke'&&n.lv.mil<NUKE.mil)return 'Needs Military level '+NUKE.mil;if((b.miss?.length||0)+b.q.length>=4)return 'The silo is full';if(k==='nuke'&&S.b.some(q=>q.s===s&&(q.miss?.includes('nuke')||q.q.some(z=>z.k==='nuke'))))return 'One nuclear missile at a time'}
  if(type==='ai'){if(k>=5||k!==(n.mind||0))return 'Complete';if(age(n)<MIND[k][3])return 'Needs the '+AGES[MIND[k][3]]+' Age';if(b?.q.length)return 'In progress'}
  if(type==='l'){let l=n.lv[k];if(l>=6)return 'Complete';if(l>=2*(age(n)+1))return 'Needs the '+AGES[age(n)+1]+' Age';if(S.b.some(q=>q.s===s&&q.q.some(z=>z.k===k&&z.ty==='l')))return 'In progress'}
@@ -671,7 +671,7 @@ function economy(n){
  for(let b of S.b)if(b.s===s&&b.done>=1&&!cityOf(b)?.as&&!(b.off>0)){
   if(JOB[b.k]&&crew[b.i])raw[JOB[b.k]]+=min(slots(b),crew[b.i])*perWorker(s,b.k,b)
   if(b.k==='univ')raw.know+=6+6*(b.sch||0)
-  if(b.k==='city'&&!b.as)raw.wealth+=8+3*level(b)
+  if(b.k==='city'&&!b.as)raw.wealth+=8+3*level(b)+(openTown(b)?district(b).shops:0)
  }
  raw.wealth+=n.land*110*(1+.5*R(n,'tax'))
  for(let u of S.u)if(u.s===s){
@@ -697,7 +697,7 @@ function territory(){
 function fog(){
  vis.fill(0);if(S.reveal||has(0,'space')){vis.fill(1);seen.fill(1);return}
  let see=(x,y,r)=>{let x0=max(0,D((x-r)/TC)),x1=min(TW-1,D((x+r)/TC)),y0=max(0,D((y-r)/TC)),y1=min(TH-1,D((y+r)/TC));for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++)if(dist(a*TC+10,b*TC+10,x,y)<r)vis[b*TW+a]=1}
- for(let u of S.u)if(u.s===0)see(u.x,u.y,sight(0,u.k));for(let b of S.b)if(b.s===0)see(b.x,b.y,b.k==='city'?265:b.k==='fort'?230:130);for(let p of S.p)if(p.s===0)see(p.x,p.y,170)
+ for(let u of S.u)if(u.s===0)see(u.x,u.y,sight(0,u.k));for(let b of S.b)if(b.s===0)see(b.x,b.y,b.k==='city'?265+(openTown(b)?district(b).light:0):b.k==='fort'?230:130);for(let p of S.p)if(p.s===0)see(p.x,p.y,170)
  for(let i=0;i<vis.length;i++)if(vis[i])seen[i]=1
 }
 const seesAt=(s,x,y)=>s===1||vis[tcell(x,y)]===1
@@ -764,7 +764,10 @@ function think(u,dt){
  if(o?.a==='pray'){
   let c=byId.get(o.id)
   if(!c||c.s!==u.s||c.as)return give(u,null)
-  if(!u.at)u.at=go(u,o.x,o.y,dt)?1:0
+  if(!u.at&&go(u,o.x,o.y,dt)){
+   if(!u.boat&&Math.hypot(u.x-o.x,u.y-o.y)<11)u.at=1
+   else give(u,null)
+  }
   if(u.at){u.mv=0;turn(u,c.x-u.x,c.y-u.y)}
   return
  }
@@ -851,7 +854,7 @@ function structure(b,dt){
  for(let p of b.planes||[])if(p.rest>0)p.rest-=dt
  if(b.k==='airbase')scramble(b)
  if(b.k==='city')siege(b,dt)
- if(b.q.length&&!c?.as||b.q.length&&WAR.includes(b.k)){let q=b.q[0];q.t+=dt;if(q.t>=q.T){b.q.shift();complete(b,q)}}
+ if(b.q.length&&!c?.as||b.q.length&&WAR.includes(b.k)){let q=b.q[0];q.t+=dt*(openTown(c)&&district(c).clock?1.2:1);if(q.t>=q.T){b.q.shift();complete(b,q)}}
 }
 // A city falls when its walls are down and infantry outnumber the defenders beside it.
 function siege(b,dt){
@@ -961,29 +964,48 @@ function tick(dt){
 const prayersAt=c=>S.u.filter(u=>!u.s&&u.o?.a==='pray'&&u.o.id===c.i)
 const faithCap=()=>60+10*S.faith.n
 const faithRate=()=>S.faith.n*.5
-function assignPrayer(c,add){
- let list=prayersAt(c)
- if(!add){
-  let u=list.pop();if(!u)return toast('No one assigned here')
-  give(u,null);employ(u);return toast('Citizen released from prayer')
+const prayerLimit=c=>8*(1+level(c))
+function prayerSpot(c,list,slot){
+ const free=(x,y)=>x>5&&y>5&&x<W-5&&y<H-5&&step(0,cell(x,y))===1&&!list.some(u=>Math.hypot(u.o.x-x,u.o.y-y)<12)
+ let j=slot%8,row=D(slot/8),a=c.x+((j%4)*2-3)*16,b=c.y+(j<4?1:-1)*(46+row*15)
+ if(free(a,b))return [a,b]
+ for(let r=0;r<5;r++)for(let k=0;k<24;k++){
+  let angle=TAU*(k+slot)/24,x=c.x+(66+12*r)*Math.cos(angle),y=c.y+(46+9*r)*Math.sin(angle)
+  if(free(x,y))return [x,y]
  }
- if(list.length>=4)return toast('All four places are taken')
- let score=u=>gap(c,u)+(u.o?220:0)
- let u=S.u.filter(u=>!u.s&&u.k==='citizen'&&!u.boat&&!u.fly&&(!u.o||u.o.a==='work')&&gap(c,u)<700).sort((a,b)=>score(a)-score(b))[0]
- if(!u)return toast('Train a citizen or move one closer')
- let slot=[0,1,2,3].find(i=>!list.some(v=>v.o.slot===i))
- let [x,y]=snap(0,c.x+32*(slot-1.5),c.y+46)
- give(u,{a:'pray',id:c.i,slot,x,y});toast('Citizen walking to prayer · '+(1+list.length)+'/4')
+ return null
 }
-function countPrayer(){
+function assignPrayer(c,add,amount=1){
+ let list=prayersAt(c),cap=prayerLimit(c),start=list.length
+ if(!add){
+  if(!start)return toast('No one assigned here')
+  while(amount--&&list.length){let u=list.pop();give(u,null);employ(u)}
+ }else{
+  if(start>=cap)return toast('All '+cap+' places are taken')
+  let score=u=>gap(c,u)+(u.o?1000:0)
+  let people=S.u.filter(u=>!u.s&&u.hp>0&&u.k==='citizen'&&!u.boat&&!u.fly&&(!u.o||u.o.a==='work')&&gap(c,u)<700).sort((a,b)=>score(a)-score(b))
+  if(!people.length)return toast('Train a citizen or move one closer')
+  while(amount--&&people.length&&list.length<cap){
+   let slot=0;while(list.some(v=>v.o.slot===slot))slot++
+   let pos=prayerSpot(c,list,slot)
+   if(!pos)return toast('Clear space near the city for prayer')
+   let u=people.shift();give(u,{a:'pray',id:c.i,slot,x:pos[0],y:pos[1]});list.push(u)
+  }
+ }
+ countPrayer(false)
+ toast('Assigned to prayer · '+list.length+'/'+cap)
+}
+function countPrayer(advance=true){
  let f=S.faith,active=0;f.n=0
  for(let c of cities(0))if(!c.as&&c.hp>0){
-  let n=prayersAt(c).filter(u=>u.hp>0&&u.at).length
+  let list=prayersAt(c),cap=prayerLimit(c)
+  while(list.length>cap){let u=list.pop();give(u,null);employ(u)}
+  let n=list.filter(u=>u.hp>0&&u.at).length
   if(n)active++;f.n+=n
  }
  S.grace=min(S.grace,faithCap())
- f.hold=f.n>=9&&active>=3?f.hold+1:0
- if(f.hold===1)toast('Ascension begins · Hold for 90 seconds')
+ f.hold=f.n>=9&&active>=3?f.hold+(advance?1:0):0
+ if(advance&&f.hold===1)toast('Ascension begins · Hold for 90 seconds')
  if(f.hold>=90)win(0,'ascension')
 }
 function prayerLight(){
@@ -1013,9 +1035,11 @@ function second(){
   if(wonderPts(s)-wonderPts(1-s)>=WONDERLEAD){n.wonT++;if(n.wonT>=WONDERTIME)win(s,'wonders')}else n.wonT=0}
  if(S.doom<=0&&!S.m.length&&S.won==null)win(-1,'armageddon')
 }
-function attrition(){for(let u of S.u){if(u.fly||naval(u.k)||flies(u.k)||u.boat||u.k==='truck'||u.k==='scout'||u.k==='merchant')continue;let foe=1-u.s;u.att=0
+function attrition(){
+ const parks=S.n.map(n=>cities(n.s).filter(c=>openTown(c)&&district(c).park))
+ for(let u of S.u){if(u.fly||naval(u.k)||flies(u.k)||u.boat||u.k==='truck'||u.k==='scout'||u.k==='merchant')continue;let foe=1-u.s;u.att=0
  if(ownerAt(u.x,u.y)===foe){if(u.hj>0||age(N(u.s))<1||has(u.s,'liberty')||S.u.some(v=>v.s===u.s&&v.k==='truck'&&gap(u,v)<135))continue;u.att=1;u.hp-=maxHp(u.s,u.k)*.007*(1+R(N(foe),'pat'))*(N(foe).power===3?2:1);if(u.hp<=0)N(foe).kills++,N(u.s).lost++}
- else if(ownerAt(u.x,u.y)===u.s&&S.t-(u.hit||-99)>8)u.hp=min(maxHp(u.s,u.k),u.hp+maxHp(u.s,u.k)*.012)}}
+ else if(ownerAt(u.x,u.y)===u.s&&S.t-(u.hit||-99)>8)u.hp=min(maxHp(u.s,u.k),u.hp+maxHp(u.s,u.k)*(.012+(parks[u.s].some(c=>gap(c,u)<=115)?.02:0)))}}
 // ================================================================ THE DEAD
 // Plague mode only. Walls are solid to the dead, so they walk around them or break through.
 function zpass(x0,y0,x1,y1){
@@ -1934,8 +1958,15 @@ function drawUnit(u,f){
  if(u.att&&u.s===0){x.fillStyle='#ff7a5f';x.font='700 9px sans-serif';x.fillText('▼',a+8,b-16)}
 }
 // Residential blocks follow the town level and era. Leave production sites clear.
-function suburbs(c,lv,era){
- if(c.done<1||c.hive)return
+// Draw and simulate the same unobstructed lots. Keep derived values out of saves.
+const townCache=new WeakMap()
+function district(c){
+ const prev=townCache.get(c)
+ if(prev&&prev.t===S.t&&prev.size===S.b.length&&prev.side===c.s)return prev
+ const d={t:S.t,size:S.b.length,side:c.s,blocks:[],beds:0,shops:0,park:false,clock:false,light:0}
+ townCache.set(c,d)
+ if(c.done<1||c.hive)return d
+ const lv=level(c),era=age(N(c.s))
  const tier=min(3,lv+era),side=c.s
  const lots=[[-63,9],[62,10],[-58,-25],[53,-28],[-36,35],[36,35],[-79,-10],[78,-10],[-76,27],[75,27],[-32,-43],[29,-44],[0,-49],[0,38]]
  const occupied=S.b.filter(o=>o!==c&&abs(o.x-c.x)<155&&abs(o.y-c.y)<115)
@@ -1945,6 +1976,19 @@ function suburbs(c,lv,era){
   if(at(a,b)||at(a-9,b)||at(a+9,b)||at(a,b-6)||at(a,b+6)||occupied.some(o=>abs(o.x-a)<B[o.k][4]+12&&abs(o.y-b)<B[o.k][5]+8))continue
   const k=count++,kind=k===3?'park':k===2?'shops':k===7?'clock':'homes'
   const floors=kind==='clock'?4:kind==='homes'?1+min(tier,(j+c.i)%3+(tier>1?1:0)):1
+  d.blocks.push({a,b,dx,dy,j,kind,floors})
+  if(kind==='homes')d.beds+=floors
+  if(kind==='shops')d.shops+=12
+  if(kind==='park')d.park=true
+  else d.light+=4
+  if(kind==='clock')d.clock=true
+ }
+ return d
+}
+const openTown=c=>c&&!c.as&&c.done>=1&&!c.hive&&c.hp>0&&!(c.off>0)
+function suburbs(c,lv,era){
+ const side=c.s
+ for(let {a,b,dx,dy,j,kind,floors} of district(c).blocks){
   const img=decal('block/'+kind+'/'+floors+'/'+side+'/'+(j%3)+'/'+!!era,44,60,(g,rand,oval,path)=>{
    const rect=(a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(a,b,w,h)}
    const tree=(u,v)=>{oval(u+1,v,3,1.5,'#26362a66');rect(u-.5,v-5,1,5,'#78503b');oval(u,v-5,2.6,3.8,'#213f37');oval(u-.5,v-6,2.3,3.1,'#508044');oval(u-1,v-7,1.5,1.8,'#94b959')}
@@ -2168,6 +2212,7 @@ function look(a,b){cx=a;cy=b+30/z;clampCam()}
 function hitTest(wx,wy){
  let r=max(15,24/z),best=null,d=r;for(let u of S.u){if(u.s&&(!vis[tcell(u.x,u.y)]&&!S.reveal||hidden(u,0)))continue;let e=Math.hypot(u.x-wx,(u.y-(u.k==='heli'?17:4))-wy)*(u.s===0&&!civ(u.k)?.85:1)*(u.at?1.5:1);if(e<(naval(u.k)?max(d,26):d)){d=e;best=u}}
  let bb=null,bd=1e9;for(let b of S.b){if(b.s&&!b.sn)continue;let c=b.k==='city',hx=c?50:B[b.k][4]*1.05,dx=abs(b.x-wx),dy=wy-b.y;if(dx<hx&&dy>(c?-50:-B[b.k][5]*1.9)&&dy<(c?34:B[b.k][5]+3)){let e=dx+abs(dy);if(e<bd){bd=e;bb=b}}}
+ if(!bb&&!best)for(let c of cities(0))if(abs(c.x-wx)<98&&abs(c.y-wy)<86&&district(c).blocks.some(p=>abs(p.a-wx)<12&&wy>p.b-10-p.floors*6&&wy<p.b+5))return c
  return best&&(d<11/min(1,z)||!bb)?best:bb||best
 }
 const gathers=b=>b.q&&b.s===0&&b.done>=1&&!b.as&&(b.k==='city'||WAR.includes(b.k)&&b.k!=='silo')
@@ -2272,7 +2317,8 @@ function ui(force){
   h=headline(b.k,b.k==='city'?b.name:B[b.k][0],sub,b.hp/b.mx,(b.cap0?'':'<button data-a=raze>Raze</button>')+X)
   if(b.done>=1&&!(b.as)){a=queueHtml(b)
    if(b.k==='city')a+=order_('u','citizen',b,'Citizen','citizen')+btn('menu:build','Build','works')
-   if(S.faith&&b.k==='city'){let p=prayersAt(b);a+=btn('pray','Pray','citizen',{n:p.length+'/4'})+btn('release','Return','farm')}
+   if(S.faith&&b.k==='city'){let p=prayersAt(b);a+=btn('pray','Pray','citizen',{n:p.length+'/'+prayerLimit(b)})+btn('release','Return','farm')}
+   if(b.k==='city')a=btn('district','Districts','city',{n:'+'+district(b).beds})+a
    if(b.k==='library')a+=btn('library','Open library','lab')
    if(b.k==='univ')a+=order_('sch','sch',b,'Scholar','univ')
    for(let k in U)if(U[k][1]===b.k&&k!=='citizen'&&age(n)>=U[k][10][0]&&!(k==='tank'&&age(n))&&!(k==='heavy'&&!age(n)))a+=order_('u',k,b,U[k][0],k)
@@ -2313,7 +2359,7 @@ function advice(){
  if(k('city')<2&&why(0,'b','city')==='')return 'You can afford a second city. Build it toward the river'
  if(!k('market'))return 'Next: a market. Caravans and merchants bring wealth'
  if(!k('well'))return 'Next: an oil well on a dark patch, for tanks'
- if(popOf(0)>=popCap(n))return 'Population is full. Research Military in the library'
+ if(popOf(0)>=popCap(n))return 'Grow a city for housing or research Military'
  if(why(0,'t','age')===''&&lib&&!lib.q.length)return 'You can advance to the next age in the library'
  if(k('barracks')&&!k('plant'))return 'Next: an auto plant for tanks'
  if(!age(n))return ''
@@ -2330,8 +2376,26 @@ const clock=v=>D(max(0,v)/60)+':'+String(D(max(0,v)%60)).padStart(2,'0')
 function doBuild(k){let w=why(0,'b',k);if(w){toast(B[k][0]+': '+w);return}
  let L=units().filter(u=>u.k==='citizen'),c=one()?.q&&one().s===0?one():null,[a,b]=c?[c.x,c.y]:onscreen(cx,cy,0)?[cx,cy]:[470,1330],p=suggest(0,k,a,b,700);if(!p){toast(k==='dock'?'Your border must reach the sea. Found a city near the coast':(place(0,k,a,b)||'No room here')+'. Try another spot');p=[a,b]}
  mode={m:'build',k,x:p[0],y:p[1],crew:L.map(u=>u.i),a:null};if(!onscreen(p[0],p[1],-50/z)||p[1]>cy+vh*.2/z)look(p[0],p[1]);ui(true)}
+function districtPage(c,scroll=0){
+ if(!dlg.open)view.districtPause=paused
+ paused=true
+ const d=district(c),live=openTown(c),lv=level(c)
+ const count=S.b.filter(b=>b.city===c.i&&b!==c&&b.done>=1&&b.k!=='farm'&&!WALLS.includes(b.k)).length
+ const row=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>'
+ let details='<p>'+['Small city','Large city','Major city'][lv]+' · '+count+' completed buildings. '+(lv<2?'Reach '+(lv?6:3)+' to grow. Farms and walls do not count.':'Highest city level.')+'</p>'
+ details+='<div class=stats>'+row('Housing','+'+d.beds+' population limit')+row('Shops',d.shops?'+'+d.shops+' wealth / 30s':'No shop')+row('Park & fountain',d.park?'+2% health / sec':'No park')+row('Clock tower',d.clock?'+20% queue speed':'No tower')+row('Streetlights','+'+d.light+' sight range')+'</div>'
+ if(!live)details+='<p>Services suspended. Housing remains available.</p>'
+ details+='<p>Each residential floor houses one more person. Keep land around the city clear for districts. Shop income counts toward the commerce limit.</p><p>Parks help nearby ground units recover in friendly territory after 8 seconds without a hit. The clock tower speeds up training and research in this city and its buildings.</p>'
+ if(S.faith){
+  const list=prayersAt(c),cap=prayerLimit(c),n=list.filter(u=>u.at&&u.hp>0).length
+  details='<h3>Worship · '+list.length+' / '+cap+'</h3><p>'+n+' praying · '+(list.length-n)+' walking · +'+(n*.5).toFixed(1)+' power per second. Assignments use idle citizens first, then nearby workers.</p><div class=row><button class="btn big" data-a=pray4>Pray +4</button><button class="btn big" data-a=return4>Return 4</button></div>'+details
+ }
+ page('City districts',details+'<button class="btn big go" data-a=close>Back to city</button>','district');dlg.scrollTop=scroll
+}
 function act(s){
  let [v,k,q]=s.split(':'),n=N(0),b=one()
+ if(v==='district'){if(b?.k==='city'&&!b.s)districtPage(b);return}
+ if(S.faith&&(v==='pray4'||v==='return4')){if(b?.k==='city'&&!b.s&&!b.as&&b.done>=1){assignPrayer(b,v==='pray4',4);districtPage(b,dlg.scrollTop)}return}
  if(S.faith&&(v==='pray'||v==='release')){if(b?.k==='city'&&!b.s&&!b.as&&b.done>=1)assignPrayer(b,v==='pray');ui(true);return}
  if(v==='clear')menuPage&&sel.length?(menuPage='',mode=null,ui(true)):choose([]);else if(v==='back'){menuPage='';ui(true)}else if(v==='unfold'){fold(false);ui(true)}else if(v==='menu'&&k){fold(false);menuPage=k;if(k!=='trade')sel=sel.filter(i=>!byId.get(i)?.q);if(k==='train')sel=[];ui(true)}
  else if(v==='menu')menu();else if(v==='autolv'){n.autoLv=((n.autoLv||0)+1)%AUTO.length;if(n.autoLv)n.ai.next=0;toast(n.autoLv?'Automation: '+AUTO[n.autoLv][0].toLowerCase()+'. You can still give any order yourself':'Automation is off');if(dlg.open)menu()}else if(v==='speed'){speed=speed===1?2:1;ui();if(dlg.open)menu()}else if(v==='pause'){if(S.won!=null)return over();paused=!paused;started=true;ui()}
@@ -2414,13 +2478,14 @@ dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.va
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
 function startPage(){
  let worshipSave=false;try{worshipSave=!!localStorage.getItem(worshipKey)}catch{}
- paused=true;let st=dlg.scrollTop;page('The Singularity','<p>'+(setup.mode===2?'Lead your nation against Ember. Select a city and tap Pray. Each worshipper adds 10 power capacity and restores 0.5 per second. Keep 9 praying across at least 3 cities for 90 seconds to ascend.':setup.mode===1?'A plague has turned Ember’s people into the dead. Build up from one city, hold out against the hordes and cleanse their hives.':'Build a great nation from one city. Gather, expand your border, advance through the ages and take Ember’s capital.')+'</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue '+(S.faith?'Worship':S.zed?'Plague':'War')+' · '+D(S.t/60)+' min</button>':'')+(worshipSave&&!S.faith?'<button class="btn big go" data-a=continueWorship>Continue Worship</button>':'')+'<h3>Mode</h3><div class="pick three">'+[['War','Fight Ember for the world.'],['Plague','Hold out against hordes of the dead.'],['Worship','Grow your faith and cast miracles.']].map(([a,b],i)=>'<button data-a="mode:'+i+'" class="'+(setup.mode===i?'on':'')+'"><strong>'+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>'+(setup.mode===1?'The dead':'Ember')+'</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new '+(setup.mode===2?'worship campaign':setup.mode===1?'plague':'war')+'</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
+ paused=true;let st=dlg.scrollTop;page('The Singularity','<p>'+(setup.mode===2?'Lead your nation against Ember. Tap Pray in a city or assign groups of four under Districts. Cities hold 8, 16 or 24 worshippers as they grow. Each worshipper adds 10 power capacity and restores 0.5 per second. Keep 9 praying across at least 3 cities for 90 seconds to ascend.':setup.mode===1?'A plague has turned Ember’s people into the dead. Build up from one city, hold out against the hordes and cleanse their hives.':'Build a great nation from one city. Gather, expand your border, advance through the ages and take Ember’s capital.')+'</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue '+(S.faith?'Worship':S.zed?'Plague':'War')+' · '+D(S.t/60)+' min</button>':'')+(worshipSave&&!S.faith?'<button class="btn big go" data-a=continueWorship>Continue Worship</button>':'')+'<h3>Mode</h3><div class="pick three">'+[['War','Fight Ember for the world.'],['Plague','Hold out against hordes of the dead.'],['Worship','Grow your faith and cast miracles.']].map(([a,b],i)=>'<button data-a="mode:'+i+'" class="'+(setup.mode===i?'on':'')+'"><strong>'+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>'+(setup.mode===1?'The dead':'Ember')+'</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new '+(setup.mode===2?'worship campaign':setup.mode===1?'plague':'war')+'</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
 }
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
  page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+(S.zed?st('Horde',S.zed.wave+' of '+ZED.final)+st('Next horde',S.zed.wave>=ZED.final?'None':clock(S.zed.next-S.t))+st('Hives left',hives().length):st('Land',Math.round(n.land*100)+'%'))+st('Your AI',STAGE(n))+(S.zed?'':st('Ember’s AI',STAGE(N(1))))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New war','›')+'</div><p class=ver>The Singularity v8.3 · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Power',n=>POWERS[n.power][0])+r('Age',n=>AGES[age(n)])+r('Cities',n=>cities(n.s).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r('Wonder points',n=>wonderPts(n.s))+'</table><p>Nuclear launches left before Armageddon: '+S.doom+'</p><button class="btn big" data-a=resume>Back to the war</button>')}
 function over(){paused=true;let w=S.won,h=S.zed?{conquest:w===0?'Every hive has been cleansed.':'The dead have overrun your last city.',survived:'You held out against the final horde.',singularity:'Your AI found a cure. The plague is over.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how]:{ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Every city has fallen.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New war</button>','over')}
 function help(){paused=true;page('How to play',[
+['City districts','Select a city and tap Districts. Free space around the city allows homes, shops, parks, streetlights and a clock tower to appear. They raise the population limit, generate wealth, heal resting troops, extend sight and speed production. Plan around them when placing new buildings.'],
 ['Controls','Drag to look around and pinch to zoom. Tap a unit or building to select it. Hold, then drag, to select many units. Build, Train, Army and Library sit at the bottom, and tuck away while something is selected. To choose where new units gather, tap Rally point on a city or military building, or Rally army under Train to set one place for all. Cities can be renamed from their own panel, and your nation from the menu. Dragging the map folds an open panel; tap its name to open it again. Double-tap a unit to select all of that kind on screen. With units selected, tap the ground to advance or an enemy to attack. Double-tap the ground to move without stopping to fight. With a mouse, drag to select, right-click to order and scroll to zoom.'],
 ['Economy','Citizens farm, cut timber, mine metal and pump oil. Scholars gather knowledge. Land, caravans and merchants bring wealth. Tap a resource to see its income, counted every 30 seconds. A gold number has reached the commerce limit. Commerce research raises the limit on every resource except knowledge.'],
 ['Cities','Civics research lets you found more cities. Each city holds five farms, one university and, from the Modern Age, one workshop, and pushes your border outward. You can build only inside your border.'],
@@ -2434,10 +2499,10 @@ function help(){paused=true;page('How to play',[
 ['Missiles','Silos launch cruise and nuclear missiles. Nuclear missiles need Military level 4, and each one costs more than the last. They take at least nine seconds to land, so move your army when the warning shows. The ground they burn harms everyone for a minute. A missile shield stops one missile, then recharges for three minutes.'],
 ['Artificial intelligence','A data centre trains your AI through five stages, and each one helps your nation. Researcher unlocks Blackout, General AI unlocks Hijack, and the Singularity can be held for two minutes to win or unleashed. A strike works only while your AI is ahead of your rival’s. If your data centre falls, your AI sleeps until you build another.'],
 ['Doomsday clock','Nuclear launches take one from the clock and a rogue AI takes two. It starts at four, and each missile shield adds two. If it runs out, nobody wins.'],
-['Worship mode','Select a city and choose Pray to call up to four citizens. Return releases one. Gold lights mark active worshippers. Each adds 10 to your 60 power limit and restores 0.5 per second. Tap Faith below the map to drag a friendly ground unit, Mend 35% health, Ward against 70% of combat damage for 12 seconds or cast Bolt for 110 base damage. Use two fingers to cancel or move the view. Choose Done for ordinary orders. Research Civics to allow a third city. Keep nine citizens praying in at least three cities for 90 consecutive seconds for an additional victory.'],
+['Worship mode','Select a city and choose Pray for one citizen or Districts for groups of four. Small, large and major cities can host 8, 16 and 24 worshippers respectively. Return releases one. Gold lights mark active worshippers. Each adds 10 to your 60 power limit and restores 0.5 per second. Tap Faith below the map to drag a friendly ground unit, Mend 35% health, Ward against 70% of combat damage for 12 seconds or cast Bolt for 110 base damage. Use two fingers to cancel or move the view. Choose Done for ordinary orders. Research Civics to allow a third city. Keep nine citizens praying in at least three cities for 90 consecutive seconds for an additional victory.'],
 ['Plague mode','Ember’s people have turned. Their cities are hives, ringed by the dead. Hordes come on a timer, each bigger than the last, with a warning 30 seconds before saying where from. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Walls stop the dead and your own units alike, and can stand outside your border: tap Build, then Wall, then tap where it starts and where it ends. A gate lets your units through but not the dead; place one on a wall to swap that stretch. In the Modern Age, research Stone walls at a city to make every wall and gate more than twice as strong. Win by surviving the twelfth and final horde, cleansing every hive by bringing its walls down and sending in infantry, or by holding the Singularity, which finds a cure. Lose your last city and the plague wins.'],
 ['Winning','Take every city, hold Ember’s capital for two minutes, hold 70% of the land for two minutes, lead by six wonder points for two and a half minutes, or hold the Singularity for two minutes.']].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the war':'Back')+'</button>')}
-dlg.addEventListener('cancel',e=>{if(!started||S.won!=null)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if((k==='menu'||k==='renamen')&&S.won==null){paused=false;ui()}else if(k==='rename'){paused=!!view.was;ui(true)}})
+dlg.addEventListener('cancel',e=>{if(!started||S.won!=null)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if((k==='menu'||k==='renamen')&&S.won==null){paused=false;ui()}else if(k==='district'){paused=!!view.districtPause;ui(true)}else if(k==='rename'){paused=!!view.was;ui(true)}})
 // Buttons are redrawn while the war runs, so presses are matched by action rather than by element.
 let press=null
 addEventListener('pointerdown',e=>{let b=e.target.closest?.('[data-a]');press=b&&!b.disabled?{a:b.dataset.a,x:e.clientX,y:e.clientY}:null},true)
