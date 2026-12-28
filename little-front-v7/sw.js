@@ -1,4 +1,4 @@
-const version='open-front-v7-machine-06', files=['./index.html','./manifest.json','./192.png','./512.png',...['land','motor','fleet','build','cities','aviation','icons','horizon','artisan','armoured'].map(k=>'./art/'+k+'.webp')]
+const version='open-front-v7-machine-07', files=['./index.html','./manifest.json','./192.png','./512.png',...['land','motor','fleet','build','cities','aviation','icons','horizon','artisan','armoured'].map(k=>'./art/'+k+'.webp')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})))
