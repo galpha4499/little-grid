@@ -24,10 +24,13 @@ If the dead overrun China, the player must still burn the last hive to win.
 
 Two industrial nations race to the Singularity, so industry and electricity are part of everything, for both sides.
 
-- **Belts:** a farm, camp, mine or coal mine earns nothing until a belt joins it to a storehouse, or to the factory or station that uses its goods. Each city needs a storehouse nearby. Oil wells use a pipe. Each lays its own first belt, and the player can move it. China lays all of its own.
+- **Moving goods:** loose rock (metal ore and coal) rides on belts, oil runs in pipes, and crops, timber, circuits and servers go by lorry on a road. An underwater data centre is reached by cable. A farm, camp or mine earns nothing until it is joined to a storehouse, or to the factory or station that uses its goods. Each joins itself to the nearest one, and the player can change it. Each city needs a storehouse nearby.
 - **Hatches and roads:** each works yard has fixed hatches, two on a side, and a belt meets one squarely. A storehouse keeps its front bays for lorries, which leave by road. Roads and lorries are scenery and do not affect the rules or the save.
 - **Trade** happens at the storehouse. There is no market. A caravan sets out by itself for each pair of cities, up to six.
 - **Electricity:** a power station makes 40 MW from coal. One coal mine with two citizens supplies it. Cities carry power across their own land and to neighbouring cities, and pylons reach further. A short grid slows everything on it.
+- **Nuclear plant**, from the Modern Age: 120 MW with no coal. If it is destroyed, the ground around it burns.
+- **Dark cities:** a city that has had light and loses it for 90 seconds turns restless. Its workers slow by 30%, growth stops and homes empty until the lights return.
+- **Underwater data centre**, from the Modern Age with a dock: takes over from the one on land. It needs 12 MW rather than 20 and no land there, and gets its power through the dock. Ships and aircraft can reach it. Armies cannot.
 - **Needs power:** auto plants, factories, airbases, silos, refineries, workshops, circuit and server factories, the data centre, and city shops, parks and clock towers. Farms, mines, barracks and libraries do not, so nobody can be locked out.
 - **Chain:** mine, circuit factory, server factory, data centre. One of each keeps the next busy.
 - **AI stages** use 4, 8, 14, 20 and 30 servers, as well as knowledge and power.
@@ -48,7 +51,7 @@ Two industrial nations race to the Singularity, so industry and electricity are 
 
 ## Next
 
-Power demand that shapes strategy more: other fuels, and unrest during long blackouts.
+**The base comes first, then scenarios.** The owner wants a strong set of assets and rules, and then scenarios built on them, such as Russia and Ukraine, or China, Taiwan and semiconductors. A scenario should be data, not a new game: the nations, map, starting forces, supply lines and aims, on the same rules and artwork. New work on the base should keep that possible.
 
 ## Balance
 
@@ -60,5 +63,4 @@ Plague numbers are in `ZED`, power needs in `LOAD` and servers per AI stage in `
 
 ## Open decisions for the owner
 
-- Should a long blackout cause unrest in the player's cities?
 - Which other countries should appear first?
