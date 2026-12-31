@@ -16,24 +16,33 @@ One unified game in one persistent world. Industry, military, worship and the di
 
 Built on the existing Singularity, whose look, units, cities and controls are kept. The player is the United States and the rival is China. War, worship and AI run throughout.
 
-The plague is a third side, hostile to both nations. On Normal it breaks out at 8:00. Hives rise in unowned country and send hordes at each nation in turn. Burning every hive ends an outbreak, and it can return twice. Nuclear strikes and rogue AI wake it early.
+The plague is a third side, hostile to both nations. On Normal it breaks out at 10:00. Hives rise in unowned country and send hordes at each nation in turn. Burning every hive ends an outbreak, and it can return twice. Nuclear strikes and rogue AI wake it early.
 
 If the dead overrun China, the player must still burn the last hive to win.
 
-## Next: factories
+### Industry and energy
 
-Bring the chain from `singularity-earth/` into this world: coal power, belts, refining, circuits and servers feeding the data centre. That Stage 1 page is the reference for the rules and stays playable until then.
+Two industrial nations race to the Singularity, so industry and electricity are part of everything, for both sides.
+
+- **Belts:** a farm, camp, mine or coal mine earns nothing until a belt joins it to where its goods go. Oil wells use a pipe. Each lays its own first belt, and the player can move it. China lays all of its own.
+- **Electricity:** a power station makes 40 MW from coal. One coal mine with two citizens supplies it. Cities carry power across their own land and to neighbouring cities, and pylons reach further. A short grid slows everything on it.
+- **Needs power:** auto plants, factories, airbases, silos, refineries, workshops, circuit and server factories, the data centre, and city shops, parks and clock towers. Farms, mines, barracks and libraries do not, so nobody can be locked out.
+- **Chain:** mine, circuit factory, server factory, data centre. One of each keeps the next busy.
+- **AI stages** use 4, 8, 14, 20 and 30 servers, as well as knowledge and power.
+
+## Next
+
+Power demand that shapes strategy more: other fuels, and unrest during long blackouts.
 
 ## Balance
 
-Plague numbers are in `ZED` in `earth/index.html`, and factory numbers are in `rules` in `singularity-earth/index.html`. This section records only the reasoning.
-
-- An outbreak at 6:00 on Normal let the dead overrun a nation in half of ten unattended games. At 8:00 it happened in one of ten.
+Plague numbers are in `ZED`, power needs in `LOAD` and servers per AI stage in `NEED`, all in `earth/index.html`. This section records only the reasoning.
 
 - One circuit factory exactly supplies one server factory.
-- One server factory needs at least 20 minutes to make the 150 servers for the final stage. That stage then trains for at least 130 seconds. Hard, at 28 minutes, therefore rewards a second line.
+- The plague begins at 10:00 on Easy and Normal, and 8:00 on Hard, because building a power supply delays the first tanks.
+- Slowing coal mines during a shortage would cause a blackout nobody could escape, so mines never need power.
 
 ## Open decisions for the owner
 
-- Should a power shortage cause unrest in the player's cities once factories arrive?
+- Should a long blackout cause unrest in the player's cities?
 - Which other countries should appear first?

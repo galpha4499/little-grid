@@ -317,6 +317,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 @media(prefers-reduced-motion:reduce){#msg button{animation:none}}
 #divine{position:absolute;left:var(--l);z-index:6;border-radius:14px;background:#0d2234ef;border:1px solid #efcc8290;padding:3px;box-shadow:0 4px 15px #06162266}
 #divine button{font:bold 12px system-ui;padding:3px;min-width:56px;height:44px;color:#ffe3aa;background:none;border:0;border-radius:10px;touch-action:manipulation}
+#volt{position:absolute;left:var(--l);z-index:6;min-width:63px;min-height:44px;border-radius:14px;background:#0d2234ef;border:1px solid #6fa3bd90;color:#bfe9ff;font:bold 12px system-ui;padding:4px 6px;font-variant-numeric:tabular-nums;box-shadow:0 4px 15px #06162266}#volt small{display:block;font-size:11px}#volt.short{color:#ffbd57;border-color:#ffbd57}.divinity #volt{display:none}
 #divine .lit{background:#f6d590;color:#112432}
 #divine small{display:block;font-size:11px}
 #divine button[value],.divinity #godOpen,.divinity #side,.divinity #panel,.divinity #msg,#godClose{display:none!important}
@@ -335,7 +336,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 <div id=toast class=wood hidden></div>
 <div id=confirm class=wood hidden></div>
 <footer id=panel class=wood><div id=head></div><div id=acts></div></footer>
-<div id=divine hidden><button aria-label="Toggle God Mode"><span id=godOpen>✦ Faith</span><span id=godClose>Done</span><small id=mana>100</small></button><button value="0">Lift<small>12</small></button><button value="1">Mend<small>25</small></button><button value="2">Ward<small>35</small></button><button value="3">Bolt<small>45</small></button><div id=prayers></div></div><dialog id=dlg class=wood></dialog>
+<div id=divine hidden><button aria-label="Toggle God Mode"><span id=godOpen>✦ Faith</span><span id=godClose>Done</span><small id=mana>100</small></button><button value="0">Lift<small>12</small></button><button value="1">Mend<small>25</small></button><button value="2">Ward<small>35</small></button><button value="3">Bolt<small>45</small></button><div id=prayers></div></div><button id=volt data-a=volt hidden aria-label="Electricity"></button><dialog id=dlg class=wood></dialog>
 <script id=engine>
 'use strict';
 const MAP='a102b38a102b38a102b38a101b39a101b39a100b40a100b40a4c4a93b39a2c8a78c4a9b33d3b3ac10a76c6a9b31d5b2ac10a75c8a8b30d7bc12a73c10a8b29d7bc12a55c7a11c10a8b29d7bc12a52c13a8c10a8b29d7bc12a51c15a7c10a8b30d5b2ac10a51c17a7c8a9b31d3b3ac10a51c17a8c6a10b37a2c8a52c17a9c4a10b38a4c4a55c15a24b38a64c13a24b39a67c7a27b39a101b39a101b39a100b40a100b40a100b40a99b41a23c5a59d3a8b42a20c11a54d7a5b22d2b19a19c13a52d9a3b22d4b18a19c13a52d9a2b23d4b18a18c15a51d9ab25d2b19a19c13a32d5a15d9b47a19c13a30d9a15d5a2b47a20c11a30d11a21b47a23c5a32d13a20b47a61d11a21b47a11d3a47d11a21b47a8d9a46d7a24b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a7d11a76b37d6b3a7d11a76b38d4b4a8d9a77b38d4b4a10d5a79b46a94b46a95b45a95b45a30c6a60b44a27c12a39c7a11b44a25c16a36c9a11b43a24c18a34c11a10b43a24c18a33c13a10b42a24c18a33c13a10b42a6c5a14c16a35c11a11b42a4c9a14c12a38c9a11b43a3c11a16c6a42c7a12b43a2c13a82b43a2c13a81b44a2c13a81b44a2c13a81b44a3c11a83b43a4c9a84b43a6c5a31d7a12c9a28b42a40d11a9c11a27b42a40d11a9c11a28b41a40d11a9c11a28b41a41d9a11c9a30b40a44d3a53b40a100b40a101b39a101b39a101b20a6b13a102b16a12b10a103b14a11da2b9a102b14ac3a6d5ab8a21b3a58b2a15b16ac5a5d5a2b8a15ba4b6a17b7a4b7a15b7a4ba7b18a2c5a6d3a4b23a4b30a4b29a4b26a3c3a14b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a17b11a15b11a18b25a20b6a39b3a22b3a30b17a20b6a99b16a18b7a102b14a16b8a102b15a14b9a101b17a12b10a101b20a6b13a101b39a42d7a51b40a40d11a49b40a40d11a10c9a30b40a40d11a9c11a28b41a41d9a10c11a28b41a44d3a13c11a27b42a6c5a50c9a28b42a4c9a84b43a3c11a83b43a2c13a81b44a2c13a81b44a2c13a81b44a2c13a82b43a3c11a16c6a42c7a12b43a4c9a14c12a38c9a11b43a6c5a14c16a35c11a11b42a24c18a33c13a10b42a24c18a33c13a10b42a24c18a34c11a10b43a25c16a36c9a11b43a27c12a39c7a11b44a30c6a60b44a95b45a11d3a81b45a8d9a77b46a7d11a76b46a7d11a76b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a8d9a47d5a25b37d6b3a10d5a47d9a23b38d4b4a61d11a22b38d4b4a60d13a20b47a61d11a21b47a23c5a33d11a15d3a3b47a20c11a32d7a15d7ab47a19c13a52d9b47a19c13a52d9b47a18c15a51d9ab25d2b19a19c13a52d9a2b23d4b18a19c13a54d5a5b22d4b18a20c11a66b22d2b19a23c5a70b42a99b41a100b40a100b40a100b40a101b39a101b39a67c7a27b39a64c13a24b39a4c4a55c15a24b38a2c8a52c17a9c4a10b38ac10a51c17a8c6a10b37ac10a51c17a7c8a9b31d3b3c12a51c15a7c10a8b30d5b2c12a52c13a8c10a8b29d7bc12a55c7a11c10a8b29d7bc12a73c10a8b29d7bac10a75c8a8b30d7bac10a76c6a9b31d5b2a2c8a78c4a9b33d3b3a4c4a93b39a100b40a100b40a101b39a101b39a102b38a102b38a102b38',WOODS=[[255, 1285, 72, 42], [705, 1435, 84, 44], [330, 1075, 92, 42], [815, 1070, 62, 40], [85, 1010, 66, 50], [655, 945, 58, 28], [60, 1470, 58, 60], [900, 1470, 48, 50], [255, 315, 72, 42], [705, 165, 84, 44], [330, 525, 92, 42], [815, 530, 62, 40], [85, 590, 66, 50], [655, 655, 58, 28], [60, 130, 58, 60], [900, 130, 48, 50], [1185, 770, 26, 20]],HILLS=[[665, 1235, 58, 34], [125, 1180, 56, 36], [885, 1285, 46, 32], [455, 935, 54, 28], [665, 365, 58, 34], [125, 420, 56, 36], [885, 315, 46, 32], [455, 665, 54, 28], [1285, 770, 24, 17]],OILS=[[385, 1185], [790, 1185], [60, 1330], [560, 1075], [960, 1395], [385, 415], [790, 415], [60, 270], [560, 525], [960, 205], [1260, 845]],RIGS=[[1160, 1130], [1130, 1440], [1160, 470], [1130, 160]],RARE=[[270, 1185], [745, 985], [945, 1180], [470, 1500], [270, 415], [745, 615], [945, 420], [470, 100], [1215, 840]]
@@ -375,6 +376,11 @@ const B={
  factory:['Factory',{timber:110,metal:70},520,22,26,18,1,'Builds artillery, air defence and supply trucks.'],
  dock:['Dock',{timber:110},460,20,26,16,1,'Builds ships, and lets every land unit cross water.'],
  fort:['Fort',{timber:140,metal:120},1900,36,24,20,1,'Fires on enemies, pushes your border out and trains generals.'],
+ coal:['Coal mine',{timber:60},220,12,20,13,0,'Must stand beside a mountain. Two citizens keep one power station burning.'],
+ power:['Power station',{timber:70,metal:40},560,18,24,17,0,'Burns coal brought by belt and makes 40 MW. Cities carry the power to everything near them.'],
+ pylon:['Pylon',{timber:15},150,4,8,6,0,'Carries power to places your cities do not reach.'],
+ chip:['Circuit factory',{timber:100,metal:80},480,20,24,17,1,'Turns metal from a mine into circuits. Send them to a server factory, or to a city to sell.'],
+ server:['Server factory',{timber:110,metal:100,wealth:40},520,24,24,17,1,'Turns two circuits into one server. Your AI is trained on servers.'],
  smelter:['Workshop',{timber:90,wealth:60},300,18,20,14,1,'Farms, camps and mines near this city gather 25% more. One for each city.'],
  airbase:['Airbase',{timber:130,metal:100},560,26,28,22,1,'Builds and houses five aircraft. Also builds helicopters.'],
  refinery:['Refinery',{timber:100,metal:60},340,22,22,15,1,'Every oil well gathers 33% more. Two count.'],
@@ -387,8 +393,10 @@ const B={
  collider:['Supercollider',{metal:600,know:700},1500,150,30,20,2,'Wonder, 4 points. Research finishes three times faster.'],
  space:['Space Program',{metal:700,know:600,oil:300},1500,170,24,20,2,'Wonder, 5 points. Reveals the map. Missiles cost half.']}
 const BI={name:0,cost:1,hp:2,time:3,hx:4,hy:5,age:6,note:7}
-const WONDERS={tower:2,liberty:3,collider:4,space:5},CIVIL=['farm','camp','mine','univ','market','smelter','library'],INCITY=['farm','univ','smelter'],ONEPER=['univ','smelter']
+const WONDERS={tower:2,liberty:3,collider:4,space:5},CIVIL=['farm','camp','mine','univ','market','smelter','library','coal','power','pylon','chip','server'],INCITY=['farm','univ','smelter'],ONEPER=['univ','smelter']
 const JOB={farm:'food',camp:'timber',mine:'metal',well:'oil',rig:'oil'},WAR=['barracks','plant','factory','dock','airbase','fort','silo']
+// Electricity each building draws, in MW. Everything else works without it.
+const LOAD={plant:8,factory:8,airbase:8,silo:6,refinery:6,smelter:4,chip:6,server:8,data:20},MW=40
 // Units: name, trained at, cost, seconds, hp, damage, reload, range, speed, class, [age, military level], note
 const U={
  citizen:['Citizen','city',{food:25},8,45,2,1.5,16,23,'civ',[0,0],'Gathers, builds and repairs.'],
@@ -456,11 +464,12 @@ const MISSILE={cruise:['Cruise missile',{metal:90,know:40},18,1,'One heavy blow 
 // Nuclear weapons and AI share one doomsday clock. Every balance figure for both is here.
 const NUKE={mil:4,wait:120,flight:9,rise:.5,burn:60,burnR:115,harm:.03},SHIELDWAIT=180
 const MIND=[
- ['Chatbot',{know:300,oil:40},45,1,'Citizens gather 6% more.'],
- ['Assistant',{know:600,oil:80},60,1,'Units train 10% faster.'],
- ['Researcher',{know:1100,oil:140},80,1,'Research is 15% faster. Unlocks Blackout.'],
- ['General AI',{know:1800,oil:200},100,2,'Your army does 6% more damage. Unlocks Hijack.'],
- ['Singularity',{know:2800,oil:300},130,2,'Hold it for two minutes to win, or unleash it.']]
+ ['Chatbot',{know:300},45,1,'Citizens gather 6% more.'],
+ ['Assistant',{know:600},60,1,'Units train 10% faster.'],
+ ['Researcher',{know:1100},80,1,'Research is 15% faster. Unlocks Blackout.'],
+ ['General AI',{know:1800},100,2,'Your army does 6% more damage. Unlocks Hijack.'],
+ ['Singularity',{know:2800},130,2,'Hold it for two minutes to win, or unleash it.']]
+const NEED=[4,8,14,20,30] // servers used by each stage
 const STRIKE={
  blackout:['Blackout',{know:250,oil:60},3,'One enemy city and its buildings stop for 45s.'],
  hijack:['Hijack',{know:450,oil:120},4,'Up to eight vehicles in the area fight for you for 30s.'],
@@ -469,7 +478,7 @@ const STRIKEWAIT=150,DARK=45,HIJACK=30,HIJACKR=85,HIJACKN=8,HOLD=120
 const LANDGOAL=.7,LANDTIME=120,CAPTIME=120,WONDERLEAD=6,WONDERTIME=150,CITYGAP=235,CITYR=165
 const DIFF=[['Easy',.7,3],['Normal',1,1.6],['Hard',1.25,1]]
 // The plague, by difficulty: when it breaks out, first horde after that, gap between hordes, size, hive health, guards per hive, seconds per guard.
-const ZED={start:[480,480,360],first:[150,120,100],gap:[170,150,130],size:[.42,.6,.78],hp:[2000,3000,4000],guard:[4,6,8],guardT:[26,20,15],rounds:3,hives:3,hiveGap:300,rest:600,warn:60,horde:60,most:120}
+const ZED={start:[600,600,480],first:[150,120,100],gap:[170,150,130],size:[.36,.42,.58],hp:[2000,3000,4000],guard:[4,6,8],guardT:[26,20,15],rounds:3,hives:3,hiveGap:300,rest:600,warn:60,horde:60,most:120}
 const zed=k=>U[k]?.[9]==='zed',WALLS=['wall','gate'],STONE=2.4
 // How many of the dead rise from each unit they destroy
 const CREW={troops:2,atgm:2,scout:2,tank:3,heavy:4,mech:2,gun:3,mlrs:3,sam:2,truck:2,general:1,citizen:1,van:1,merchant:1}
@@ -522,7 +531,7 @@ function why(s,type,k,b){
   if((k==='library'||k==='data')&&mine(s,k).length)return 'You already have a '+B[k][0].toLowerCase();if(WONDERS[k]&&S.b.some(q=>q.k===k))return 'Already built somewhere in the world';if(k==='rig'&&!has(s,'dock'))return 'Needs a dock';if(k==='refinery'&&mine(s,k).length>=2)return 'Two refineries is the limit'}
  if(type==='sch'){if((b.sch||0)+b.q.filter(q=>q.ty==='sch').length>=7)return 'Seven scholars is the limit';if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Grow a city or research Military'}
  if(type==='m'){let a=MISSILE[k][3];if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(k==='nuke'&&n.lv.mil<NUKE.mil)return 'Needs Military level '+NUKE.mil;if((b.miss?.length||0)+b.q.length>=4)return 'The silo is full';if(k==='nuke'&&S.b.some(q=>q.s===s&&(q.miss?.includes('nuke')||q.q.some(z=>z.k==='nuke'))))return 'One nuclear missile at a time'}
- if(type==='ai'){if(k>=5||k!==(n.mind||0))return 'Complete';if(age(n)<MIND[k][3])return 'Needs the '+AGES[MIND[k][3]]+' Age';if(b?.q.length)return 'In progress'}
+ if(type==='ai'){if(k>=5||k!==(n.mind||0))return 'Complete';if(age(n)<MIND[k][3])return 'Needs the '+AGES[MIND[k][3]]+' Age';if(b?.q.length)return 'In progress';let c=b||centre(s);if((c?.srv||0)<NEED[k])return 'Needs '+NEED[k]+' servers. You have '+D(c?.srv||0)}
  if(type==='l'){let l=n.lv[k];if(l>=6)return 'Complete';if(l>=2*(age(n)+1))return 'Needs the '+AGES[age(n)+1]+' Age';if(S.b.some(q=>q.s===s&&q.q.some(z=>z.k===k&&z.ty==='l')))return 'In progress'}
  if(type==='t'){let l=R(n,k);if(l>=T[k][4])return 'Complete';if(k==='age'&&techs(n)<AGENEED[l])return 'Needs '+AGENEED[l]+' library levels. You have '+techs(n)
   if(k==='stone'&&age(n)<1)return 'Needs the Modern Age';if(k==='para'&&age(n)<1)return 'Needs the Modern Age'
@@ -533,9 +542,9 @@ const queued=s=>S.b.reduce((v,b)=>v+(b.s===s?b.q.filter(q=>q.ty==='u'||q.ty==='s
 const duration=(s,type,k)=>type==='u'?U[k][3]*(N(s).power===0&&['light','armour','arty','aa','sup'].includes(cls(k))?.85:1)*(mind(s)>1?.9:1):type==='sch'?7:type==='m'?MISSILE[k][2]:type==='ai'?MIND[k][2]:(mind(s)>2?.85:1)*(type==='l'?14+7*N(s).lv[k]:T[k][3])/(has(s,'collider')?3:1)
 function order(b,type,k){
  if(b.done<1||b.q.length>=6||why(b.s,type,k,b))return false
- pay(N(b.s),cost(b.s,type,k));b.q.push({ty:type,k,c:cost(b.s,type,k),t:0,T:duration(b.s,type,k)});return true
+ pay(N(b.s),cost(b.s,type,k));b.q.push({ty:type,k,c:cost(b.s,type,k),t:0,T:duration(b.s,type,k)});if(type==='ai')b.srv-=NEED[k];return true
 }
-function cancel(b,i=b.q.length-1){let q=b.q[i];if(q){pay(N(b.s),q.c,-1);b.q.splice(i,1)}}
+function cancel(b,i=b.q.length-1){let q=b.q[i];if(q){pay(N(b.s),q.c,-1);if(q.ty==='ai')b.srv+=NEED[q.k];b.q.splice(i,1)}}
 // ================================================================ MOVEMENT
 // One distance field is shared by everyone heading to the same place. 0 land, 1 land with transports, 2 sea.
 // Domains 4 and 5 are China's land routes. Walls and gates cost extra because they must be broken.
@@ -608,7 +617,7 @@ function block(){if(holdBlock)return;bl.fill(0);wl.fill(0);gl.fill(0);let nw=0
  for(let b of S.b)if(!WALLS.includes(b.k)&&!['farm','dock','rig','well'].includes(b.k))footprint(b.k,b.x,b.y,(a,c)=>{if(b.k!=='city'||abs(a-b.x)<30&&abs(c-b.y)<18)bl[cell(a,c)]=1});survey()}
 const nearest=(list,x,y)=>{let best=null,d=1e9;for(let q of list){let e=dist(q.x,q.y,x,y);if(e<d){d=e;best=q}}return best&&{o:best,d}}
 const spot=(list,x,y,r)=>list.findIndex(([a,b])=>dist(a,b,x,y)<r)
-const slots=b=>b.k==='farm'||b.k==='well'||b.k==='rig'?1:b.k==='camp'||b.k==='mine'?b.cap||4:0
+const slots=b=>b.k==='farm'||b.k==='well'||b.k==='rig'?1:b.k==='camp'||b.k==='mine'?b.cap||4:b.k==='coal'?2:0
 const touching=(g,x,y)=>{let n=0;for(let i=0;i<20;i++)for(let r of [22,32,42])if(at(x+Math.cos(i*TAU/20)*r,y+Math.sin(i*TAU/20)*r*.75)===g)n++;return n}
 function place(s,k,x,y){
  let [,,,,hx,hy]=B[k];if(x<hx+4||x>W-hx-4||y<hy+16||y>H-hy-8)return 'Too close to the edge'
@@ -623,7 +632,7 @@ function place(s,k,x,y){
  if(k!=='well'&&OILS.some(([a,b])=>abs(a-x)<hx+8&&abs(b-y)<hy+6))return 'Keep the oil patch clear'
  if(k==='dock'){let sea=0;for(let i=0;i<16;i++)if(at(x+Math.cos(i*TAU/16)*40,y+Math.sin(i*TAU/16)*30)===1&&x>800)sea++;return wet>n*.3&&wet<n*.85&&sea>3?'':'Place it on the sea shore'}
  if(k==='camp')return touching(2,x,y)>5?'':'Place it beside a forest'
- if(k==='mine')return touching(3,x,y)>5?'':'Place it beside a mountain'
+ if(k==='mine'||k==='coal')return touching(3,x,y)>5?'':'Place it beside a mountain'
  if(k==='city'){let q=nearest(mineAll('city'),x,y);return q&&q.d<CITYGAP?'Too close to another city':''}
  if(INCITY.includes(k)){let c=home(s,x,y);if(!c)return 'Must be near one of your cities';let same=S.b.filter(b=>b.s===s&&b.k===k&&b.city===c.i).length;if(k==='farm'&&same>=5)return 'Five farms is the limit for a city';if(ONEPER.includes(k)&&same)return 'This city already has one'}
  return ''
@@ -640,6 +649,8 @@ function erect(s,k,x,y,done=0){
  if(k==='camp'||k==='mine'){let g=k==='camp'?WOODS:HILLS,q=g.map(([a,b,c,d])=>({x:a,y:b,z:c*d})),n=nearest(q,x,y).o;b.cap=clamp(Math.round(n.z/(k==='camp'?480:420)),4,8)}
  if(k==='univ')b.sch=0;if(k==='airbase')b.planes=[];if(k==='silo')b.miss=[]
  if(k==='city'){b.name=CITYNAMES[s][mine(s,'city').length%CITYNAMES[s].length];b.lay=S.seq%2;b.city=b.i}
+ if(k==='power')b.fuel=16;if(k==='chip')b.ore=b.out=0;if(k==='server')b.in=b.out=0;if(k==='data')b.srv=0
+ if(!WALLS.includes(k))for(let q of S.belts)if(crosses(q,x,y,B[k][4],B[k][5]))q.p=null
  S.b.push(b);byId.set(b.i,b);if(k!=='city')b.city=home(s,x,y)?.i||0;block();if(done)view.dirty=true;return b
 }
 const CITYNAMES=[['Washington','New York','Chicago','Houston','Denver','Atlanta','Seattle','Boston'],['Beijing','Shanghai','Shenzhen','Wuhan','Chengdu','Harbin','Guangzhou','Nanjing'],['Black Moor','Gravefield','Hollow Hill']]
@@ -670,14 +681,15 @@ const workers=b=>S.u.reduce((v,u)=>v+(u.o?.a==='work'&&u.o.id===b.i?1:0),0)
 function perWorker(s,k,b){return yieldOf(s,k,b)*(mind(s)>0?1.06:1)}
 function yieldOf(s,k,b){
  let n=N(s),city=b.city,q=['farm','camp','mine'].includes(k)
- if(q)return 15*(1+.25*R(n,'workT')+(S.b.some(z=>z.s===s&&z.k==='smelter'&&z.done>=1&&z.city===city&&city)?.25:0))
- return 38*(1+.25*R(n,'oilT')+.33*min(2,built(s,'refinery').length))
+ if(q)return 15*(1+.25*R(n,'workT')+(S.b.some(z=>z.s===s&&z.k==='smelter'&&z.done>=1&&z.pw>0&&z.city===city&&city)?.25:0))
+ return 38*(1+.25*R(n,'oilT')+.33*min(2,built(s,'refinery').filter(z=>z.pw>0).length))
 }
 function economy(n){
  let s=n.s,raw={food:10,timber:10,metal:0,wealth:0,know:0,oil:0},crew={}
  for(let u of S.u)if(u.s===s&&u.o?.a==='work'&&u.at)crew[u.o.id]=(crew[u.o.id]||0)+1
  for(let b of S.b)if(b.s===s&&b.done>=1&&!cityOf(b)?.as&&!(b.off>0)){
-  if(JOB[b.k]&&crew[b.i])raw[JOB[b.k]]+=min(slots(b),crew[b.i])*perWorker(s,b.k,b)
+  if(JOB[b.k]&&crew[b.i]&&ships(b))raw[JOB[b.k]]+=min(slots(b),crew[b.i])*perWorker(s,b.k,b)
+  if(b.k==='chip'&&b.sold)raw.wealth+=b.sold*30
   if(b.k==='univ')raw.know+=6+6*(b.sch||0)
   if(b.k==='city'&&!b.as)raw.wealth+=8+3*level(b)+(openTown(b)?district(b).shops:0)
  }
@@ -691,7 +703,7 @@ function economy(n){
  for(let r in n.price)n.price[r]+=(100-n.price[r])*.012;n.embargo=max(0,n.embargo-1)
 }
 const cityOf=b=>b.k==='city'?b:byId.get(b.city)
-const level=c=>{let n=S.b.filter(b=>b.city===c.i&&b.i!==c.i&&b.done>=1&&b.k!=='farm'&&!WALLS.includes(b.k)).length;return n>=6?2:n>=3?1:0}
+const level=c=>{let n=S.b.filter(b=>b.city===c.i&&b.i!==c.i&&b.done>=1&&b.k!=='farm'&&b.k!=='pylon'&&!WALLS.includes(b.k)).length;return n>=6?2:n>=3?1:0}
 function trade(s,r,buy){let n=N(s),p=n.price[r];if(n.embargo>0||!has(s,'market'))return false
  if(buy){let c=Math.round(p);if(n.res.wealth<c)return false;n.res.wealth-=c;n.res[r]+=100;n.price[r]=min(300,p*1.14)}
  else{if(n.res[r]<100)return false;n.res[r]-=100;n.res.wealth+=Math.round(p*.55);n.price[r]=max(30,p*.88)}return true}
@@ -814,24 +826,24 @@ function employ(u){
 function outlook(s){
  let load={},pot={...N(s).raw};for(let r in JOB)pot[JOB[r]]=JOB[r]==='food'||JOB[r]==='timber'?10:0;for(let v of S.u)if(v.o?.a==='work')load[v.o.id]=(load[v.o.id]||0)+1
  if(rare(s,0))pot.metal+=15;if(rare(s,1))pot.oil+=15;if(rare(s,4))pot.oil+=20
- for(let b of S.b)if(b.s===s&&b.done>=1&&load[b.i]&&!cityOf(b)?.as)pot[JOB[b.k]]+=min(slots(b),load[b.i])*perWorker(s,b.k,b);return {load,pot}
+ for(let b of S.b)if(b.s===s&&b.done>=1&&load[b.i]&&JOB[b.k]&&ships(b)&&!cityOf(b)?.as)pot[JOB[b.k]]+=min(slots(b),load[b.i])*perWorker(s,b.k,b);return {load,pot}
 }
 // Best open post. Resources at the commerce limit are skipped unless nothing else is left.
 function job(u,any){
  let n=N(u.s),{load,pot}=outlook(u.s),cap=comCap(n),want={food:1,timber:1,metal:.95,oil:1.15},best=null,sc=-1e9
- for(let b of S.b)if(b.s===u.s&&b.done>=1&&slots(b)>(load[b.i]||0)&&b.hp>b.mx*.3&&!cityOf(b)?.as){let r=JOB[b.k];if(!any&&pot[r]>=cap)continue;let v=want[r]*100-pot[r]/cap*100-gap(b,u)*.08-(n.res[r]>900?60:0);if(v>sc){sc=v;best=b}}
+ for(let b of S.b)if(b.s===u.s&&b.done>=1&&slots(b)>(load[b.i]||0)&&b.hp>b.mx*.3&&!cityOf(b)?.as){let r=JOB[b.k];if(!r||r==='metal'&&feeds(b)){let v=110-(load[b.i]||0)*8-gap(b,u)*.08;if(v>sc){sc=v;best=b}continue}if(!any&&pot[r]>=cap)continue;let v=want[r]*100-pot[r]/cap*100-gap(b,u)*.08-(n.res[r]>900?60:0);if(v>sc){sc=v;best=b}}
  return best
 }
 // When a resource is over the limit by a whole worker, one of them moves to where the nation is short.
 function rebalance(s){
  let {pot}=outlook(s),cap=comCap(N(s))
- for(let u of S.u)if(u.s===s&&u.o?.a==='work'&&u.at){let b=byId.get(u.o.id);if(!b)continue;let r=JOB[b.k];if(pot[r]-perWorker(s,b.k,b)<cap)continue;let q=job(u);if(q&&JOB[q.k]!==r)return give(u,{a:'work',id:q.i})}
+ for(let u of S.u)if(u.s===s&&u.o?.a==='work'&&u.at){let b=byId.get(u.o.id);if(!b)continue;let r=JOB[b.k];if(!r||feeds(b)||pot[r]-perWorker(s,b.k,b)<cap)continue;let q=job(u);if(q&&JOB[q.k]!==r)return give(u,{a:'work',id:q.i})}
 }
 function claim(u){let free=RARE.map(([x,y],r)=>({x,y,r})).filter(q=>!S.u.some(v=>v.on===q.r||v.o?.a==='claim'&&v.o.r===q.r)&&(has(u.s,'dock')||q.x<1000)&&ownerAt(q.x,q.y)!==1-u.s&&(u.s||seen[tcell(q.x,q.y)])),q=nearest(free,u.x,u.y);if(q)give(u,{a:'claim',r:q.o.r});else u.idle=-15}
 function route(u){let c=cities(u.s),best=null,d=0;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){if(S.u.some(v=>v.k==='van'&&v.o?.a==='trade'&&(v.o.p===c[i].i&&v.o.q===c[j].i||v.o.q===c[i].i&&v.o.p===c[j].i)))continue;if(!has(u.s,'dock')&&(c[i].x>1050)!==(c[j].x>1050))continue;let g=gap(c[i],c[j]);if(g>d){d=g;best=[c[i].i,c[j].i]}}if(best)give(u,{a:'trade',p:best[0],q:best[1]});else u.idle=-8}
 function finished(b){
  b.done=1;b.hp=b.mx;view.dirty=true;if(b.k==='city'||b.k==='fort')S.stale=1;block()
- if(b.k==='farm'||b.k==='well'||b.k==='rig'||b.k==='camp'||b.k==='mine'){for(let u of S.u)if(u.o?.a==='build'&&u.o.id===b.i&&workers(b)<slots(b))give(u,{a:'work',id:b.i})}
+ if(b.k==='farm'||b.k==='well'||b.k==='rig'||b.k==='camp'||b.k==='mine'||b.k==='coal'){for(let u of S.u)if(u.o?.a==='build'&&u.o.id===b.i&&workers(b)<slots(b))give(u,{a:'work',id:b.i})}
  if(b.s===0)say(0,(b.k==='city'?b.name+' founded':B[b.k][0]+' ready'),b.x,b.y);else if(WONDERS[b.k])say(-1,''+nameOf(1)+' has built the '+B[b.k][0],b.x,b.y,'war')
 }
 function complete(b,q){
@@ -862,7 +874,7 @@ function structure(b,dt){
  for(let p of b.planes||[])if(p.rest>0)p.rest-=dt
  if(b.k==='airbase')scramble(b)
  if(b.k==='city')siege(b,dt)
- if(b.q.length&&!c?.as||b.q.length&&WAR.includes(b.k)){let q=b.q[0];q.t+=dt*(openTown(c)&&district(c).clock?1.2:1);if(q.t>=q.T){b.q.shift();complete(b,q)}}
+ if(b.q.length&&!c?.as||b.q.length&&WAR.includes(b.k)){let q=b.q[0];q.t+=dt*(openTown(c)&&district(c).clock?1.2:1)*(LOAD[b.k]?b.pw||0:1);if(q.t>=q.T){b.q.shift();complete(b,q)}}
 }
 // A city falls when its walls are down and infantry outnumber the defenders beside it.
 function siege(b,dt){
@@ -938,7 +950,7 @@ function wake_(b,k){
 }
 const strikeCost=(s,k)=>STRIKE[k][1]
 function whyStrike(s,k){
- let n=N(s),c=centre(s);if(!c)return 'Needs a data centre';if(c.off>0)return 'Your data centre is dark';if((n.mind||0)<STRIKE[k][2])return 'Needs '+MIND[STRIKE[k][2]-1][0]
+ let n=N(s),c=centre(s);if(!c)return 'Needs a data centre';if(c.off>0||!(c.pw>0))return 'Your data centre has no power';if((n.mind||0)<STRIKE[k][2])return 'Needs '+MIND[STRIKE[k][2]-1][0]
  if(S.rogue)return 'A rogue AI is loose';if(n.cool>0)return 'Ready in '+Math.ceil(n.cool)+'s';if(mind(1-s)>=mind(s))return (s?'Your':''+nameOf(1)+'’s')+' AI matches it and blocks the strike'
  let q=strikeCost(s,k);return can(n,q)?'':'Needs more '+lacks(n,q).join(' and ')
 }
@@ -954,12 +966,102 @@ function strike(s,k,x,y){
 function sweep(){for(let u of S.u)if(u.s===S.rogue.foe&&!(u.hj>0)&&!u.boat&&['light','armour','arty','aa'].includes(cls(u.k)))turncoat(u,S.rogue.t)}
 function minds(){
  for(let n of nations()){n.cool=max(0,(n.cool||0)-1);n.nukeT=max(0,(n.nukeT||0)-1);n.shieldT=max(0,(n.shieldT||0)-1)
-  let c=centre(n.s);if(n.mind===5&&c&&!(S.rogue)){if(!(c.off>0))n.singT++;if(n.singT>=HOLD)win(n.s,'singularity')}else n.singT=0}
+  let c=centre(n.s);if(n.mind===5&&c&&!(S.rogue)){if(!(c.off>0)&&c.pw>0)n.singT++;if(n.singT>=HOLD)win(n.s,'singularity')}else n.singT=0}
  for(let u of S.u)if(u.hj>0&&--u.hj<=0){u.hj=0;u.s=1-u.s;u.post=null;give(u,null)}
  let g=S.rogue;if(g){if(--g.t<=0){if(g.turn)S.rogue=null,say(-1,'The rogue AI has burnt itself out',0,0);else{g.turn=1;g.foe=g.by;g.t=HIJACK;say(-1,(g.by?'The rogue AI has turned on '+nameOf(1)+'':'The rogue AI has turned on you'),0,0,'war')}}if(S.rogue)sweep()}
 }
 const wonderPts=s=>S.b.reduce((v,b)=>v+(b.s===s&&b.done>=1&&WONDERS[b.k]||0),0)
 function win(s,how){if(S.won!=null)return;S.won=s;S.how=how;view.over=1}
+// ================================================================ INDUSTRY
+// Belts carry one building's output to another. Cities, stations and pylons carry electricity.
+const BELTMAX=430,TAKES={farm:['city'],camp:['city'],well:['city'],mine:['city','chip'],coal:['power'],chip:['server','city'],server:['data']}
+const NODE={city:240,power:170,pylon:140}
+let wire=new Map(),grids=[],wires=[]
+function rewire(){wire=new Map(S.belts.map(q=>[q.a,q]))}
+const ships=b=>b.k==='rig'||byId.get(wire.get(b.i)?.b)?.k==='city',feeds=b=>b.k==='mine'&&byId.get(wire.get(b.i)?.b)?.k==='chip'
+function crosses(q,x,y,hx,hy){
+ if(!q.p)return false
+ for(let i=2;i<q.p.length;i+=2){let a=q.p[i-2],b=q.p[i-1],c=q.p[i],d=q.p[i+1],n=Math.ceil(Math.hypot(c-a,d-b)/8)||1
+  for(let j=0;j<=n;j++)if(abs(a+(c-a)*j/n-x)<hx+3&&abs(b+(d-b)*j/n-y)<hy+3)return true}
+ return false
+}
+// A belt leaves and enters by the side that faces the other building.
+function doorway(a,b){let dx=b.x-a.x,dy=b.y-a.y,q=a.k==='city'?.72:.9,k=min(B[a.k][4]*q/(abs(dx)||1),(B[a.k][5]*q+2)/(abs(dy)||1));return snap(0,a.x+dx*min(1,k),a.y+dy*min(1,k))}
+// The way a belt runs: over open ground, round buildings, with as few bends as it can.
+function routeBelt(a,b){
+ let [x,y]=doorway(a,b),[u,v]=doorway(b,a),f=field(0,u,v);if(!f)return null
+ let c=cell(x,y),cells=[[x,y]];if(f[c]>=OUT)return []
+ for(let n=0;n<260&&f[c]>0;n++){let cx=c%GW,cy=(c/GW)|0,best=c;for(let j=0;j<8;j++){let p=cx+DX[j],q=cy+DY[j];if(p<0||q<0||p>=GW||q>=GH)continue;let e=q*GW+p;if(f[e]<f[best]&&!(j>3&&(!step(0,cy*GW+p)||!step(0,q*GW+cx))))best=e}
+  if(best===c)break;c=best;cells.push([c%GW*C+5,((c/GW)|0)*C+5])}
+ while(cells.length>1&&Math.hypot(cells.at(-1)[0]-u,cells.at(-1)[1]-v)<24)cells.pop()
+ while(cells.length>2&&Math.hypot(cells[1][0]-x,cells[1][1]-y)<24)cells.splice(1,1)
+ cells.push([u,v]);let out=[x,y],i=0
+ while(i<cells.length-1){let j=cells.length-1;while(j>i+1&&!clearLine(0,...cells[i],...cells[j]))j--;out.push(Math.round(cells[j][0]),Math.round(cells[j][1]));i=j}
+ return out
+}
+function whyBelt(a,b){
+ if(!a||!b||a.s!==b.s||a===b)return 'Tap one of your buildings'
+ if(!TAKES[a.k])return B[a.k][0]+' makes nothing to carry'
+ if(!TAKES[a.k].includes(b.k))return B[a.k][0]+' feeds '+TAKES[a.k].map(k=>'a '+B[k][0].toLowerCase()).join(' or ')
+ if(a.done<1||b.done<1)return 'Finish building it first'
+ if(gap(a,b)>BELTMAX)return 'Too far for a belt';return ''
+}
+function connect(a,b){
+ let w=whyBelt(a,b);if(w)return w
+ let p=routeBelt(a,b);if(!p)return 'Surveying the route. Try again';if(!p.length)return 'No open ground between them'
+ S.belts=S.belts.filter(q=>q.a!==a.i);S.belts.push({a:a.i,b:b.i,s:a.s,p,on:0});rewire();return ''
+}
+// Farms, camps, mines, wells and coal mines lay their own first belt. Automated nations lay the rest as well.
+function wireUp(most=3){
+ let gone=0;S.belts=S.belts.filter(q=>{let a=byId.get(q.a),b=byId.get(q.b),ok=a&&b&&a.s===b.s&&a.s<2&&(a.hp>0||a.k==='city')&&!b.hive;if(!ok)gone=1;else q.s=a.s;return ok});if(gone)rewire()
+ for(let q of S.belts)if(!q.p&&most>0){most--;let p=routeBelt(byId.get(q.a),byId.get(q.b));if(p?.length)q.p=p;else if(p){S.belts=S.belts.filter(v=>v!==q);rewire()}}
+ for(let a of S.b){
+  if(most<=0)return;if(a.s>1||a.done<1||!TAKES[a.k]||a.nob>S.t)continue
+  let auto=a.s||S.demo||AUTO[N(a.s).autoLv||0][1],have=wire.get(a.i),goal=null,L=k=>S.b.filter(b=>b.s===a.s&&b.k===k&&b.done>=1&&gap(a,b)<BELTMAX)
+  if(auto&&a.k==='mine'&&(!have||ships(a))&&built(a.s,'mine').length>1){let c=L('chip').find(c=>!S.belts.some(q=>q.b===c.i));if(c&&!built(a.s,'mine').some(m=>m!==a&&gap(m,c)<gap(a,c)-1&&!feeds(m)))goal=c}
+  if(have&&!goal)continue
+  if(!goal&&a.k==='coal'){let P=L('power').sort((p,q)=>S.belts.filter(z=>z.b===p.i).length-S.belts.filter(z=>z.b===q.i).length||gap(a,p)-gap(a,q));goal=P[0]}
+  else if(!goal&&(a.k==='chip'||a.k==='server')){if(auto){goal=nearest(L(a.k==='chip'?'server':'data'),a.x,a.y)?.o||(a.k==='chip'?nearest(L('city'),a.x,a.y)?.o:null)}}
+  else if(!goal)goal=nearest(L('city').filter(c=>!c.hive),a.x,a.y)?.o
+  if(goal){most--;if(connect(a,goal))a.nob=S.t+15}
+ }
+ // A station with no coal takes a belt from one that has two.
+ for(let v of S.b)if(most>0&&v.k==='power'&&v.s<2&&v.done>=1&&!S.belts.some(q=>q.b===v.i)){let L=S.belts.filter(q=>{let a=byId.get(q.a);return a.k==='coal'&&a.s===v.s&&gap(a,v)<BELTMAX&&S.belts.some(z=>z!==q&&z.b===q.b)});if(L[0]&&(v.s||S.demo||AUTO[N(0).autoLv||0][1])){most--;connect(byId.get(L[0].a),v)}}
+ // Circuits sold in town move to a server factory once one stands.
+ for(let q of [...S.belts]){let a=byId.get(q.a),b=byId.get(q.b);if(most>0&&a.k==='chip'&&b.k==='city'&&(a.s||S.demo||AUTO[N(a.s).autoLv||0][1])){let v=nearest(S.b.filter(z=>z.s===a.s&&z.k==='server'&&z.done>=1),a.x,a.y);if(v&&gap(a,v.o)<BELTMAX){most--;connect(a,v.o)}}}
+}
+const loadOf=b=>b.k==='city'?4+3*level(b):LOAD[b.k]||0
+// Neighbouring cities share a line. Stations and pylons join whatever stands within reach.
+const LINK=(a,b)=>a.k==='city'&&b.k==='city'?350:a.k==='city'||b.k==='city'?245:215
+function grid(){
+ grids=[];wires=[]
+ for(let s of [0,1]){
+  let left=S.b.filter(b=>b.s===s&&NODE[b.k]&&b.done>=1&&!b.hive),all=left.slice()
+  while(left.length){
+   let g={s,n:[left.shift()],gen:0,load:0};grids.push(g)
+   for(let a of g.n)for(let j=left.length-1;j>=0;j--)if(gap(a,left[j])<=LINK(a,left[j])){wires.push([a,left[j],g]);g.n.push(left.splice(j,1)[0])}
+   for(let b of g.n)if(b.k==='power'&&b.fuel>0&&!(b.off>0))g.gen+=MW
+  }
+  for(let b of S.b)if(b.s===s&&b.done>=1&&(LOAD[b.k]||b.k==='city')){let g=grids.find(g=>g.s===s&&g.n.some(q=>q===b||gap(q,b)<=NODE[q.k]));b.gr=g?1:0;if(g){g.load+=loadOf(b);(g.u||(g.u=[])).push(b)}else b.pw=0}
+ }
+ for(let g of grids){g.r=g.load?min(1,g.gen/g.load):1;for(let b of g.u||[])b.pw=b.off>0?0:+g.r.toFixed(2)}
+}
+const energy=s=>{let gen=0,load=0,short=0;for(let g of grids)if(g.s===s){gen+=g.gen;load+=g.load;if(g.load>g.gen)short=1}return {gen,load,short}}
+function industry(){
+ wireUp();grid()
+ let crew={};for(let u of S.u)if(u.o?.a==='work'&&u.at)crew[u.o.id]=(crew[u.o.id]||0)+1
+ for(let q of S.belts){let a=byId.get(q.a),b=byId.get(q.b),n=min(slots(a),crew[a.i]||0);if(slots(a))q.on=n&&!(a.off>0)?1:0
+  if(a.k==='coal'&&q.on)b.fuel=min(30,(b.fuel||0)+n*.2)
+  if(a.k==='mine'&&b.k==='chip'){if(b.ore>=60)q.on=0;else if(q.on)b.ore=min(60,b.ore+n*perWorker(a.s,'mine',a)/30)}}
+ for(let g of grids)if(g.gen)for(let b of g.n)if(b.k==='power'&&b.fuel>0&&!(b.off>0))b.fuel=max(0,b.fuel-.4*max(.25,min(1,g.load/g.gen)))
+ for(let b of S.b)if(b.done>=1&&(b.k==='chip'||b.k==='server')){
+  let q=wire.get(b.i),to=q&&byId.get(q.b),chip=b.k==='chip',use=chip?2:.25,make=chip?.25:.125,p=b.pw||0,have=chip?b.ore:b.in;b.sold=0
+  let room=!to?4-b.out:to.k==='city'?9:to.k==='server'?16-to.in:60-(to.srv||0),k=min(p,have/use,room/make);b.on=k>.05?1:0;if(k<0||!(k>0)){if(q)q.on=0;continue}
+  if(chip)b.ore-=use*k;else b.in-=use*k
+  let v=make*k+(to?b.out:0);if(to)b.out=0;if(q)q.on=1
+  if(!to)b.out+=v;else if(to.k==='city')b.sold=v*6;else if(to.k==='server')to.in+=v;else to.srv=(to.srv||0)+v
+ }
+}
 // ================================================================ CITY DISTRICTS
 // Residential blocks follow the town level and era. Leave production sites clear.
 // Draw and simulate the same unobstructed lots. Keep derived values out of saves.
@@ -989,7 +1091,7 @@ function district(c){
  }
  return d
 }
-const openTown=c=>c&&!c.as&&c.done>=1&&!c.hive&&c.hp>0&&!(c.off>0)
+const openTown=c=>c&&!c.as&&c.done>=1&&!c.hive&&c.hp>0&&!(c.off>0)&&c.pw>0
 // ================================================================ CLOCK
 let acc1=0
 function tick(dt){
@@ -1068,7 +1170,7 @@ function prayerLight(){
 }
 function second(){
  S.sec=(S.sec||0)+1
- for(let n of nations()){economy(n);n.march=max(0,n.march-1)}
+ industry();for(let n of nations()){economy(n);n.march=max(0,n.march-1)}
  if(S.stale||S.sec%6===0){S.stale=0;territory()}
  fog();attrition();fallout();minds()
  if(S.sec%4===0)for(let s of [0,1])if(s||N(0).auto)rebalance(s)
@@ -1208,7 +1310,7 @@ function brain(s,P){
  let cap=comCap(n),raw=n.raw,A=age(n),L=techs(n),sites=S.b.filter(b=>b.s===s&&b.done<1),save=A<2&&L>=AGENEED[A]?cost(s,'t','age'):null
  if(E)for(let b of sites)if(!S.u.some(u=>u.o?.a==='build'&&u.o.id===b.i))for(let u of crewFor(s,b,2))give(u,{a:'build',id:b.i})
  if(E&&sites.length<2+(A>0)){
-  let farms=min(nc*5,Math.ceil(cap/16)),plan=[['farm',5],['camp',1],['mine',1],['univ',1],['barracks',1],['market',1],['city',2],['farm',min(9,farms)],['camp',2],['univ',nc>1?2:1],['well',1],['plant',1],['data',A?1:0],['mine',2],['fort',L>3?1:0],['factory',L>2?1:0],['silo',A&&n.lv.mil>3?1:0],['farm',farms],['city',cityCap(n)],['well',2+A],['smelter',1],['univ',nc],['dock',L>4?1:0],['airbase',A?1:0],['camp',2+A],['mine',2+A],['barracks',2],['refinery',A],['plant',A?2:1],['smelter',nc],['rig',A?2:0],['fort',1+A],['liberty',A>1&&S.t>900?1:0],['space',A>1&&S.t>1300?1:0]]
+  let farms=min(nc*5,Math.ceil(cap/16)),e=energy(s),W=max(1,Math.ceil((e.load+10)/MW)),plan=[['farm',5],['camp',1],['mine',1],['univ',1],['barracks',1],['market',1],['city',2],['farm',min(9,farms)],['camp',2],['univ',nc>1?2:1],['well',1],['coal',1],['power',1],['plant',1],['coal',W],['power',W],['mine',2],['data',A?1:0],['chip',A?1:0],['server',A?1:0],['fort',L>3?1:0],['factory',L>2?1:0],['silo',A&&n.lv.mil>3?1:0],['farm',farms],['city',cityCap(n)],['well',2+A],['smelter',1],['univ',nc],['dock',L>4?1:0],['airbase',A?1:0],['camp',2+A],['mine',2+A],['barracks',2],['refinery',A],['plant',A?2:1],['smelter',nc],['rig',A?2:0],['fort',1+A],['liberty',A>1&&S.t>900?1:0],['space',A>1&&S.t>1300?1:0]]
   let seenK={}
   for(let [k,want] of plan){if(have(k)>=want||seenK[k])continue
    let w=why(s,'b',k);if(w&&!w.startsWith('Needs more'))continue
@@ -1216,9 +1318,10 @@ function brain(s,P){
    if(w){seenK[k]=1;save??=cost(s,'b',k);if(k==='city'||k==='univ')break;continue}
    let c=k==='city'?null:homes[D(Math.random()*nc)],p=null
    if(k==='city'){let spots=[[470,1080],[800,1340],[190,1400],[780,1130],[150,1090],[560,930],[880,930],[300,940]].map(([x,y])=>s?[x,H-y]:[x,y]);for(let q of spots){p=suggest(s,k,q[0],q[1],90);if(p)break}}
-   else if(k==='camp'||k==='mine'){for(let h of [...homes].sort(()=>Math.random()-.5)){p=suggest(s,k,h.x,h.y,330);if(p)break}}
+   else if(k==='camp'||k==='mine'||k==='coal'){for(let h of [...homes].sort(()=>Math.random()-.5)){p=suggest(s,k,h.x,h.y,330);if(p)break}}
    else if(k==='dock')p=suggest(s,k,980,main.y,420)
    else if(INCITY.includes(k)){for(let h of homes){let t=h.x,q=suggest(s,k,t,h.y,160,Math.random()*6);if(q){p=q;break}}}
+   else if(['data','chip','server','power'].includes(k)){let q=(k==='power'?built(s,'coal').find(m=>!S.belts.some(z=>z.a===m.i&&byId.get(z.b)?.k==='power'))||built(s,'coal')[0]:S.b.find(b=>b.s===s&&b!==c&&['data','chip','server'].includes(b.k))),h=q&&nearest(homes,q.x,q.y).o||c;p=q&&k!=='power'?suggest(s,k,q.x,q.y+(s?50:-50),260,Math.random()*6):suggest(s,k,h.x,h.y+(s?-60:60),240,Math.random()*6)}
    else p=suggest(s,k,c.x,c.y-(s?-30:30),240,Math.random()*6)
    if(!p){a.no??={};a.no[k]=S.t+40;continue}
    if(construct(s,k,p[0],p[1],crewFor(s,{x:p[0],y:p[1]},k==='farm'?1:k==='city'||WONDERS[k]||k==='fort'?4:2)))break
@@ -1235,7 +1338,7 @@ function brain(s,P){
  if(E)for(let u of built(s,'univ'))if(u.q.length<1&&n.res.wealth>60)order(u,'sch')
  if(E)for(let k in T)if(k!=='age'&&T[k][1]!=='library'&&Math.random()<.12){let b=built(s,T[k][1])[0];if(b&&!b.q.length&&n.res.know>(cost(s,'t',k).know||0)+20)order(b,'t',k)}
  // The AI is fed from what the library can spare
- let dc=centre(s);if(E&&dc&&!dc.q.length&&(n.mind||0)<5){let c=cost(s,'ai',n.mind||0),spare=A<2&&L>=AGENEED[A]-1?cost(s,'t','age').know:60;if(has(s,'silo')&&!N(s).nukes&&S.doom>2&&!S.b.some(q=>q.s===s&&q.miss?.includes('nuke')))spare+=300;if(n.res.know>c.know+spare&&n.res.oil>c.oil+50)order(dc,'ai',n.mind||0)}
+ let dc=centre(s);if(E&&dc&&!dc.q.length&&(n.mind||0)<5){let c=cost(s,'ai',n.mind||0),spare=A<2&&L>=AGENEED[A]-1?cost(s,'t','age').know:60;if(has(s,'silo')&&!N(s).nukes&&S.doom>2&&!S.b.some(q=>q.s===s&&q.miss?.includes('nuke')))spare+=300;if(n.res.know>c.know+spare)order(dc,'ai',n.mind||0)}
  let mk=built(s,'market')[0]
  if(E&&mk&&!mk.q.length){order(mk,'u','van')||S.u.filter(u=>u.s===s&&u.k==='merchant').length<3&&order(mk,'u','merchant')
   for(let r of ['food','timber','metal','oil'])if(n.res[r]>700)trade(s,r,false);let low=['food','timber','metal'].filter(r=>n.res[r]<40)[0];if(low&&n.res.wealth>320)trade(s,low,true);if(A&&n.res.oil<40&&n.res.wealth>320)trade(s,'oil',true)}
@@ -1304,7 +1407,7 @@ function campaign(s,n,a){
 }
 // ================================================================ SET-UP AND SAVES
 function newGame(power=0,diff=1,demo=0){
- S={v:1,t:0,seq:0,sec:0,n:[nation(0,power),nation(1,(power+1+D(Math.random()*5))%6),nation(2,-1)],u:[],b:[],p:[],m:[],doom:4,won:null,how:'',burn:[],rogue:null,diff,demo}
+ S={v:1,t:0,seq:0,sec:0,n:[nation(0,power),nation(1,(power+1+D(Math.random()*5))%6),nation(2,-1)],u:[],b:[],p:[],m:[],doom:4,won:null,how:'',burn:[],rogue:null,diff,demo,belts:[]}
  N(2).name='The dead';S.faith={n:0,hold:0};S.grace=30
  S.zed={on:0,n:0,start:ZED.start[diff],warned:0,wave:0,next:0,grow:0,made:0,side:D(Math.random()*2),from:null,rise:[]}
  byId.clear();fields.clear();fx=[];news=[];seen.fill(0);acc1=0;if(demo)S.reveal=1
@@ -1316,18 +1419,18 @@ function newGame(power=0,diff=1,demo=0){
   for(let i=0;i<3;i++)spawn(s,'citizen',455+i*14,f(1330)+42);spawn(s,'scout',520,f(1290));spawn(s,'troops',430,f(1285));spawn(s,'troops',462,f(1280))
   N(s).ai.size=diff===2?8:diff?7:9
  }
- block();rehash();territory();fog();for(let n of nations())economy(n)
+ block();rehash();territory();fog();budget=40;wireUp(99);grid();for(let n of nations())economy(n)
 }
 function pack(){let {...q}=S;q.seen=Array.from(seen).join('');q.doomv=S.doom;return JSON.stringify(q,(k,v)=>k==='px'||k==='py'?undefined:typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v)}
 function unpack(txt){
- let q=JSON.parse(txt);if(q?.v!==1||q.n?.length!==3||!Array.isArray(q.b)||!q.b.length||!Array.isArray(q.u)||!q.zed||!q.faith||q.b.some(b=>!B[b.k])||q.u.some(u=>!U[u.k]))return false
+ let q=JSON.parse(txt);if(q?.v!==1||q.n?.length!==3||!Array.isArray(q.b)||!q.b.length||!Array.isArray(q.u)||!q.zed||!q.faith||!Array.isArray(q.belts)||q.b.some(b=>b.k==='data'&&!(b.srv>=0))||q.b.some(b=>!B[b.k])||q.u.some(u=>!U[u.k]))return false
  q.burn??=[];q.rogue??=null;walls_=-1
  // Earlier saves had three workshops and three tool upgrades. They become one of each.
  let kept={};q.b=q.b.filter(b=>{if(b.k==='granary'||b.k==='mill')b.k='smelter';if(b.k!=='smelter')return true;let i=b.s+':'+(b.city||b.i);if(kept[i]){if(b.done>=1)kept[i].done=1,kept[i].hp=kept[i].mx;return false}kept[i]=b;return true})
  for(let b of q.b)if(b.q?.length)b.q=b.q.filter(z=>{if(!['farmT','woodT','mineT'].includes(z.k))return true;for(let r in z.c)q.n[b.s].res[r]+=z.c[r];return false})
  for(let n of q.n){n.r.workT=max(n.r.workT||0,n.r.farmT||0,n.r.woodT||0,n.r.mineT||0);delete n.r.farmT;delete n.r.woodT;delete n.r.mineT}
  for(let i=0;i<seen.length;i++)seen[i]=+q.seen[i]||0;delete q.seen;S=q;byId.clear();fields.clear();fx=[];news=[];for(let u of S.u){u.px=u.x;u.py=u.y;byId.set(u.i,u)}for(let b of S.b)byId.set(b.i,b);for(let p of S.p){p.px=p.x;p.py=p.y}
- block();rehash();territory();fog();return true
+ block();rehash();territory();fog();rewire();grid();return true
 }
 // The rules above run without a page, so they can be tested in Node.
 </script>
@@ -1339,10 +1442,10 @@ const $=q=>document.querySelector(q),cv=$('#cv'),mini=$('#mini'),dlg=$('#dlg'),K
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h){this.rect(a,b,w,h)}
 $('#acts').addEventListener('scroll',e=>more(e.target),{passive:true})
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
-const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0}
+const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0}
 const MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','data','','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2,CX=2.8,BX=3
 const artReady=Promise.all(Object.keys(ART).map(async k=>{
- try{let q=new Image();q.src='../little-front-v7/art/'+k+'.webp';await q.decode();ART[k]=q}
+ try{let q=new Image();q.src=k==='works'?'works.webp':'../little-front-v7/art/'+k+'.webp';await q.decode();ART[k]=q}
  catch(e){
   if(k!=='artisan'&&k!=='armoured')throw e
   // Only decode the legacy people sheet if an optional animation fails.
@@ -1508,7 +1611,14 @@ function sprite(k,s,h,a,b,g=x,bearing=h*2){
   if(n>=0)g.drawImage(ART.fleet,(s*8+(bearing&7))*180,(n*2+(bearing>>3))*180,180,180,a-54,b-58,108,108)
  }
 }
-function house(k,s,a,b,f=1,g=x){let i=BUILD.indexOf(k),q=BX,sx=i%12*112*q,sy=(D(i/12)*2+s)*112*q,top=112*(1-f)*.86;g.drawImage(ART.build,sx,sy+top*q,112*q,(112-top)*q,a-56,b-74+top,112,112-top)}
+const WORKS={power:0,coal:2,pylon:7,chip:8,server:9}
+function works(k,s,a,b,f,g){
+ let i=WORKS[k],w=k==='pylon'?42:60,cut=256*(1-f)*.9
+ if(k!=='pylon'){g.save();g.globalAlpha=(g.globalAlpha||1)*.42;g.fillStyle='#0a1410';g.beginPath();g.ellipse(a-7,b+7,31,15,-.12,0,7);g.fill();g.restore()}
+ g.drawImage(ART.works,i%4*256,(i>>2)*256+cut,256,256-cut,a-w/2,b-w*(k==='pylon'?.8:.62)+w*cut/256,w,w*(1-cut/256))
+ if(f===1&&k!=='pylon'){g.fillStyle='#0b1c28';g.fillRect(a+21,b-15,1.4,17);g.fillStyle=s?'#f95742':'#1b93fa';g.beginPath();g.moveTo(a+22.4,b-15);g.lineTo(a+32,b-11.6);g.lineTo(a+22.4,b-8);g.fill()}
+}
+function house(k,s,a,b,f=1,g=x){if(WORKS[k]!=null)return works(k,s,a,b,f,g);let i=BUILD.indexOf(k),q=BX,sx=i%12*112*q,sy=(D(i/12)*2+s)*112*q,top=112*(1-f)*.86;g.drawImage(ART.build,sx,sy+top*q,112*q,(112-top)*q,a-56,b-74+top,112,112-top)}
 // Battle damage and blackouts are baked from the same artwork the first time they are needed.
 const wounds=new Map()
 function wounded(key,w,h,lvl,paint_){
@@ -2100,11 +2210,63 @@ function drawBuilding(b){
  pad(b)
  if(b.done<1){house('site',b.s,b.x,b.y);if(b.done>.12)house(b.k,b.s,b.x,b.y,b.done);return bar(b.x,b.y+22,30,b.done,'#ffd45e')}
  let h=health(b),i=BUILD.indexOf(b.k),q=112*BX
- if(h)x.drawImage(wounded(b.k+b.s+h,q,q,h,g=>g.drawImage(ART.build,i%12*q,(D(i/12)*2+b.s)*q,q,q,0,0,q,q)),b.x-56,b.y-74,112,112);else house(b.k,b.s,b.x,b.y)
- if(!(b.off>0)){details(b);if(b.k==='factory'){smoke(b.x+9.5,b.y-26,'#6a625a',.32);smoke(b.x+13.4,b.y-30,'#6a625a',.26)}else if(b.k==='smelter')smoke(b.x+11.4,b.y-34,'#6a625a',.3);else if(b.k==='plant'&&b.q.length)smoke(b.x+23,b.y-23,'#6a625a',.2)}else arcs(b.x,b.y-10,26)
+ if(h&&i>=0)x.drawImage(wounded(b.k+b.s+h,q,q,h,g=>g.drawImage(ART.build,i%12*q,(D(i/12)*2+b.s)*q,q,q,0,0,q,q)),b.x-56,b.y-74,112,112);else house(b.k,b.s,b.x,b.y)
+ if(!(b.off>0)){details(b);if(b.k==='power'&&b.fuel>0){smoke(b.x-17,b.y-42,'#8a8d90',.5);smoke(b.x+1,b.y-39,'#8a8d90',.42)}else if(b.k==='factory'){smoke(b.x+9.5,b.y-26,'#6a625a',.32);smoke(b.x+13.4,b.y-30,'#6a625a',.26)}else if(b.k==='smelter')smoke(b.x+11.4,b.y-34,'#6a625a',.3);else if(b.k==='plant'&&b.q.length)smoke(b.x+23,b.y-23,'#6a625a',.2)}else arcs(b.x,b.y-10,26)
  if(b.planes)b.planes.slice(0,5).forEach((p,i)=>{if(!p.out)x.drawImage(ART.aviation,(b.s*5+(p.k==='jet'?1:0))*256,0,256,256,b.x-6+i*8,b.y+14-i*9,17,14)})
  if(b.hp<b.mx*.67){smoke(b.x-8,b.y-14);if(b.hp<b.mx*.34){blaze(b.x-8,b.y-10,.95);blaze(b.x+11,b.y-4,.7);smoke(b.x+11,b.y-10)}}
  if(b.k==='data'&&N(b.s).singT>0&&!(b.off>0)){x.globalCompositeOperation='lighter';let k=.5+.18*Math.sin(t*5);for(let j=0;j<9;j++)puff(b.x-1,b.y-28-j*17,15-j*.7,'#7fe3ff',k*(1-j/10));ring(b.x-1,b.y-22,18+(t*22)%40,'#a9f1ff',1.6,max(0,1-((t*22)%40)/40));x.globalCompositeOperation='source-over'}
+}
+// ---------------------------------------------------------------- belts and power lines
+const CARGO={farm:'#ffd45e',camp:'#b9814a',mine:'#c9d8e2',coal:'#39434d',chip:'#5ce7a0',server:'#6fe0ff'}
+const laid=new WeakMap()
+function lane(q){
+ let l=laid.get(q);if(l&&l.p===q.p)return l
+ let p=q.p,at_=[0],path=new Path2D(),n=p.length/2;for(let i=1;i<n;i++)at_.push(at_[i-1]+Math.hypot(p[i*2]-p[i*2-2],p[i*2+1]-p[i*2-1]))
+ path.moveTo(p[0],p[1]);for(let i=1;i<n-1;i++)path.arcTo(p[i*2],p[i*2+1],p[i*2+2],p[i*2+3],9);path.lineTo(p[n*2-2],p[n*2-1])
+ l={p,at:at_,path,len:at_[n-1]};laid.set(q,l);return l
+}
+function along(l,d){let i=1;while(i<l.at.length-1&&l.at[i]<d)i++;let k=(d-l.at[i-1])/((l.at[i]-l.at[i-1])||1),p=l.p;return [p[i*2-2]+(p[i*2]-p[i*2-2])*k,p[i*2-1]+(p[i*2+1]-p[i*2-1])*k]}
+const spotted=b=>b.s===0||b.sn||S.reveal
+function drawBelts(){
+ x.save();x.lineCap='round';x.lineJoin='round'
+ for(let q of S.belts){
+  let a=byId.get(q.a),b=byId.get(q.b);if(!q.p||!a||!b||!spotted(a)||!spotted(b))continue
+  let mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(!onscreen(mx,my,gap(a,b)/2+60))continue
+  let l=lane(q),pipe=a.k==='well'
+  for(let [c,w] of pipe?[['#0b1820aa',6.5],['#54646f',4.6],['#93a6b2',1.7]]:[['#0b182099',11],['#5f717d',8.4],['#a4b3bb',7.2],['#26343f',5.6]]){x.strokeStyle=c;x.lineWidth=w;x.stroke(l.path)}
+  if(pipe)continue
+  x.strokeStyle='#4d616f';x.lineWidth=4.6;x.lineCap='butt';x.setLineDash([1.2,5]);x.lineDashOffset=q.on?-(t*15)%6.2:0;x.stroke(l.path);x.setLineDash([]);x.lineCap='round'
+  if(!q.on)continue
+  x.strokeStyle='#0b1820';x.lineWidth=.8
+  for(let d=(t*15+q.a*7)%24;d<l.len;d+=24){let [u,v]=along(l,d);x.fillStyle=CARGO[a.k];x.beginPath()
+   if(a.k==='chip'||a.k==='server')x.rect(u-2.6,v-3.4,5.2,4.6);else if(a.k==='camp')x.rect(u-3.4,v-2.6,6.8,3.2);else x.ellipse(u,v-1.2,2.9,2.4,0,0,7)
+   x.fill();x.stroke()}
+ }
+ if(mode?.m==='belt'){let a=byId.get(mode.a);if(a)for(let b of S.b)if(!whyBelt(a,b))ring(b.x,b.y+3,(b.k==='city'?58:30)+3*Math.sin(t*5),'#a8ff7a',2.6)}
+ x.restore()
+}
+function drawWires(){
+ x.save();x.lineCap='round'
+ for(let [a,b,g] of wires){
+  if(!spotted(a)||!spotted(b)||!onscreen((a.x+b.x)/2,(a.y+b.y)/2,gap(a,b)/2+60))continue
+  let top=q=>q.k==='pylon'?[q.x,q.y-30]:q.k==='power'?[q.x+12,q.y-22]:[q.x,q.y-34],P=[top(a)],n=max(1,Math.round(Math.hypot(a.x-b.x,a.y-b.y)/78))
+  for(let i=1;i<n;i++){let u=a.x+(b.x-a.x)*i/n,v=a.y+(b.y-a.y)*i/n;P.push([u,v-25]);x.strokeStyle='#0b161d88';x.lineWidth=3;x.beginPath();x.moveTo(u,v);x.lineTo(u+7,v+3);x.stroke();x.strokeStyle='#3f342a';x.lineWidth=2.2;x.beginPath();x.moveTo(u,v);x.lineTo(u,v-27);x.moveTo(u-5,v-24);x.lineTo(u+5,v-24);x.stroke()}
+  P.push(top(b));for(let [c,w] of [['#0c1a22aa',1.9],[g.gen?'#ffe08a':'#8b98a0',.8]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(...P[0]);for(let i=1;i<P.length;i++){let [u,v]=P[i-1],[p,q]=P[i];x.quadraticCurveTo((u+p)/2,(v+q)/2+9,p,q)}x.stroke()}
+ }
+ x.restore()
+}
+// A mark above your own buildings that lack power or a belt.
+function lacking(b){
+ if(b.s||b.done<1||b.as||b.off>0)return ''
+ if(LOAD[b.k]&&!(b.pw>=1))return b.pw>0?'low':'power'
+ if(b.k==='power'&&!(b.fuel>0))return 'coal'
+ return TAKES[b.k]&&!wire.has(b.i)?'belt':''
+}
+function need(b){
+ let w=lacking(b);if(!w||!onscreen(b.x,b.y,40))return
+ let k=clamp(1/z,.75,1.5);x.save();x.translate(b.x,b.y-46-2*Math.sin(t*3));x.scale(k,k);x.fillStyle='#0b1c28e8';x.strokeStyle=w==='low'?'#ffcf71':'#ff8a6b';x.lineWidth=1.6;x.beginPath();x.arc(0,0,9,0,7);x.fill();x.stroke()
+ x.fillStyle=x.strokeStyle;x.beginPath();if(w==='belt'){x.lineWidth=2.2;x.setLineDash([3,2.4]);x.moveTo(-5,0);x.lineTo(5,0);x.stroke()}else if(w==='coal'){x.arc(-2,1.4,2.8,0,7);x.arc(2.4,0,2.8,0,7);x.fill()}else{x.moveTo(1.6,-6);x.lineTo(-3.6,1);x.lineTo(-.4,1);x.lineTo(-1.6,6);x.lineTo(3.6,-1.2);x.lineTo(.4,-1.2);x.closePath();x.fill()}
+ x.restore()
 }
 let dark=null
 const banking=new WeakMap()
@@ -2201,12 +2363,13 @@ function draw(f=1){
  if(mode?.m==='build'){let k=mode.k;if(k==='well'||k==='rig')for(let [a,b] of k==='well'?OILS:RIGS)if(seen[tcell(a,b)]&&!S.b.some(q=>dist(q.x,q.y,a,b)<20))ring(a,b,24+2*Math.sin(t*4),'#ffe08a',2)
   if(INCITY.includes(k))for(let c of cities(0)){x.setLineDash([6,6]);x.strokeStyle='#ffe9ab99';x.lineWidth=1.5;x.beginPath();x.ellipse(c.x,c.y,CITYR,CITYR/YK,0,0,7);x.stroke();x.setLineDash([])}}
  drawGround()
+ drawBelts()
  let list=[];picks=[]
  for(let b of S.b){let v=b.s===0||S.reveal||vis[tcell(b.x,b.y)];if(v&&b.s)b.sn=1;if(!v&&!b.sn)continue;if(onscreen(b.x,b.y,120))list.push([b.k==='farm'?b.y-30:b.y+4,0,b]);if(sel.includes(b.i)){let g=b.k==='city'?64:B[b.k][4]*1.45;halo(b.x,b.y+3,g,b.s?'#ff8a74':'#b9ff8a',2.2);if(b.rally){stroke([[b.x,b.y],[b.rally.x,b.rally.y]],'#ffe9ab88',1.5,[5,5])}}}
  for(let u of S.u){if(u.s&&!S.reveal&&(!vis[tcell(u.x,u.y)]||hidden(u,0)))continue;if(onscreen(u.x,u.y,60))list.push([u.k==='heli'?9999+u.y:u.y,1,u])}
  list.sort((a,b)=>a[0]-b[0]);for(let [,k,o] of list)k?(handGod?.u!==o&&drawUnit(o,f)):drawBuilding(o)
  for(let u of S.u)if(sel.includes(u.i)&&u.o&&(u.o.a==='go'||u.o.a==='hit')){let g=u.o.a==='hit'?byId.get(u.o.id):u.o;if(g&&S.t-(view.ord||-9)<1.6)ring(g.x,g.y,7+3*Math.sin(t*8),u.o.a==='hit'||u.o.atk?'#ff9d7a':'#b9ff8a',1.6)}
- for(let [,k,b] of list)if(!k)plate(b)
+ drawWires();for(let [,k,b] of list)if(!k){plate(b);need(b)}
  for(let p of S.p)if(p.s===0||S.reveal||vis[tcell(p.x,p.y)]){let a=p.px+(p.x-p.px)*f,b=p.py+(p.y-p.py)*f;flyer(p.s*5+(p.k==='jet'?1:0),a,b-24,p.a,p.k==='jet'?40:50,26,bankAngle(p));if(p.hp<U[p.k][4]*.5)smoke(a,b-24)}
  drawMotes()
  for(let n of blooms)drawBloom(n);blooms=blooms.filter(n=>t-n.t<17)
@@ -2268,6 +2431,7 @@ function setRally(b,x,y){
 function flag(p){let k=clamp(1/z,.7,1.5);x.save();x.translate(p.x,p.y);x.scale(k,k);x.fillStyle='#0006';x.beginPath();x.ellipse(0,1,6,2.6,0,0,7);x.fill();x.strokeStyle='#0b1c28';x.lineWidth=3.4;x.beginPath();x.moveTo(0,0);x.lineTo(0,-24);x.stroke();x.strokeStyle='#e9f3f8';x.lineWidth=1.7;x.stroke();x.fillStyle='#ffcf71';x.strokeStyle='#0b1c28';x.lineWidth=1.2;x.beginPath();x.moveTo(1,-24);x.lineTo(16,-19+Math.sin(t*3));x.lineTo(1,-13);x.closePath();x.fill();x.stroke();x.restore()}
 function tap(sx,sy,dbl,right){
  let [wx,wy]=toWorld(sx,sy);if(wx<0||wy<0||wx>W||wy>H)return
+ if(mode?.m==='belt'){let a=byId.get(mode.a),q=nearest(S.b.filter(b=>!b.s&&b!==a&&TAKES[a?.k]?.includes(b.k)),wx,wy),o=q&&q.d<(q.o.k==='city'?95:55)?q.o:hitTest(wx,wy),w=a&&connect(a,o?.q?o:null);toast(w||'Belt laid');if(!w){choose([a.i]);save()}return}
  if(mode?.m==='rally'){let b=byId.get(mode.b);return mode.b&&(!b||b.s)?choose([]):setRally(b,wx,wy)}
  if(mode?.m==='build'&&mode.k==='wall'&&mode.a){mode.x=clamp(wx,20,W-20);mode.y=clamp(wy,30,H-20);return ui(true)}
  if(mode?.m==='build'){let p=suggest(0,mode.k,wx,wy,80);if(p){[mode.x,mode.y]=p}else{mode.x=clamp(wx,20,W-20);mode.y=clamp(wy,30,H-20);toast(place(0,mode.k,mode.x,mode.y)||'')}return ui(true)}
@@ -2310,7 +2474,7 @@ let menuPage='',lastHead='',lastActs='',lastSide='',lastRes='',lastStat='',lastM
 const costs=(c)=>Object.entries(c).map(([k,v])=>'<i class="'+(N(0).res[k]<v?'no':'')+'">'+svg(RI[k])+v+'</i>').join('')
 const btn=(a,label,pic,{c,off,on,n}={})=>'<button class="act'+(off?' off':'')+(on?' on':'')+'" data-a="'+a+'"><canvas width=72 height=72 data-p="'+pic+'"></canvas>'+label+(n!=null?'<em>'+n+'</em>':'')+(c?'<span class=c>'+costs(c)+'</span>':'')+'</button>'
 const order_=(ty,k,b,label,pic)=>btn('q:'+ty+':'+k,label,pic,{c:cost(0,ty,k),off:!!why(0,ty,k,b)})
-const ORDERB=['farm','camp','mine','city','univ','market','barracks','wall','gate','well','plant','factory','dock','fort','smelter','library','data','airbase','refinery','rig','silo','tower','liberty','collider','space']
+const ORDERB=['farm','camp','mine','city','univ','market','barracks','coal','power','well','plant','pylon','wall','gate','factory','dock','fort','smelter','library','data','chip','server','airbase','refinery','rig','silo','tower','liberty','collider','space']
 function paint(el){
  for(let c of el.querySelectorAll('canvas[data-p]')){let g=c.getContext('2d'),[k,s='0']=c.dataset.p.split(','),n=c.width;s=+s;g.clearRect(0,0,n,n);if(!ART.motor)continue;g.save();g.scale(n/36,n/36)
   if(k==='city'&&s)g.drawImage(ART.cities,(340+96)*CX,(130+28)*CX,70*CX,74*CX,0,-1,36,38);else if(k==='jet'||k==='bomber'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='jet'?1:0))*256,0,256,256,-19,-19,38,38)}else if(k==='cruise'||k==='nuke'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='nuke'?4:3))*256,0,256,256,-22,-22,44,44)}
@@ -2318,7 +2482,8 @@ function paint(el){
   else if(k==='mech'){drawMech(g,18,33,2.5,s,0,0,.55)}
   else if(k==='wall'||k==='gate'){let st=s===1;g.scale(1.5,1.5);if(k==='gate')drawWall({k:'gate',x:12,y:22,done:1,hp:1,mx:1,s:0,stone:st},g);else{let A={x:2,y:24},B0={x:12,y:20},C0={x:22,y:16};for(let [p,nb] of [[A,[B0]],[B0,[A,C0]],[C0,[B0]]])drawWall({...p,done:1,hp:1,mx:1,stone:st},g,1,nb)}}
   else if(zed(k)&&deadArt()){let q=k==='brute'?1.25:1;g.drawImage(ZART,3*72,0,72,64,18-18*q,26-24*q,36*q,32*q)}
-  else if(BUILD.includes(k)){let q=['tower','liberty','space'].includes(k)?.36:.52;g.scale(q,q);house(k,s,18/q,(q<.4?31:25)/q,1,g)}
+  else if(k==='belt'){g.lineCap='round';for(let [c,w] of [['#0d1a24',13],['#7e909c',10],['#22323f',7]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(6,26);g.lineTo(30,11);g.stroke()}g.fillStyle='#ffcf71';for(let [a,b] of [[11,23],[18,18.6],[25,14.2]]){g.beginPath();g.arc(a,b,2.6,0,7);g.fill()}}
+  else if(BUILD.includes(k)||WORKS[k]!=null){let q=['tower','liberty','space'].includes(k)?.36:.52;g.scale(q,q);house(k,s,18/q,(q<.4?31:25)/q,1,g)}
   else if(k.startsWith('ai')){let q=k.slice(2);g.lineJoin=g.lineCap='round';g.fillStyle=q==='rogue'?'#7a1d12':'#123a52';g.strokeStyle=q==='rogue'?'#ff8f73':'#7fe3ff';g.lineWidth=1.6;g.beginPath();g.arc(18,18,14.5,0,7);g.fill();g.stroke();g.lineWidth=2.3;g.strokeStyle='#f3fcff';let P={blackout:'M20 7l-8 12h6l-2 10 8-13h-6z',hijack:'M9 21h18l-3-6H12zM12 25a2 2 0 1 0 .1 0M24 25a2 2 0 1 0 .1 0M18 15V8m-4 3l4-4 4 4',rogue:'M8 18q10-12 20 0-10 12-20 0zM18 14.5a3.5 3.5 0 1 0 .1 0'}[q];g.stroke(new Path2D(P))}
   else{let i=['city','lab','works','tanks','radar','shield','cyber','drone','cruise','nuke','truck','market'].indexOf(k);if(i>=0)g.drawImage(ART.icons,(i*60+5)*2.6,3*2.6,53*2.6,55*2.6,0,0,35,36)}
   g.restore()}
@@ -2353,11 +2518,12 @@ function ui(force){
  else if(mode?.m==='launch')h=headline(mode.k,MISSILE[mode.k][0],mode.x?(mode.k==='nuke'?S.doom+' left on the doomsday clock'+(S.doom<=1?'. This one ends the world.':''):MISSILE[mode.k][4]):'Tap a target')
  else if(mode?.m==='drop')h=headline('sf','Airdrop',mode.x?mode.ids.length+' special forces will drop here':'Tap any ground you have seen',null,'<button data-a=nope>Back</button>')
  else if(mode?.m==='air')h=headline('bomber','Air strike','Tap an enemy building or unit within range',null,X)
+ else if(mode?.m==='belt'){let b=byId.get(mode.a);h=headline('belt','Belt from '+(b?B[b.k][0].toLowerCase():''),b?'Tap a '+TAKES[b.k].map(k=>B[k][0].toLowerCase()).join(' or a '):'',null,X)}
  else if(mode?.m==='rally'){let b=byId.get(mode.b);h=headline(b?.k||'troops','Rally point',b?.k==='city'?'Tap where new citizens should go':b?'Tap where new units from here should gather':'Tap where every new army unit should gather',null,((b||n).rally?'<button data-a=norally>Clear</button>':'')+'<button data-a=nope>Back</button>')}
  else if(menuPage==='build'&&!o?.q){h=headline(L[0]?.k||'citizen','Build','Tap a building, then choose the ground',null,X);a=buildMenu()}
  else if(menuPage==='train'&&!L.length&&!o){h=headline('citizen','Train','Population '+popOf(0)+' of '+popCap(n),null,X);a=btn('train','Citizen','citizen',{c:cost(0,'u','citizen'),off:!!why(0,'u','citizen')})+['barracks','plant','factory','dock','airbase','fort','market','silo'].filter(k=>built(0,k).length).map(k=>btn('open:'+k,B[k][0],k,{n:built(0,k).reduce((v,b)=>v+b.q.length,0)||null})).join('')+btn('rally:0','Rally army','general',{on:!!n.rally})}
  else if(o&&o.q&&o.s===0){
-  let b=o,c=cityOf(b),w=slots(b),r=JOB[b.k],sub=b.done<1?'Under construction · '+Math.round(b.done*100)+'%':b.as?'Assimilating · '+Math.ceil(b.as)+'s':w?workers(b)+' of '+w+' workers · +'+Math.round(workers(b)*perWorker(0,b.k,b))+' '+RNAME[r].toLowerCase():b.k==='city'?['Small city','Large city','Major city'][level(b)]+(b.cap0===1?' · Capital':'')+' · '+S.b.filter(q=>q.city===b.i&&q.k==='farm').length+'/5 farms':b.k==='univ'?(b.sch||0)+' of 7 scholars · +'+(6+6*(b.sch||0))+' knowledge':b.planes?b.planes.length+' of 5 aircraft · '+b.planes.filter(p=>!p.out&&p.rest<=0).length+' ready':b.off>0?'No power · '+Math.ceil(b.off)+'s':b.miss?b.miss.length+(b.miss.length===1?' missile ready':' missiles ready')+' · Doomsday clock '+max(0,S.doom):b.k==='data'?(n.singT>0?'Singularity held '+n.singT+' of '+HOLD+'s':(n.mind?'Your AI: '+STAGE(n):'No AI yet')+' · '+(n.res.know>=1000?(n.res.know/1000).toFixed(1)+'k':D(n.res.know))+' knowledge'):b.k==='library'?techs(n)+' levels · '+AGES[age(n)]+' Age':B[b.k][7]
+  let b=o,c=cityOf(b),w=slots(b),r=JOB[b.k],sub=b.done<1?'Under construction · '+Math.round(b.done*100)+'%':b.as?'Assimilating · '+Math.ceil(b.as)+'s':w?workers(b)+' of '+w+' workers · +'+Math.round(b.k==='coal'?workers(b)*6:workers(b)*perWorker(0,b.k,b))+' '+(r?RNAME[r].toLowerCase():'coal'):b.k==='city'?['Small city','Large city','Major city'][level(b)]+(b.cap0===1?' · Capital':'')+' · '+S.b.filter(q=>q.city===b.i&&q.k==='farm').length+'/5 farms'+(b.pw>0?'':' · No power'):b.k==='univ'?(b.sch||0)+' of 7 scholars · +'+(6+6*(b.sch||0))+' knowledge':b.planes?b.planes.length+' of 5 aircraft · '+b.planes.filter(p=>!p.out&&p.rest<=0).length+' ready':b.off>0?'No power · '+Math.ceil(b.off)+'s':b.k==='power'?(b.fuel>0?MW+' MW · coal for '+Math.round(b.fuel/.4)+'s':'Out of coal. Build a coal mine beside a mountain'):LOAD[b.k]&&!(b.pw>0)?(b.gr?'No electricity. Build a power station':'Off the grid. Build a pylon between it and your city'):LOAD[b.k]&&b.pw<1?'Low power · '+Math.round(b.pw*100)+'% speed':b.k==='chip'?(b.on?'Making 7 circuits every 30s'+(b.sold?' · selling them':''):b.ore<1?'Waiting for metal. Belt a mine to it':'Waiting for room'):b.k==='server'?(b.on?'Making 4 servers every 30s':b.in<.3?'Waiting for circuits':'Waiting for room'):b.miss?b.miss.length+(b.miss.length===1?' missile ready':' missiles ready')+' · Doomsday clock '+max(0,S.doom):b.k==='data'?(n.singT>0?'Singularity held '+n.singT+' of '+HOLD+'s':(n.mind?'Your AI: '+STAGE(n):'No AI yet')+' · '+(n.res.know>=1000?(n.res.know/1000).toFixed(1)+'k':D(n.res.know))+' knowledge · '+D(b.srv||0)+' servers'):b.k==='library'?techs(n)+' levels · '+AGES[age(n)]+' Age':B[b.k][7]
   h=headline(b.k,b.k==='city'?b.name:B[b.k][0],sub,b.hp/b.mx,(b.cap0?'':'<button data-a=raze>Raze</button>')+X)
   if(b.done>=1&&!(b.as)){a=queueHtml(b)
    if(b.k==='city')a+=order_('u','citizen',b,'Citizen','citizen')+btn('menu:build','Build','works')
@@ -2367,11 +2533,12 @@ function ui(force){
    if(b.k==='univ')a+=order_('sch','sch',b,'Scholar','univ')
    for(let k in U)if(U[k][1]===b.k&&k!=='citizen'&&age(n)>=U[k][10][0]&&!(k==='tank'&&age(n))&&!(k==='heavy'&&!age(n)))a+=order_('u',k,b,U[k][0],k)
    for(let k in T)if(T[k][1]===b.k&&k!=='age')a+=R(n,k)>=T[k][4]||k==='stone'&&!age(n)||k!=='shield'&&k!=='stone'&&k!=='para'&&R(n,k)>age(n)?'':order_('t',k,b,T[k][0]+(T[k][4]>1?' '+(R(n,k)+1):''),k==='shield'?'shield':k==='stone'?'wall,1':'lab')
+   if(TAKES[b.k])a=btn('belt:'+b.i,wire.has(b.i)?'Move belt':'Lay belt','belt',{on:!wire.has(b.i)})+a
    if(b.k==='market'&&menuPage!=='trade')a+=btn('menu:trade','Trade','market')
    if(b.k==='market'&&menuPage==='trade'){a='';for(let r of ['food','timber','metal','oil'])a+='<button class=act data-a="buy:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Buy 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+Math.round(n.price[r])+'</i></span></button><button class=act data-a="sell:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Sell 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+'+'+Math.round(n.price[r]*.55)+'</i></span></button>'}
    if(menuPage!=='trade'){if(gathers(b))a+=btn('rally:'+b.i,'Rally point','general',{on:!!b.rally});if(b.k==='city')a+=btn('rename:'+b.i,'Rename','library')}
    if(b.planes)a=btn('air:'+b.i,'Air strike','bomber',{n:b.planes.filter(p=>!p.out&&p.rest<=0).length,off:!b.planes.length})+a
-   if(b.k==='data'){let m=n.mind||0;if(m<5&&!b.q.length)a+=order_('ai',m,b,'Train '+MIND[m][0],'data')
+   if(b.k==='data'){let m=n.mind||0;if(m<5&&!b.q.length)a+=order_('ai',m,b,'Train '+MIND[m][0]+' · '+NEED[m]+' servers','data')
     for(let k of ['blackout','hijack','rogue'])if(m>=STRIKE[k][2])a+=btn('strike:'+k,STRIKE[k][0]+(n.cool>0?' '+Math.ceil(n.cool)+'s':''),'ai'+k,{c:STRIKE[k][1],off:!!whyStrike(0,k)})}
    if(b.miss){a+=order_('m','cruise',b,'Cruise missile','cruise')+order_('m','nuke',b,'Nuclear missile','nuke');for(let k of ['nuke','cruise']){let m=b.miss.filter(q=>q===k).length;if(m)a=btn('launch:'+k,'Launch',k,{n:m,on:1})+a}}}
  }else if(o&&o.s>0){h=headline((o.k)+',1',o.q?(o.k==='city'?o.name:B[o.k][0]):U[o.k][0],(o.hive?'Hive · '+(o.hp<=0?'Walls down. Send infantry to cleanse it.':Math.ceil(max(0,o.hp))+' health'):(nameOf(o.s)+' · ')+(o.k==='city'&&o.hp<=0?'Walls down. Send infantry to take it.':Math.ceil(max(0,o.hp))+' health')),max(0,o.hp)/(o.mx||maxHp(o.s,o.k)),X)}
@@ -2406,10 +2573,18 @@ function advice(){
  if(S.t>150&&!S.faith.n&&S.grace<=30)return 'Tap a city, then Pray. Worshippers charge your divine powers'
  if(popOf(0)>=popCap(n))return 'Grow a city for housing or research Military'
  if(why(0,'t','age')===''&&lib&&!lib.q.length)return 'You can advance to the next age in the library'
+ if(!k('coal'))return 'Next: a coal mine beside a mountain. Coal feeds your power station'
+ if(!k('power'))return 'Next: a power station. It lights your city and runs your factories'
+ if(energy(0).short)return energy(0).gen?'Your grid is short of power. Add a power station and a coal mine':'Your power station needs coal. Send citizens to the coal mine'
  if(k('barracks')&&!k('plant'))return 'Next: an auto plant for tanks'
  if(!age(n))return ''
  if(!k('smelter'))return 'Next: a workshop, so your city gathers more'
  if(!k('data'))return 'Next: a data centre. Knowledge trains your AI'
+ if(!k('chip'))return 'Next: a circuit factory. Its circuits become servers for your AI'
+ if(!S.belts.some(q=>!q.s&&byId.get(q.b)?.k==='chip'))return 'Select a mine, tap Move belt, then tap the circuit factory'
+ if(!k('server'))return 'Next: a server factory. AI is trained on servers'
+ if(built(0,'chip')[0]&&!S.belts.some(q=>!q.s&&byId.get(q.b)?.k==='server'))return 'Belt your circuit factory to the server factory'
+ if(built(0,'server')[0]&&!S.belts.some(q=>!q.s&&byId.get(q.b)?.k==='data'))return 'Belt your server factory to the data centre'
  let dc=centre(0);if(dc&&!dc.q.length&&(n.mind||0)<5&&why(0,'ai',n.mind||0,dc)==='')return 'Your data centre is free. Train the '+MIND[n.mind||0][0]
  if(!k('factory'))return 'Next: a factory, for artillery and supply trucks'
  return ''
@@ -2452,6 +2627,8 @@ function act(s){
  else if(v==='res'){let c=comCap(n);toast(RNAME[k]+' +'+Math.round(n.rate[k])+' every 30s'+(k==='know'?', no limit':n.raw[k]>=c?'. At the commerce limit of '+Math.round(c):'. Limit '+Math.round(c)))}
  else if(v==='build')doBuild(k)
  else if(v==='nope'){mode=null;ui(true)}
+ else if(v==='belt'){fold(false);mode={m:'belt',a:+k};ui(true)}
+ else if(v==='volt'){let e=energy(0);toast(e.gen||e.load?e.gen+' MW made · '+e.load+' MW needed. '+(e.short?(e.gen?'Everything runs slow until you add a power station':'Build a power station and a coal mine'):'Your grid is healthy'):'No grid yet')}
  else if(v==='rally'){fold(false);mode={m:'rally',b:+k};ui(true)}
  else if(v==='norally'){let b=byId.get(mode?.b);if(b)delete b.rally;else delete n.rally;mode=null;toast('Rally point cleared');ui(true)}
  else if(v==='rename')renamePage(+k)
@@ -2521,16 +2698,19 @@ function renamePage(i){
 dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.value)})
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
 function startPage(){
- paused=true;let st=dlg.scrollTop;page('The Singularity: Earth','<p>One world, and a race to the machine mind. Build your nation, lead its army, answer its prayers and keep '+nameOf(1)+' from the Singularity. Somewhere in the wilds, the dead are stirring.</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+'<h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>'+'Difficulty'+'</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new game</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
+ paused=true;let st=dlg.scrollTop;page('The Singularity: Earth','<p>Two industrial nations race for the machine mind. Dig coal, light your cities, run belts from farm to factory and arm your soldiers before '+nameOf(1)+' does. Somewhere in the wilds, the dead are stirring.</p>'+(started&&S&&S.won==null?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+'<h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<h3>Its power</h3><div class=pick>'+POWERS.map(([a,b],i)=>'<button data-a="power:'+i+'" class="'+(setup.power===i?'on':'')+'"><strong>'+emblems[i]+a+'</strong><span>'+b+'</span></button>').join('')+'</div><h3>'+'Difficulty'+'</h3><div class="pick three">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(started&&S&&S.won==null?'':' go')+'" data-a=begin>Start a new game</button><button class="btn big" data-a=help>How to play</button>','start');dlg.scrollTop=st
 }
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
- page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+st('Plague',S.zed.on?hives().length+(hives().length===1?' hive':' hives'):S.zed.n>=ZED.rounds?'Over':S.zed.n?'Asleep':'Not yet')+st('Your AI',STAGE(n))+st(nameOf(1)+'’s AI',STAGE(N(1)))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New game','›')+'</div><p class=ver>The Singularity: Earth · <span id=offline>'+offline+'</span></p>','menu');ui()}
+ page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+st('Plague',S.zed.on?hives().length+(hives().length===1?' hive':' hives'):S.zed.n>=ZED.rounds?'Over':S.zed.n?'Asleep':'Not yet')+st('Electricity',energy(0).gen+' of '+energy(0).load+' MW')+st('Your AI',STAGE(n))+st(nameOf(1)+'’s AI',STAGE(N(1)))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button><h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New game','›')+'</div><p class=ver>The Singularity: Earth · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Power',n=>POWERS[n.power][0])+r('Age',n=>AGES[age(n)])+r('Cities',n=>cities(n.s).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r('Wonder points',n=>wonderPts(n.s))+'</table><p>Nuclear launches left before Armageddon: '+S.doom+'</p><button class="btn big" data-a=resume>Back to the war</button>')}
 function over(){paused=true;let w=S.won,h={ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Every city has fallen.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New game</button>','over')}
 function help(){paused=true;page('How to play',[
 ['City districts','Select a city and tap Districts. Free space around the city allows homes, shops, parks, streetlights and a clock tower to appear. They raise the population limit, generate wealth, heal resting troops, extend sight and speed production. Plan around them when placing new buildings.'],
 ['Controls','Drag to look around and pinch to zoom. Tap a unit or building to select it. Hold, then drag, to select many units. Build, Train, Army and Library sit at the bottom, and tuck away while something is selected. To choose where new units gather, tap Rally point on a city or military building, or Rally army under Train to set one place for all. Cities can be renamed from their own panel, and your nation from the menu. Dragging the map folds an open panel; tap its name to open it again. Double-tap a unit to select all of that kind on screen. With units selected, tap the ground to advance or an enemy to attack. Double-tap the ground to move without stopping to fight. With a mouse, drag to select, right-click to order and scroll to zoom.'],
 ['Economy','Citizens farm, cut timber, mine metal and pump oil. Scholars gather knowledge. Land, caravans and merchants bring wealth. Tap a resource to see its income, counted every 30 seconds. A gold number has reached the commerce limit. Commerce research raises the limit on every resource except knowledge.'],
+['Belts','A farm, camp, mine or well earns nothing until a belt or pipe joins it to a city. Each lays its own first belt. To send it elsewhere, select it, tap Move belt, then tap where it should go. An orange mark shows a building with no belt.'],
+['Electricity','Auto plants, factories, airbases, silos, refineries, workshops, circuit and server factories and the data centre need power. So do city shops, parks and clock towers. A power station makes 40 MW and burns coal from one coal mine with two citizens. Cities carry power to everything near them and to neighbouring cities. Pylons reach further. When a grid is short, everything on it slows down.'],
+['Industry','Belt a mine to a circuit factory, that to a server factory, and that to the data centre. One of each keeps the next busy. Circuits sent to a city are sold for wealth.'],
 ['Cities','Civics research lets you found more cities. Each city holds five farms, one university and, from the Modern Age, one workshop, and pushes your border outward. You can build only inside your border.'],
 ['Library','Military raises population and unlocks units. Civics adds cities and border. Commerce raises income. Science makes research cheaper. Enough levels open the next age. Modern brings artillery, ships, aircraft, forts, missiles, the data centre and rare resources. Information brings wonders and the last two stages of AI.'],
 ['War','Tanks beat infantry. Missile teams beat tanks. Scout cars beat missile teams and artillery. Artillery beats cities and forts. Helicopters beat tanks. Mobile SAM beats anything that flies. Hits from the side and rear hurt more, and infantry digs in when it stands still. In the Information Age, with Military level 5, the auto plant builds death robots: slow walking machines whose cannons hit a whole area. Four at most, and missile teams still beat them.'],
@@ -2540,7 +2720,7 @@ function help(){paused=true;page('How to play',[
 ['Explorers and special forces','Select soldiers or vehicles and tap Explore: they keep heading for ground you have never seen until the map is known, or until you give them another order. In the Modern Age, research Airborne training at a barracks to train special forces. Select them, tap Airdrop, then tap any ground you have seen: they fly there and parachute in. Each squad can drop once a minute.'],
 ['Sea and air','Once you own a dock, land units cross water by themselves, but they cannot fight from their transports. Aircraft fly from an airbase, strike and return. Select the airbase, tap Air strike, then a target.'],
 ['Missiles','Silos launch cruise and nuclear missiles. Nuclear missiles need Military level 4, and each one costs more than the last. They take at least nine seconds to land, so move your army when the warning shows. The ground they burn harms everyone for a minute. A missile shield stops one missile, then recharges for three minutes.'],
-['Artificial intelligence','A data centre trains your AI through five stages, and each one helps your nation. Researcher unlocks Blackout, General AI unlocks Hijack, and the Singularity can be held for two minutes to win or unleashed. A strike works only while your AI is ahead of your rival’s. If your data centre falls, your AI sleeps until you build another.'],
+['Artificial intelligence','A data centre trains your AI through five stages, and each one helps your nation. Each needs knowledge, electricity and servers: 4, 8, 14, 20 and 30. Researcher unlocks Blackout, General AI unlocks Hijack, and the Singularity can be held for two minutes to win or unleashed. A strike works only while your AI is ahead of your rival’s. If your data centre falls, your AI sleeps until you build another.'],
 ['Doomsday clock','Nuclear launches take one from the clock and a rogue AI takes two. It starts at four, and each missile shield adds two. If it runs out, nobody wins.'],
 ['Worship','Select a city and choose Pray for one citizen or Districts for groups of four. Small, large and major cities can host 8, 16 and 24 worshippers. Return releases one. Gold lights mark active worshippers. Each adds 10 to your 60 power capacity and restores 0.5 a second. Tap Faith to use your powers: Lift carries a friendly ground unit, Mend heals, Ward shields an area for 12 seconds and Bolt strikes enemies, the dead included.'],
 ['The plague','Some minutes in, a hive rises in the wilds and the dead march on both nations. More hives follow until all are destroyed. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Bring a hive’s walls down, then send infantry in to end it. The plague can return twice. A nuclear strike or a rogue AI wakes it early.'],
@@ -2569,8 +2749,10 @@ function godSelect(i){
 }
 function godUI(){
  divine.hidden=!started||dlg.open||S.won!=null
+ if(divine.hidden)$('#volt').hidden=true
  if(divine.hidden||paused){handGod=null;return}
  divine.style.top=(mini.getBoundingClientRect().bottom+6)+'px'
+ {let q=$('#volt'),e=energy(0);q.hidden=!built(0,'power').length;if(!q.hidden){q.classList.toggle('short',!!e.short);put(q,'ϟ Power<small>'+e.gen+' / '+e.load+'</small>');q.style.top=(divine.getBoundingClientRect().bottom+6)+'px'}}
  $('#mana').textContent=Math.floor(S.grace)+' / '+faithCap()
  $('#prayers').textContent=powerGod<0?S.faith.n+' praying':S.faith.n+' praying · +'+faithRate().toFixed(1)+'/s · Ascension '+S.faith.hold+'/90s'
  for(let b of divine.querySelectorAll('[value]'))b.style.opacity=(S.grace??100)<costsGod[b.value]?'.55':'1'
