@@ -150,8 +150,8 @@ def howitzer():
     for d in sides:g.box(d*4.2,13.4,6.6,1.4,1.4,3.2,gun)
     g.box(0,13.4,9.6,8.6,1.4,.8,gun)
     keep=g.M
-    g.M=keep@Matrix.Translation((0,y+7.6,13.4))@Matrix.Rotation(math.radians(31),4,'X')
-    length=27.5
+    g.M=keep@Matrix.Translation((0,y+7.6,12.6))@Matrix.Rotation(math.radians(27),4,'X')
+    length=24.8
     plate(0,.6,-2,5.4,4.2,4,panel,1)
     for pos,r,h,m in [(1.5,1.3,length-1.5,gun),(2.5,1.75,4,steel),(9,1.55,4.5,gun),(length-3.6,1.5,.8,rim)]:
         g.cyl(0,pos,0,r,h,m,n=12,axis='y')
