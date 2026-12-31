@@ -38,6 +38,26 @@ def gantry(g,x,y,z,w):
         g.box(x+w*u,y-.86,z,.23,.23,2.1,steel_)
     g.box(x,y-.86,z+2,w,.22,.24,edge)
 
+yelw=mat('e0ab1e',.55,vary=.12);white=mat('e9ebe8',.6,vary=.06);pipe=mat('9fb0b6',.4,.5,.05);warn=mat('d8692a',.6,vary=.1);louv=mat('54636c',.7,.15,.08)
+def genset(g,x,y,z,team,rz=0,k=1):
+    'A containerised generator: louvres, a fuel base and an exhaust stub.'
+    with local(g,x,y,z,rz=rz,k=k):
+        g.box(0,0,0,7.6,3.4,.8,cond);g.box(0,0,.8,7.2,3.2,3.3,white);g.box(0,0,3.2,7.3,3.3,.5,team)
+        for i in range(4):g.box(-2.6+i*1.1,-1.65,1.2,.8,.12,1.7,louv)
+        g.box(3.65,0,1.1,.12,2.4,2.2,black);g.cyl(2.2,.4,4.1,.42,2.6,gun,n=10);g.cyl(2.2,.4,6.6,.5,.3,black,n=10);g.box(-1.4,0,4.1,3,2.2,.35,slated)
+def cooler(g,x,y,z,n=3,w=5.4):
+    'A dry cooler: a slim box on legs with a row of fans.'
+    L=n*4.1;g.box(x,y,z+.7,w,L,1.7,louv);g.box(x,y,z+2.4,w+.3,L+.3,.25,edge)
+    for a in(-1,1):
+        for b in range(n+1):g.box(x+a*w*.42,y-L/2+.3+b*(L-.6)/n,z,.35,.35,.8,gun)
+    for i in range(n):
+        b=y-L/2+2.05+i*4.1;g.cyl(x,b,z+2.6,1.85,.45,steel_,n=22);g.cyl(x,b,z+3.0,1.6,.1,black,n=22);g.cyl(x,b,z+3.05,.45,.2,edge,n=10)
+        for q in range(3):
+            with local(g,x,b,z+3.06,rz=q*60+15):g.box(0,0,0,3.0,.3,.1,steel_)
+def trafo(g,x,y,z,k=1):
+    with local(g,x,y,z,k=k):
+        g.box(0,0,0,3.6,3.2,.5,cond);g.box(0,0,.5,2.8,2.4,2.8,slated);[g.box(s*1.75,0,.8,.45,2.2,2.2,louv) for s in(-1,1)]
+        for a in(-.8,0,.8):g.cyl(a,0,3.3,.26,1.6,brkd,.14,8)
 def heap(g,x,y,z,r,h,m,seed=1,n=60):
     q=random.Random(seed);prism(g,z,h*.72,m,[(r*cos(i*pi/6),r*.82*sin(i*pi/6)) for i in range(12)],.22,x,y)
     for i in range(n):
@@ -88,6 +108,13 @@ def power(g,team,go):
         for k in range(5):
             g.box(x,-16.08,2+k*.65,3.8,.4,.24,frame)
         beam(g,(x,-13.5,8.7),(x,-13.5,12.2),.11,gun)
+    # Precipitators and ducts between boiler house and stacks, aviation bands, a pipe rack
+    for x in(-6,4):g.cyl(x,14,43,2.36,1.4,white,n=24);g.cyl(x,14,40.4,2.42,1.4,warn,n=24);g.cyl(x,14,37.8,2.46,1.4,white,n=24)
+    g.box(-1,18.2,1.2,12,4.4,12,louv);[g.box(-6+i*2.5,20.5,2,.3,.4,11,edge) for i in range(5)]
+    for y in(-9.3,-8.3):g.cyl(-22,y,5.8,.42,24,pipe if y<-9 else warn,axis='x',n=10)
+    for x in(-21,-13,-5,1):g.box(x,-8.8,1.2,.35,1.8,4.6,gun)
+    for i in range(7):
+        with local(g,17,7,1.2,rz=200+i*22):g.box(8.9,0,0,.28,.28,25,edge)
 def coal(g,team,go):
     slab(g,48,38,5,.6)
     g.box(-9,8,1,20,13,10,wd);g.box(-9,8,1,20.8,13.8,1.8,cond);panes(g,-9,8,2.6,20,13,7,4,6.4,2,3.2,6);pitched(g,-9,8,11,20,13,5,wd);g.box(-9,1.2,10,21,.6,1.2,team)
@@ -166,6 +193,12 @@ def chip(g,team,go):
         for i in range(3):
             g.box(-8+s*(8+i*.9),7,20.51,.35,9-i*2,.14,edge)
     ladder(g,19.6,-1.45,1.4,13)
+    # A fab breathes: scrubber stacks, a pipe bridge and bulk gas
+    for x,h in((10,9),(14.4,9)):g.cyl(x,14.4,12.6,1.0,h,white,.9,16);g.cyl(x,14.4,12.6+h,1.15,.5,edge,n=16);g.cyl(x,14.4,16,1.12,.8,team,n=16)
+    for i in range(14):g.box(-24.3+i*3,-7.25,8.6,.5,.35,1.9,conl)
+    for z in(12.6,13.7):g.cyl(-24,-6.2,z,.42,41,pipe if z<13 else goldm,axis='x',n=10)
+    for x in(-20,-10,0,10):g.box(x,-6.2,11.4,.35,1.5,2.7,gun)
+    for x in(22.2,25):g.cyl(x,-5,1.2,1.15,7.2,white,n=16);g.dome(x,-5,8.4,1.15,white,.5,16,5);g.cyl(x,-5,5.6,1.2,.6,team,n=16)
 def server(g,team,go):
     slab(g,56,44,6,.7);g.box(4,-14.5,1.2,44,11,.15,tar)
     for i,x in enumerate((-15,1.5)):
@@ -190,6 +223,13 @@ def server(g,team,go):
             g.box(x+u,-7.45,2.6,.65,.9,10.5,frame)
         g.box(x,-8,12.7,14.8,2.5,.42,edge)
     ladder(g,23,-4.5,1.4,10)
+    # Assembly hall: a loading dock with parked trailers, and cable trays between the halls
+    for z in(12.2,):
+        for y in(-1,6):g.box(-6.7,y,14.2,3.4,1.1,.5,goldm)
+    for x in(-15,1.5):g.box(x,-7.95,11.4,15.6,.35,.9,team);[g.box(x-7.7+j*3.08,-7.6,1.6,.3,.6,11,conl) for j in range(6)]
+    for y in(1.6,8.2):g.cyl(12,y,10.9,.5,-0+4,pipe,axis='x',n=10)
+    g.box(18,-7.4,8.2,11,6,.45,team,.98);[g.box(18+s*5,-10,1.2,.35,.35,7,gun) for s in(-1,1)]
+    g.box(18,-7.4,1.2,10,5,1.3,conl)
 def store(g,team,go):
     slab(g,56,44,6,.7);g.box(0,-15.5,1.2,50,9,.15,tar)
     # warehouse with loading bays
@@ -238,22 +278,81 @@ def atom(g,team,go):
     for i in range(3):
         x=5+i*6.6;g.box(x,-7,1.2,4,4.4,4.4,slated);g.box(x,-7,5.6,4.4,4.8,.45,edge);[g.cyl(x+a,-7,6,.3,2.2,copper,.18,8) for a in(-1.2,0,1.2)]
     door(g,20,-.7,1.2,6,6.4);fence(g,-26,-20.5,26,-20.5,1.2,edge);flag(g,25.5,-13,1,18,team,8)
+    # Hoop bands, a personnel lock and a polar-crane rail on the drum; emergency diesels; double fence
+    for z in(6.8,10.6):g.cyl(-13,5,z,11.75,.45,con,n=40)
+    for i in range(24):
+        with local(g,-13,5,18.8,rz=i*15):g.box(11.5,0,0,.2,.2,1.6,edge)
+    g.cyl(-13,5,20.2,11.62,.22,edge,n=40);g.cyl(-13,5,20.0,11.3,.6,wht,n=40)
+    genset(g,19,-15.3,1.3,team,0,.95);genset(g,10.4,-15.3,1.3,team,0,.95)
+    for x in(4.4,9,13.6,18.2):g.box(x,-.75,2,.5,.5,8.4,conl)
+    for p in((-26,-19.4),(0,-20.6),(26,-19.4)):g.box(p[0],p[1],1.2,.4,.4,5.2,gun);g.box(p[0],p[1]-.4,6.2,1.3,.7,.5,warm)
 def deep(g,team,go):
-    # A steel raft with three sealed halls, half under water, lit from inside
-    for x in(-21,21):
-        for y in(-13,13):g.cyl(x,y,-7,2.5,13,yel,2.2,18);g.cyl(x,y,5.6,3,.9,slated,n=18);g.cyl(x,y,6.5,.35,4,steel_,n=8);ball(g,x,y,11,.75,circ if x*y>0 else cyan,None,10,6,1,0)
-    for y in(-13,13):g.cyl(-21,y,1.2,1,42,steel_,axis='x',n=12)
-    for x in(-21,21):g.cyl(x,-13,1.2,1,26,steel_,axis='y',n=12)
-    for i,y in enumerate((-9,0,9)):
-        g.cyl(-17,y,1.6,3.9,34,conl if i!=1 else con,axis='x',n=28)
-        for x in(-17.6,16.6):g.cyl(x,y,1.6,3.5,1,slated,axis='x',n=28)
-        for x in(-12,-4,4,12):g.cyl(x-.5,y,1.6,4.1,1,frame,axis='x',n=28)
-        for x in(-8,0,8):
-            with local(g,x,y,1.6,rx=38):g.cyl(-2,0,0,0.01,.01,black);g.box(0,-4,-.8,4.6,.5,1.7,cyan)
-        g.cyl(-15.4,y,1.6,4.02,1.6,team,axis='x',n=28)
-    g.box(0,0,6.1,13,7,1,slated);g.box(0,0,7.1,8.4,5.2,4.6,wht);panes(g,0,0,7.5,8.4,5.2,3.6,2.6,3.6,1.6,1.9,6);flat(g,0,0,11.7,8.4,5.2,team,.6)
-    lattice(g,3,1,12,2.2,24,.5,steel_,5,.2);ball(g,3,1,25,.9,circ,None,12,7,1,0);g.cyl(-2.4,0,12.6,1.9,.5,wht,2.3,20)
-    fence(g,-21,-14.6,21,-14.6,2.4,yel)
+    # Fat, ribbed white pressure hulls in a yellow lifting frame, with the pumps on top
+    for i,y in enumerate((-8.4,0,8.4)):
+        L=36 if i!=1 else 40;R=4.0
+        g.cyl(-L/2,y,2.6,R,L,white,axis='x',n=32)
+        for s in(-1,1):
+            with local(g,s*L/2,y,2.6,ry=90*s):g.dome(0,0,0,R*.985,white,.52,32,9);g.cyl(0,0,1.75,1.0,.45,slated,n=16)
+        for j in range(9):x=-L/2+2+j*(L-4)/8;g.cyl(x-.28,y,2.6,R+.32,.56,conl,axis='x',n=32)
+        for x in(-L/2+3.8,L/2-5.2):g.cyl(x,y,2.6,R+.1,1.5,team,axis='x',n=32)
+    for i,y in enumerate((-8.4,)):
+        for x in(-9.6,-3.2,3.2,9.6):
+            with local(g,x,y,2.6,rx=34):g.cyl(0,-4.3,0,.85,.5,slated,axis='y',n=14);g.cyl(0,-4.5,0,.55,.4,cyan,axis='y',n=14)
+    for x in(-20,20):
+        for y in(-14,14):
+            g.cyl(x,y,-6,1.7,15,yelw,n=18);g.cyl(x,y,9,2.3,.7,yelw,n=18);g.cyl(x,y,9.7,.9,.8,slated,n=12)
+            ball(g,x,y,11.2,.6,circ if x*y>0 else cyan,None,10,6,1,0)
+    for y in(-14,14):
+        for z in(.8,7.6):g.cyl(-20,y,z,.62,40,yelw,axis='x',n=12)
+        for x in(-10,0,10):beam(g,(x,y,.8),(x,y,7.6),.42,yelw)
+        for x in(-15,5):beam(g,(x-5,y,.8),(x+5 if x<0 else x+5,y,7.6),.3,yelw)
+    for x in(-20,-7,7,20):
+        g.cyl(x,-14,7.6,.62,28,yelw,axis='y',n=12)
+    for x in(-20,20):g.cyl(x,-14,.8,.62,28,yelw,axis='y',n=12)
+    # Pump deck: grating, sea-water pumps, manifolds
+    g.box(-1,0,8.1,22,12,.45,yelw);g.box(-1,0,8.5,21,11,.12,gun)
+    for x in(-9,-5.4):
+        for y in(-3.4,3.4):g.cyl(x,y,8.6,1.05,2.9,white,n=16);g.cyl(x,y,11.5,.75,.7,slated,n=12)
+    for y in(-4.6,-3.4,3.4,4.6):g.cyl(-10,y,9.4,.4,17,pipe if abs(y)>4 else gun,axis='x',n=10)
+    for x in(-12.6,-14.6):beam(g,(x,-3.4,9.2),(x,-7.4,6.2),.45,pipe);beam(g,(x,3.4,9.2),(x,7.4,6.2),.45,pipe)
+    g.box(3.4,0,8.6,7.6,7.4,4.4,white);panes(g,3.4,0,9.2,7.6,7.4,3.2,2.4,3.2,1.5,1.7,6);g.box(3.4,0,13,8.2,8,.6,team);cooler(g,3.4,0,13.4,1,4)
+    lattice(g,8.9,2.6,8.6,1.9,21,.4,steel_,5,.18);ball(g,8.9,2.6,30.2,.8,circ,None,12,7,1,0);g.cyl(5.4,2.4,14,1.5,.5,wht,1.9,18)
+    # Striped rail and the cable that brings power from the dock
+    for i in range(20):g.box(-19+i*2,-14.7,10.4,2,.3,.45,yelw if i%2 else white)
+    for x in range(-18,20,6):beam(g,(x,-14.5,7.6),(x,-14.7,10.5),.18,yelw)
+    g.cyl(20,6,3,.55,6,black,axis='x',n=10)
+def data(g,team,go):
+    slab(g,56,46,6,.7);g.box(4,-17.5,1.2,44,8,.15,tar)
+    # Three long low halls of precast panels; the middle one stands a little higher
+    for i,(x,h) in enumerate(((-14.5,10.5),(0,13),(14.5,10.5))):
+        g.box(x,3.5,1.2,13,27,h,con,.99,.99);g.box(x,3.5,1.2,13.5,27.5,1.3,cond);g.box(x,3.5,1.2+h,13.7,27.7,1.1,edge);g.box(x,3.5,2+h,12.7,26.7,.7,slate_)
+        for j in range(5):g.box(x-6.45+j*3.22,-10.15,2.4,.35,.3,h-1.4,conl)
+        # Lit rack rooms behind narrow glass, a louvred intake above
+        for j in range(4):
+            u=x-4.83+j*3.22;g.box(u,-10.2,3.2,2.1,.4,h-6,black);g.box(u,-10.45,3.6,1.15,.25,h-6.9,cyan)
+        for k in range(3):g.box(x,-10.25,h-1.7+k*.75,12.4,.45,.32,louv)
+        g.box(x,-10.35,h+.55,13.4,.5,1.1,team)
+        if i!=1:
+            for a in(-3.1,3.1):cooler(g,x+a,4.2,2.7+h,5,5.2)
+        else:
+            for a in(-3.1,3.1):cooler(g,x+a,8.3,2.7+h,3,5.2)
+    # Side wall: buttresses, louvres and a warm-air duct
+    for j in range(7):y=-8+j*3.9;g.box(21.15,y,1.4,.5,.6,9.8,conl);g.box(21.1,y+1.95,4.6,.3,2.5,4,louv) if j<6 else None
+    for y in(-2,6,14):g.box(21.3,y,9,.3,1.5,.8,cyan)
+    g.box(21.3,3.5,10.7,.4,27.4,1.0,team)
+    # Chilled water mains over the roof
+    for y in(-7.6,-6.5):g.cyl(-20,y,14.6,.5,40,pipe if y<-7 else team,axis='x',n=12);[g.box(x,y,12.4,.3,.3,2.3,gun) for x in(-18,-9,9,18)]
+    # The AI core, set into the roof of the middle hall
+    g.cyl(0,-2.6,15,5.0,1.0,cond,n=30);g.cyl(0,-2.6,15.9,4.3,.9,gun,n=30);ball(g,0,-2.6,18.2,3.7,mat('8feaff',.18,vary=0,glow=1.3),None,24,12,1,0)
+    for q_ in range(8):
+        with local(g,0,-2.6,15.9,rz=q_*45):g.box(4.4,0,0,.9,1.2,3.1,team if q_%4==0 else steel_,.7)
+    # Entrance, generator row, transformers and fence
+    g.box(0,-12.6,1.2,8.6,4.6,4.8,slate_,.95);g.box(0,-15,1.6,3.6,.4,3.4,warm);g.box(0,-15.1,5.2,6.4,.4,.8,team)
+    for x in(-20,-11.2):genset(g,x,-15.6,1.2,team)
+    for x in(9.5,14.2,18.9):trafo(g,x,-15.4,1.3)
+    beam(g,(7.6,-15.4,1),(7.6,-15.4,8.4),.28,steel_);beam(g,(21,-15.4,1),(21,-15.4,8.4),.28,steel_);beam(g,(7.6,-15.4,8.2),(21,-15.4,8.2),.24,steel_)
+    lattice(g,-20.5,14.5,13.4,1.6,13,.4,steel_,4,.18);g.cyl(-20.5,14.5,26.4,.45,.7,amber,n=8)
+    fence(g,-26,-21.6,24,-21.6,1.2,edge)
 WORKS=['power','coal','pylon','chip','server','store']
 if what=='works':
     catcher();g=Mesh();cw=112;size=dict(power=.88,pylon=.8,chip=.93,server=.93,store=.95)
@@ -401,11 +500,11 @@ if what in('robot0','robot1'):
         for i in range(16):at(g,i*cw+cw/2,row*ch+60,-i*22.5,.98);robot(row)
     g.make('b',.16);camera(8*cw,4*ch,16*cw,8*ch,K,what+'.png',True)
 if what=='works2':
-    catcher();g=Mesh();cw=112;yel=mat('d9a321',.6,vary=.15)
-    for i,(k,z) in enumerate((('atom',.92),('deep',.9))):
+    catcher();g=Mesh();cw=112
+    for i,(k,z) in enumerate((('atom',.92),('deep',.9),('data',.94))):
         for t,c in enumerate(('1189ff','ff4829')):
             at(g,i*cw+cw/2,t*cw+74,-32,z);random.seed(i);globals()[k](g,solid(c,.5),None)
-    g.make('b',.13);camera(cw,cw,2*cw,2*cw,K,'works2.png',True)
+    g.make('b',.13);camera(1.5*cw,cw,3*cw,2*cw,K,'works2.png',True)
 # Homes, shops, parks and clock towers that grow around a city.
 if what=='town':
     exec('def townhouse('+(old/'render_slate.py').read_text().split('def townhouse(')[1].split('def skyscraper(')[0])
