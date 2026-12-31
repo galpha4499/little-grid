@@ -1,0 +1,39 @@
+# Art guide for The Singularity: Earth
+
+Every asset must look as if one person made it. The reference is the existing building sheet, `little-front-v7/art/build.webp`. Astra may raise the quality of anything here. Claude checks each delivery against this guide and in the running game before it goes live.
+
+## Fixed for every asset
+
+| Item | Rule |
+|---|---|
+| Camera | Orthographic, tilted 35 degrees, as in `camera()` in `little-front-v7/art/render.py` |
+| Buildings | Turned -32 degrees, standing on a concrete slab with cut corners |
+| Light | Sun from the right, shadows falling to the left, using the sun and sky set in `render_slate.py` |
+| Scale | One building per 112-unit cell, its ground point at x 56, y 74. Most slabs are 46 to 56 units wide |
+| Walls | Red-brown brick, pale concrete, weathered timber |
+| Roofs | Blue-grey slate with lighter edges |
+| Metal | Muted grey, with gold or yellow only for small working parts |
+| Glow | Small and purposeful: warm windows, cyan servers, green circuits |
+| Team colour | Trim, bands and flags only. Blue `1189ff` and red `ff4829` |
+| Detail | Fine and realistic. No thick outlines, toy proportions, large flat colours or neon |
+
+Ground, forests, cities, units and buildings share this look. New work must match the weakest and the strongest of them alike, so improve a whole family together rather than one piece.
+
+## Sheets in `earth/`
+
+Sizes, cell order and transparency are fixed, so artwork can be replaced without changing the game.
+
+- **`works.webp`**, 2016 x 672, cells of 336. Columns: power station, coal mine, pylon, circuit factory, server factory, storehouse. Rows: blue, red.
+- **`belts.webp`**, 2688 x 336, cells of 112, 32 units wide.
+  - Row 1: conveyor, 24 pieces, each turned 7.5 degrees further clockwise on screen.
+  - Row 2: pipe, the same 24 angles.
+  - Row 3: belt bend, pipe joint, grain, logs, ore, coal, circuits, servers.
+- **`town.webp`**, 1980 x 180, cells of 132 x 180. Three homes for each of four heights, then shop, park and clock tower. No team colour.
+
+Sources are `earth/art/render_works.py` and `pack_works.py`. They build on the parts in `render_slate.py`. Run `python earth/art/check_art.py` before delivering.
+
+## Handing over
+
+1. Change art files and their render scripts only. Leave the game code alone.
+2. Put new sheets on a branch named `astra/art-...` and open a PR.
+3. Include one in-game image at 390 x 844 showing new and old buildings side by side.
