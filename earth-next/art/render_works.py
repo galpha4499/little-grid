@@ -365,18 +365,45 @@ if what=='works':
 # Goods lorries: 16 bearings. Rows, for blue then red: hay, logs, crates, sealed container, empty.
 if what=='carts':
     catcher();g=Mesh();cw=32
+    tire=solid('1b2024')
+    brake=mat('e94e2f',glow=.5)
     def wheel(x,y,r=1.5):
-        g.cyl(x-.45,y,r,r,.9,rubber,axis='x',n=16);g.cyl(x-.5,y,r,r*.45,1,edge,axis='x',n=10)
+        for radius,width,m in ((r,.9,tire),(.91,.97,steel_),(.63,1,black),(.34,1,edge)):
+            g.cyl(x-width/2,y,r,radius,width,m,axis='x',n=16)
     def lorry(team,load):
-        q=random.Random(3)
-        for y in(5.2,-3.2,-6.4):
-            for x in(-2.55,2.55):wheel(x,y)
-        g.box(0,-.6,1.5,3.4,16.4,.8,gun);g.box(0,8,1.2,5.4,.9,1.4,slated)
-        g.box(0,5.4,2.1,5.4,4.6,2.6,team,.98);g.box(0,4.9,4.7,5.1,3.6,2.2,team,.86,.8);g.box(0,6.95,4.9,4.2,.3,1.5,black);[g.box(x,4.9,4.9,.3,2.3,1.4,black) for x in(-2.42,2.42)]
-        g.box(0,4.6,6.85,3.4,1.6,.4,edge);[g.box(x,7.8,2.6,1,.3,.7,warm) for x in(-1.8,1.8)]
-        g.box(0,-3.1,2.3,5.8,10.6,.55,wd);g.box(0,2.1,2.8,5.8,.4,2.4,slate_)
-        if load in('hay','empty','crates'):
-            for x in(-2.8,2.8):g.box(x,-3.1,2.8,.3,10.6,1.3 if load=='empty' else 1.7,frame)
+        # Cab-over rigid. Keep axle centres, bumper ends, bed and roof height.
+        for y in (5.2,-3.2,-6.4):
+            for x in (-2.55,2.55):wheel(x,y)
+        g.box(0,-.6,1.5,3.4,16.4,.8,gun)
+        g.box(0,8,1.2,5.4,.9,1.4,slated)
+        prism(g,2.1,2.6,conl,octo(5.4,4.6,.45),.98,0,5.4)
+        prism(g,4.35,.48,team,octo(5.4,4.6,.46),.98,0,5.4)
+        prism(g,4.8,1.78,wind,octo(5.22,4.42,.52),.91,0,5.38)
+        prism(g,6.54,.71,team,octo(5.02,4.25,.54),.87,0,5.32)
+        g.box(0,3.38,4.55,4.65,.55,2.03,conl)
+        g.box(0,7.7,2.5,3.17,.27,1.85,black)
+        for z in (2.8,3.43,4.06):g.box(0,7.84,z,3,.12,.14,edge)
+        g.box(0,5.05,7.16,2.2,1.4,.09,frame)
+        for d in (-1,1):
+            beam(g,(d*2.13,7.56,4.72),(d*1.94,7.36,6.63),.14,conl)
+            g.box(d*2.43,3.87,4.62,.32,1.2,2,conl)
+            g.box(d*2.77,6.77,5.05,.42,.46,1.02,slated)
+            g.box(d*2,7.75,2.61,1,.38,.68,warm)
+            g.box(d*2.49,5.15,3.05,1,3.35,.32,gun)
+            g.box(d*2.24,.3,1.1,.95,3.33,1.18,steel_)
+            g.box(d*2.67,-3.1,2.18,.55,10.65,.58,slated)
+            g.box(d*2.08,-8.47,1.92,1,.33,.58,brake)
+            for y in (-7,-3.2,.7):g.box(d*2.93,y,2.36,.12,1.14,.23,conl)
+        g.box(0,-3.1,2.3,5.8,10.6,.55,wd)
+        g.box(0,2.1,2.8,5.8,.4,2.4,slate_)
+        if load=='empty':
+            for x in range(-2,3):g.box(x,-3.1,2.84,.89,10,.08,wdl if x%2 else wd)
+        if load in ('hay','empty','crates'):
+            height=1.3 if load=='empty' else 1.7
+            for d in (-1,1):
+                g.box(d*2.8,-3.1,2.8,.3,10.6,height,frame)
+                g.box(d*2.8,-3.1,2.7+height,.36,10.6,.19,edge)
+                for y in (-8,-4.8,-1.6,1.6):g.box(d*2.89,y,2.75,.21,.29,height,slated)
             g.box(0,-8.3,2.8,5.8,.3,1.3,frame)
         if load=='hay':
             for i,(x,y,z) in enumerate(((-1.35,.2,0),(1.35,.2,0),(-1.35,-3,0),(1.35,-3,0),(-1.35,-6.2,0),(1.35,-6.2,0),(0,-1.4,2.3),(0,-4.8,2.3))):g.box(x,y,2.85+z,2.55,3,2.25,hay,.96);g.box(x,y,2.8+z,2.65,.35,2.35,wd)
@@ -387,6 +414,10 @@ if what=='carts':
             for i,(x,y,h,m) in enumerate(((-1.3,.2,2.8,wdl),(1.3,.1,2.3,wd),(-1.3,-3.1,2.3,cond),(1.3,-3.2,3,wdl),(-1.2,-6.3,2.8,wd),(1.4,-6.2,2.2,team))):g.box(x,y,2.85,2.4,2.8,h,m,.97);g.box(x,y,2.85+h*.45,2.5,2.9,.3,gun)
         if load=='box':
             g.box(0,-3.1,2.85,5.5,10.4,4.8,conl,.99);g.box(0,-3.1,7.6,5.7,10.6,.4,edge);g.box(0,-3.1,4.6,5.62,10.5,1,team);[g.box(0,y,2.85,5.68,.3,4.8,cond) for y in(-7.2,-5.2,-1,1)];g.box(0,-8.35,3.3,4.6,.2,3.8,slated)
+            for x in (-1.23,1.23):
+                g.box(x,-8.48,3.18,2.27,.15,4.12,con)
+                g.box(x*.48,-8.58,3.29,.16,.15,3.9,gun)
+            for y in range(-7,2):g.box(0,y,7.95,5.1,.25,.05,frame)
     for t,c in enumerate(('1189ff','ff4829')):
         for j,load in enumerate(('hay','logs','crates','box','empty')):
             for i in range(16):at(g,i*cw+16,(t*5+j)*cw+20,-i*22.5,.88);lorry(solid(c,.5),load)
