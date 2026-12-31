@@ -32,6 +32,8 @@ Sizes, cell order and transparency are fixed, so artwork can be replaced without
 
 Sources are `earth-next/art/render_works.py` and `pack_works.py`. They build on the parts in `render_slate.py`. Run `python earth-next/art/check_art.py` before delivering.
 
+The original pictures of land, cities, buildings and units are in `earth-next/base/`. Improve them there. `little-front-v7/art/` belongs to the shared game: read its scripts, and copy one into `earth-next/art/` to change it, but never edit that folder.
+
 ## Handing over
 
 1. Change art files and their render scripts only. Leave the game code alone.

@@ -14,7 +14,8 @@ Claude designs, builds, tests and balances the game, makes the base layer of art
 - `earth/` is the shared game. Many people play it from a link the owner sent them, so its address must not change and nothing is edited there by hand.
 - `earth-next/` is the working copy. All new work and artwork goes here. Tested updates may be published to it without asking.
 - **Send to friends**: only when the owner says so in chat, run `python earth-next/release.py`, test `earth/` with a save from its previous version, then publish.
-- Both read artwork from `little-front-v7/art/`. Do not change files there: put a new version in `earth-next/`.
+- `earth-next/` holds every file it needs, with the original pictures in `earth-next/base/`. The shared game still reads `little-front-v7/art/`, so never change files there.
+- Before every merge, `git diff --stat origin/main -- earth little-front-v7` must be empty unless the owner has asked to send an update to friends.
 - Raise the version in `earth-next/sw.js` with every published change.
 
 ## Rules
