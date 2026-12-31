@@ -276,26 +276,70 @@ function ground(){
  for(let i=0;i<280;i++){let x=i*127%(W*z),y=25*z+10+i*73%44;line(g,x,y,x+4+i%18,y-1,'#dcffff52',1.7)}
  for(let i in deposits){
   let x=(X(i)+.5)*z,y=(Y(i)+.5)*z,k=deposits[i]
-  dot(g,x,y,32,'#3a312993')
-  for(let a=0;a<14;a++)chip(g,k,x+Math.cos(a*2.4)*Math.sqrt(a)*6,y+Math.sin(a*2.4)*Math.sqrt(a)*6,17+a%6)
+  g.fillStyle='#47382987';g.beginPath();g.ellipse(x,y+5,36,26,0,0,7);g.fill()
+  let id={coal:12,iron:13,ore:14,sand:15}[k]
+  model(g,id,x,y-6,z*1.36)
  }
 }
-function sprite(g,k,x,y,z){
- let a=T[k].art
- if(k==='city')g.drawImage(art.cities,952,8,476,350,x-z*1.03,y-z*1.14,z*2.06,z*1.52)
- else if(a!=null)g.drawImage(art.build,a%12*336,Math.floor(a/12)*672,336,336,x-z*.89,y-z*1.1,z*1.78,z*1.78)
- else if(k==='pylon'){
-  g.save();g.translate(x,y);g.scale(z/48,z/48)
-  for(let col of ['#122334','#d9e4e4'])for(let d of [-1,1]){
-   let w=col==='#122334'?4:1.6
-   line(g,d*10,17,0,-23,col,w);line(g,d*10,17,-d*4,-5,col,w)
-   line(g,-14,-12,14,-12,col,w);line(g,-11,-19,11,-19,col,w)
+// The dial positions below are normalized to a 256px Blender cell.
+const models={plant:0,steel:1,drill:2,pump:3,copper:4,silicon:5,dc:6,pylon:7,circuit:8,server:9,depot:10}
+const fans={plant:[[.302,.467,.082]],drill:[[.5,.195,.086]],pump:[[.331,.342,.084],[.678,.402,.084]],dc:[[.35,.22,.077],[.54,.254,.077],[.73,.287,.077],[.27,.445,.077],[.46,.478,.077],[.65,.511,.077]],server:[[.318,.29,.06],[.525,.326,.06],[.735,.36,.06]]}
+function model(g,a,x,y,z){
+ g.drawImage(art.build,a%4*256,Math.floor(a/4)*256,256,256,x-z/2,y-z/2,z,z)
+}
+function rotors(g,k,x,y,z,spin){
+  let size=z*1.10,mid=y-z*.085
+  if(spin!=null&&fans[k]&&z>=37)for(let [u,v,r] of fans[k]){
+   g.save();g.translate(x+(u-.5)*size,mid+(v-.5)*size);g.scale(1,.72)
+   g.rotate(spin*5)
+   for(let j=0;j<3;j++){g.rotate(Math.PI*2/3);line(g,0,0,r*size,0,'#d5e0e6be',size*.022)}
+   g.restore()
   }
-  g.restore()
+}
+function sprite(g,k,x,y,z){
+ let a=models[k]
+ if(k==='city')g.drawImage(art.cities,952,8,476,350,x-z*1.03,y-z*1.14,z*2.06,z*1.52)
+ else if(a!=null){
+  let size=z*(k==='pylon'?.94:1.10),mid=y-z*.085
+  g.save();g.translate(x+z*.055,y+z*.18);g.scale(1,.65)
+  let shadow=g.createRadialGradient(0,0,0,0,0,z*.59)
+  shadow.addColorStop(0,'#031320d9');shadow.addColorStop(.68,'#07151c97');shadow.addColorStop(1,'#07151c00')
+  dot(g,0,0,z*.59,shadow);g.restore()
+  model(g,a,x,mid,size)
  }else{
-  line(g,x-z*.44,y,x+z*.44,y,'#182b39',z*.51)
-  line(g,x-z*.44,y,x+z*.44,y,k==='pipe'?'#69cdea':'#83969c',z*.32)
+  track(g,k==='pipe',x,y,z,[0,2])
   if(k==='belt')chip(g,'ore',x,y,z*.42)
+ }
+}
+// Rasterize each of the 15 connection shapes once. Cargo and arrows remain live.
+const railTiles=[]
+function track(g,pipe,x,y,z,ds){
+ let id=pipe?16:0
+ for(let d of ds)id|=1<<d
+ if(!railTiles[id]){
+  let tile=railTiles[id]=document.createElement('canvas')
+  tile.width=tile.height=128
+  paintTrack(tile.getContext('2d'),pipe,64,64,128,ds)
+ }
+ g.drawImage(railTiles[id],x-z/2-.22,y-z/2-.22,z+.44,z+.44)
+}
+function paintTrack(g,pipe,x,y,z,ds){
+ const layers=pipe?[[.40,'#142634'],[.32,'#758c9b'],[.23,'#3588a5'],[.12,'#84d9ee'],[.04,'#dbffff']]:
+  [[.60,'#14202b'],[.52,'#758998'],[.46,'#b0bfc4'],[.38,'#354451'],[.29,'#202b34']]
+ for(let [w,col] of layers){
+  g.fillStyle=col;g.fillRect(x-z*w/2,y-z*w/2,z*w,z*w)
+  for(let d of ds)line(g,x,y,x+dx[d]*z*.51,y+dy[d]*z*.51,col,z*w)
+ }
+ for(let d of ds){
+  let bar=(p,r,w,col)=>{
+   let a=x+dx[d]*z*p,b=y+dy[d]*z*p
+   line(g,a-dy[d]*z*r,b-dx[d]*z*r,a+dy[d]*z*r,b+dx[d]*z*r,col,z*w)
+  }
+  if(pipe){bar(.38,.21,.13,'#263c4a');bar(.36,.19,.065,'#bbcbd1')}
+  else{
+   for(let p of [.12,.29,.46])bar(p,.16,.049,'#63737e')
+   for(let side of [-1,1])dot(g,x+(dx[d]*.38+dy[d]*side*.23)*z,y+(dy[d]*.38+dx[d]*side*.23)*z,z*.029,'#f7ad41')
+  }
  }
 }
 function tag(g,x,y,txt,col='#fff'){
@@ -308,10 +352,13 @@ function arrow(g,x,y,d,z,col){
  g.beginPath();g.moveTo(.51,0);g.lineTo(.29,-.14);g.lineTo(.29,.14);g.closePath()
  g.strokeStyle='#142831';g.lineWidth=.045;g.stroke();g.fillStyle=col;g.fill();g.restore()
 }
-function draw(){
- let g=ctx,z=cam.z,t=s.tick/HZ,G=graph(s)
+const backdrop=document.createElement('canvas')
+let paintedGraph,paintedView
+function drawBase(g,G,z){
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#182f37';g.fillRect(0,0,vw,vh)
- g.drawImage(terrain,px(0),py(0),W*z,H*z)
+ let left=Math.max(0,wx(0)),top=Math.max(0,wy(0))
+ let width=Math.min(W,wx(vw))-left,height=Math.min(H,wy(vh))-top
+ g.drawImage(terrain,left*64,top*64,width*64,height*64,px(left),py(top),width*z,height*z)
  const cx=i=>px(X(i)+.5),cy=i=>py(Y(i)+.5)
  if(tool){
   g.strokeStyle='#102f3559';g.lineWidth=1
@@ -325,21 +372,16 @@ function draw(){
   if(c.k==='pylon'&&tool&&tool!=='belt'&&tool!=='pipe'){
    dot(g,x,y,z*2,'#91eaff22');g.strokeStyle='#bef6ffd9';g.stroke()
   }
-  if(c.k!=='belt'&&c.k!=='pipe')continue
+  if((c.k!=='belt'&&c.k!=='pipe')||x<-z||x>vw+z||y<-z||y>vh+z)continue
   let pipe=c.k==='pipe',ds=dirs.filter(d=>{
    let b=s.cells[nb(c.i,d)]
    return pipe?['pump','pipe','dc'].includes(b?.k):d===c.d||d===c.fork||((b?.k==='belt'||T[b?.k]?.time)&&(b.d===(d+2)%4||b.fork===(d+2)%4))
   })
   if(!ds.length)ds=[0,2]
-  for(let [w,col] of (pipe?[[.36,'#173344'],[.25,'#73c8dc'],[.08,'#e2ffff']]:[[.6,'#192633'],[.5,'#a0acaa'],[.4,'#374752']]))
-   for(let d of ds)line(g,x-dx[d]*z*.1,y-dy[d]*z*.1,x+dx[d]*z*.51,y+dy[d]*z*.51,col,z*w)
+  track(g,pipe,x,y,z,ds)
   if(!pipe){
    arrow(g,x,y,c.d,z,'#ffe4a3');if(c.fork!=null)arrow(g,x,y,c.fork,z,'#ffbb61')
-   if(c.item){
-    let f=c.p/T.belt.time,d=f<.5?c.from:c.side?c.fork:c.d,u=(f-.5)*z*.72
-    chip(g,c.item,x+dx[d]*u,y+dy[d]*u,z*.38)
-    if(f>=.999)dot(g,x-z*.22,y-z*.22,z*.07,'#ffa956')
-   }
+
   }
  }
  for(let [a,b] of G.edges){
@@ -349,23 +391,47 @@ function draw(){
  for(let c of G.a){
   let {k,i}=c,x=cx(i),y=cy(i)
   if(k==='belt'||k==='pipe'||x<-z||x>vw+z||y<-z||y>vh+z)continue
-  if(k!=='pylon'){
-   g.fillStyle='#243b41a1';g.beginPath();(g.roundRect||g.rect).call(g,x-z*.47,y-z*.37,z*.94,z*.82,z*.11);g.fill()
-  }
   sprite(g,k,x,y,z)
   if(k==='city'){tag(g,x,y+z*.51,'RIVERBEND  ·  '+(c.load||20)+' MW','#ffde91');continue}
   if(k==='pylon')continue
   if(T[k].time)arrow(g,x,y,c.d,z,'#ffce64')
+ }
+}
+function draw(){
+ const g=ctx,z=cam.z,t=s.tick/HZ,G=graph(s)
+ const view=[cam.x,cam.y,z,vw,vh,dpr,tool,s.cells[town].load,...path].join(',')
+ if(G!==paintedGraph||view!==paintedView){
+  if(backdrop.width!==cv.width||backdrop.height!==cv.height){
+   backdrop.width=cv.width;backdrop.height=cv.height
+  }
+  drawBase(backdrop.getContext('2d'),G,z)
+  paintedGraph=G;paintedView=view
+ }
+ g.setTransform(1,0,0,1,0,0);g.drawImage(backdrop,0,0)
+ g.setTransform(dpr,0,0,dpr,0,0)
+ for(let c of G.a){
+  let {k,i}=c,x=px(X(i)+.5),y=py(Y(i)+.5)
+  if(x<-z||x>vw+z||y<-z||y>vh+z)continue
+  if(k==='belt'){
+   if(c.item){
+    let f=c.p/T.belt.time,d=f<.5?c.from:c.side?c.fork:c.d,u=(f-.5)*z*.72
+    chip(g,c.item,x+dx[d]*u,y+dy[d]*u,z*.38)
+    if(f>=.999)dot(g,x-z*.22,y-z*.22,z*.07,'#ffa956')
+   }
+   continue
+  }
+  if(k==='pipe'||k==='city'||k==='pylon')continue
+  if(c.working&&fans[k])rotors(g,k,x,y,z,t)
   if(c.working){
    if(['plant','steel','copper','silicon'].includes(k))for(let j=0;j<3;j++){
-    let f=(t*.7+j/3)%1
-    g.globalAlpha=(1-f)*.72;dot(g,x+z*(f*.32-.16),y-z*(.49+.48*f),z*(.06+f*.12),'#e2e5dc');g.globalAlpha=1
+    let f=(t*.7+j/3)%1,stack={plant:-.15,steel:.34,copper:-.15,silicon:.32}[k]
+    g.globalAlpha=(1-f)*.72;dot(g,x+z*(f*.32+stack),y-z*(.49+.48*f),z*(.06+f*.12),'#e2e5dc');g.globalAlpha=1
    }
-   line(g,x-z*.32,y+z*.35,x+z*(-.32+.64*(T[k].time?c.p/T[k].time:t%1)),y+z*.35,'#81ffdf',3)
+   line(g,x-z*.32,y+z*.431,x+z*(-.32+.64*(T[k].time?c.p/T[k].time:t%1)),y+z*.431,'#81ffdf',1.8)
   }
   if(c.item)chip(g,c.item,x+z*.22,y-z*.22,z*.38)
-  dot(g,x-z*.34,y+z*.34,z*.105,'#132638')
-  dot(g,x-z*.34,y+z*.34,z*.069,c.working?'#75ffe1':c.item?'#ffab54':!G.net[i]&&k!=='depot'?'#ff7669':'#ffe299')
+  dot(g,x-z*.36,y+z*.37,z*.105,'#132638')
+  dot(g,x-z*.36,y+z*.37,z*.069,c.working?'#75ffe1':c.item?'#ffab54':!G.net[i]&&k!=='depot'?'#ff7669':'#ffe299')
  }
 }
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')
@@ -445,7 +511,7 @@ function recipe(k,i){
 }
 function build(){
  show('Build','<div class="grid">'+Object.entries(T).filter(([k])=>k!=='city').map(([k,t])=>btn('tool:'+k,'<canvas width="96" height="96" data-pic="'+k+'"></canvas>'+t.name+'<small>$'+t.cost+(t.power?' · '+t.power+' MW':'')+'</small><small style="clear:both">'+recipe(k)+'</small>','')).join('')+'</div>')
- for(let a of panel.querySelectorAll('canvas'))sprite(a.getContext('2d'),a.dataset.pic,48,56,68)
+ for(let a of panel.querySelectorAll('canvas'))sprite(a.getContext('2d'),a.dataset.pic,48,54,84)
 }
 function reason(c){
  let k=c.k,G=graph(s),n=G.net[c.i]
@@ -486,7 +552,7 @@ panel.onclick=e=>{
  if(op==='sell'&&s.hand&&s.cash<emergencyCost())s.cash++
  if(op==='sell'||op==='drop')s.hand=null
  if(op==='tool')select(v)
- if(op==='rotate'){let c=s.cells[v];c.d=(c.d+1)%4;c.fork=null;c.side=false}
+ if(op==='rotate'){paintedView=null;let c=s.cells[v];c.d=(c.d+1)%4;c.fork=null;c.side=false}
  if(op==='erase')place(s,+v,'erase')
  panel.close();dirty=true;save();hud()
 }
@@ -574,7 +640,7 @@ cv.onpointermove=e=>{
  else{cam.x-=(e.clientX-p.clientX)/cam.z;cam.y-=(e.clientY-p.clientY)/cam.z;constrain()}
 }
 cv.onpointerup=cv.onpointercancel=e=>{
- pts.delete(e.pointerId)
+ paintedView=null;pts.delete(e.pointerId)
  if(drag&&e.type==='pointerup'&&!s.result){
   if(drag.draw&&drag.moved){extend(tile(e));route()}
   else if(!drag.moved)tap(tile(e))
