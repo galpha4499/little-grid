@@ -25,4 +25,21 @@ fade = np.minimum(1, np.minimum(x, 127-x)/8)
 assert a[:,fade<1,3].max() < 200
 a[...,3] = a[...,3]*fade
 sheet = Image.fromarray(np.concatenate([a, red(a)]))
-sheet.save(here.parent/'base/motor.webp', quality=90, method=4)
+# Re-encoding the approved tracked rows with a lossy codec changes pixels,
+# including colours under alpha. Restore them last, then encode exactly.
+target = here.parent/'base/motor.webp'
+approved = Image.open(target).convert('RGBA')
+assert approved.size == sheet.size
+for start in (2,14):
+    rect = (0,128*start,2048,128*(start+3))
+    sheet.paste(approved.crop(rect),rect)
+sheet.save(target,lossless=True,exact=True,method=5)
+
+# The deck aircraft has no ground plane or cast shadow. Do not run clean()
+# on its thin rotor edges, which can be mistaken for the shadow catcher.
+rig = np.asarray(Image.open(here/'rigcopter.png'))
+assert rig.shape == (64,1024,4)
+cells = rig.reshape(64,16,64,4)
+assert max(cells[[0,-1],:,:,3].max(),cells[:,:,[0,-1],3].max()) == 0
+Image.fromarray(np.concatenate([rig,red(rig)])).save(
+    here.parent/'rigcopter.webp',lossless=True,method=5)
