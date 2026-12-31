@@ -14,6 +14,24 @@ def soften(im,cw,ch):
 # Target "hatches" uses the existing belt sheet as the source for all other
 # cells. Save losslessly to avoid a second lossy pass over the original art.
 for name in sys.argv[2:] or('works','works2','belts','town','walls','carts'):
+    if name=='resources':
+        # Retain all pixels outside the six pairs, including RGB under alpha.
+        p=here.parent/'base'/'build.webp'
+        im=Image.open(p).convert('RGBA')
+        rendered=Image.open(src/'build.png').convert('RGBA')
+        if rendered.size!=im.size or im.size!=(4032,1344):
+            raise ValueError('Expected a 12 by 4 building sheet at scale 3')
+        for i in (0,1,2,3,4,18):
+            for team in (0,1):
+                x=i%12*336
+                y=(i//12*2+team)*336
+                tile=Image.fromarray(clean(rendered.crop((x,y,x+336,y+336))))
+                if np.count_nonzero(np.asarray(tile)[...,3]>240)<1000:
+                    raise ValueError(f'Missing building {i}, team {team}')
+                im.paste(soften(tile,336,336),(x,y))
+        im.save(p,lossless=True,exact=True,method=6)
+        print(name,im.size,p.stat().st_size)
+        continue
     if name=='hatches':
         p=here.parent/'belts.webp'
         im=Image.open(p).convert('RGBA')
