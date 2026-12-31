@@ -336,7 +336,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 <div id=confirm class=wood hidden></div>
 <footer id=panel class=wood><div id=head></div><div id=acts></div></footer>
 <div id=divine hidden><button aria-label="Toggle God Mode"><span id=godOpen>✦ Faith</span><span id=godClose>Done</span><small id=mana>100</small></button><button value="0">Lift<small>12</small></button><button value="1">Mend<small>25</small></button><button value="2">Ward<small>35</small></button><button value="3">Bolt<small>45</small></button><div id=prayers></div></div><dialog id=dlg class=wood></dialog>
-<script>
+<script id=engine>
 'use strict';
 const MAP='a102b38a102b38a102b38a101b39a101b39a100b40a100b40a4c4a93b39a2c8a78c4a9b33d3b3ac10a76c6a9b31d5b2ac10a75c8a8b30d7bc12a73c10a8b29d7bc12a55c7a11c10a8b29d7bc12a52c13a8c10a8b29d7bc12a51c15a7c10a8b30d5b2ac10a51c17a7c8a9b31d3b3ac10a51c17a8c6a10b37a2c8a52c17a9c4a10b38a4c4a55c15a24b38a64c13a24b39a67c7a27b39a101b39a101b39a100b40a100b40a100b40a99b41a23c5a59d3a8b42a20c11a54d7a5b22d2b19a19c13a52d9a3b22d4b18a19c13a52d9a2b23d4b18a18c15a51d9ab25d2b19a19c13a32d5a15d9b47a19c13a30d9a15d5a2b47a20c11a30d11a21b47a23c5a32d13a20b47a61d11a21b47a11d3a47d11a21b47a8d9a46d7a24b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a7d11a76b37d6b3a7d11a76b38d4b4a8d9a77b38d4b4a10d5a79b46a94b46a95b45a95b45a30c6a60b44a27c12a39c7a11b44a25c16a36c9a11b43a24c18a34c11a10b43a24c18a33c13a10b42a24c18a33c13a10b42a6c5a14c16a35c11a11b42a4c9a14c12a38c9a11b43a3c11a16c6a42c7a12b43a2c13a82b43a2c13a81b44a2c13a81b44a2c13a81b44a3c11a83b43a4c9a84b43a6c5a31d7a12c9a28b42a40d11a9c11a27b42a40d11a9c11a28b41a40d11a9c11a28b41a41d9a11c9a30b40a44d3a53b40a100b40a101b39a101b39a101b20a6b13a102b16a12b10a103b14a11da2b9a102b14ac3a6d5ab8a21b3a58b2a15b16ac5a5d5a2b8a15ba4b6a17b7a4b7a15b7a4ba7b18a2c5a6d3a4b23a4b30a4b29a4b26a3c3a14b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a17b11a15b11a18b25a20b6a39b3a22b3a30b17a20b6a99b16a18b7a102b14a16b8a102b15a14b9a101b17a12b10a101b20a6b13a101b39a42d7a51b40a40d11a49b40a40d11a10c9a30b40a40d11a9c11a28b41a41d9a10c11a28b41a44d3a13c11a27b42a6c5a50c9a28b42a4c9a84b43a3c11a83b43a2c13a81b44a2c13a81b44a2c13a81b44a2c13a82b43a3c11a16c6a42c7a12b43a4c9a14c12a38c9a11b43a6c5a14c16a35c11a11b42a24c18a33c13a10b42a24c18a33c13a10b42a24c18a34c11a10b43a25c16a36c9a11b43a27c12a39c7a11b44a30c6a60b44a95b45a11d3a81b45a8d9a77b46a7d11a76b46a7d11a76b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a8d9a47d5a25b37d6b3a10d5a47d9a23b38d4b4a61d11a22b38d4b4a60d13a20b47a61d11a21b47a23c5a33d11a15d3a3b47a20c11a32d7a15d7ab47a19c13a52d9b47a19c13a52d9b47a18c15a51d9ab25d2b19a19c13a52d9a2b23d4b18a19c13a54d5a5b22d4b18a20c11a66b22d2b19a23c5a70b42a99b41a100b40a100b40a100b40a101b39a101b39a67c7a27b39a64c13a24b39a4c4a55c15a24b38a2c8a52c17a9c4a10b38ac10a51c17a8c6a10b37ac10a51c17a7c8a9b31d3b3c12a51c15a7c10a8b30d5b2c12a52c13a8c10a8b29d7bc12a55c7a11c10a8b29d7bc12a73c10a8b29d7bac10a75c8a8b30d7bac10a76c6a9b31d5b2a2c8a78c4a9b33d3b3a4c4a93b39a100b40a100b40a101b39a101b39a102b38a102b38a102b38',WOODS=[[255, 1285, 72, 42], [705, 1435, 84, 44], [330, 1075, 92, 42], [815, 1070, 62, 40], [85, 1010, 66, 50], [655, 945, 58, 28], [60, 1470, 58, 60], [900, 1470, 48, 50], [255, 315, 72, 42], [705, 165, 84, 44], [330, 525, 92, 42], [815, 530, 62, 40], [85, 590, 66, 50], [655, 655, 58, 28], [60, 130, 58, 60], [900, 130, 48, 50], [1185, 770, 26, 20]],HILLS=[[665, 1235, 58, 34], [125, 1180, 56, 36], [885, 1285, 46, 32], [455, 935, 54, 28], [665, 365, 58, 34], [125, 420, 56, 36], [885, 315, 46, 32], [455, 665, 54, 28], [1285, 770, 24, 17]],OILS=[[385, 1185], [790, 1185], [60, 1330], [560, 1075], [960, 1395], [385, 415], [790, 415], [60, 270], [560, 525], [960, 205], [1260, 845]],RIGS=[[1160, 1130], [1130, 1440], [1160, 470], [1130, 160]],RARE=[[270, 1185], [745, 985], [945, 1180], [470, 1500], [270, 415], [745, 615], [945, 420], [470, 100], [1215, 840]]
 // ================================================================ RULES
@@ -481,7 +481,7 @@ let inf=[new Float32Array(TW*TH),new Float32Array(TW*TH)],owner=new Int8Array(TW
 const landCell=(()=>{let q=new Uint8Array(TW*TH),n=0;for(let i=0;i<q.length;i++){let x=i%TW*TC+10,y=D(i/TW)*TC+10;if(at(x,y)!==1){q[i]=1;n++}}q.total=n;return q})()
 const tcell=(x,y)=>clamp(D(y/TC),0,TH-1)*TW+clamp(D(x/TC),0,TW-1),ownerAt=(x,y)=>owner[tcell(x,y)]
 function nation(s,power){return {s,power,res:{food:180,timber:180,metal:100,wealth:100,know:30,oil:40},rate:{},raw:{},lv:{mil:0,civ:0,com:0,sci:0},r:{},price:{food:100,timber:100,metal:100,oil:130},embargo:0,land:0,landT:0,wonT:0,capT:0,mind:0,singT:0,cool:0,nukeT:0,nukes:0,shieldT:0,kills:0,lost:0,taken:0,spent:0,march:0,ai:{next:2,wave:0,mood:'build',size:7},auto:true}}
-const N=s=>S.n[s],nations=()=>S.n.slice(0,2),age=n=>n.r.age||0,techs=n=>n.lv.mil+n.lv.civ+n.lv.com+n.lv.sci,R=(n,k)=>n.r[k]||0
+const N=s=>S.n[s],nations=()=>S.n.slice(0,2),nameOf=s=>N(s)?.name||names[s],age=n=>n.r.age||0,techs=n=>n.lv.mil+n.lv.civ+n.lv.com+n.lv.sci,R=(n,k)=>n.r[k]||0
 const mine=(s,k)=>S.b.filter(b=>b.s===s&&(!k||b.k===k)),built=(s,k)=>S.b.filter(b=>b.s===s&&b.k===k&&b.done>=1),cities=s=>built(s,'city')
 const has=(s,k)=>S.b.some(b=>b.s===s&&b.k===k&&b.done>=1&&!b.as)
 const popOf=s=>S.u.reduce((v,u)=>v+((u.hj>0?1-u.s:u.s)===s?1:0),0)+S.b.reduce((v,b)=>v+(b.s===s?(b.sch||0)+(b.planes||[]).length:0),0)
@@ -604,7 +604,7 @@ function block(){if(holdBlock)return;bl.fill(0);wl.fill(0);gl.fill(0);let nw=0
  for(let b of S.b)if(b.k==='wall'){nw++;for(let a of [-6,0,6])for(let c of [-4,0,4]){let i=cell(b.x+a,b.y+c);wl[i]=bl[i]=1}}
  for(let b of S.b)if(b.k==='gate'){nw+=1000;for(let a of [-10,-5,0,5,10])for(let c of [-4,0,4]){let i=cell(b.x+a,b.y+c);wl[i]=gl[i]=1;bl[i]=0}}
  // Every path is planned around walls, so paths are redrawn when walls or gates change.
- if(nw!==walls_){walls_=nw;fields.clear();linkWalls()}
+ if(nw!==walls_){walls_=nw;fields.clear();view.walls=1}
  for(let b of S.b)if(!WALLS.includes(b.k)&&!['farm','dock','rig','well'].includes(b.k))footprint(b.k,b.x,b.y,(a,c)=>{if(b.k!=='city'||abs(a-b.x)<30&&abs(c-b.y)<18)bl[cell(a,c)]=1});survey()}
 const nearest=(list,x,y)=>{let best=null,d=1e9;for(let q of list){let e=dist(q.x,q.y,x,y);if(e<d){d=e;best=q}}return best&&{o:best,d}}
 const spot=(list,x,y,r)=>list.findIndex(([a,b])=>dist(a,b,x,y)<r)
@@ -960,6 +960,36 @@ function minds(){
 }
 const wonderPts=s=>S.b.reduce((v,b)=>v+(b.s===s&&b.done>=1&&WONDERS[b.k]||0),0)
 function win(s,how){if(S.won!=null)return;S.won=s;S.how=how;view.over=1}
+// ================================================================ CITY DISTRICTS
+// Residential blocks follow the town level and era. Leave production sites clear.
+// Draw and simulate the same unobstructed lots. Keep derived values out of saves.
+const townCache=new WeakMap()
+function district(c){
+ const prev=townCache.get(c)
+ if(prev&&prev.t===S.t&&prev.size===S.b.length&&prev.side===c.s)return prev
+ const d={t:S.t,size:S.b.length,side:c.s,blocks:[],beds:0,shops:0,park:false,clock:false,light:0}
+ townCache.set(c,d)
+ if(c.done<1||c.hive)return d
+ const lv=level(c),era=age(N(c.s))
+ const tier=min(3,lv+era),side=c.s
+ const lots=[[-63,9],[62,10],[-58,-25],[53,-28],[-36,35],[36,35],[-79,-10],[78,-10],[-76,27],[75,27],[-32,-43],[29,-44],[0,-49],[0,38]]
+ const occupied=S.b.filter(o=>o!==c&&abs(o.x-c.x)<155&&abs(o.y-c.y)<115)
+ let count=0
+ for(let j=0;j<lots.length&&count<4+lv*4+era;j++){
+  let [dx,dy]=lots[j],a=c.x+dx,b=c.y+dy
+  if(at(a,b)||at(a-9,b)||at(a+9,b)||at(a,b-6)||at(a,b+6)||occupied.some(o=>abs(o.x-a)<B[o.k][4]+12&&abs(o.y-b)<B[o.k][5]+8))continue
+  const k=count++,kind=k===3?'park':k===2?'shops':k===7?'clock':'homes'
+  const floors=kind==='clock'?4:kind==='homes'?1+min(tier,(j+c.i)%3+(tier>1?1:0)):1
+  d.blocks.push({a,b,dx,dy,j,kind,floors})
+  if(kind==='homes')d.beds+=floors
+  if(kind==='shops')d.shops+=12
+  if(kind==='park')d.park=true
+  else d.light+=4
+  if(kind==='clock')d.clock=true
+ }
+ return d
+}
+const openTown=c=>c&&!c.as&&c.done>=1&&!c.hive&&c.hp>0&&!(c.off>0)
 // ================================================================ CLOCK
 let acc1=0
 function tick(dt){
@@ -1024,7 +1054,7 @@ function countPrayer(advance=true){
  }
  S.grace=min(S.grace,faithCap())
  f.hold=f.n>=9&&active>=3?f.hold+(advance?1:0):0
- if(advance&&f.hold===1)toast('Ascension begins · Hold for 90 seconds')
+ if(advance&&f.hold===1)say(0,'Ascension begins. Hold for 90 seconds',0,0,'lab')
  if(f.hold>=90)win(0,'ascension')
 }
 function prayerLight(){
@@ -1098,7 +1128,7 @@ function zthink(u,dt){
  if(t&&t.s!==2&&(t.hp>0||t.k==='city')){
   if(t.k==='city'&&t.hp<=0){if(gap(u,t)>48)zmove(u,t.x+(u.i%7-3)*9,t.y+18+(u.i%3)*8,dt);return}
   // Bodies keep units apart, so a bite reaches a little past the zombie's own range.
-  if(gap(u,t)-radius(t)<=U[u.k][7]+(t.q?0:12)){if(u.cd<=0){u.cd=U[u.k][6];turn(u,t.x-u.x,t.y-u.y);hurt(t,U[u.k][5]*mult(u.k,t.q?'bld':targetClass(t)),u,1)}else turn(u,t.x-u.x,t.y-u.y);return}
+  if(gap(u,t)-radius(t)<=U[u.k][7]+(t.q?0:12)){if(u.cd<=0){u.cd=U[u.k][6];turn(u,t.x-u.x,t.y-u.y);hurt(t,U[u.k][5]*mult(u.k,t.q?'bld':targetClass(t)),u,u.s)}else turn(u,t.x-u.x,t.y-u.y);return}
   let near=t.q||gap(u,t)<90;zmove(u,near?t.x:D(t.x/30)*30+15,near?t.y:D(t.y/30)*30+15,dt);return
  }
  u.tg=0
@@ -1272,7 +1302,6 @@ function campaign(s,n,a){
 // ================================================================ SET-UP AND SAVES
 function newGame(power=0,diff=1,demo=0){
  S={v:1,t:0,seq:0,sec:0,n:[nation(0,power),nation(1,(power+1+D(Math.random()*5))%6),nation(2,-1)],u:[],b:[],p:[],m:[],doom:4,won:null,how:'',burn:[],rogue:null,diff,demo}
- godSelect(-1);flashGod=null
  N(2).name='The dead';S.faith={n:0,hold:0};S.grace=30
  S.zed={on:0,n:0,start:ZED.start[diff],warned:0,wave:0,next:0,grow:0,made:0,side:D(Math.random()*2),from:null,rise:[]}
  byId.clear();fields.clear();fx=[];news=[];seen.fill(0);acc1=0;if(demo)S.reveal=1
@@ -1297,6 +1326,10 @@ function unpack(txt){
  for(let i=0;i<seen.length;i++)seen[i]=+q.seen[i]||0;delete q.seen;S=q;byId.clear();fields.clear();fx=[];news=[];for(let u of S.u){u.px=u.x;u.py=u.y;byId.set(u.i,u)}for(let b of S.b)byId.set(b.i,b);for(let p of S.p){p.px=p.x;p.py=p.y}
  block();rehash();territory();fog();return true
 }
+// The rules above run without a page, so they can be tested in Node.
+</script>
+<script>
+'use strict'
 // ================================================================ PICTURE
 const $=q=>document.querySelector(q),cv=$('#cv'),mini=$('#mini'),dlg=$('#dlg'),KEY='singularityEarth.world.v1'
 // Older iPhones lack rounded rectangles on canvas; a plain rectangle stands in.
@@ -1398,7 +1431,7 @@ function husk(g){
 }
 function drawGround(){
  if(world!==S){world=S;motes=[];scars=[];treads=[];blooms=[];graves=[];splats=[]}
- wallShadows()
+ if(view.walls){view.walls=0;linkWalls()}wallShadows()
  for(let q of splats){let e=S.t-q.t;if(e>40||!onscreen(q.x,q.y,20)||!(S.reveal||seen[tcell(q.x,q.y)]))continue;disc(q.x,q.y+2,7*q.r,3.6*q.r,'#3a1a12',.55*min(1,(40-e)/10))}
  for(let f of fx)if(!metFx.has(f)){metFx.add(f);if(S.reveal||f.k==='nuke'||vis[tcell(f.c,f.d)]||vis[tcell(f.a,f.b)])react(f)}
  for(let f of S.burn||[]){let k=f.t>0?1:clamp(1+f.t/120,0,1),n=NUKE.burnR*1.18;if(!onscreen(f.x,f.y,n))continue
@@ -1994,35 +2027,6 @@ function drawUnit(u,f){
  if(u.hj>0){let p=(t*1.3+u.i*.2)%1;ring(a,b+1,17,'#7fe9ff',1.7,.9);ring(a,b+1,17+9*p,'#7fe9ff',1.2,1-p);x.globalCompositeOperation='lighter';puff(a,b-8,17,'#39c4ff',.24);x.globalCompositeOperation='source-over'}
  if(u.att&&u.s===0){x.fillStyle='#ff7a5f';x.font='700 9px sans-serif';x.fillText('▼',a+8,b-16)}
 }
-// Residential blocks follow the town level and era. Leave production sites clear.
-// Draw and simulate the same unobstructed lots. Keep derived values out of saves.
-const townCache=new WeakMap()
-function district(c){
- const prev=townCache.get(c)
- if(prev&&prev.t===S.t&&prev.size===S.b.length&&prev.side===c.s)return prev
- const d={t:S.t,size:S.b.length,side:c.s,blocks:[],beds:0,shops:0,park:false,clock:false,light:0}
- townCache.set(c,d)
- if(c.done<1||c.hive)return d
- const lv=level(c),era=age(N(c.s))
- const tier=min(3,lv+era),side=c.s
- const lots=[[-63,9],[62,10],[-58,-25],[53,-28],[-36,35],[36,35],[-79,-10],[78,-10],[-76,27],[75,27],[-32,-43],[29,-44],[0,-49],[0,38]]
- const occupied=S.b.filter(o=>o!==c&&abs(o.x-c.x)<155&&abs(o.y-c.y)<115)
- let count=0
- for(let j=0;j<lots.length&&count<4+lv*4+era;j++){
-  let [dx,dy]=lots[j],a=c.x+dx,b=c.y+dy
-  if(at(a,b)||at(a-9,b)||at(a+9,b)||at(a,b-6)||at(a,b+6)||occupied.some(o=>abs(o.x-a)<B[o.k][4]+12&&abs(o.y-b)<B[o.k][5]+8))continue
-  const k=count++,kind=k===3?'park':k===2?'shops':k===7?'clock':'homes'
-  const floors=kind==='clock'?4:kind==='homes'?1+min(tier,(j+c.i)%3+(tier>1?1:0)):1
-  d.blocks.push({a,b,dx,dy,j,kind,floors})
-  if(kind==='homes')d.beds+=floors
-  if(kind==='shops')d.shops+=12
-  if(kind==='park')d.park=true
-  else d.light+=4
-  if(kind==='clock')d.clock=true
- }
- return d
-}
-const openTown=c=>c&&!c.as&&c.done>=1&&!c.hive&&c.hp>0&&!(c.off>0)
 function suburbs(c,lv,era){
  const side=c.s
  for(let {a,b,dx,dy,j,kind,floors} of district(c).blocks){
@@ -2477,7 +2481,7 @@ function act(s){
  else if(v==='nextage'){let l=built(0,'library')[0],w=l?why(0,'t','age',l):'No library';if(w)toastIn(w);else order(l,'t','age');ui()}
  else if(v==='lcancel'){cancel(built(0,'library')[0],+k);ui()}
  else if(v==='power'){setup.power=+k;startPage()}else if(v==='diff'){setup.diff=+k;startPage()}
- else if(v==='begin'){save();newGame(setup.power,setup.diff);N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='begin'){save();newGame(setup.power,setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
  else if(v==='resume'){dlg.close();started=true;paused=false;ui(true)}
  else if(v==='new')startPage();else if(v==='help')help();else if(v==='report')report();else if(v==='tipset'){tips=!tips;menu()}else if(v==='autoset'){n.auto=!n.auto;menu()}
 }
@@ -2503,7 +2507,7 @@ const emblems=[
  'M12 2q2 0 2 7l7 5v2l-7-2v4l3 3-5-1-5 1 3-3v-4l-7 2v-2l7-5q0-7 2-7z'
 ].map(d=>svg('<path d="'+d+'"/>'))
 let setup={power:0,diff:1}
-const NKEY='singularityEarth.nation',tidy=v=>String(v||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,18),nameOf=s=>N(s)?.name||names[s]
+const NKEY='singularityEarth.nation',tidy=v=>String(v||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,18)
 function setNation(v){setup.name=tidy(v);try{localStorage.setItem(NKEY,setup.name)}catch{}}
 try{setup.name=tidy(localStorage.getItem(NKEY))}catch{}
 const nameBox=(id,v,l)=>'<input id='+id+' class=name maxlength=18 autocomplete=off autocapitalize=words spellcheck=false enterkeyhint=done aria-label="'+l+'" placeholder="'+l+'" value="'+tidy(v)+'">'

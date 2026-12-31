@@ -21,7 +21,7 @@ Keep the PR description current. It should cover what changed, what was tested a
 - iPhone touch and performance come first. Test at 390 × 844.
 - Keep existing mechanics, artwork and save compatibility unless the issue says otherwise.
 - Bump the game's service worker cache whenever its page or cached assets change.
-- In The Singularity: Earth, keep simulation code in the `engine` script, free of DOM and clock access, so it runs in Node. Balance values belong in its `rules` object.
+- In `earth/` and `singularity-earth/`, keep the simulation in the `engine` script, free of DOM and clock access, so it runs in Node. Plague values belong in `ZED` and factory values in `rules`.
 - Do not change the other games in this repository unless the issue asks.
 
 ## Rules
