@@ -784,9 +784,9 @@ def tractor(g,x,y,z,rz,team):
         for s in(-1,1):g.cyl(s*1.55-(s<0)*1.1,1.8,2.1,2.1,1.1,black,axis='x',n=18);g.cyl(s*1.45-(s<0)*.8,-3,1.25,1.25,.8,black,axis='x',n=14)
         g.box(0,-1.6,1.4,2.2,4.6,2,team,.92);g.box(0,1.5,1.3,2.6,2.4,1.3,gun);g.box(0,1.3,2.6,2.5,2.4,2.9,glasd);g.box(0,1.3,5.5,2.8,2.8,.3,team)
         g.cyl(.6,-2.2,3.4,.18,2.2,black,n=6)
-def loader(g,x,y,z,rz,team):
+def loader(g,x,y,z,rz,team,k=1):
     'A wheeled log loader with its grapple full.'
-    with local(g,x,y,z,rz=rz):
+    with local(g,x,y,z,rz=rz,k=k):
         for a in(-1,1):
             for b in(-2.3,2.5):g.cyl(a*1.6-(a<0)*1,b,1.45,1.45,1,black,axis='x',n=16)
         g.box(0,.4,1.2,3.1,7.8,1.9,yel);g.box(0,2.6,3.1,3,2.8,1.8,yel);g.box(0,-.3,3.1,2.5,2.6,2.7,glasd);g.box(0,-.3,5.8,2.9,3,.3,yel);g.box(0,.4,2.95,3.25,7.9,.35,team)
@@ -819,7 +819,7 @@ def farm2(g,team,go):
             if q.random()<.25:g.box(u,-18.6+j*1.62,.45+h,.8,.7,.6,goldm,.3)
     for v in(-12,-2,8):g.cyl(13.6,v,1.8,1.3,2.4,hay,axis='x',n=16);g.cyl(13.55,v,1.8,.9,.12,stub,axis='x',n=14)
     go(0,2,45);tractor(g,13.6,15,.5,180,team) if 0 else None
-    with local(g,16.2,-5,.5,k=.72):tractor(g,0,0,0,0,team)
+    with local(g,15.8,-4,.5,k=1.55):tractor(g,0,0,0,0,team)
     go(0,-15,45,.66);slab(g,24,19,3,.6);g.box(-4,0,1.2,12,11,7,brk);g.box(-4,0,1.2,12.6,11.6,1.4,stnd);panes(g,-4,0,2.2,12,11,5.6,4,5,1.8,2.6,6);pitched(g,-4,0,8.2,12,11,5.4,brk)
     grainbin(g,6.6,-3.2,1,3.1,9,team);grainbin(g,7.6,4.2,1,2.6,7.5,None)
     lattice(g,9.8,.4,1,1.6,17,.8,steel_,5,.2);beam(g,(9.8,.4,17.5),(6.6,-3.2,13.8),.22,steel_);beam(g,(9.8,.4,17.5),(7.6,4.2,12),.22,steel_);flag(g,-10.5,-7,1,16,team,7)
@@ -836,7 +836,7 @@ def camp2(g,team,go):
         for j in range(4 if i else 3):g.box(x,y,1.1+j*1.35,6,5,1.05,wdl);[g.box(x+a,y,2.1+j*1.35,.5,5,.3,wd) for a in(-2,2)]
     g.box(17.5,9,1,5.5,6,8,conl);panes(g,17.5,9,2.4,5.5,6,5,3,5,1.8,2.4,6);flat(g,17.5,9,9,5.5,6,team,1)
     heap(g,20.3,.2,1,3.9,5.4,chips,4,40);chute(g,(12,3.5,4),(18.6,1,8.2),1.6)
-    loader(g,-4,-11.5,1,60,team)
+    loader(g,-1.5,-12.5,1,-90,team,1.5)
 def mine2(g,team,go):
     slab(g,46,34,5,.6)
     g.box(-1,7,1,22,14,12,con);g.box(-1,-.2,1,11,1,9.6,slate_);g.box(-1,-.8,1,8,1,8.2,black);[g.box(-1+x,-1.2,8.2,1.2,.5,.6,amber) for x in(-3,3)]
