@@ -22,7 +22,7 @@ src=src.replace('ivory,.78,1.08,True','shirt,.78,1.08,True').replace('1.04,1.18,
 src=src.replace("Path(__file__).parent","ART")
 sys.argv=[str(art/'render_corps.py'),'--',dest,'artisan'];ART=art;__file__=str(art/'render_corps.py')
 exec(src)
-C.samples=6
+C.samples=10
 PEOPLE={
  # A woman in a head scarf, with a satchel
  1:dict(skin='8a5535',skin2='a96c45',hair='2a1c18',shirt='d9c9a6',legs='5b4a3c',wide=.9,top='scarf',back='satchel'),
@@ -45,33 +45,74 @@ def headgear(work,farm,woodcut,build):
  if work and (woodcut and t in('bare','bald') or build and t in('cap','bald') or not(farm or woodcut or build) and t in('bare','cap')):
   # Jobs that need a hard hat
   h=orange if build else team if woodcut else gold
-  tube(0,.25,2.22,1.98,.23,h);g.dome(0,0,2.4,1.74,h,.82,20,6);block(0,0,3.46,.49,2.25,.45,h);return
+  tube(0,.25,2.22,1.98,.23,h);g.dome(0,0,2.4,1.74,h,.82,20,6);block(0,0,3.46,.49,2.25,.45,h)
+  # Folded lip and a dark base separate the hard hat from the face.
+  tube(0,0,2.06,1.73,.18,umber)
+  block(0,1.84,2.19,2.48,1.3,.25,h)
+  return
  if t=='scarf':
-  g.dome(0,-.08,1.75,1.78,team,1.02,18,6);tube(0,-.05,1.68,1.8,.42,light);pill((0,-1.72,1.1),.72,.55,1.05,team)
+  g.dome(0,-.08,1.75,1.78,team,1.02,18,6);tube(0,-.05,1.68,1.8,.42,light);pill((-.48,-1.75,1.1),.88,.67,1.23,team)
+  # Two cloth tails gathered behind the ear.
+  rod((-.48,-1.83,1.54),(-1.55,-2.15,-.32),.38,team,1.24,.65,True)
+  rod((-.45,-1.82,1.47),(-.04,-2.24,.15),.32,light,.85,.6,True)
  elif t=='cap':
-  tube(0,-.1,2.2,1.86,.72,umber,1.95);tube(0,-.1,2.9,1.95,.3,umber,1.5);block(0,1.75,2.2,2.5,1.35,.24,umber)
+  tube(0,0,2.07,1.77,.44,umber)
+  pill((0,1.72,2.11),1.55,1.04,.34,umber)
+  with local(0,.19,2.34,rx=-9):
+   pill((0,0,0),2.04,2.13,1.16,sand,.83)
+   tube(0,0,1.1,.32,.15,umber)
  elif t=='bare':
   g.dome(0,-.12,1.95,1.66,hair,.95,18,6);pill((0,.72,2.55),1.2,.8,.95,hair,.8)
-  tube(0,0,2.0,1.7,.36,team)
+  tube(0,0,2.0,1.7,.43,team)
+  # A high curl and two lower locks keep the outline asymmetric.
+  for x,y,z,r in ((-.68,.42,2.83,.85),(.6,.62,2.69,.72),(.92,-.44,2.4,.62)):
+   pill((x,y,z),r,.85,1.19,hair)
+  pill((0,-1.55,1.8),.78,.58,.84,team)
  elif t=='bald':
   for s in(-1,1):pill((s*1.15,-.35,1.0),.5,.85,1.35,hair)
   g.dome(0,.05,2.0,1.4,skin2,1,18,6)
+  pill((0,-1,1.47),1.61,.91,1.26,hair)
+  for s in (-1,1):
+   pill((s*1.28,-.4,1.73),.49,.98,1.17,hair)
  else:
-  tube(0,0,2.2,3.0,.3,ivory,2.8);tube(0,0,2.45,1.75,1.05,ivory,1.35);tube(0,0,2.5,1.8,.46,team,1.74)
+  tube(0,0,2.14,3.06,.2,sand,3.14)
+  tube(0,0,2.31,3.14,.36,ivory,2.28);tube(0,0,2.45,1.75,1.05,ivory,1.35);tube(0,0,2.57,1.8,.56,team,1.63)
+  tube(0,0,3.45,1.36,.2,ivory,1.13)
+  rod((0,-1.3,.2),(.66,-1.96,-2.45),.52,hair,.75,1,True)
+  pill((.56,-1.93,-2),.54,.44,.55,sand)
 def back():
  b=P['back']
  if b=='pack' or b=='roll':
   block(0,-1.61,1.69,3.35,1.67,3.16,umber)
   if b=='pack':block(0,-1.94,1.96,3.14,1.58,2.66,moss)
   block(0,-2.2,3.61,3.37,1.03,1.08,team)
-  if b=='roll':tube(-2.1,-2.1,2.2,.85,4.2,sand,axis='x')
+  if b=='roll':
+   tube(-2.36,-2.38,2.55,1.02,4.72,sand,axis='x')
+   for side in (-1,1):
+    tube(side*1.33-.2,-2.38,2.55,1.08,.4,umber,axis='x')
+    tube(side*2.36-.06,-2.38,2.55,.62,.12,umber,axis='x')
+  else:
+   block(0,-2.71,2.12,2.42,.84,1.71,sand)
+   block(0,-2.84,3.23,2.61,.97,.52,umber)
+   block(0,-3.34,2.95,.58,.14,.58,buckle)
  elif b=='satchel':
   rod((-1.5,1.1,.9),(1.5,.9,5.4),.26,umber);rod((1.5,.9,5.4),(-1.4,-1.5,1.2),.26,umber)
   block(-2.05,-.7,-.7,1.1,2.4,2.1,umber);block(-2.35,-.7,.7,.9,2.5,.7,sand)
+  block(-2.78,-.7,.21,.23,.63,1.07,umber)
+  block(-2.91,-.7,.38,.1,.5,.46,buckle)
  elif b=='basket':
   tube(0,-2.1,1.5,1.35,2.9,sand,1.75);tube(0,-2.1,4.2,1.8,.35,umber)
+  tube(0,-2.1,4.52,1.45,.08,umber)
+  for i in range(3):
+   tube(0,-2.1,1.81+.82*i,1.48+.115*i,.23,umber)
+  for i in range(8):
+   a=i*pi/4
+   rod((1.35*cos(a),-2.1+1.35*sin(a),1.63),(1.74*cos(a),-2.1+1.74*sin(a),4.19),.11,sand)
  if b!='satchel':
   for s in(-1,1):rod((s*1.21,1.24,1.18),(s*1.68,.86,5.44),.23,umber);rod((s*1.68,.86,5.44),(s*1.29,-1.33,4.13),.24,umber)
+  # Pale metal clasps frame the nation-coloured cloth without covering it.
+  for side in (-1,1):
+   block(side*1.36,1.23,2.35,.53,.3,.45,buckle)
 ROWS=list(range(4))+list(range(4,20,2))+[20+10*j+p for j in range(4) for p in range(0,10,2)]
 for n in who:
  P=PEOPLE[n]

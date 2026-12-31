@@ -2013,7 +2013,7 @@ function drawPeople(u,a,b,f,citizen){
    col=u.s*16+(phase&1)*8+(Math.round(pose.yaw*8/TAU)&7)
   }
   // Everyone keeps the same face, build and height for life.
-  const who=PEOPLE[(u.i*7+D(u.i/5))%6],size=.95+u.i*.37%1*.12
+  const who=PEOPLE[(u.i*7+D(u.i/6))%6],size=.95+u.i*.37%1*.12
   if(who){
    if(site){const l=((u.o.a==='build'?3:site.k==='farm'?2:site.k==='camp'?1:0)*5+(row-20)%5)*8+(col&7);row=12+(l>>4);col=u.s*16+(l&15)}
    else if(moving)row=4+((row-4)>>1)
@@ -2141,7 +2141,7 @@ function drawDead(u,f){
 // Walls are drawn as one joined run: each piece reaches halfway to its neighbours, so a line
 // reads as a single palisade or stone wall at any angle. Pieces grow upward while being built.
 const wallNb=new Map()
-function linkWalls(){wallNb.clear();let L=S.b.filter(b=>WALLS.includes(b.k));for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){let p=L[i],q=L[j],r=p.k==='gate'||q.k==='gate'?27:15.5;if(p.s===q.s&&dist(p.x,p.y,q.x,q.y)<r){if(!wallNb.has(p.i))wallNb.set(p.i,[]);if(!wallNb.has(q.i))wallNb.set(q.i,[]);wallNb.get(p.i).push(q);wallNb.get(q.i).push(p)}}}
+function linkWalls(){wallNb.clear();let L=S.b.filter(b=>WALLS.includes(b.k));for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){let p=L[i],q=L[j],r=p.k==='gate'||q.k==='gate'?27:15.5;if(p.s===q.s&&Math.hypot(p.x-q.x,p.y-q.y)<r){if(!wallNb.has(p.i))wallNb.set(p.i,[]);if(!wallNb.has(q.i))wallNb.set(q.i,[]);wallNb.get(p.i).push(q);wallNb.get(q.i).push(p)}}}
 // Rendered pieces: a run every 7.5 degrees, a worn one below half health, gates every 15 degrees shut and open, and posts.
 const wallCell=(g,c,r,a,b,up=1)=>{let cutTop=(1-up)*24+(up<1?18:0);g.drawImage(ART.walls,c*96,r*112+cutTop*2,96,(56-cutTop)*2,a-24,b-44+cutTop,48,56-cutTop)}
 const turnOf=(dx,dy,n)=>((Math.round(Math.atan2(dy,dx)/(Math.PI/n))%n)+n)%n
