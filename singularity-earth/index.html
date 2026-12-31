@@ -235,7 +235,11 @@ if(typeof module!=='undefined')module.exports={rules,start,step,place,graph,at,d
 const $=id=>document.getElementById(id),cv=$('world'),ctx=cv.getContext('2d'),panel=$('panel'),key='singularityEarth.v1'
 // Future formats should migrate v1 here. Keep unrecognised data byte-for-byte.
 function readV1(raw){
- try{const data=JSON.parse(raw);return data?.version===1?data:null}catch{return null}
+ try{
+  const data=JSON.parse(raw)
+  if(data?.version!==1||!Array.isArray(data.cells)||data.cells.length!==W*H)return null
+  return data.cells[town]?.k==='city'?data:null
+ }catch{return null}
 }
 let saved,lastWritten
 try{saved=readV1(localStorage.getItem(key))}catch{}
@@ -846,6 +850,8 @@ cv.onpointermove=e=>{
  if(drag.draw)extend(tile(e))
  else{cam.x-=(e.clientX-p.clientX)/cam.z;cam.y-=(e.clientY-p.clientY)/cam.z;constrain()}
 }
+// Map taps are handled on pointerup. Suppress the follow-up click on a newly opened dialog.
+cv.addEventListener('touchend',e=>e.preventDefault(),{passive:false})
 cv.onpointerup=cv.onpointercancel=e=>{
  paintedView=null;pts.delete(e.pointerId)
  if(drag&&e.type==='pointerup'&&!s.result){
