@@ -37,3 +37,9 @@ Sources are `earth/art/render_works.py` and `pack_works.py`. They build on the p
 1. Change art files and their render scripts only. Leave the game code alone.
 2. Put new sheets on a branch named `astra/art-...` and open a PR.
 3. Include one in-game image at 390 x 844 showing new and old buildings side by side.
+
+## Sheets added since
+
+- `earth/belts.webp`, third row, cells 9 to 12: loading hatches for the four sides of a works yard.
+- `earth/walls.webp`, 2304 x 784, cells of 96 x 112. Rows: timber run, stone run, worn timber, worn stone (24 angles each), timber gate, stone gate (12 angles shut, then 12 open), then two posts and two pennants. Each piece stands on a point 88 pixels down its cell.
+- `earth/people1.webp` to `people5.webp`, 2304 x 1408, cells of 72 x 64, blue on the left and red on the right. Rows: 4 idle, 8 walking, 10 working. Made by `render_people.py` and `pack_people.cjs` from the original citizen. The people differ in build, skin, hair, headgear and pack. Their waistcoats always carry the nation's colour.
