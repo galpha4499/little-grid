@@ -231,6 +231,15 @@ td{border-bottom:1px solid #bfddeb24}
 @media(max-height:520px){#mini{width:64px;height:73px}#msg{left:calc(var(--l) + 74px)}#side button{height:44px}.act{min-height:64px}}
 .siren{animation:siren 1s infinite}@keyframes siren{50%{background:#8f1f12;border-color:#ffd0c4}}
 @media(prefers-reduced-motion:reduce){.siren{animation:none}}
+/* The tutorial: one card, and a ring on what to tap */
+#msg .tut{pointer-events:auto;max-width:340px;background:#0d2233f5;border:1px solid #ffcf7199;border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px #0006;color:#f3f8fb}
+#msg .tut p{margin:0 0 9px;font-size:15px;line-height:1.36;text-wrap:pretty}
+#msg .tut div{display:flex;align-items:center;gap:8px}#msg .tut small{flex:1;color:#a9c0ce;font-size:12px}
+#msg .tut button{border:1px solid #547182;border-radius:9px;padding:0 13px;min-height:40px;font-size:14px;background:#1b3a4d;color:#e7f2f7;box-shadow:none}
+#msg .tut .go{background:#f4c569;border-color:#f4c569;color:#1c2730;font-weight:700}
+#point{position:fixed;z-index:9;pointer-events:none;border:3px solid #ffcf71;border-radius:14px;box-shadow:0 0 0 3px #0b1c2a80,0 0 18px 4px #ffcf7199;animation:point 1.1s ease-in-out infinite}
+@keyframes point{50%{transform:scale(1.09);box-shadow:0 0 0 3px #0b1c2a80,0 0 26px 9px #ffcf71aa}}
+@media(prefers-reduced-motion:reduce){#point{animation:none}}
 /* v8.1 • Interface polish. Glass over the map, one type scale, fewer frames. Hit targets stay at 44px or more. */
 :root{--glass:linear-gradient(180deg,#132a3bdb,#0b1c29e6);--glassline:#9fd3ee2e;--hair:#c8e6f51f;--txt2:#a9c0cd}
 .wood{background:var(--glass);border:1px solid var(--glassline);box-shadow:inset 0 1px #ffffff14,0 8px 24px #020b1466;backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
@@ -331,7 +340,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
 <header id=top class=wood><div id=res></div><div id=stat></div></header>
 <canvas id=mini width=192 height=220 aria-label="Map. Tap to look at a place."></canvas>
-<div id=msg role=status></div>
+<div id=msg role=status></div><div id=point hidden></div>
 <nav id=side></nav>
 <div id=toast class=wood hidden></div>
 <div id=confirm class=wood hidden></div>
@@ -1259,13 +1268,14 @@ function prayerLight(){
  x.restore()
 }
 function second(){
+ if(S.tut!=null&&!S.zed.on)S.zed.start++
  S.sec=(S.sec||0)+1
  industry();for(let n of nations()){economy(n);n.march=max(0,n.march-1)}
  if(S.stale||S.sec%6===0){S.stale=0;territory()}
  fog();attrition();fallout();minds();if(S.sec%3===0&&clearHomes())survey();towns();if(S.sec%20===0)caravans()
  if(S.sec%4===0)for(let s of [0,1])if(s||N(0).auto)rebalance(s)
  for(let c of S.b)if(c.k==='city'&&c.done>=1){let m=B.city[2]*(1+.25*level(c)+.25*age(N(c.s))+(c.cap0?.25:0));if(m>c.mx){c.hp+=m-c.mx;c.mx=m}}
- if(S.test)provide();for(let s of [0,1])if(S.demo||s&&!S.calm)brain(s)
+ if(S.test)provide();for(let s of [0,1])if(S.demo||s&&!S.calm&&S.tut==null)brain(s)
  if(!S.demo&&N(0).autoLv)brain(0,AUTO[N(0).autoLv][1])
  plague()
  if(S.faith)countPrayer()
@@ -2681,7 +2691,7 @@ function ui(force){
  let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=built(0,'library')[0]
  put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>',view.hot],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Library',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="'+(hot?'hot':'')+'" data-a="'+a+'" aria-label="'+l+(a==='army'?' '+arm:a==='idle'?' '+idle:'')+'">'+svg(p)+'<span>'+l+'</span>'+(a==='army'&&arm?'<b class=badge>'+arm+'</b>':a==='idle'?'<b class="badge warm">'+idle+'</b>':'')+'</button>').join(''))
  // Messages, or advice when nothing is happening
- let fresh=news.filter(q=>S.t-q.t<9).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(tips&&!mode&&started?((s)=>s&&tipShow(s[0])?'<button class=tip data-a=tips>'+svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>')+'<span>'+s[0]+'</span></button>':'')(advice()):'')))
+ let tut=lesson(),fresh=tut&&!tut.goal?[]:news.filter(q=>S.t-q.t<9&&!tut).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||((tut?tut.goal:tips)&&!mode&&started?((s)=>s&&tipShow(s[0])?'<button class=tip data-a=tips>'+svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>')+'<span>'+s[0]+'</span></button>':'')(advice()):''))+(tut?tut.html:''))
  // Selection
  let o=one(),L=units(),h='',a=''
  if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]),c=cost(0,'b','wall').timber*L.length;h=headline('wall','Wall',mode.a?(L.length?'Tap where it ends · '+L.length+' pieces · '+c+' timber':'Tap where it ends, inside your border'):place(0,'wall',mode.x,mode.y)||'Tap where it starts, inside your border');a=''}
@@ -2729,7 +2739,39 @@ function ui(force){
 }
 // A hint stays 12 seconds when it changes, then steps aside, and returns every 75 seconds while it still applies.
 let tipNow={s:'',t:0}
-function tipShow(s){if(S.t<900)return true;let now=performance.now();if(s!==tipNow.s)tipNow={s,t:now};return (now-tipNow.t)%87000<12000}
+function tipShow(s){if(S.tut!=null)return true;if(S.t<900)return true;let now=performance.now();if(s!==tipNow.s)tipNow={s,t:now};return (now-tipNow.t)%87000<12000}
+// ---------------------------------------------------------------- the tutorial
+// Six things to try and a last word. A step ends when the player has done it, and Skip is always there.
+// S.tut is the step, so a reload picks up where it stopped. S.prac marks a practice game beside a real one, which is never saved.
+const touch=matchMedia('(pointer:coarse)').matches,TKEY='singularityEarth.tutorial'
+let learnt=false,lesson_={i:-1};try{learnt=!!localStorage.getItem(TKEY)}catch{}
+const place_=q=>q&&{x:q.x,y:q.y,r:q.k==='city'?62:B[q.k]?B[q.k][4]*1.5:26},side_=a=>$('#side').hidden?'#head [data-a="clear"]':'#side [data-a="'+a+'"]'
+const LESSONS=[
+ {t:()=>touch?'Drag to look around. Pinch to zoom.':'Look around with the arrow keys or the small map. Scroll to zoom.',done:()=>Math.hypot(cx-lesson_.cx,cy-lesson_.cy)>45||abs(Math.log(z/lesson_.z))>.12},
+ {t:()=>mode?.m==='build'?mode.k==='mine'?'Tap Build here. You can tap another spot first.':'That is something else. Tap Cancel, then choose Mine.':menuPage==='build'?'Now choose Mine.':$('#side').hidden?'Close this first.':'You need metal. Tap Build.',
+  at:()=>mode?.m==='build'?mode.k==='mine'?'#confirm [data-a="yes"]':'#confirm [data-a="nope"]':menuPage==='build'?'#acts [data-a="build:mine"]':side_('menu:build'),done:()=>mine(0,'mine').length},
+ {t:()=>built(0,'mine')[0]?'Your mine is ready. Its metal rides a belt to the storehouse. Crops and timber go there by truck.':'Your workers are building the mine. A belt will carry its metal to the storehouse.',at:()=>place_(mine(0,'mine')[0]),next:1,go:()=>{let q=mine(0,'mine')[0];if(q)look(q.x,q.y)}},
+ {t:()=>one()?.k==='city'&&!one().s?'Tap Citizen to train a new worker.':'More workers bring in more. Tap your city.',at:()=>one()?.k==='city'&&!one().s?'#acts [data-a="q:u:citizen"]':place_(cities(0)[0]),go:()=>{let q=cities(0)[0];lesson_.n=workersOf();if(q)look(q.x,q.y)},done:()=>workersOf()>(lesson_.n??1e9)},
+ {t:()=>units().some(u=>armed(u.k)&&!civ(u.k))?(touch?'Now tap ':'Now click ')+(lesson_.p?'the ringed ground':'any open ground')+' to send them there.':$('#side').hidden?'Close this first.':'Tap Army to select your soldiers.',at:()=>units().some(u=>armed(u.k)&&!civ(u.k))?lesson_.p:side_('army'),go:()=>{let c=cities(0)[0];lesson_.p=null;if(!c)return;look(c.x,c.y-20);for(let r of [150,170,190,130])for(let a of [-1.57,-1.2,-1.95,-.8,-2.3,1.57,1.2,1.95]){let q=c.x+Math.cos(a)*r*.8,v=c.y+Math.sin(a)*r;if([[0,0],[-22,0],[22,0],[0,-20],[0,20]].every(([i,j])=>at(q+i,v+j)===0&&!hitTest(q+i,v+j))){lesson_.p={x:q,y:v,r:24};return}}},done:()=>units().some(u=>armed(u.k)&&!civ(u.k)&&u.o?.a==='go')},
+ {goal:1,t:()=>'From here, one goal waits at the top. Tap it and it takes you to the next step.',at:()=>'#msg .tip',next:1,done:()=>mode?.m==='build'},
+ {t:()=>'The zombies come in about '+max(1,Math.round((S.zed.start-S.t)/60))+' minutes, so build a barracks and a wall by then. To win, reach the Singularity before '+nameOf(1)+', or take every enemy city.',next:1,last:1}]
+const workersOf=()=>S.u.filter(u=>!u.s&&u.k==='citizen').length+S.b.reduce((v,b)=>v+(b.s?0:b.q.filter(q=>q.k==='citizen').length),0)
+function lesson(){
+ if(!started||S.tut==null||S.won!=null)return null
+ let q=LESSONS[S.tut];if(!q)return finishLesson(),null
+ if(lesson_.i!==S.tut||lesson_.w!==S){lesson_={i:S.tut,w:S,cx,cy,z};q.go?.();lesson_.cx=cx;lesson_.cy=cy;lesson_.z=z}
+ if(q.done?.()){S.tut++;if(q!==LESSONS[1]&&!q.goal)setTimeout(()=>choose([]));return lesson()}
+ return {goal:q.goal,html:'<div class=tut><p>'+q.t()+'</p><div><small>'+(S.tut+1)+' of '+LESSONS.length+'</small>'+(q.last?S.prac?'<button class=go data-a=tutend>Back to my game</button>':'<button class=go data-a=tutend>Start playing</button>':'<button data-a=tutend>Skip tutorial</button>'+(q.next?'<button class=go data-a=tutnext>Next</button>':''))+'</div></div>'}
+}
+function finishLesson(){learnt=true;try{localStorage.setItem(TKEY,'1')}catch{}if(S.prac)return location.reload();S.tut=null;save()}
+function teach(){S.tut=0;lesson_={i:-1};view.hot=0}
+// The ring follows its button, or its place on the map.
+function pointAt(){
+ let e=$('#point'),q=started&&S.tut!=null&&!dlg.open&&!document.body.classList.contains('divinity')?LESSONS[S.tut]?.at?.():null,b=null
+ if(typeof q==='string'){let n=document.querySelector(q);if(n&&n.offsetParent){let r=n.getBoundingClientRect();b=[r.x-4,r.y-4,r.width+8,r.height+8,14]}}
+ else if(q){let u=(q.x-cx)*z+vw/2,v=(q.y-cy)*z+vh/2,w=q.r*z;b=[u-w,v-w*.72,w*2,w*1.44,999]}
+ e.hidden=!b;if(b){let s=e.style;s.left=b[0]+'px';s.top=b[1]+'px';s.width=b[2]+'px';s.height=b[3]+'px';s.borderRadius=b[4]+'px'}
+}
 // The next step in a few words, and what a tap on it does.
 function advice(){
  let n=N(0),k=q=>mine(0,q).length,lib=built(0,'library')[0],b=(q,s)=>[s,'b:'+q],free=lib&&!lib.q.length,home_=cities(0)[0]
@@ -2838,7 +2880,9 @@ function act(s){
  else if(v==='diff'){setup.diff=+k;startPage()}
  else if(v==='test'){if(started)save();testGame(setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.8,vw/1100);look(470,1325);started=true;paused=false;dlg.close();ui(true);toast('Testing ground. Everything is open and free, and nothing is saved')}
  else if(v==='leave'){location.reload()}else if(v==='all'){let q=showAll();dlg.close();paused=false;toast(q?q+' added':'Everything is already here');ui(true)}else if(v==='calm'){S.calm=S.calm?0:1;menu()}else if(v==='outbreak'){S.zed.start=S.t+2;S.zed.n=0;S.zed.warned=1;S.calm=0;dlg.close();paused=false;ui(true)}
- else if(v==='begin'){save();newGame(0,setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='begin'){save();newGame(0,setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);if(!learnt)teach();started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='teach'){let real=started&&S.won==null&&!S.test&&!S.prac;if(real)save();newGame(0,setup.diff);if(real)S.prac=1;teach();godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='tutnext'){S.tut++;choose([])}else if(v==='tutend'){finishLesson();ui(true)}
  else if(v==='resume'){dlg.close();started=true;paused=false;ui(true)}
  else if(v==='new')startPage();else if(v==='help')help();else if(v==='report')report();else if(v==='tipset'){tips=!tips;menu()}else if(v==='autoset'){n.auto=!n.auto;menu()}
 }
@@ -2866,10 +2910,10 @@ function renamePage(i){
 dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.value)})
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
 function startPage(){
- paused=true;let st=dlg.scrollTop,on=started&&S&&S.won==null;page('The Singularity: Earth','<p>Build a nation and reach the Singularity before '+nameOf(1)+'.</p>'+(on?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+'<h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<div class="pick three" style="margin-top:10px">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(on?'':' go')+'" data-a=begin>'+(on?'New game':'Play')+'</button><button class="btn big" data-a=test>Testing ground</button>','start');dlg.scrollTop=st
+ paused=true;let st=dlg.scrollTop,on=started&&S&&S.won==null;page('The Singularity: Earth','<p>Build a nation and reach the Singularity before '+nameOf(1)+'.</p>'+(on?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+'<h3>Your nation</h3>'+nameBox('nation',setup.name||names[0],'Nation name')+'<div class="pick three" style="margin-top:10px">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(on?'':' go')+'" data-a=begin>'+(on?'New game':'Play')+'</button><button class="btn big" data-a=teach>Tutorial</button><button class="btn big" data-a=test>Testing ground</button>','start');dlg.scrollTop=st
 }
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
- page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+st('Plague',S.zed.on?hives().length+(hives().length===1?' hive':' hives'):S.zed.n>=ZED.rounds?'Over':S.zed.n?'Asleep':'Not yet')+st('Electricity',energy(0).gen+' of '+energy(0).load+' MW')+st('Your AI',STAGE(n))+st(nameOf(1)+'’s AI',STAGE(N(1)))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button>'+(S.test?'<h3>Testing ground</h3><div class=sets>'+row('all','Place one of everything','›')+row('calm',nameOf(1),S.calm?'Asleep':'Awake')+row('outbreak','Start the plague','›')+row('leave','Leave and return to my game','›')+'</div>':'')+'<h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('help','How to play','›')+row('report','Report','›')+row('new','New game','›')+'</div><p class=ver>The Singularity: Earth · <span id=offline>'+offline+'</span></p>','menu');ui()}
+ page(nameOf(0),'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+st('Plague',S.zed.on?hives().length+(hives().length===1?' hive':' hives'):S.zed.n>=ZED.rounds?'Over':S.zed.n?'Asleep':'Not yet')+st('Electricity',energy(0).gen+' of '+energy(0).load+' MW')+st('Your AI',STAGE(n))+st(nameOf(1)+'’s AI',STAGE(N(1)))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button>'+(S.test?'<h3>Testing ground</h3><div class=sets>'+row('all','Place one of everything','›')+row('calm',nameOf(1),S.calm?'Asleep':'Awake')+row('outbreak','Start the plague','›')+row('leave','Leave and return to my game','›')+'</div>':'')+'<h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('teach','Tutorial','›')+row('help','How to play','›')+row('report','Report','›')+row('new','New game','›')+'</div><p class=ver>The Singularity: Earth · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Age',n=>AGES[age(n)])+r('Cities',n=>cities(n.s).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r('Wonder points',n=>wonderPts(n.s))+'</table><p>Nuclear launches left before Armageddon: '+S.doom+'</p><button class="btn big" data-a=resume>Back to the war</button>')}
 function over(){paused=true;let w=S.won,h={ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Every city has fallen.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New game</button>','over')}
 function help(){paused=true;page('How to play',[
@@ -2906,7 +2950,7 @@ function layout(){vw=innerWidth;vh=innerHeight;dpr=min(2.5,devicePixelRatio||1,M
 const slotKey=()=>KEY,BACKUP='singularityEarth.world.backup'
 let spare=null // an unreadable save, kept until it has been copied
 function keepSpare(){if(spare===null)return;for(let i=0;;i++){let k=BACKUP+(i?'.'+i:''),v=localStorage.getItem(k);if(v===spare)break;if(v===null){localStorage.setItem(k,spare);break}}spare=null}
-function save(){if(!S||S.won!=null||S.test)return;try{keepSpare();localStorage.setItem(slotKey(),pack());storageOK=true}catch{storageOK=false}}
+function save(){if(!S||S.won!=null||S.test||S.prac)return;try{keepSpare();localStorage.setItem(slotKey(),pack());storageOK=true}catch{storageOK=false}}
 let last=performance.now(),acc=0,lastUi=0,lastFog=-1
 const divine=$('#divine'), toolsGod=['Lift','Mend','Ward','Bolt'], costsGod=[12,25,35,45], huesGod=['#ffdc8c','#78ffbd','#88dcff','#d2aeff']
 let powerGod=-1,handGod=null,flashGod=null
@@ -3056,7 +3100,7 @@ function frame(now){
  if(!paused&&!document.hidden&&S&&S.won==null){acc+=handGod?d*.15:d;let n=0;while(acc>=.1&&n++<3){tick(.1);acc-=.1}if(acc>.1)acc=0}
  if(S.sec!==lastFog){lastFog=S.sec;unveil();paintFog();drawMini()}
  if(now-lastUi>220){lastUi=now;ui();godUI();drawMini();if(view.over){view.over=0;try{localStorage.removeItem(slotKey())}catch{}over()}}
- draw(paused?1:min(1,acc/.1));requestAnimationFrame(frame)
+ draw(paused?1:min(1,acc/.1));pointAt();requestAnimationFrame(frame)
 }
 let offline='Preparing offline play…'
 async function prepare(){

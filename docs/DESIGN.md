@@ -44,6 +44,7 @@ Two industrial nations race to the Singularity, so industry and electricity are 
 
 ### Learning by playing
 
+- **Tutorial:** seven short cards, with a ring on what to tap. It opens on a player's first game and can be skipped from every card. A step ends when the player has done it. China waits and the plague clock stands still until it is over. Started beside a game in progress, it runs as practice and never touches that game.
 - The start page asks only for a name and a difficulty. The player always has Industry.
 - One short goal shows at a time, and tapping it does the next step.
 - A building joins the list once the one before it stands. This hides buttons only. The rules are the same for both sides.
