@@ -290,6 +290,73 @@ if what=='carts':
         for j,load in enumerate(('hay','logs','crates','box','empty')):
             for i in range(16):at(g,i*cw+16,(t*5+j)*cw+20,-i*22.5,.88);lorry(solid(c,.5),load)
     g.make('b',.07);camera(8*cw,5*cw,16*cw,10*cw,K,'carts.png',True)
+# The death robot: a hunched walker with a siege cannon, a rotary gun and two missile pods.
+# One sheet a side, without shadows, which the game casts from the same picture. 16 bearings clockwise from away. Rows: standing, six walking, firing.
+if what in('robot0','robot1'):
+    g=Mesh();cw,ch=80,84;team=solid(('1189ff','ff4829')[what=='robot1'],.45)
+    ar=mat('9aa0a0',.6,.22,.1,scale=.5);arl=mat('c9cbc5',.62,.12,.1,scale=.5);ard=mat('5b6469',.6,.35,.08);jt=mat('2a3035',.6,.4,.05);amb=mat('ff8a1e',.4,vary=0,glow=1.6);vis=mat('ff6a14',.3,vary=0,glow=2.4)
+    from contextlib import contextmanager
+    @contextmanager
+    def along(a,b,roll=0):
+        'z runs from a to b, and y stays on the forward side'
+        a=Vector(a);b=Vector(b);z=(b-a);l=z.length;z=z/l;y=Vector((0,1,.35));y=(y-z*y.dot(z)).normalized();x_=y.cross(z);old=g.M
+        g.M=old@Matrix(((x_.x,y.x,z.x,a.x),(x_.y,y.y,z.y,a.y),(x_.z,y.z,z.z,a.z),(0,0,0,1)))
+        yield l
+        g.M=old
+    def plate(x,y,z,w,d,h,m,t=.9):g.box(x,y,z,w,d,h,m,t);
+    def leg(e,step,lift,drop):
+        hip=Vector((e*7,-1,27-drop));foot=Vector((e*(12.5),step,2.2+lift));mid=(hip+foot)/2;v=foot-hip;reach=max(1.2,math.sqrt(max(1.5,14.8**2-(v.length/2)**2)));fw=Vector((e*.28,1,.25));fw=(fw-v.normalized()*fw.dot(v.normalized())).normalized();knee=mid+fw*reach*.8
+        ball(g,*hip,4.3,jt,None,16,10,1,0)
+        with along(hip,knee) as l:
+            g.cyl(0,0,0,2.5,l,jt,2.2,14);plate(0,.5,1.4,7.4,7,l-3.6,ar,.86);plate(e*.5,2.6,2.2,5.6,3.6,l-5.6,arl,.85);g.box(e*3.7,.4,3,1,4.6,l-7,team,.9)
+        ball(g,*knee,3.7,jt,None,16,10,1,0)
+        with along(knee,foot) as l:
+            g.cyl(0,0,0,2.3,l,jt,2,14);plate(0,.2,1.8,6.4,6.8,l-2.6,ard,1.22);plate(0,2.4,1,6.6,4.6,l-2.2,ar,1.2);plate(0,4.3,-2.2,6.2,3,6.4,team,.72);plate(0,5,3.6,4.2,1.6,l-6.4,arl,1.1)
+            for s in(-1,1):g.cyl(s*3.1,-2.4,1.4,.7,l-3,steel_,n=8)
+        with local(g,foot.x,foot.y,foot.z-2.2,rz=-e*7):
+            g.box(0,1.2,0,8.4,12.6,2.3,ard,.86);g.box(0,.6,2.2,6.6,8,2.1,ar,.76);g.box(0,5.4,1.9,6.2,3.6,1.6,arl,.7)
+            for s in(-1,0,1):g.box(s*2.7,7.7,0,2.1,3.2,1.8,jt,.7)
+            g.box(0,-5.8,0,4.6,3,2,jt,.7)
+    def robot(row):
+        walk=1<=row<=6;fire=row==7;p=(row-1)*pi/3;sw=cos(p)*7.6 if walk else 0;bob=abs(sin(p))*1.5 if walk else 0;drop=2.2-bob+(1.1 if fire else 0)
+        for e in(-1,1):
+            st=e*sw if walk else (5.4 if e<0 else -4.6);li=max(0,-e*sin(p))*5 if walk else 0;leg(e,st,li,drop)
+        rec=3.6 if fire else 0
+        with local(g,0,-.4-rec*.25,27-drop,rx=-7+(5 if fire else 0),rz=(-sw*.9 if walk else -5)):
+            # hips, waist and hull
+            plate(0,0,-3.4,12.6,8.6,5.6,ard,.92);plate(0,4.6,-3.8,6.4,2,6,team,.8);g.cyl(0,0,1.6,4.8,3.4,jt,n=20)
+            ball(g,0,-.4,12.4,10.6,ar,None,26,16,.86,0);[g.box(s_*5.2,-1,20.2,1.6,9,1.2,arl) for s_ in(-1,1)];plate(0,-6.6,5.6,15,8,12.5,ard,.8);plate(0,-9.8,8,9.5,3,8,jt,.86)
+            for s in(-1,1):
+                g.cyl(s*3.4,-10.6,9,1.5,10,jt,1.2,12);g.cyl(s*3.4,-10.6,18.6,1.6,.7,amb,n=12)
+                plate(s*7,5.4,5.4,5.8,6.6,9,arl,.84);plate(s*7.2,6.2,13.6,5,5,2.4,team,.85)
+            plate(0,7.8,3.2,8.6,4.4,5.4,arl,.82);[g.box(0,10,4+i*1.35,5.6,.5,.6,jt) for i in range(3)]
+            # cockpit
+            g.cyl(0,7,15.2,5.2,1.5,ard,4.6,20);ball(g,0,5.8,16.4,5.1,ard,None,18,10,.92,0);g.box(0,10,15.7,6.8,1.7,2.3,vis,.92);g.box(0,9.7,18.1,7.4,2.5,1.2,team,.86);g.cyl(3.6,1,21,.18,7,steel_,n=6)
+            for s in(-1,1):
+                # shoulders and missile pods
+                ball(g,s*12.4,-.4,14.4,5.1,jt,None,16,10,1,0);plate(s*14.2,-.4,14.6,8.4,10.6,4.6,ar,.86);g.box(s*14.4,-.4,19,6.6,8.2,1.1,arl,.9)
+                with local(g,s*13.6,-1.6,20.4,rx=9,ry=s*7):
+                    g.box(0,0,0,10.4,11.6,7.8,ar,.98);g.box(0,-.2,7.6,10.8,12,1,arl,.94);g.box(0,-.6,8.5,5,9.4,.7,team,.94);g.box(s*5.3,-.2,1.2,.7,9.8,5.4,team);[g.box(0,5.4,z,10.9,1.5,.9,team) for z in(-.2,7.1)];g.box(0,5.7,.6,9.6,.7,6.6,jt)
+                    for i in range(3):
+                        for j in range(2):g.cyl(-3+i*3,5.7,2.3+j*3.1,1.18,.8,ard,axis='y',n=14);g.cyl(-3+i*3,6.35,2.3+j*3.1,.92,.35,amb,axis='y',n=14)
+            # siege cannon on the right
+            el=(16.6,1.6,7.6)
+            with along((13.4,-.4,13.6),el) as l:g.cyl(0,0,0,2.6,l,jt,n=14);plate(0,0,.6,6,6.4,l-1.4,ar,.92)
+            ball(g,*el,3.6,jt,None,14,9,1,0)
+            with local(g,16.8,1.5-rec,7,rx=-3):
+                g.box(0,2.6,-3.9,8.2,11,7.8,ar,.94);g.box(0,2.4,3.7,6.6,9.4,1.3,arl,.9);g.box(0,4.6,4.8,6,2.6,.7,team);g.box(4.2,2.6,-2.4,.8,8.4,4.8,team);g.box(0,-3.6,-2.8,6,3,5.6,ard)
+                g.cyl(0,7.6,0,3.9,3.2,ard,axis='y',n=24);g.cyl(0,10.6,0,3,13,ar,axis='y',n=24);g.cyl(0,13,0,3.35,1.4,arl,axis='y',n=24);g.cyl(0,17,0,3.35,1.4,arl,axis='y',n=24);g.cyl(0,21.6,0,4,4.4,ard,axis='y',n=24);g.cyl(0,25.7,0,2.7,.5,black,axis='y',n=24)
+            # rotary gun on the left
+            el=(-16.8,2.4,7.8)
+            with along((-13.4,-.4,13.6),el) as l:g.cyl(0,0,0,2.6,l,jt,n=14);plate(0,0,.6,6,6.4,l-1.4,ar,.92)
+            ball(g,*el,3.5,jt,None,14,9,1,0)
+            with local(g,-16.8,2.4,7,rx=-3,rz=3):
+                g.box(0,3,-3.4,7,9.6,6.8,ar,.92);g.box(0,2.8,3.2,5.6,8,1.2,arl,.9);g.box(0,4.6,4.2,5,2.4,.7,team);g.box(-3.7,3,-2,.7,7,4,team);g.cyl(0,7.6,0,3,2.6,ard,axis='y',n=20)
+                for i in range(6):g.cyl(1.55*cos(i*pi/3),10,1.55*sin(i*pi/3),.72,9.4,jt,axis='y',n=10)
+                for y in(12.6,18):g.cyl(0,y,0,2.5,.9,arl,axis='y',n=20)
+    for row in range(8):
+        for i in range(16):at(g,i*cw+cw/2,row*ch+60,-i*22.5,.98);robot(row)
+    g.make('b',.13);camera(8*cw,4*ch,16*cw,8*ch,K,what+'.png',True)
 if what=='works2':
     catcher();g=Mesh();cw=112;yel=mat('d9a321',.6,vary=.15)
     for i,(k,z) in enumerate((('atom',.92),('deep',.9))):

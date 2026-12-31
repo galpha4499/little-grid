@@ -1174,7 +1174,7 @@ function district(c){
 const openTown=c=>c&&!c.as&&c.done>=1&&!c.hive&&c.hp>0&&!(c.off>0)&&c.pw>0
 // ================================================================ CLOCK
 let acc1=0
-const room=u=>naval(u.k)?36:air(u.k)?0:u.k==='heli'?34:civ(u.k)?u.k==='citizen'?9:26:zed(u.k)?u.k==='brute'?18:12:u.k==='mech'?36:['inf','at'].includes(cls(u.k))||u.k==='general'?17:35
+const room=u=>naval(u.k)?36:air(u.k)?0:u.k==='heli'?34:civ(u.k)?u.k==='citizen'?9:26:zed(u.k)?u.k==='brute'?18:12:u.k==='mech'?46:['inf','at'].includes(cls(u.k))||u.k==='general'?17:35
 // Soldiers with nothing to do step out of streets, fields, yards and belts.
 function clear_(u){
  if((u.i+S.sec)%2)return
@@ -1502,7 +1502,7 @@ function campaign(s,n,a){
 function provide(){let n=N(0);for(let r of RES)n.res[r]=9999;n.embargo=0;n.cool=min(n.cool||0,3);n.nukeT=0;for(let q of nations())q.wonT=q.landT=q.capT=-1;S.doom=max(S.doom,4);S.grace=faithCap();if(S.calm&&!S.zed.on)S.zed.start=S.t+999}
 function testGame(diff=1){
  newGame(0,diff);S.test=1;S.calm=1;S.reveal=1;let n=N(0);for(let k in n.lv)n.lv[k]=6;for(let k in T)n.r[k]=k==='age'?2:T[k][4];n.mind=4;S.doom=9
- for(let w of S.b)if(!w.s){w.hp=w.mx}provide();territory();grid()
+ for(let w of S.b)if(!w.s){w.hp=w.mx}provide();for(let q of nations())q.wonT=q.landT=q.capT=0;territory();grid()
 }
 // One of everything, set out round the capital.
 function showAll(){
@@ -2174,7 +2174,27 @@ function mbox(L,c,w,d,h,col,glow){let P=[];for(let z of [-1,1])for(let [x,y] of 
 // A tapered limb or barrel from p to q
 function mlimb(L,p,q,r1,r2,n,col){let ax=sub3(q,p),len=Math.hypot(...ax),u=unit3(ax),s1=unit3(cross3(u,Math.abs(u[0])<.9?[1,0,0]:[0,1,0])),s2=cross3(u,s1);mloft(L,p,u,s1,s2,[[0,r1,r1],[len,r2,r2]],n,col)}
 function mball(L,c,r,col){L.push({ball:1,c,r,col})}
+// The death robot is a rendered sheet, fetched when one is first seen. The plain drawing below stands in until then.
+const ROBOT=[],robotShade=[]
+function robot(s){
+ if(ROBOT[s]===undefined){ROBOT[s]=null;let q=new Image();q.src='robot'+s+'.webp';q.decode().then(()=>{
+  let c=document.createElement('canvas');c.width=q.width/3;c.height=q.height/3;let g=c.getContext('2d');g.drawImage(q,0,0,c.width,c.height);g.globalCompositeOperation='source-in';g.fillStyle='#10160c';g.fillRect(0,0,c.width,c.height);robotShade[s]=c;ROBOT[s]=q}).catch(()=>{})}
+ return ROBOT[s]
+}
+function drawRobot(g,a,b,yaw,side,step,flash,k=1){
+ let q=robot(side);if(!q)return false
+ let col=((Math.round(yaw*16/TAU)%16)+16)%16,row=flash?7:step>0?1+D(step*6)%6:0,w=180,h=189,W0=80*k,H0=84*k
+ // Its shadow is the same figure, laid on the ground away from the sun
+ g.save();g.translate(a,b);g.transform(1,0,.95,-.24,0,0);g.globalAlpha*=.42;g.drawImage(robotShade[side],col*60,row*63,60,63,-W0/2,-60*k,W0,H0);g.restore()
+ g.drawImage(q,col*w,row*h,w,h,a-W0/2,b-60*k,W0,H0)
+ if(g!==x)return true
+ let cs=Math.cos(yaw),sn=Math.sin(yaw),at3=(X,Y,Z)=>[a+(X*cs+Y*sn)*k,b+((X*sn-Y*cs)*.574-Z*.819)*k]
+ if(flash){x.globalCompositeOperation='lighter';let [u,v]=at3(16.8,29,27);puff(u,v,15*k,'#ff9a2a',.95);puff(u,v,6.5*k,'#fff4cf',1);[u,v]=at3(-16.8,24,27);puff(u,v,6*k,'#ffc060',.9);for(let e of [-1,1]){[u,v]=at3(e*14,8,47);puff(u,v,7*k,'#ff8a2a',.6)}x.globalCompositeOperation='source-over'}
+ if(step>0){let e=step%.5;if(e<.2){let o=step<.5?-1:1;puff(a+o*11*cs*k,b+o*11*sn*.574*k+2,(6+e*34)*k,'#c9b98f',.42*(1-e/.2))}}
+ return true
+}
 function drawMech(g,a,b,yaw,side,step,flash,k=1){
+ if(drawRobot(g,a,b,yaw,side,step,flash,k*1.12))return
  let cs=Math.cos(yaw),sn=Math.sin(yaw),team=side?'#d0483b':'#2f86e0',L=[],moving=step>0,ph=step*TAU,bob=moving?Math.abs(Math.sin(ph))*1.6:0,rec=flash?-2.5:0,feet=[],Z=[0,0,1],X=[1,0,0],Y=[0,1,0]
  const steel='#8a96a2',dark='#3c444c',joint='#2c3238'
  // Reverse-jointed legs
@@ -2230,12 +2250,12 @@ function drawUnit(u,f){
  if(u.mv&&u.k!=='heli'){let q=yaw,dx=Math.sin(q),dy=-Math.cos(q)*.62;if(big)wake(a,b,dx,dy,k,u.i);else if(!civ(u.k)&&cls(u.k)!=='inf'&&u.k!=='mech'&&at(a,b)!==1)for(let j=0;j<2;j++){let p=(t*.9+j/2+u.i*.13)%1;puff(a-dx*(8+p*12),b-dy*(8+p*12)+3,3+5*p,'#cdb88a',.45*(1-p))}}
  let bob=(u.dig&&u.k==='citizen')?abs(Math.sin(t*5+u.i))*1.6:0,sunk=u.k==='sub'&&!(u.show>0);if(sunk)x.globalAlpha=.55
  let lift=u.k==='heli'?Math.sin(t*2+u.i)*1.2:0
- if(k==='mech')drawMech(x,a,b,yaw,u.s,(S.t*.7+u.i*.37)%1*(u.mv?1:0),u.show>2.8)
+ if(k==='mech')drawMech(x,a,b,yaw,u.s,((S.t+(paused?0:f*.1))*.5+u.i*.37)%1*(u.mv?1:0),u.show>2.72)
  else if(!human||!drawPeople(u,a,b,f,k==='citizen'))sprite(k,u.s,h,a,b-bob-lift,x,bearing)
  x.globalAlpha=1
  if(u.k==='heli')rotor(a,b-lift,bearing*TAU/16,u.i)
  if(u.k==='merchant'&&u.on!=null){x.fillStyle=u.s?'#ff5a4a':'#3f9bff';x.fillRect(a-1,b-32,1.6,14);x.fillRect(a,b-32,10,6)}
- let r=u.hp/maxHp(u.s,u.k);if(on||r<.995&&(S.t-(u.hit||-99)<8||r<.6)){let w=big?26:16;bar(a,b-(big?26:u.k==='mech'?62:u.k==='heli'?34:k==='troops'?28:k==='citizen'?26:civ(u.k)?22:20),w,r,u.s?'#ff6a5a':hpc(r))}if(r<.35&&!civ(u.k)&&cls(u.k)!=='inf')smoke(a+2,b-6)
+ let r=u.hp/maxHp(u.s,u.k);if(on||r<.995&&(S.t-(u.hit||-99)<8||r<.6)){let w=big?26:16;bar(a,b-(big?26:u.k==='mech'?68:u.k==='heli'?34:k==='troops'?28:k==='citizen'?26:civ(u.k)?22:20),w,r,u.s?'#ff6a5a':hpc(r))}if(r<.35&&!civ(u.k)&&cls(u.k)!=='inf')smoke(a+2,b-6)
  if(u.hj>0){let p=(t*1.3+u.i*.2)%1;ring(a,b+1,17,'#7fe9ff',1.7,.9);ring(a,b+1,17+9*p,'#7fe9ff',1.2,1-p);x.globalCompositeOperation='lighter';puff(a,b-8,17,'#39c4ff',.24);x.globalCompositeOperation='source-over'}
  if(u.att&&u.s===0){x.fillStyle='#ff7a5f';x.font='700 9px sans-serif';x.fillText('▼',a+8,b-16)}
 }
@@ -2622,7 +2642,7 @@ function paint(el){
  for(let c of el.querySelectorAll('canvas[data-p]')){let g=c.getContext('2d'),[k,s='0']=c.dataset.p.split(','),n=c.width;s=+s;g.clearRect(0,0,n,n);if(!ART.motor)continue;g.save();g.scale(n/36,n/36)
   if(k==='city'&&s)g.drawImage(ART.cities,(340+96)*CX,(130+28)*CX,70*CX,74*CX,0,-1,36,38);else if(k==='jet'||k==='bomber'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='jet'?1:0))*256,0,256,256,-19,-19,38,38)}else if(k==='cruise'||k==='nuke'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='nuke'?4:3))*256,0,256,256,-22,-22,44,44)}
   else if(MOTOR.includes(k)||k==='troops'||k==='sf'||k==='citizen'){let q=k==='citizen'?1.25:.88;g.scale(q,q);sprite(k,s,3,18/q,20/q+(k==='citizen'?6:2),g)}else if(SHIPS.includes(k)){let q=k==='boat'||k==='transport'?.68:.44;g.scale(q,q);sprite(k,s,3,18/q,20/q,g)}
-  else if(k==='mech'){drawMech(g,18,33,2.5,s,0,0,.55)}
+  else if(k==='mech'){drawMech(g,18,32,3.53,s,0,0,.5)}
   else if(k==='wall'||k==='gate'){let st=s===1||!!(S&&R(N(0),'stone'));if(k==='gate'){g.scale(.95,.95);drawWall({k:'gate',x:19,y:30,done:1,hp:1,mx:1,s:0,stone:st},g)}else{g.scale(1.15,1.15);let A={x:26,y:17,post:1},B0={x:16,y:22,post:0},C0={x:6,y:27,post:1};for(let [p,nb] of [[A,[B0]],[B0,[C0]],[C0,[]]])drawWall({...p,done:1,hp:1,mx:1,stone:st},g,1,nb)}}
   else if(zed(k)&&deadArt()){let q=k==='brute'?1.25:1;g.drawImage(ZART,3*72,0,72,64,18-18*q,26-24*q,36*q,32*q)}
   else if(k==='road'){g.scale(.72,.72);g.drawImage(ART.carts,4*96,2*96,96,96,-3,-2,54,54)}
@@ -2965,7 +2985,7 @@ function carry(h){
  let {u,a,b}=h,dt=(performance.now()-h.time)/1000
  let grasp=clamp(dt/.11,0,1),lift=1-(1-clamp((dt-.08)/.24,0,1))**3
  let y=b-(49+3*Math.sin(dt*4))*lift/z
- let height=u.k==='mech'?43:u.k==='citizen'?16:20
+ let height=u.k==='mech'?48:u.k==='citizen'?16:20
  let s=clamp(1.08/z,.74,1.8),ty=y-height
  // Keep the wrist clear of the upper interface when aiming near the edge.
  let space=(ty-cy)*z+vh/2, angle=clamp((134-space)/80,0,1)*1.05
