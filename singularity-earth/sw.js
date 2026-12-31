@@ -1,4 +1,4 @@
-const prefix='singularity-earth-', cache=prefix+'9'
+const prefix='singularity-earth-', cache=prefix+'10'
 const assets=['./','./index.html','./build.webp','./land.webp','./cities.webp']
 self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(assets.map(a=>new Request(a,{cache:'reload'})))))
 self.onactivate=e=>e.waitUntil((async()=>{

@@ -233,8 +233,20 @@ if(typeof module!=='undefined')module.exports={rules,start,step,place,graph,at,d
 <script>
 'use strict';
 const $=id=>document.getElementById(id),cv=$('world'),ctx=cv.getContext('2d'),panel=$('panel'),key='singularityEarth.v1'
-let saved
-try{saved=JSON.parse(localStorage.getItem(key));if(saved?.version!==1)saved=null}catch{}
+// Future formats should migrate v1 here. Keep unrecognised data byte-for-byte.
+function readV1(raw){
+ try{const data=JSON.parse(raw);return data?.version===1?data:null}catch{return null}
+}
+let saved,lastWritten
+try{saved=readV1(localStorage.getItem(key))}catch{}
+function preserveSave(raw){
+ const base='singularityEarth.backup'
+ for(let n=0;;n++){
+  const slot=n?base+'.'+n:base,previous=localStorage.getItem(slot)
+  if(previous===raw)return
+  if(previous===null){localStorage.setItem(slot,raw);return}
+ }
+}
 let s=saved||start(),cam=s.camera||{x:12.5,y:20.4,z:44},paused=false,tool='',ready=false,started=!!saved
 let vw,vh,dpr,path=[],drag,pts=new Map(),notice,art={},dirty=true,terrain
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),colors={iron:'#b9cce1',ore:'#ed9058',sand:'#ffe09f',coal:'#364052',steel:'#d8e8ef',copper:'#f79959',silicon:'#9a84e8',circuit:'#5ce7a0',server:'#4dd8ff'}
@@ -619,7 +631,13 @@ function note(msg){$('note').hidden=false;$('note').textContent=msg;clearTimeout
 function save(){
  if(!started)return
  s.camera=cam
- try{localStorage.setItem(key,JSON.stringify(s))}catch{note('Storage unavailable · game not saved')}
+ try{
+  const raw=localStorage.getItem(key)
+  if(raw!==null&&raw!==lastWritten&&!readV1(raw))preserveSave(raw)
+  const next=JSON.stringify(s)
+  localStorage.setItem(key,next)
+  lastWritten=next
+ }catch{note('Storage unavailable · game not saved')}
 }
 function goal(){
  if(s.hand)return 'Carrying '+label(s.hand)+' · tap a machine or here'
@@ -638,6 +656,9 @@ function hud(){
  let G=graph(s),sum=k=>G.groups.reduce((a,n)=>a+n[k],0),stage=rules.stages[s.stage]
  $('money').textContent='$'+Math.floor(s.cash).toLocaleString('en-US')
  $('clock').textContent=fmt(s.tick/HZ)
+ const shortage=G.groups.some(n=>n.gen<n.demand)
+ $('power').style.color=shortage?'#ffbd57':''
+ $('power').title=shortage?'At least one grid is short of power':''
  $('power').innerHTML=sum('gen')+' / '+sum('demand')+'<small>MW supply / load</small>'
  let usa=stage?(s.stage+(.5*Math.min(1,s.servers/stage[1])+.5*s.train/stage[2]))/5:1
  $('race').innerHTML='USA · '+Math.floor(usa*100)+'%<meter value="'+usa+'"></meter>China · '+Math.floor(s.tick/HZ/deadline()*100)+'%<meter class="red" value="'+s.tick/HZ/deadline()+'"></meter>'
@@ -671,7 +692,7 @@ function guide(){
  'Place a coal plant two tiles left of Riverbend and a pylon between them. The city pays $0.10 per MW each second. Drill coal and drag a belt to the plant before its 30 coal runs out.',
  'Drill iron ore › steel smelter › depot ($4) or server factory. All producers face right at first. Inspect to rotate.',
  'Smelt copper ore and turn sand into silicon. Feed both to a circuit factory. A depot pays $12 per circuit.',
- 'Feed two circuits and one steel to a server factory. Two circuit lines keep it busy.',
+ 'Feed two circuits and one steel to a server factory. One circuit factory supplies one server factory.',
  'Belt servers into one data centre. Run pipes from a powered river pump. Add coal plants as demand grows.'
  ].map((a,i)=>'<p><b>0'+(i+1)+'</b> '+a+'</p>').join('')+'<h3>Routing</h3><p>Drag from a producer to its target. Start a sideways drag on a connected belt to split it. Tap with Inspect to rotate or remove a split. Pylons reach 2 tiles and link across 4.5. Tap exposed deposits to carry one item by hand.</p>'+btn('close','Back'))
 }
@@ -711,6 +732,14 @@ function inspect(c){
  (t.time?btn('rotate:'+i,'Rotate clockwise · facing '+['east','south','west','north'][c.d]+(c.fork!=null?' (clear split)':'')):'')+
  (k!=='city'?btn('erase:'+i,'Remove · refund $'+t.cost/2):''))
 }
+function confirmRemoval(i){
+ const c=s.cells[i],type=T[c?.k]
+ if(!type||!(type.cost>=100))return false
+ show('Remove '+type.name+'?',
+  '<p>Refund $'+type.cost/2+' of the $'+type.cost+' build cost.</p>'+
+  btn('close','Keep building','wide gold')+btn('confirmErase:'+i,'Remove for $'+type.cost/2),true)
+ return true
+}
 function select(k){tool=k;toolbar();dirty=true;hud()}
 panel.onclick=e=>{
  let a=e.target.closest('button')?.dataset.act
@@ -729,7 +758,8 @@ panel.onclick=e=>{
  if(op==='sell'||op==='drop')s.hand=null
  if(op==='tool')select(v)
  if(op==='rotate'){paintedView=null;let c=s.cells[v];c.d=(c.d+1)%4;c.fork=null;c.side=false}
- if(op==='erase')place(s,+v,'erase')
+ if(op==='erase'&&confirmRemoval(+v))return
+ if(op==='erase'||op==='confirmErase')place(s,+v,'erase')
  panel.close();dirty=true;save();hud()
 }
 panel.oncancel=e=>{if(!started)e.preventDefault()}
@@ -748,6 +778,7 @@ function tap(i){
  let c=s.cells[i]
  if(tool){
   if(c?.k===tool&&tool==='belt'){c.d=(c.d+1)%4;c.side=false;c.fork=null;return}
+  if(tool==='erase'&&confirmRemoval(i))return
   let err=place(s,i,tool)
   if(err)note(err)
   else if(T[tool]?.art!=null)select('')
