@@ -1720,10 +1720,12 @@ function blackOps(){
   g.putImageData(d,0,0);ZSF=c}catch{ZSF=0}
  return ZSF
 }
-function infantryFrame(g,side,bearing,row,a,b,img=ART.armoured){
- g.drawImage(img,(side*16+bearing)*80,row*70,80,70,a-16,b-20,32,28)
+function infantryFrame(g,side,bearing,row,a,b,img=ART.armoured,k=1){
+ g.drawImage(img,(side*16+bearing)*80,row*70,80,70,a-16*k,b-20*k,32*k,28*k)
 }
-function sprite(k,s,h,a,b,g=x,bearing=h*2){
+// One scale for everything on the map: people are small beside vehicles and lorries.
+const MAN=.6,SOLDIER=.65,LORRY=2.2,VSIZE={atgm:.85,scout:.85,general:.85,merchant:.85,van:.85,mlrs:.9,gun:1.05,heli:1.25}
+function sprite(k,s,h,a,b,g=x,bearing=h*2,v=1){
  if(k==='sf')k='troops'
  if(k==='troops'&&ART.armoured){
   // Compact squad portrait for barracks, selection and training queues.
@@ -1738,7 +1740,7 @@ function sprite(k,s,h,a,b,g=x,bearing=h*2){
   return
  }
  const i=MOTOR.indexOf(k)
- if(i>=0)g.drawImage(ART.motor,bearing*128,(s*12+i)*128,128,128,a-32,b-36,64,64)
+ if(i>=0)g.drawImage(ART.motor,bearing*128,(s*12+i)*128,128,128,a-32*v,b-36*v,64*v,64*v)
  else{
   const n=SHIPS.indexOf(k)
   if(n>=0)g.drawImage(ART.fleet,(s*8+(bearing&7))*180,(n*2+(bearing>>3))*180,180,180,a-54,b-58,108,108)
@@ -2021,14 +2023,16 @@ function drawPeople(u,a,b,f,citizen){
    if(site){const l=((u.o.a==='build'?3:site.k==='farm'?2:site.k==='camp'?1:0)*5+(row-20)%5)*8+(col&7);row=12+(l>>4);col=u.s*16+(l&15)}
    else if(moving)row=4+((row-4)>>1)
   }
-  x.drawImage(who||img,col*72,row*64,72,64,a-18*size,b-24*size,36*size,32*size)
+  // Each citizen is drawn as a small group of three, so people stay small beside vehicles.
+  const k=size*MAN
+  for(const [ox,oy,n] of [[0,-3,2],[-5,1,0],[4,3,4]]){const q=n?PEOPLE[((u.i*7+D(u.i/6))+n)%6]||who:who;x.drawImage(q||img,col*72,row*64,72,64,a+ox-18*k,b+oy-24*k,36*k,32*k)}
   return true
  }
  const c=Math.cos(pose.line)*1.3,s=Math.sin(pose.line)*1.3
  const nf=u.k==='sf'?3:5,rk=rank.slice(0,nf),sheet=u.k==='sf'&&u.s===0&&blackOps()||ART.armoured
  for(let j=0;j<nf;j++){
   const [dx,dy]=formation[j],p=rk[j]
-  p.j=j;p.x=a+c*dx+s*dy;p.y=b+.574*(s*dx-c*dy)
+  p.j=j;p.x=a+(c*dx+s*dy)*SOLDIER;p.y=b+.574*(s*dx-c*dy)*SOLDIER
  }
  rk.sort((p,q)=>p.y-q.y||p.j-q.j)
  // shoot() refreshes show for three seconds on an actual shot. Time the
@@ -2048,10 +2052,10 @@ function drawPeople(u,a,b,f,citizen){
   if(shot>=0&&shot<.21)row=37+D(shot/.07)
   else if(brace)row=36
   const bearing=row>=36&&since<.36?(pose.shot??facing):facing
-  infantryFrame(x,u.s,bearing,row,p.x,p.y,sheet)
+  infantryFrame(x,u.s,bearing,row,p.x,p.y,sheet,SOLDIER)
   if(shot>=0&&shot<.062){
    const angle=bearing*TAU/16,dx=Math.cos(angle),dy=Math.sin(angle)
-   const mx=p.x+1.65*dx+10.15*dy,my=p.y-11.9+.574*(1.65*dy-10.15*dx)
+   const mx=p.x+(1.65*dx+10.15*dy)*SOLDIER,my=p.y+(-11.9+.574*(1.65*dy-10.15*dx))*SOLDIER
    puff(mx,my,3,'#ffae32',.95);disc(mx,my,1.05,.85,'#fff5b4')
   }
  }
@@ -2264,9 +2268,9 @@ function drawUnit(u,f){
  let bob=(u.dig&&u.k==='citizen')?abs(Math.sin(t*5+u.i))*1.6:0,sunk=u.k==='sub'&&!(u.show>0);if(sunk)x.globalAlpha=.55
  let lift=u.k==='heli'?Math.sin(t*2+u.i)*1.2:0
  if(k==='mech')drawMech(x,a,b,yaw,u.s,((S.t+(paused?0:f*.1))*.5+u.i*.37)%1*(u.mv?1:0),u.show>2.72)
- else if(!human||!drawPeople(u,a,b,f,k==='citizen'))sprite(k,u.s,h,a,b-bob-lift,x,bearing)
+ else if(!human||!drawPeople(u,a,b,f,k==='citizen'))sprite(k,u.s,h,a,b-bob-lift,x,bearing,VSIZE[k]||1)
  x.globalAlpha=1
- if(u.k==='heli')rotor(a,b-lift,bearing*TAU/16,u.i)
+ if(u.k==='heli'){const v=VSIZE.heli;x.save();x.translate(a,b-lift);x.scale(v,v);rotor(0,0,bearing*TAU/16,u.i);x.restore()}
  if(u.k==='merchant'&&u.on!=null){x.fillStyle=u.s?'#ff5a4a':'#3f9bff';x.fillRect(a-1,b-32,1.6,14);x.fillRect(a,b-32,10,6)}
  let r=u.hp/maxHp(u.s,u.k);if(on||r<.995&&(S.t-(u.hit||-99)<8||r<.6)){let w=big?26:16;bar(a,b-(big?26:u.k==='mech'?68:u.k==='heli'?34:k==='troops'?28:k==='citizen'?26:civ(u.k)?22:20),w,r,u.s?'#ff6a5a':hpc(r))}if(r<.35&&!civ(u.k)&&cls(u.k)!=='inf')smoke(a+2,b-6)
  if(u.hj>0){let p=(t*1.3+u.i*.2)%1;ring(a,b+1,17,'#7fe9ff',1.7,.9);ring(a,b+1,17+9*p,'#7fe9ff',1.2,1-p);x.globalCompositeOperation='lighter';puff(a,b-8,17,'#39c4ff',.24);x.globalCompositeOperation='source-over'}
@@ -2441,7 +2445,7 @@ function rolling(l,e_,v,s,k){
  let e=e_*v,back=e>l.len+v*3,d=back?max(0,2*l.len+v*3-e):min(e,l.len),[a,b]=along(l,d),[p,q]=along(l,min(l.len,d+6)),[g,h]=along(l,max(0,d-6)),dx=(p-g)*(back?-1:1),dy=(q-h)*(back?-1:1),m=Math.hypot(dx,dy)||1
  return {lorry:1,x:a-dy/m*2.2,y:b+dx/m*2.2,yaw:Math.atan2(dx,-dy*1.34),s,k:back?4:k}
 }
-function drawLorry(o){let q=(((Math.round(o.yaw*16/TAU)%16)+16)%16);x.drawImage(ART.carts,q*96,(o.s*5+o.k)*96,96,96,o.x-15,o.y-18.8,30,30)}
+function drawLorry(o){let q=(((Math.round(o.yaw*16/TAU)%16)+16)%16);x.drawImage(ART.carts,q*96,(o.s*5+o.k)*96,96,96,o.x-15*LORRY,o.y-18.8*LORRY,30*LORRY,30*LORRY)}
 let dark=null
 const banking=new WeakMap()
 function bankAngle(p){
