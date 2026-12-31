@@ -2178,12 +2178,12 @@ function mball(L,c,r,col){L.push({ball:1,c,r,col})}
 const ROBOT=[],robotShade=[]
 function robot(s){
  if(ROBOT[s]===undefined){ROBOT[s]=null;let q=new Image();q.src='robot'+s+'.webp';q.decode().then(()=>{
-  let c=document.createElement('canvas');c.width=q.width/3;c.height=q.height/3;let g=c.getContext('2d');g.drawImage(q,0,0,c.width,c.height);g.globalCompositeOperation='source-in';g.fillStyle='#10160c';g.fillRect(0,0,c.width,c.height);robotShade[s]=c;ROBOT[s]=q}).catch(()=>{})}
+  let c=document.createElement('canvas');c.width=960;c.height=504;let g=c.getContext('2d');g.drawImage(q,0,0,c.width,c.height);g.globalCompositeOperation='source-in';g.fillStyle='#10160c';g.fillRect(0,0,c.width,c.height);robotShade[s]=c;ROBOT[s]=q}).catch(()=>{})}
  return ROBOT[s]
 }
 function drawRobot(g,a,b,yaw,side,step,flash,k=1){
  let q=robot(side);if(!q)return false
- let col=((Math.round(yaw*16/TAU)%16)+16)%16,row=flash?7:step>0?1+D(step*6)%6:0,w=180,h=189,W0=80*k,H0=84*k
+ let col=((Math.round(yaw*16/TAU)%16)+16)%16,row=flash?7:step>0?1+D(step*6)%6:0,w=240,h=252,W0=80*k,H0=84*k
  // Its shadow is the same figure, laid on the ground away from the sun
  g.save();g.translate(a,b);g.transform(1,0,.95,-.24,0,0);g.globalAlpha*=.42;g.drawImage(robotShade[side],col*60,row*63,60,63,-W0/2,-60*k,W0,H0);g.restore()
  g.drawImage(q,col*w,row*h,w,h,a-W0/2,b-60*k,W0,H0)
