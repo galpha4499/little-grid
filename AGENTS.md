@@ -26,6 +26,7 @@ Keep the PR description current. It should cover what changed, what was tested a
 
 ## Rules
 
+- Finalised artwork is kept in `library/`. Those versions are settled: reuse them, and do not rework one unless an issue names it.
 - Work on the game and its artwork in `earth-next/`. `earth/` is the copy the owner has shared with friends and is only updated by `earth-next/release.py`, on his word. Report any PR that changes `earth/` another way, or that changes files in `little-front-v7/art/`.
 - Never merge.
 - Do not change prices, rates or thresholds without an issue or review comment that asks for it. Suggest them in the PR instead.
