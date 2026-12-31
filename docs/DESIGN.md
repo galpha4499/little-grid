@@ -12,7 +12,9 @@ One unified game in one persistent world. Industry, military, worship and the di
 - An integrated version should be playable early, even if limited to one region.
 - Keep it simple first and refine later. The map stays visible and menus stay out of the way.
 
-## The game: `earth/`
+## The game: `earth-next/`
+
+This is the working copy. `earth/` is the version shared with friends (see `CLAUDE.md`).
 
 Built on the existing Singularity, whose look, units, cities and controls are kept. The player is the United States and the rival is China. War, worship and AI run throughout.
 
@@ -56,7 +58,7 @@ Two industrial nations race to the Singularity, so industry and electricity are 
 
 ## Balance
 
-Plague numbers are in `ZED`, power needs in `LOAD` and servers per AI stage in `NEED`, all in `earth/index.html`. This section records only the reasoning.
+Plague numbers are in `ZED`, power needs in `LOAD` and servers per AI stage in `NEED`, all in `earth-next/index.html`. This section records only the reasoning.
 
 - One circuit factory exactly supplies one server factory.
 - The plague begins at 10:00 on Easy and Normal, and 8:00 on Hard, because building a power supply delays the first tanks.
