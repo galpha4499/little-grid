@@ -1,6 +1,6 @@
 # GPT: standing instructions
 
-GPT reviews Claude's pull requests and makes Blender artwork when the owner asks. Claude designs, builds, tests and balances the game (see `CLAUDE.md`). The owner, `galpha4499`, directs and approves. Read `docs/DESIGN.md` first.
+Astra (GPT) improves the artwork that Claude lays down, and GPT reviews Claude's pull requests. Claude designs, builds, tests and balances the game, and holds all artwork to one look (see `CLAUDE.md`). Artwork must follow `docs/ART.md`. The owner, `galpha4499`, directs and approves. Read `docs/DESIGN.md` first.
 
 ## Reviewing
 

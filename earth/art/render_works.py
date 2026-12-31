@@ -1,0 +1,189 @@
+# Power, industry and conveyor art for The Singularity: Earth, built from the parts in ../../little-front-v7/art/render_slate.py.
+#   pip install bpy numpy pillow
+#   python render_works.py works|belts|town OUTDIR SCALE SAMPLES
+#   python pack_works.py OUTDIR
+import sys
+from pathlib import Path
+what,dest,scale,spp=sys.argv[1:5];old=Path(__file__).resolve().parents[2]/'little-front-v7'/'art'
+__file__=str(old/'render_slate.py');sys.argv=['x','none',dest,scale,spp]
+exec((old/'render_slate.py').read_text())
+coalm=mat('23272b',.7,vary=.5,scale=1.6);rubber=mat('45474a',.95,vary=.12,scale=1.2);frame=mat('77858c',.6,.3,.1);circ=mat('57d79a',.35,vary=0,glow=1.3)
+def heap(g,x,y,z,r,h,m,seed=1,n=60):
+    q=random.Random(seed);prism(g,z,h*.72,m,[(r*cos(i*pi/6),r*.82*sin(i*pi/6)) for i in range(12)],.22,x,y)
+    for i in range(n):
+        a=q.random()*6.28;f=q.random()**.6;ball(g,x+r*f*cos(a),y+r*.82*f*sin(a),z+h*.74*(1-f)+.3,.75+q.random()*.75,m,q,6,4,.8,.35)
+def chute(g,a,b,w=2.6):
+    'A covered, inclined conveyor on trestles.'
+    a=Vector(a);b=Vector(b);n=4
+    for i in range(1,n):
+        p=a.lerp(b,i/n)
+        for s in(-1,1):beam(g,(p.x+s*1.3,p.y,1),(p.x+s*.7,p.y,p.z),.32,steel_)
+    v=b-a;base=g.M;g.M=base@Matrix.Translation(a)@v.to_track_quat('Z','Y').to_matrix().to_4x4();g.box(0,0,0,w,w,v.length,conl);g.box(0,w*.5,0,w+.7,.5,v.length,slate_);g.M=base
+def power(g,team,go):
+    slab(g,56,46,6,.7);g.box(4,-16,1.2,44,10,.15,tar)
+    g.box(-9,5,1.2,30,20,12,brk);g.box(-9,5,1.2,30.8,20.8,1.7,stnd);panes(g,-9,5,2.4,30,20,9.6,4.3,9.4,2.5,6.4,7);pitched(g,-9,5,13.2,30,20,5.4,brk);g.box(-9,-5.4,12.1,31,.7,1.4,team)
+    g.box(-17,11,1.2,13,11,23,con);panes(g,-17,11,14,13,11,9,3.4,5,1.9,2.8,6);flat(g,-17,11,24.2,13,11,team);vent(g,-19,11,26.2,1.2);vent(g,-14.6,11,26.2,1.2)
+    for x in(-6,4):stack(g,x,14,1,2.7,46,team,conl)
+    # cooling tower
+    P=[];F=[];n=30;k=11;H=25
+    for j in range(k+1):
+        z=j/k;r=9.4*math.sqrt(1+1.35*(z-.74)**2)*.8
+        for i in range(n):P.append((17+r*cos(i*2*pi/n),7+r*sin(i*2*pi/n),1.2+z*H))
+    for j in range(k):
+        for i in range(n):F.append((j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i))
+    g.add(P,F,conl,True);g.cyl(17,7,H-.2,7.5,.3,black,n=30)
+    for z,r in((H+.6,7.8),(H*.66,7.65)):g.cyl(17,7,z,r,.7 if z>H else 1.5,edge if z>H else team,n=30)
+    # turbine doors, transformers and the switchyard
+    door(g,-15,-5.2,1.2,6,7,black);door(g,-5,-5.2,1.2,6,7)
+    for i in range(3):
+        x=5.5+i*6.4;g.box(x,-13.5,1.2,4,5,4.6,slated);g.box(x,-13.5,5.8,4.5,5.5,.5,edge)
+        for a in(-1.2,0,1.2):g.cyl(x+a,-13.5,6.2,.32,2.6,copper,.2,8)
+        for a in(-1.9,1.9):g.box(x+a,-13.5,1.8,.5,4.4,3.2,gun)
+    beam(g,(3,-13.5,1),(3,-13.5,12.5),.4,steel_);beam(g,(22,-13.5,1),(22,-13.5,12.5),.4,steel_);beam(g,(3,-13.5,12.2),(22,-13.5,12.2),.34,steel_)
+    heap(g,-20,-14,1.2,6.4,5.4,coalm,3);chute(g,(-20,-11,4),(-20,6,20));flag(g,-1,-6.6,1,1,team,1) if 0 else None
+def coal(g,team,go):
+    slab(g,48,38,5,.6)
+    g.box(-9,8,1,20,13,10,wd);g.box(-9,8,1,20.8,13.8,1.8,cond);panes(g,-9,8,2.6,20,13,7,4,6.4,2,3.2,6);pitched(g,-9,8,11,20,13,5,wd);g.box(-9,1.2,10,21,.6,1.2,team)
+    # headframe with raking legs and two winding wheels
+    for s in(-2.7,2.7):
+        beam(g,(8+s,9,1),(8+s*.6,5,33),.75,slate_);beam(g,(8+s,-8,1),(8+s*.6,4,33),.75,slate_)
+        for z in(9,17,25):f=z/33;beam(g,(8+s*(1-.4*f),9-4*f,z),(8+s*(1-.4*f),-8+12*f,z),.35,edge)
+    for z in(9,17,25,32):f=z/33;beam(g,(8-2.7*(1-.4*f),-8+12*f,z),(8+2.7*(1-.4*f),-8+12*f,z),.38,edge)
+    g.box(8,4.5,32.4,6.2,5.4,.8,slated)
+    for x in(6.7,9.3):
+        g.cyl(x-.35,4.5,36.4,3.7,.7,team,axis='x',n=26);g.cyl(x-.42,4.5,36.4,2.8,.85,black,axis='x',n=26);g.cyl(x-.6,4.5,36.4,.8,1.3,steel_,axis='x',n=10)
+    beam(g,(8,4.5,40),(-6,9,15),.13,black);g.box(8,2,1,7,7,4.4,cond);g.box(8,-1.7,1.4,4.4,.5,3.6,black)
+    heap(g,-14,-10,1,7.6,7,coalm,5,90);heap(g,-3,-13,1,4.6,4,coalm,8,40);chute(g,(9,-6,5),(-9,-10,11.5),2.4)
+    for y in(-15.6,-12.8):g.box(14,y,.9,20,.55,.6,steel_)
+    for i in range(6):g.box(6+i*3.3,-14.2,.7,.8,4.4,.3,wd)
+    q=random.Random(2)
+    for i in range(2):
+        x=9.5+i*9;g.box(x,-14.2,2,7,4.4,3.3,gun,1.1);g.box(x,-14.2,2.7,7.3,4.7,.7,team if i else edge)
+        for j in range(12):ball(g,x-2.7+q.random()*5.4,-15.5+q.random()*2.5,5.3+q.random()*.8,1.0,coalm,q,6,4,.8,.35)
+        for a in(-2.2,2.2):g.cyl(x+a,-16.7,1.9,.95,.6,black,axis='y',n=12)
+    tank(g,19.5,8,1,3,10,team,steel_)
+def pylon(g,team,go):
+    for x in(-4.6,4.6):
+        for y in(-4.6,4.6):g.box(x,y,0,3,3,1.3,cond)
+    lattice(g,0,0,1,9.4,44,.17,edge,7,.42)
+    for z,w in((29,12.5),(36.5,9.5)):
+        for s in(-1,1):
+            beam(g,(0,-.9,z+2.2),(s*w,0,z),.36,edge);beam(g,(0,.9,z+2.2),(s*w,0,z),.36,edge);beam(g,(0,0,z-1.2),(s*w,0,z),.32,edge)
+            for j in range(4):g.cyl(s*w,0,z-1-j*.95,.75,.5,brkd,n=10)
+    g.box(0,0,44.6,1.6,1.6,1.6,team);g.box(0,-1.5,22,4.6,.4,2.4,team)
+def chip(g,team,go):
+    slab(g,56,44,6,.7)
+    g.box(-4,5,1.2,42,24,9.5,wht);g.box(-4,5,1.2,42.7,24.7,1.5,cond);panes(g,-4,5,3.4,42,24,6,4.3,5.4,3.1,3.6,8);flat(g,-4,5,10.7,42,24,team)
+    # clean-room hall
+    g.box(-8,7,12.4,28,16,6.4,conl);g.box(-8,7,14.2,28.4,16.4,1.9,glas);flat(g,-8,7,18.8,28,16,None,1.1)
+    # the roof carries the shape of a chip
+    g.box(-8,7,20.5,12,12,1.5,slated,.96);g.box(-8,7,22,7,7,.7,black);g.box(-8,7,22.6,4.4,4.4,.35,circ)
+    for i in range(5):
+        for s in(-1,1):g.box(-12.4+i*2.2,7+s*6.7,20.5,1,1.9,.7,goldm);g.box(-8+s*6.7,2.6+i*2.2,20.5,1.9,1,.7,goldm)
+    for y in(1.5,7,12.5):vent(g,11.5,y,12.7,1.45)
+    vent(g,3.6,10.5,20.4,1);vent(g,-19.6,3.4,20.4,1) if 0 else None
+    for i,x in enumerate((19.6,19.6)):tank(g,x,[10,2][i],1,3.3,14,team if i==0 else None)
+    for y in(2,10):beam(g,(17,y,11),(14,y,11),.45,steel_)
+    door(g,-17,-7.2,1.2,6,6);g.box(-4,-9.2,1.2,10,4.6,6,slate_,.95);g.box(-4,-11.6,1.8,5,.4,4,warm);g.box(-4,-11.7,6.2,8.6,.4,1,team)
+    g.box(11,-14,1.2,22,10,.15,tar);crates(g,5,-15.5,1.2,team,5,4);box20(g,17,-13,1.2,team);tree(g,-20,-15,1,1.1,1);tree(g,-13.5,-16.5,1,.9,2);flag(g,-25,-12,1,22,team,8)
+def server(g,team,go):
+    slab(g,56,44,6,.7);g.box(4,-14.5,1.2,44,11,.15,tar)
+    for i,x in enumerate((-15,1.5)):
+        g.box(x,5,1.2,15.4,24,13,con);g.box(x,5,1.2,16,24.6,1.5,cond);g.box(x,-7.1,3,12.6,.6,9.4,black)
+        for j in range(4):g.box(x-4.6+j*3.07,-7.5,3.6,2.1,.5,8.2,slated);[g.box(x-4.6+j*3.07,-7.85,4.3+k*1.9,1.3,.3,.75,cyan) for k in range(4)]
+        g.gable(x,5,14.2,15.4,24,.01,slate_,con,.8);flat(g,x,5,14.2,15.4,24,team)
+        for a in(-3.6,3.6):
+            for b in(-2.5,5,12.5):g.box(x+a,b,16.3,5.6,5.6,1.8,slated,.95);g.cyl(x+a,b,18,2.05,.45,black,n=18);g.cyl(x+a,b,18.35,.6,.3,steel_,n=8)
+    g.box(-6.7,3,1.2,2,20,10,slate_)
+    g.box(18,6,1.2,14,20,8.4,brk);panes(g,18,6,2.6,14,20,6,3.8,6,2.3,3.4,6);pitched(g,18,6,9.6,14,20,.01,brk) if 0 else flat(g,18,6,9.6,14,20,None,1.1);stack(g,22,13,1,1.8,26,team,brk)
+    for y in(.5,8):vent(g,16,y,11.4,1.3)
+    door(g,18,-4.2,1.2,8,6.6,black)
+    for i,(x,y) in enumerate(((-17,-15.5),(-11,-15.5),(-14,-12))):
+        g.box(x,y,1.4,3.6,3.2,5.6,slated);g.box(x,y-1.7,2.2,2.3,.25,4,black);[g.box(x,y-1.86,2.7+k*1.1,1.5,.15,.45,cyan) for k in range(3)]
+    crates(g,14,-15.5,1.2,team,4,3);box20(g,2.5,-14.5,1.2,slate_);flag(g,25.4,-13,1,20,team,8)
+def store(g,team,go):
+    slab(g,56,44,6,.7);g.box(0,-15.5,1.2,50,9,.15,tar)
+    # warehouse with loading bays
+    g.box(-8,3,1.2,34,20,1.8,cond);g.box(-8,3,3,33,19,9,brk);g.box(-8,3,3,33.6,19.6,1.2,stnd);pitched(g,-8,3,12,33,19,6.2,brk);g.box(-8,-6.9,11,34,.6,1.3,team)
+    for i,x in enumerate((-19,-11.5,-4,3.5)):door(g,x,-6.6,3,5.4,6,[steel_,black,steel_,black][i]);g.box(x,-8.3,1.2,6,3,1.7,conl)
+    g.box(-15.2,-9.6,8.8,15,5.4,.5,team,.98);g.box(-.2,-9.6,8.8,14,5.4,.5,team,.98)
+    for x in(-14,-2):vent(g,x,3,17.4,1.1)
+    # grain silos and the elevator that fills them
+    for x,y,r,h in((15.5,12,5.2,22),(15.5,1,5.2,22),(24,6.5,3.4,17)):
+        g.cyl(x,y,1,r+.5,1.4,cond,n=26);g.cyl(x,y,2.2,r,h,conl if r>4 else steel_,n=28);g.cyl(x,y,h+2.2,r+.3,.5,edge,n=28);g.cyl(x,y,h+2.6,r,2.8,steel_,.7,28)
+        for f in(.25,.5):g.cyl(x,y,2.2+h*f,r+.1,.35,edge,n=28)
+        g.cyl(x,y,2.2+h*.76,r+.14,1.5,team,n=28)
+        for j in range(int(h/1.5)):g.box(x+r*.72,y-r*.72,3+j*1.5,1.2,.35,.22,gun)
+    lattice(g,8.4,8,1,3.4,31,.9,steel_,7,.26);g.box(8.4,8,31.5,4.6,4.6,3.2,slate_);beam(g,(8.4,8,32),(15.5,11,27),.55,steel_);beam(g,(8.4,8,32),(15.5,2,27),.55,steel_)
+    for i,(x,y) in enumerate(((13,-9),(17.4,-9),(15.2,-12.6),(21,-10))):
+        with local(g,x,y,1.3,rz=i*17):g.box(0,0,0,3.8,2.8,2.4,hay);[g.box(a,0,-.02,.3,2.9,2.5,wd) for a in(-1,1)]
+    crates(g,-24,-14,1.2,team,5,6);crates(g,-14,-15,1.2,team,3,2)
+WORKS=['power','coal','pylon','chip','server','store']
+if what=='works':
+    catcher();g=Mesh();cw=112;size=dict(power=.88,pylon=.8,chip=.93,server=.93,store=.95)
+    for i,k in enumerate(WORKS):
+        for t,c in enumerate(('1189ff','ff4829')):
+            at(g,i*cw+cw/2,t*cw+74,-32,size.get(k,1));random.seed(i);globals()[k](g,solid(c,.5),None)
+    g.make('b',.13);camera(3*cw,cw,6*cw,2*cw,K,'works.png',True)
+# Homes, shops, parks and clock towers that grow around a city.
+if what=='town':
+    exec('def townhouse('+(old/'render_slate.py').read_text().split('def townhouse(')[1].split('def skyscraper(')[0])
+    catcher();g=Mesh();cw,ch=44,60;sl=slate_
+    def plot(w=25,d=22):prism(g,0,.5,sand,octo(w,d,3));prism(g,.5,.35,stnd,octo(w-2.4,d-2.4,2.4))
+    def lamp(x,y):g.cyl(x,y,.5,.28,7.5,gun,.2,8);g.box(x,y,7.8,1.1,1.1,.9,warm)
+    def shop(q):
+        g.box(0,2,.8,18,12,8,brk);panes(g,0,2,4.6,18,12,4,3.6,4,1.8,2.4,5);g.box(0,-4.3,1.2,15.5,.5,4,warm);pitched(g,0,2,8.8,18,12,4.6,brk)
+        for i in range(8):g.add([(-8+i*2,-4.4,6.4),(-6+i*2,-4.4,6.4),(-6+i*2,-8.4,4.7),(-8+i*2,-8.4,4.7),(-8+i*2,-4.4,6.1),(-6+i*2,-4.4,6.1),(-6+i*2,-8.4,4.4),(-8+i*2,-8.4,4.4)],[(3,2,1,0),(4,5,6,7),(2,3,7,6)],[wht,redf][i%2])
+        crates(g,-6,-9.5,.8,wdl,3,3)
+    def clock(q):
+        g.box(0,1,.8,10.5,10.5,19,brk);g.box(0,1,.8,11.6,11.6,2.2,stnd)
+        for z in(8,14.4):g.box(0,1,z,11.2,11.2,.6,stnd)
+        panes(g,0,1,3,10.5,10.5,10.6,3.4,5.4,1.7,3,4);g.box(0,1,19.8,11.6,11.6,.9,stn)
+        g.box(0,1,20.6,9.4,9.4,7.4,stn);g.box(0,1,27.8,10.6,10.6,.8,stnd);prism(g,28.6,9,sl,octo(10.4,10.4,1.2),.05,0,1);g.cyl(0,1,37,.25,3,goldm,n=6)
+        g.cyl(0,-3.6,24.3,2.9,.5,wht,axis='y',n=24);g.cyl(5.2,1,24.3,2.9,.5,wht,axis='x',n=24)
+        g.box(0,-4.0,24.3,.45,.3,2.1,black);g.box(.7,-4.0,24.1,1.5,.3,.45,black);g.box(5.8,1,24.3,.3,.45,2.1,black);g.box(5.8,1.7,24.1,.3,1.5,.45,black)
+    def park(q):
+        prism(g,.86,.12,leafs[1],octo(20.5,17.5,2.4));g.box(0,0,.95,20,2.2,.12,sand);g.box(0,0,.95,2.2,17,.12,sand)
+        g.cyl(0,0,.9,4.4,1.1,stnd,n=26);g.cyl(0,0,1.95,3.8,.1,mat('58b9cf',.12,vary=.1),n=26);g.cyl(0,0,1.6,1.1,2.6,stn,.7,14);g.cyl(0,0,4,1.8,.4,stn,n=16);g.cyl(0,0,4.4,.25,1.8,wht,.1,6)
+        for i,(x,y) in enumerate(((-7,5.6),(7,5.6),(-7,-5.6),(7,-5.6))):tree(g,x,y,.9,1.05,i)
+        for x in(-3.6,3.6):g.box(x,-7,.95,3,.9,1.1,wd)
+    for i in range(15):
+        at(g,i*cw+22,46,-32,.72);q=random.Random(i*7+5);random.seed(i);plot()
+        if i<12:
+            f,v=i//3,i%3
+            if f<2:townhouse(g,15+v*1.6,11.5+v,7.4+f*4.4,random.Random([3,11,6][v]),sl)
+            else:midrise(g,14.5+v,13+v%2,[14.5,20.5][f-2]+v*.8,random.Random([5,2,9][v]),sl)
+            tree(g,-9.4,-8,.8,.8,v);lamp(9.8,-8.6)
+        else:[shop,park,clock][i-12](q);i==13 or lamp(9.8,-9);i==13 or tree(g,-10,-7.6,.8,.75,i)
+    g.make('b',.1);camera(15*cw/2,ch/2,15*cw,ch,K,'town.png',True)
+# Straight pieces every 7.5 degrees as they look on screen, then the bends, then the goods.
+if what=='belts':
+    catcher();g=Mesh();cw=32;N=24;LEN=12
+    def piece(px,py,a,pipe):
+        dx,dy=cos(a)*LEN/2,sin(a)*LEN/2;g.M=Matrix.Translation((px,-py*SY,0));p=Vector((-dx,dy*SY,0));q=Vector((dx,-dy*SY,0));v=q-p;l=v.length;u=v/l;w=Vector((-u.y,u.x,0));base=g.M
+        g.M=base@Matrix(((u.x,w.x,0,0),(u.y,w.y,0,0),(0,0,1,0),(0,0,0,1)));e=l+.5
+        if pipe:
+            g.cyl(-e/2,0,3.1,1.25,e,steel_,axis='x',n=14)
+            g.cyl(-.55,0,3.1,1.75,1.1,edge,axis='x',n=14);g.box(0,0,0,1.4,3.4,2.4,cond,.8);return
+        for x in(-l*.27,l*.27):g.box(x,-3.1,0,.8,.8,2.2,gun);g.box(x,3.1,0,.8,.8,2.2,gun);g.box(x,0,0,1.6,8,.45,cond)
+        g.box(0,0,2.1,e,5.6,.9,rubber)
+        for s in(-1,1):g.box(0,s*3.35,1.7,e,.95,1.9,frame);g.box(0,s*3.35,3.6,e,.5,.22,edge)
+        n=max(2,int(l/2.4))
+        for i in range(n):g.box(-l/2+(i+.5)*l/n,0,3.0,.28,5.5,.12,cond)
+    for j in range(2):
+        for i in range(N):piece(i*cw+cw/2,j*cw+cw/2+2,i*pi/N,j)
+    def cell(i):g.M=Matrix.Translation((i*cw+cw/2,-(2*cw+cw/2+2)*SY,0))
+    cell(0);g.cyl(0,0,0,3.4,1.8,cond,n=18);g.cyl(0,0,1.7,4.35,1.9,frame,n=26);g.cyl(0,0,3.6,4.1,.2,edge,n=26);g.cyl(0,0,3.75,3.1,.2,rubber,n=24)
+    cell(1);ball(g,0,0,3.1,1.7,steel_,None,14,8,1,0);g.box(0,0,0,2.4,2.4,2.2,cond,.8)
+    q=random.Random(4);z=.05
+    cell(2)
+    with local(g,0,0,z,rz=-32):g.box(0,0,0,4.4,3.2,2.7,hay);[g.box(x,0,-.02,.35,3.35,2.85,wd) for x in(-1.2,1.2)]
+    cell(3)
+    with local(g,0,0,z,rz=-24):[g.cyl(-3,y,1+k*1.5,.95,6,logs,axis='x',n=12) for y,k in((-1,0),(1,0),(0,1))];[g.cyl(2.95,y,1+k*1.5,.7,.12,wdl,axis='x',n=12) for y,k in((-1,0),(1,0),(0,1))]
+    cell(4);[ball(g,(q.random()-.5)*3.6,(q.random()-.5)*3,.9+q.random()*1.2,1.25,[steel_,conl,copper][j%3],q,7,5,.85,.3) for j in range(9)]
+    cell(5);[ball(g,(q.random()-.5)*3.8,(q.random()-.5)*3.2,.9+q.random()*1.2,1.25,coalm,q,7,5,.85,.3) for j in range(10)]
+    cell(6)
+    with local(g,0,0,z,rz=-32):g.box(0,0,0,4.4,3.8,1.5,slated);g.box(0,0,1.5,2.3,2.1,.45,circ);[g.box(x,s*2.1,.4,.5,.6,.5,goldm) for x in(-1.4,0,1.4) for s in(-1,1)]
+    cell(7)
+    with local(g,0,0,z,rz=-32):g.box(0,0,0,3.4,3,4.6,slated);[g.box(0,-1.6,.7+k*1.2,2.3,.2,.5,cyan) for k in range(3)];g.box(1.8,0,.7,.15,2,3,edge)
+    g.make('b',.08);camera(N*cw/2,1.5*cw,N*cw,3*cw,K,'belts.png',True)

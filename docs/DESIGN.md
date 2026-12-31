@@ -24,7 +24,8 @@ If the dead overrun China, the player must still burn the last hive to win.
 
 Two industrial nations race to the Singularity, so industry and electricity are part of everything, for both sides.
 
-- **Belts:** a farm, camp, mine or coal mine earns nothing until a belt joins it to where its goods go. Oil wells use a pipe. Each lays its own first belt, and the player can move it. China lays all of its own.
+- **Belts:** a farm, camp, mine or coal mine earns nothing until a belt joins it to a storehouse, or to the factory or station that uses its goods. Each city needs a storehouse nearby. Oil wells use a pipe. Each lays its own first belt, and the player can move it. China lays all of its own.
+- **Lorries** run from storehouses to cities, barracks and factories. They are scenery and do not affect the rules or the save.
 - **Electricity:** a power station makes 40 MW from coal. One coal mine with two citizens supplies it. Cities carry power across their own land and to neighbouring cities, and pylons reach further. A short grid slows everything on it.
 - **Needs power:** auto plants, factories, airbases, silos, refineries, workshops, circuit and server factories, the data centre, and city shops, parks and clock towers. Farms, mines, barracks and libraries do not, so nobody can be locked out.
 - **Chain:** mine, circuit factory, server factory, data centre. One of each keeps the next busy.
