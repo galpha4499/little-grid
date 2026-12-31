@@ -8,6 +8,36 @@ what,dest,scale,spp=sys.argv[1:5];old=Path(__file__).resolve().parents[2]/'littl
 __file__=str(old/'render_slate.py');sys.argv=['x','none',dest,scale,spp]
 exec((old/'render_slate.py').read_text())
 coalm=mat('23272b',.7,vary=.5,scale=1.6);rubber=mat('45474a',.95,vary=.12,scale=1.2);frame=mat('77858c',.6,.3,.1);circ=mat('57d79a',.35,vary=0,glow=1.3)
+# Keep fittings in building coordinates so both teams share the same wear.
+def apron(g,x,y,width,depth):
+    q=random.Random(75)
+    for i in range(36):
+        u=x+q.uniform(-.44,.44)*width
+        v=y+q.uniform(-.42,.42)*depth
+        g.box(u,v,1.355,q.uniform(.35,1.7),.16,.025,cond if i%4 else gun)
+    for u in range(-int(width/2)+2,int(width/2)-1,4):
+        g.box(x+u,y-depth*.44,1.36,2,.28,.04,con)
+
+def fan(g,x,y,z):
+    g.cyl(x,y,z,2.32,.24,frame,n=24)
+    g.cyl(x,y,z+.22,2,.16,black,n=24)
+    for a in range(0,360,60):
+        with local(g,x,y,z+.38,rz=a):
+            g.box(1.14,.14,0,1.32,.52,.14,steel_)
+    g.cyl(x,y,z+.38,.52,.28,edge,n=12)
+
+def ladder(g,x,y,z,h):
+    for u in (-.74,.74):
+        g.cyl(x+u,y,z,.13,h,steel_,n=8)
+    for i in range(int(h/1.3)):
+        g.box(x,y,z+.5+i*1.3,1.55,.24,.19,edge)
+
+def gantry(g,x,y,z,w):
+    g.box(x,y,z,w,1.9,.38,slated)
+    for u in (-.47,0,.47):
+        g.box(x+w*u,y-.86,z,.23,.23,2.1,steel_)
+    g.box(x,y-.86,z+2,w,.22,.24,edge)
+
 def heap(g,x,y,z,r,h,m,seed=1,n=60):
     q=random.Random(seed);prism(g,z,h*.72,m,[(r*cos(i*pi/6),r*.82*sin(i*pi/6)) for i in range(12)],.22,x,y)
     for i in range(n):
@@ -41,6 +71,23 @@ def power(g,team,go):
         for a in(-1.9,1.9):g.box(x+a,-13.5,1.8,.5,4.4,3.2,gun)
     beam(g,(3,-13.5,1),(3,-13.5,12.5),.4,steel_);beam(g,(22,-13.5,1),(22,-13.5,12.5),.4,steel_);beam(g,(3,-13.5,12.2),(22,-13.5,12.2),.34,steel_)
     heap(g,-20,-14,1.2,6.4,5.4,coalm,3);chute(g,(-20,-11,4),(-20,6,20));flag(g,-1,-6.6,1,1,team,1) if 0 else None
+    apron(g,4,-16,44,10)
+    # Intake slots, rim and soot-stained stack mouths.
+    for i in range(24):
+        with local(g,17,7,1.3,rz=i*15):
+            g.box(9.34,0,0,.55,1.65,2.3,gun,.8)
+    g.cyl(17,7,26.15,7.9,.32,conl,n=40)
+    g.cyl(17,7,26.43,7.05,.12,black,n=40)
+    for x in (-6,4):
+        g.cyl(x,14,46.9,2.1,.7,gun,n=24)
+        g.cyl(x,14,47.58,1.55,.13,black,n=24)
+        for z in (10,19,33,41):
+            g.cyl(x,14,z,2.96-.016*z,.35,frame,n=24)
+    gantry(g,-10,-6.4,9.5,19)
+    for x in (5.5,11.9,18.3):
+        for k in range(5):
+            g.box(x,-16.08,2+k*.65,3.8,.4,.24,frame)
+        beam(g,(x,-13.5,8.7),(x,-13.5,12.2),.11,gun)
 def coal(g,team,go):
     slab(g,48,38,5,.6)
     g.box(-9,8,1,20,13,10,wd);g.box(-9,8,1,20.8,13.8,1.8,cond);panes(g,-9,8,2.6,20,13,7,4,6.4,2,3.2,6);pitched(g,-9,8,11,20,13,5,wd);g.box(-9,1.2,10,21,.6,1.2,team)
@@ -62,6 +109,18 @@ def coal(g,team,go):
         for j in range(12):ball(g,x-2.7+q.random()*5.4,-15.5+q.random()*2.5,5.3+q.random()*.8,1.0,coalm,q,6,4,.8,.35)
         for a in(-2.2,2.2):g.cyl(x+a,-16.7,1.9,.95,.6,black,axis='y',n=12)
     tank(g,19.5,8,1,3,10,team,steel_)
+    for x in (6.7,9.3):
+        for i in range(8):
+            a=i*pi/4
+            beam(g,(x+.46,4.5,36.4),(x+.46,4.5+2.9*cos(a),36.4+2.9*sin(a)),.17,edge)
+    gantry(g,8,1.7,32.4,7.2)
+    for z in (9,17):
+        for s in (-1,1):
+            beam(g,(8+s*2,-8+12*z/33,z),(8-s*2,-8+12*(z+8)/33,z+8),.2,frame)
+    ladder(g,19.5,4.9,1.2,10)
+    for x in (9.5,18.5):
+        for u in (-2.8,0,2.8):
+            g.box(x+u,-16.5,2.2,.32,.32,3.2,frame)
 def pylon(g,team,go):
     for x in(-4.6,4.6):
         for y in(-4.6,4.6):g.box(x,y,0,3,3,1.3,cond)
@@ -71,6 +130,16 @@ def pylon(g,team,go):
             beam(g,(0,-.9,z+2.2),(s*w,0,z),.36,edge);beam(g,(0,.9,z+2.2),(s*w,0,z),.36,edge);beam(g,(0,0,z-1.2),(s*w,0,z),.32,edge)
             for j in range(4):g.cyl(s*w,0,z-1-j*.95,.75,.5,brkd,n=10)
     g.box(0,0,44.6,1.6,1.6,1.6,team);g.box(0,-1.5,22,4.6,.4,2.4,team)
+    for z,w in ((29,12.5),(36.5,9.5)):
+        for s in (-1,1):
+            g.cyl(s*w,0,z-4.5,.22,4.7,gun,n=8)
+            g.cyl(s*w,0,z-4.8,.51,.52,copper,n=10)
+            for k in (1,2,3):
+                t=k/4
+                beam(g,(s*w*t,-.9*(1-t),z+2.2*(1-t)),(s*w*(t-.2),0,z-1.2*(1.2-t)),.16,steel_)
+    for x in (-4.6,4.6):
+        for y in (-4.6,4.6):
+            g.box(x,y,1.3,2,2,.85,slated)
 def chip(g,team,go):
     slab(g,56,44,6,.7)
     g.box(-4,5,1.2,42,24,9.5,wht);g.box(-4,5,1.2,42.7,24.7,1.5,cond);panes(g,-4,5,3.4,42,24,6,4.3,5.4,3.1,3.6,8);flat(g,-4,5,10.7,42,24,team)
@@ -86,6 +155,17 @@ def chip(g,team,go):
     for y in(2,10):beam(g,(17,y,11),(14,y,11),.45,steel_)
     door(g,-17,-7.2,1.2,6,6);g.box(-4,-9.2,1.2,10,4.6,6,slate_,.95);g.box(-4,-11.6,1.8,5,.4,4,warm);g.box(-4,-11.7,6.2,8.6,.4,1,team)
     g.box(11,-14,1.2,22,10,.15,tar);crates(g,5,-15.5,1.2,team,5,4);box20(g,17,-13,1.2,team);tree(g,-20,-15,1,1.1,1);tree(g,-13.5,-16.5,1,.9,2);flag(g,-25,-12,1,22,team,8)
+    apron(g,11,-14,22,10)
+    for x in range(-21,6,3):
+        g.box(x,-1.27,14,.35,.45,2.6,steel_)
+    for y in (2,10):
+        for z in (5,12):
+            g.cyl(19.6,y,z,3.46,.33,frame,n=24)
+    for s in (-1,1):
+        g.box(-4+s*1.35,-11.87,1.8,.23,.27,4,slated)
+        for i in range(3):
+            g.box(-8+s*(8+i*.9),7,20.51,.35,9-i*2,.14,edge)
+    ladder(g,19.6,-1.45,1.4,13)
 def server(g,team,go):
     slab(g,56,44,6,.7);g.box(4,-14.5,1.2,44,11,.15,tar)
     for i,x in enumerate((-15,1.5)):
@@ -101,6 +181,15 @@ def server(g,team,go):
     for i,(x,y) in enumerate(((-17,-15.5),(-11,-15.5),(-14,-12))):
         g.box(x,y,1.4,3.6,3.2,5.6,slated);g.box(x,y-1.7,2.2,2.3,.25,4,black);[g.box(x,y-1.86,2.7+k*1.1,1.5,.15,.45,cyan) for k in range(3)]
     crates(g,14,-15.5,1.2,team,4,3);box20(g,2.5,-14.5,1.2,slate_);flag(g,25.4,-13,1,20,team,8)
+    apron(g,4,-14.5,44,11)
+    for x in (-15,1.5):
+        for a in (-3.6,3.6):
+            for b in (-2.5,5,12.5):
+                fan(g,x+a,b,18.09)
+        for u in (-6.7,6.7):
+            g.box(x+u,-7.45,2.6,.65,.9,10.5,frame)
+        g.box(x,-8,12.7,14.8,2.5,.42,edge)
+    ladder(g,23,-4.5,1.4,10)
 def store(g,team,go):
     slab(g,56,44,6,.7);g.box(0,-15.5,1.2,50,9,.15,tar)
     # warehouse with loading bays
@@ -118,6 +207,18 @@ def store(g,team,go):
     for i,(x,y) in enumerate(((13,-9),(17.4,-9),(15.2,-12.6),(21,-10))):
         with local(g,x,y,1.3,rz=i*17):g.box(0,0,0,3.8,2.8,2.4,hay);[g.box(a,0,-.02,.3,2.9,2.5,wd) for a in(-1,1)]
     crates(g,-24,-14,1.2,team,5,6);crates(g,-14,-15,1.2,team,3,2)
+    apron(g,0,-15.5,50,9)
+    for x in (-19,-11.5,-4,3.5):
+        for u in (-2.5,2.5):
+            g.box(x+u,-11.8,1.36,.28,3.6,.05,conl)
+            g.cyl(x+u,-10.25,1.4,.28,2.5,gun,n=8)
+            g.cyl(x+u,-10.25,3.25,.3,.45,goldm,n=8)
+        g.box(x,-9.6,9.31,.32,5.4,.2,frame)
+    for y in (1,12):
+        for u in (-.65,.65):
+            g.cyl(19.25+u,y-3.75+u,2.6,.15,22,gun,n=8)
+        g.cyl(15.5,y,27.4,.95,.8,gun,n=16)
+    gantry(g,8.4,5.5,31.4,6)
 WORKS=['power','coal','pylon','chip','server','store']
 if what=='works':
     catcher();g=Mesh();cw=112;size=dict(power=.88,pylon=.8,chip=.93,server=.93,store=.95)
@@ -131,7 +232,34 @@ if what=='town':
     catcher();g=Mesh();cw,ch=44,60;sl=slate_
     def plot(w=25,d=22):prism(g,0,.5,sand,octo(w,d,3));prism(g,.5,.35,stnd,octo(w-2.4,d-2.4,2.4))
     def lamp(x,y):g.cyl(x,y,.5,.28,7.5,gun,.2,8);g.box(x,y,7.8,1.1,1.1,.9,warm)
+    def doorstep(f,v):
+        # Paths and planting follow the increasing footprint of each home.
+        d=11.5+v if f<2 else 13+v%2
+        y=-d/2
+        for i in range(3):
+            g.box(0,y-1-i,1.15-i*.1,3.6-i*.35,1,.22,conl)
+        if f<2:
+            for x in (-1.5,1.5):
+                g.cyl(x,y-1.5,1,.16,4,wdl,n=8)
+            g.box(0,y-1,5.35,4.2,2.4,.24,edge)
+            g.box(0,y-.96,3.3,1.35,.18,.78,warm)
+        else:
+            # Recessed windows between projecting balcony rails.
+            for j in range(f-1):
+                with local(g,3.4,y-1,6.1+j*4.1):
+                    g.box(0,0,0,5,2,.34,conl)
+                    g.box(0,-.92,1.35,5,.2,.22,slated)
+                    for u in (-2.3,0,2.3):
+                        g.box(u,-.92,.3,.17,.2,1.1,gun)
+        for x in (-5,5):
+            g.box(x,-8.6,.86,4.2,1.5,.74,brkd)
+            for j in range(3):
+                ball(g,x+1.25*(j-1),-8.6,1.75,.92,leafs[(j+v)%3],q,8,5,.85,.15)
     def shop(q):
+        for x in range(-7,8,2):
+            g.box(x,-4.65,1,.28,.32,4.3,wd)
+        for x in (-7.7,7.7):
+            g.cyl(x,-8.15,.9,.16,3.8,steel_,n=8)
         g.box(0,2,.8,18,12,8,brk);panes(g,0,2,4.6,18,12,4,3.6,4,1.8,2.4,5);g.box(0,-4.3,1.2,15.5,.5,4,warm);pitched(g,0,2,8.8,18,12,4.6,brk)
         for i in range(8):g.add([(-8+i*2,-4.4,6.4),(-6+i*2,-4.4,6.4),(-6+i*2,-8.4,4.7),(-8+i*2,-8.4,4.7),(-8+i*2,-4.4,6.1),(-6+i*2,-4.4,6.1),(-6+i*2,-8.4,4.4),(-8+i*2,-8.4,4.4)],[(3,2,1,0),(4,5,6,7),(2,3,7,6)],[wht,redf][i%2])
         crates(g,-6,-9.5,.8,wdl,3,3)
@@ -140,19 +268,32 @@ if what=='town':
         for z in(8,14.4):g.box(0,1,z,11.2,11.2,.6,stnd)
         panes(g,0,1,3,10.5,10.5,10.6,3.4,5.4,1.7,3,4);g.box(0,1,19.8,11.6,11.6,.9,stn)
         g.box(0,1,20.6,9.4,9.4,7.4,stn);g.box(0,1,27.8,10.6,10.6,.8,stnd);prism(g,28.6,9,sl,octo(10.4,10.4,1.2),.05,0,1);g.cyl(0,1,37,.25,3,goldm,n=6)
-        g.cyl(0,-3.6,24.3,2.9,.5,wht,axis='y',n=24);g.cyl(5.2,1,24.3,2.9,.5,wht,axis='x',n=24)
-        g.box(0,-4.0,24.3,.45,.3,2.1,black);g.box(.7,-4.0,24.1,1.5,.3,.45,black);g.box(5.8,1,24.3,.3,.45,2.1,black);g.box(5.8,1.7,24.1,.3,1.5,.45,black)
+        for x,y,axis in ((0,-4.05,'y'),(4.7,1,'x')):
+            g.cyl(x,y,24.3,3.38,.55,slated,axis=axis,n=32)
+            g.cyl(x,y,24.3,2.93,.63,wht,axis=axis,n=32)
+        g.cyl(0,-4.17,24.3,2.93,.16,wht,axis='y',n=32)
+        g.box(0,-4.6,1,3,.8,4.7,wd)
+        g.box(0,-4.9,5.7,4,1.6,.55,slate_)
+        g.box(0,-4.28,24.3,.45,.3,2.1,black);g.box(.7,-4.28,24.1,1.5,.3,.45,black);g.box(5.43,1,24.3,.3,.45,2.1,black);g.box(5.43,1.7,24.1,.3,1.5,.45,black)
     def park(q):
         prism(g,.86,.12,leafs[1],octo(20.5,17.5,2.4));g.box(0,0,.95,20,2.2,.12,sand);g.box(0,0,.95,2.2,17,.12,sand)
         g.cyl(0,0,.9,4.4,1.1,stnd,n=26);g.cyl(0,0,1.95,3.8,.1,mat('58b9cf',.12,vary=.1),n=26);g.cyl(0,0,1.6,1.1,2.6,stn,.7,14);g.cyl(0,0,4,1.8,.4,stn,n=16);g.cyl(0,0,4.4,.25,1.8,wht,.1,6)
         for i,(x,y) in enumerate(((-7,5.6),(7,5.6),(-7,-5.6),(7,-5.6))):tree(g,x,y,.9,1.05,i)
-        for x in(-3.6,3.6):g.box(x,-7,.95,3,.9,1.1,wd)
+        for x in (-3.6,3.6):
+            for u in (-1.4,1.4):
+                g.box(x+u,-7,1,.32,1.1,.9,gun)
+            g.box(x,-7,1.9,3.8,1.2,.26,wdl)
+            g.box(x,-7.55,2.1,3.8,.25,.95,wd)
+        for i in range(12):
+            with local(g,0,0,2,rz=i*30):
+                g.box(4.08,0,0,.67,1.95,.27,conl)
     for i in range(15):
         at(g,i*cw+22,46,-32,.72);q=random.Random(i*7+5);random.seed(i);plot()
         if i<12:
             f,v=i//3,i%3
             if f<2:townhouse(g,15+v*1.6,11.5+v,7.4+f*4.4,random.Random([3,11,6][v]),sl)
             else:midrise(g,14.5+v,13+v%2,[14.5,20.5][f-2]+v*.8,random.Random([5,2,9][v]),sl)
+            doorstep(f,v)
             tree(g,-9.4,-8,.8,.8,v);lamp(9.8,-8.6)
         else:[shop,park,clock][i-12](q);i==13 or lamp(9.8,-9);i==13 or tree(g,-10,-7.6,.8,.75,i)
     g.make('b',.1);camera(15*cw/2,ch/2,15*cw,ch,K,'town.png',True)
@@ -164,16 +305,27 @@ if what=='belts':
         g.M=base@Matrix(((u.x,w.x,0,0),(u.y,w.y,0,0),(0,0,1,0),(0,0,0,1)));e=l+.5
         if pipe:
             g.cyl(-e/2,0,3.1,1.25,e,steel_,axis='x',n=14)
+            for sign in (-1,1):
+                g.cyl(sign*1.12-.16,0,3.1,1.49,.32,gun,axis='x',n=16)
+                g.cyl(sign*1.46-.12,0,3.1,1.33,.24,edge,axis='x',n=16)
             g.cyl(-.55,0,3.1,1.75,1.1,edge,axis='x',n=14);g.box(0,0,0,1.4,3.4,2.4,cond,.8);return
         for x in(-l*.27,l*.27):g.box(x,-3.1,0,.8,.8,2.2,gun);g.box(x,3.1,0,.8,.8,2.2,gun);g.box(x,0,0,1.6,8,.45,cond)
         g.box(0,0,2.1,e,5.6,.9,rubber)
         for s in(-1,1):g.box(0,s*3.35,1.7,e,.95,1.9,frame);g.box(0,s*3.35,3.6,e,.5,.22,edge)
+        for side in (-1,1):
+            for x in (-l*.27,l*.27):
+                g.box(x,side*3.35,2.1,.8,1.14,1.85,slated)
+                g.cyl(x,side*3.35,3.94,.25,.14,edge,n=8)
+            g.box(0,side*2.45,3,.16+l,.2,.07,gun)
         n=max(2,int(l/2.4))
         for i in range(n):g.box(-l/2+(i+.5)*l/n,0,3.0,.28,5.5,.12,cond)
     for j in range(2):
         for i in range(N):piece(i*cw+cw/2,j*cw+cw/2+2,i*pi/N,j)
     def cell(i):g.M=Matrix.Translation((i*cw+cw/2,-(2*cw+cw/2+2)*SY,0))
     cell(0);g.cyl(0,0,0,3.4,1.8,cond,n=18);g.cyl(0,0,1.7,4.35,1.9,frame,n=26);g.cyl(0,0,3.6,4.1,.2,edge,n=26);g.cyl(0,0,3.75,3.1,.2,rubber,n=24)
+    for i in range(8):
+        with local(g,0,0,4,rz=i*45):
+            g.box(2.1,0,0,1.8,.27,.11,frame)
     cell(1);ball(g,0,0,3.1,1.7,steel_,None,14,8,1,0);g.box(0,0,0,2.4,2.4,2.2,cond,.8)
     q=random.Random(4);z=.05
     cell(2)
@@ -184,8 +336,13 @@ if what=='belts':
     cell(5);[ball(g,(q.random()-.5)*3.8,(q.random()-.5)*3.2,.9+q.random()*1.2,1.25,coalm,q,7,5,.85,.3) for j in range(10)]
     cell(6)
     with local(g,0,0,z,rz=-32):g.box(0,0,0,4.4,3.8,1.5,slated);g.box(0,0,1.5,2.3,2.1,.45,circ);[g.box(x,s*2.1,.4,.5,.6,.5,goldm) for x in(-1.4,0,1.4) for s in(-1,1)]
+    with local(g,0,0,z,rz=-32):
+        g.box(0,0,1.95,1.2,1,.19,gun)
     cell(7)
     with local(g,0,0,z,rz=-32):g.box(0,0,0,3.4,3,4.6,slated);[g.box(0,-1.6,.7+k*1.2,2.3,.2,.5,cyan) for k in range(3)];g.box(1.8,0,.7,.15,2,3,edge)
+    with local(g,0,0,z,rz=-32):
+        for j in range(4):
+            g.box(0,-.9+j*.6,4.6,2.5,.3,.18,frame)
     # Loading hatches, one for each side of a works yard: 0 right-front, then a quarter turn each
     for i in range(4):
         cell(8+i)

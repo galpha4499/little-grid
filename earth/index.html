@@ -555,7 +555,7 @@ let budget=6
 // Costs per cell with a solid rim, so the search never has to check the map edge.
 const FW=GW+2,terrain=[0,1,2,3,4,5,6].map(()=>new Uint8Array(FW*(GH+2))),wetp=new Uint8Array(FW*(GH+2)),heads=new Int32Array(128),pool=new Int32Array(400000),link=new Int32Array(400000),big=new Int32Array(FW*(GH+2))
 const NB=[1,-1,FW,-FW,FW+1,-FW+1,FW-1,-FW-1],SA=[0,0,0,0,1,1,-1,-1],SB=[0,0,0,0,FW,-FW,FW,-FW]
-const shun=new Uint8Array(GW*GH),laidOn=new Uint8Array(GW*GH),hm=new Uint8Array(GW*GH),rd=new Uint8Array(GW*GH) // farms and town squares; cells under belts, homes and roads
+const shun=new Uint8Array(GW*GH),laidOn=new Uint8Array(GW*GH),hm=new Uint8Array(GW*GH) // farms and town squares; cells under belts and homes
 function survey(){shun.fill(0);hm.fill(0);for(let b of S.b)if(b.h)for(let [dx,dy] of b.h)for(let a of [-9,0,9])for(let c of [-5,2])hm[cell(b.x+dx+a,b.y+dy+c)]=1;for(let b of S.b)if(b.k==='farm'||b.k==='city'){let [w,h]=b.k==='farm'?[22,16]:[58,38];for(let v=b.y-h;v<=b.y+h;v+=5)for(let u=b.x-w;u<=b.x+w;u+=5)if(u>0&&v>0&&u<W&&v<H)shun[cell(u,v)]=1}
  for(let c=0;c<GW*GH;c++){let p=(D(c/GW)+1)*FW+c%GW+1;wetp[p]=ground[c]===1?1:0;for(let d=0;d<7;d++)terrain[d][p]=step(d,c)}}
 function field(dom,x,y){
@@ -710,7 +710,7 @@ const cityOf=b=>b.k==='city'?b:byId.get(b.city)
 const level=c=>{let n=S.b.filter(b=>b.city===c.i&&b.i!==c.i&&b.done>=1&&b.k!=='farm'&&b.k!=='pylon'&&!WALLS.includes(b.k)).length;return n>=6?2:n>=3?1:0}
 // A caravan sets out by itself for every pair of cities, up to six.
 function caravans(){
- for(let s of [0,1]){let c=cities(s).length,a=c>1&&built(s,'store').find(b=>!cityOf(b)?.as);if(!a||popOf(s)>=popCap(N(s)))continue
+ for(let s of [0,1]){let c=cities(s).length,a=c>1&&built(s,'store').find(b=>!cityOf(b)?.as);if(!a||popOf(s)+queued(s)>=popCap(N(s)))continue
   if(S.u.filter(u=>u.s===s&&u.k==='van').length>=min(6,c*(c-1)/2))continue
   let [x,y]=snap(0,a.x-16,a.y+24),u=spawn(s,'van',x,y);route(u)}
 }
@@ -1096,7 +1096,7 @@ const REACH=[106,162,192],LOTS=[16,34,56],PACE=[20,16,12],TOWN=(()=>{let L=[];fo
 const nearHome=(o,a,b,m=1)=>abs(o.x-a)<B[o.k][4]+(o.k==='store'?17:WALLS.includes(o.k)?5:10)*m&&abs(o.y-b)<B[o.k][5]+(o.k==='store'?13:WALLS.includes(o.k)?4:7)*m
 function lotOpen(c,a,b,kept){
  if(a<16||b<30||a>W-16||b>H-12)return false
- for(let [u,v] of [[0,0],[-10,0],[10,0],[0,-6],[0,6]]){let i=cell(a+u,b+v);if(ground[i]||laidOn[i]||!kept&&rd[i])return false}
+ for(let [u,v] of [[0,0],[-10,0],[10,0],[0,-6],[0,6]]){let i=cell(a+u,b+v);if(ground[i]||laidOn[i])return false}
  if(!kept&&(ownerAt(a,b)!==c.s||OILS.some(([x,y])=>dist(a,b,x,y)<34)||S.b.some(o=>o!==c&&o.h&&o.h.some(([x,y])=>abs(o.x+x-a)<24&&abs(o.y+y-b)<16))))return false
  return !S.b.some(o=>o!==c&&abs(o.x-a)<75&&abs(o.y-b)<60&&nearHome(o,a,b,kept?.6:1))
 }
@@ -1490,7 +1490,7 @@ function newGame(power=0,diff=1,demo=0){
  S={v:1,t:0,seq:0,sec:0,n:[nation(0,power),nation(1,(power+1+D(Math.random()*5))%6),nation(2,-1)],u:[],b:[],p:[],m:[],doom:4,won:null,how:'',burn:[],rogue:null,diff,demo,belts:[]}
  N(2).name='The dead';S.faith={n:0,hold:0};S.grace=30
  S.zed={on:0,n:0,start:ZED.start[diff],warned:0,wave:0,next:0,grow:0,made:0,side:D(Math.random()*2),from:null,rise:[]}
- byId.clear();fields.clear();rd.fill(0);fx=[];news=[];seen.fill(0);acc1=0;if(demo)S.reveal=1
+ byId.clear();fields.clear();fx=[];news=[];seen.fill(0);acc1=0;if(demo)S.reveal=1
  for(let s of [0,1]){
   let f=y=>s?H-y:y,c=erect(s,'city',470,f(1330),1);c.cap0=s+1;territory()
   let lib=suggest(s,'library',400,f(1395),200);erect(s,'library',...lib,1)
@@ -1506,7 +1506,7 @@ function pack(){let {...q}=S;q.seen=Array.from(seen).join('');q.doomv=S.doom;ret
 function unpack(txt){
  let q=JSON.parse(txt);for(let b of q?.b||[])if(b.k==='market')b.k='store'
  if(q?.v!==1||q.n?.length!==3||!Array.isArray(q.b)||!q.b.length||!Array.isArray(q.u)||!q.zed||!q.faith||!Array.isArray(q.belts)||q.b.some(b=>b.k==='data'&&!(b.srv>=0))||q.b.some(b=>!B[b.k])||q.u.some(u=>!U[u.k]))return false
- q.burn??=[];q.rogue??=null;walls_=-1;rd.fill(0)
+ q.burn??=[];q.rogue??=null;walls_=-1
  // Earlier saves had three workshops and three tool upgrades. They become one of each.
  let kept={};q.b=q.b.filter(b=>{if(b.k==='granary'||b.k==='mill')b.k='smelter';if(b.k!=='smelter')return true;let i=b.s+':'+(b.city||b.i);if(kept[i]){if(b.done>=1)kept[i].done=1,kept[i].hp=kept[i].mx;return false}kept[i]=b;return true})
  for(let b of q.b)if(b.q?.length)b.q=b.q.filter(z=>{if(!['farmT','woodT','mineT'].includes(z.k))return true;for(let r in z.c)q.n[b.s].res[r]+=z.c[r];return false})
@@ -2317,7 +2317,7 @@ let roadAt=0,roadPath=[]
 function tripFor(a,b){
  let k=a.i+'>'+b.i,q=trips.get(k);if(q&&t-q.t<50+b.i%20)return q
  let keep=budget;budget=1;let p=routeRoad(a,b);budget=keep;if(!p){if(q)q.t=t;else trips.set(k,{p:[],at:[0],len:0,t:t-30,s:a.s});return q||null}
- let at_=[0];for(let i=1;i<p.length/2;i++)at_.push(at_[i-1]+Math.hypot(p[i*2]-p[i*2-2],p[i*2+1]-p[i*2-1]));q={p,at:at_,len:at_[at_.length-1],t,s:a.s};trips.set(k,q);roadPath=[];return q
+ let at_=[0];for(let i=1;i<p.length/2;i++)at_.push(at_[i-1]+Math.hypot(p[i*2]-p[i*2-2],p[i*2+1]-p[i*2-1]));q={p,at:at_,len:at_[at_.length-1],t,s:a.s,hit:q?.hit};trips.set(k,q);roadPath=[];return q
 }
 // The loading bays are on the near side of a storehouse, so every road starts there.
 function gate_(a){let L=PORTS.store.filter(v=>v.side===3);return snap(6,a.x+(L[0].q[0]+L[1].q[0])/2*1.05,a.y+(L[0].q[1]+L[1].q[1])/2*1.05)}
@@ -2329,9 +2329,9 @@ function routeRoad(a,b){
 // One path a side, redrawn when a road is added, moved or lost.
 function roads(s){
  if(lorryWorld!==S)return null
- if(t<roadAt||t-roadAt>.25){roadAt=t;let live=new Set(),todo=null;for(let q of [0,1])for(let [a,b] of served(q)){let k=a.i+'>'+b.i,w=trips.get(k);live.add(k);if(!w||t-w.t>=50+b.i%20)todo??=[a,b]}
+ if(t<roadAt||t-roadAt>.25){roadAt=t;let live=new Set(),todo=null,homes_=S.b.reduce((v,b)=>v+(b.h?.length||0),0);if(homes_!==roads.n){roads.n=homes_;for(let w of trips.values()){let hit=0;for(let i=0;i<w.p.length;i+=2)if(hm[cell(w.p[i],w.p[i+1])])hit++;if(hit>2&&hit!==w.hit){w.hit=hit;w.t=t-99}}}for(let q of [0,1])for(let [a,b] of served(q)){let k=a.i+'>'+b.i,w=trips.get(k);live.add(k);if(!w||t-w.t>=50+b.i%20)todo??=[a,b]}
   for(let k of trips.keys())if(!live.has(k)){trips.delete(k);roadPath=[]}if(todo)tripFor(...todo)}
- if(roadPath[s]===undefined){let p=new Path2D(),n=0;if(!s)rd.fill(0);for(let w of trips.values())if(w.s===s&&w.len){n++;p.moveTo(w.p[0],w.p[1]);for(let i=2;i<w.p.length;i+=2){p.lineTo(w.p[i],w.p[i+1]);rd[cell(w.p[i],w.p[i+1])]=1}}roadPath[s]=n?p:null}
+ if(roadPath[s]===undefined){let p=new Path2D(),n=0;for(let w of trips.values())if(w.s===s&&w.len){n++;p.moveTo(w.p[0],w.p[1]);for(let i=2;i<w.p.length;i+=2)p.lineTo(w.p[i],w.p[i+1])}roadPath[s]=n?p:null}
  return roadPath[s]
 }
 function traffic(){
