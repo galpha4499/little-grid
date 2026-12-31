@@ -1419,7 +1419,7 @@ function newGame(power=0,diff=1,demo=0){
   for(let i=0;i<3;i++)spawn(s,'citizen',455+i*14,f(1330)+42);spawn(s,'scout',520,f(1290));spawn(s,'troops',430,f(1285));spawn(s,'troops',462,f(1280))
   N(s).ai.size=diff===2?8:diff?7:9
  }
- block();rehash();territory();fog();budget=40;wireUp(99);grid();for(let n of nations())economy(n)
+ block();rehash();territory();fog();budget=40;rewire();wireUp(99);grid();for(let n of nations())economy(n)
 }
 function pack(){let {...q}=S;q.seen=Array.from(seen).join('');q.doomv=S.doom;return JSON.stringify(q,(k,v)=>k==='px'||k==='py'?undefined:typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v)}
 function unpack(txt){
@@ -2431,7 +2431,7 @@ function setRally(b,x,y){
 function flag(p){let k=clamp(1/z,.7,1.5);x.save();x.translate(p.x,p.y);x.scale(k,k);x.fillStyle='#0006';x.beginPath();x.ellipse(0,1,6,2.6,0,0,7);x.fill();x.strokeStyle='#0b1c28';x.lineWidth=3.4;x.beginPath();x.moveTo(0,0);x.lineTo(0,-24);x.stroke();x.strokeStyle='#e9f3f8';x.lineWidth=1.7;x.stroke();x.fillStyle='#ffcf71';x.strokeStyle='#0b1c28';x.lineWidth=1.2;x.beginPath();x.moveTo(1,-24);x.lineTo(16,-19+Math.sin(t*3));x.lineTo(1,-13);x.closePath();x.fill();x.stroke();x.restore()}
 function tap(sx,sy,dbl,right){
  let [wx,wy]=toWorld(sx,sy);if(wx<0||wy<0||wx>W||wy>H)return
- if(mode?.m==='belt'){let a=byId.get(mode.a),q=nearest(S.b.filter(b=>!b.s&&b!==a&&TAKES[a?.k]?.includes(b.k)),wx,wy),o=q&&q.d<(q.o.k==='city'?95:55)?q.o:hitTest(wx,wy),w=a&&connect(a,o?.q?o:null);toast(w||'Belt laid');if(!w){choose([a.i]);save()}return}
+ if(mode?.m==='belt'){let a=byId.get(mode.a);if(!a||a.s)return choose([]);let q=nearest(S.b.filter(b=>!b.s&&b!==a&&TAKES[a?.k]?.includes(b.k)),wx,wy),o=q&&q.d<(q.o.k==='city'?95:55)?q.o:hitTest(wx,wy),w=connect(a,o?.q?o:null);toast(w||'Belt laid');if(!w){choose([a.i]);save()}return}
  if(mode?.m==='rally'){let b=byId.get(mode.b);return mode.b&&(!b||b.s)?choose([]):setRally(b,wx,wy)}
  if(mode?.m==='build'&&mode.k==='wall'&&mode.a){mode.x=clamp(wx,20,W-20);mode.y=clamp(wy,30,H-20);return ui(true)}
  if(mode?.m==='build'){let p=suggest(0,mode.k,wx,wy,80);if(p){[mode.x,mode.y]=p}else{mode.x=clamp(wx,20,W-20);mode.y=clamp(wy,30,H-20);toast(place(0,mode.k,mode.x,mode.y)||'')}return ui(true)}
@@ -2518,7 +2518,7 @@ function ui(force){
  else if(mode?.m==='launch')h=headline(mode.k,MISSILE[mode.k][0],mode.x?(mode.k==='nuke'?S.doom+' left on the doomsday clock'+(S.doom<=1?'. This one ends the world.':''):MISSILE[mode.k][4]):'Tap a target')
  else if(mode?.m==='drop')h=headline('sf','Airdrop',mode.x?mode.ids.length+' special forces will drop here':'Tap any ground you have seen',null,'<button data-a=nope>Back</button>')
  else if(mode?.m==='air')h=headline('bomber','Air strike','Tap an enemy building or unit within range',null,X)
- else if(mode?.m==='belt'){let b=byId.get(mode.a);h=headline('belt','Belt from '+(b?B[b.k][0].toLowerCase():''),b?'Tap a '+TAKES[b.k].map(k=>B[k][0].toLowerCase()).join(' or a '):'',null,X)}
+ else if(mode?.m==='belt'){let b=byId.get(mode.a);if(!b||b.s){mode=null;return ui(true)}h=headline('belt','Belt from '+(b?B[b.k][0].toLowerCase():''),b?'Tap a '+TAKES[b.k].map(k=>B[k][0].toLowerCase()).join(' or a '):'',null,X)}
  else if(mode?.m==='rally'){let b=byId.get(mode.b);h=headline(b?.k||'troops','Rally point',b?.k==='city'?'Tap where new citizens should go':b?'Tap where new units from here should gather':'Tap where every new army unit should gather',null,((b||n).rally?'<button data-a=norally>Clear</button>':'')+'<button data-a=nope>Back</button>')}
  else if(menuPage==='build'&&!o?.q){h=headline(L[0]?.k||'citizen','Build','Tap a building, then choose the ground',null,X);a=buildMenu()}
  else if(menuPage==='train'&&!L.length&&!o){h=headline('citizen','Train','Population '+popOf(0)+' of '+popCap(n),null,X);a=btn('train','Citizen','citizen',{c:cost(0,'u','citizen'),off:!!why(0,'u','citizen')})+['barracks','plant','factory','dock','airbase','fort','market','silo'].filter(k=>built(0,k).length).map(k=>btn('open:'+k,B[k][0],k,{n:built(0,k).reduce((v,b)=>v+b.q.length,0)||null})).join('')+btn('rally:0','Rally army','general',{on:!!n.rally})}
