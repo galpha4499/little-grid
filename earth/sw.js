@@ -1,6 +1,6 @@
 // Artwork is shared with ../little-front-v7/art and kept in this game's own cache.
-const prefix='singularity-world-',version=prefix+'6'
-const files=['./','./index.html','./manifest.json','./192.png','./512.png','./works.webp','./belts.webp','./town.webp','./walls.webp','./works2.webp','./carts.webp',...[1,2,3,4,5].map(i=>'./people'+i+'.webp'),...['land','motor','fleet','build','cities','aviation','icons','horizon','artisan','armoured','men'].map(k=>'../little-front-v7/art/'+k+'.webp')]
+const prefix='singularity-world-',version=prefix+'7'
+const files=['./','./index.html','./manifest.json','./192.png','./512.png','./works.webp','./belts.webp','./town.webp','./walls.webp','./works2.webp','./carts.webp','./robot0.webp','./robot1.webp',...[1,2,3,4,5].map(i=>'./people'+i+'.webp'),...['land','motor','fleet','build','cities','aviation','icons','horizon','artisan','armoured','men'].map(k=>'../little-front-v7/art/'+k+'.webp')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})))
