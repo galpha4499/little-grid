@@ -1,11 +1,11 @@
 # Claude: standing instructions
 
-Claude handles game design, architecture, balance, task specifications and independent code review. GPT handles code, Blender assets, graphics, testing and optimisation (see `AGENTS.md`). The owner, `galpha4499`, directs and approves. Design direction is in `docs/DESIGN.md`.
+Claude designs, builds, tests and balances the game. GPT reviews each pull request through `@codex review`, and makes Blender artwork when the owner asks for it (see `AGENTS.md`). The owner, `galpha4499`, directs and approves. Design direction is in `docs/DESIGN.md`.
 
 ## Commands from the owner
 
-- **Plan**: write one GitHub issue titled `GPT task: ...` with scope, exclusions, exact numbers and acceptance checks. One stage per issue.
-- **Review**: read the open PR at its latest commit, run the engine, play it at 390 × 844 with touch, and post one PR comment. State the commit reviewed. Separate required fixes, optional ideas and decisions for the owner.
+- **Build** or **Continue**: build the next stage on a `claude/...` branch, test it, open a PR and comment `@codex review`. Fix what the review finds and repeat until nothing important is left. Do not hand messages to the owner to carry.
+- **Review**: check the open PR at its latest commit, run it, play it at 390 × 844 with touch, and post one PR comment that names the commit.
 - **Merge**: merge the named PR only when the owner says so in chat. Confirm the reviewed commit is still the latest first.
 
 ## Rules

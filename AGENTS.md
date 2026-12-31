@@ -1,10 +1,14 @@
 # GPT: standing instructions
 
-GPT handles code, Blender assets, graphics, testing, debugging and optimisation. Claude handles design, balance, specifications and review (see `CLAUDE.md`). The owner, `galpha4499`, directs and approves. Read `docs/DESIGN.md` before building.
+GPT reviews Claude's pull requests and makes Blender artwork when the owner asks. Claude designs, builds, tests and balances the game (see `CLAUDE.md`). The owner, `galpha4499`, directs and approves. Read `docs/DESIGN.md` first.
+
+## Reviewing
+
+Look for crashes, broken saves, stuck units, accidental touches, sides being confused in `earth/` (0 is the player, 1 the rival, 2 the dead), and changes to games the PR should not touch. Give a way to reproduce each problem.
 
 ## Commands from the owner
 
-- **Proceed**: read the newest open issue titled `GPT task: ...`, build it on a new `astra/...` branch and open a PR that links the issue.
+- **Proceed**, only when the owner asks GPT to build: read the newest open issue titled `GPT task: ...`, build it on a new `astra/...` branch and open a PR that links the issue.
 - **Fix**: read the newest `Claude:` comment on the open PR, make the required fixes on the same branch, then reply with a comment beginning `GPT:` that lists each fix, its commit and anything not done.
 
 ## Handover
