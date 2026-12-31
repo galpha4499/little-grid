@@ -151,7 +151,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:38px;min-height:38px;padding:0;co
 dialog[data-k=start]{padding-top:0}
 dialog[data-k=start]>.row:first-child{
  position:relative;margin:0 calc(-1 * var(--pad)) 10px;min-height:clamp(112px,19svh,178px);padding:12px var(--pad) 10px;align-items:end;
- background:linear-gradient(0deg,#0e2330e8 0%,#0e223077 19%,transparent 46%),url('../little-front-v7/art/horizon.webp') center 50%/cover;
+ background:linear-gradient(0deg,#0e2330e8 0%,#0e223077 19%,transparent 46%),url('base/horizon.webp') center 50%/cover;
  border-bottom:1px solid #ffd38699
 }
 dialog[data-k=start] h2{
@@ -1578,11 +1578,11 @@ const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,
 const PEOPLE=[];for(let i=1;i<6;i++){let q=new Image();q.src='people'+i+'.webp';q.decode().then(()=>{PEOPLE[i]=q}).catch(()=>{})}
 const MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','data','','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2,CX=2.8,BX=3
 const artReady=Promise.all(Object.keys(ART).map(async k=>{
- try{let q=new Image();q.src=['works','belts','town','walls','works2','carts'].includes(k)?k+'.webp':'../little-front-v7/art/'+k+'.webp';await q.decode();ART[k]=q}
+ try{let q=new Image();q.src=['works','belts','town','walls','works2','carts'].includes(k)?k+'.webp':'base/'+k+'.webp';await q.decode();ART[k]=q}
  catch(e){
   if(k!=='artisan'&&k!=='armoured')throw e
   // Only decode the legacy people sheet if an optional animation fails.
-  const q=new Image();q.src='../little-front-v7/art/men.webp';await q.decode();ART.men=q
+  const q=new Image();q.src='base/men.webp';await q.decode();ART.men=q
  }
 }))
 const RC={food:'#d9b23f',timber:'#a9743f',metal:'#aab4bb',wealth:'#f0cf4a',know:'#6fb7f2',oil:'#5b5568'}
