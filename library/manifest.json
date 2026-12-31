@@ -27,7 +27,7 @@
     "farm/v1-blue.png",
     "farm/v1-red.png"
    ],
-   "note": "Round 1. Astra polish in PR 45 pending."
+   "note": "Round 1, Claude base layer."
   },
   {
    "id": "camp",
@@ -55,7 +55,7 @@
     "camp/v1-blue.png",
     "camp/v1-red.png"
    ],
-   "note": "Round 1. Astra polish in PR 45 pending."
+   "note": "Round 1, Claude base layer."
   },
   {
    "id": "mine",
@@ -83,7 +83,7 @@
     "mine/v1-blue.png",
     "mine/v1-red.png"
    ],
-   "note": "Round 1. Astra polish in PR 45 pending."
+   "note": "Round 1, Claude base layer."
   },
   {
    "id": "well",
@@ -111,7 +111,7 @@
     "well/v1-blue.png",
     "well/v1-red.png"
    ],
-   "note": "Round 1. Astra polish in PR 45 pending."
+   "note": "Round 1, Claude base layer."
   },
   {
    "id": "rig",
@@ -139,7 +139,7 @@
     "rig/v1-blue.png",
     "rig/v1-red.png"
    ],
-   "note": "Round 1. Astra polish in PR 45 pending."
+   "note": "Round 1, Claude base layer."
   },
   {
    "id": "refinery",
@@ -167,7 +167,7 @@
     "refinery/v1-blue.png",
     "refinery/v1-red.png"
    ],
-   "note": "Round 1. Astra polish in PR 45 pending."
+   "note": "Round 1, Claude base layer."
   },
   {
    "id": "power",
@@ -392,6 +392,174 @@
     "artillery/v1-red.png"
    ],
    "note": "Sixteen bearings in one strip. The heavy tank uses the tank."
+  },
+  {
+   "id": "farm",
+   "name": "Farm",
+   "version": 2,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     0,
+     0,
+     336,
+     336
+    ],
+    [
+     0,
+     336,
+     336,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, farm2(), refined by Astra (PR 45)",
+   "commit": "1abff66",
+   "files": [
+    "farm/v2-blue.png",
+    "farm/v2-red.png"
+   ],
+   "note": "Round 1, Astra polish. Current version in the game."
+  },
+  {
+   "id": "camp",
+   "name": "Timber camp",
+   "version": 2,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     336,
+     0,
+     672,
+     336
+    ],
+    [
+     336,
+     336,
+     672,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, camp2(), refined by Astra (PR 45)",
+   "commit": "1abff66",
+   "files": [
+    "camp/v2-blue.png",
+    "camp/v2-red.png"
+   ],
+   "note": "Round 1, Astra polish. Current version in the game."
+  },
+  {
+   "id": "mine",
+   "name": "Mine",
+   "version": 2,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     672,
+     0,
+     1008,
+     336
+    ],
+    [
+     672,
+     336,
+     1008,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, mine2(), refined by Astra (PR 45)",
+   "commit": "1abff66",
+   "files": [
+    "mine/v2-blue.png",
+    "mine/v2-red.png"
+   ],
+   "note": "Round 1, Astra polish. Current version in the game."
+  },
+  {
+   "id": "well",
+   "name": "Oil well",
+   "version": 2,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     1008,
+     0,
+     1344,
+     336
+    ],
+    [
+     1008,
+     336,
+     1344,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, well2(), refined by Astra (PR 45)",
+   "commit": "1abff66",
+   "files": [
+    "well/v2-blue.png",
+    "well/v2-red.png"
+   ],
+   "note": "Round 1, Astra polish. Current version in the game."
+  },
+  {
+   "id": "rig",
+   "name": "Oil platform",
+   "version": 2,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     1344,
+     0,
+     1680,
+     336
+    ],
+    [
+     1344,
+     336,
+     1680,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, rig2(), refined by Astra (PR 45)",
+   "commit": "1abff66",
+   "files": [
+    "rig/v2-blue.png",
+    "rig/v2-red.png"
+   ],
+   "note": "Round 1, Astra polish. Current version in the game."
+  },
+  {
+   "id": "refinery",
+   "name": "Refinery",
+   "version": 2,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     2016,
+     672,
+     2352,
+     1008
+    ],
+    [
+     2016,
+     1008,
+     2352,
+     1344
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, refinery2(), refined by Astra (PR 45)",
+   "commit": "1abff66",
+   "files": [
+    "refinery/v2-blue.png",
+    "refinery/v2-red.png"
+   ],
+   "note": "Round 1, Astra polish. Current version in the game."
   }
  ]
 }
