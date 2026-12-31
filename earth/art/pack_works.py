@@ -5,6 +5,12 @@ import numpy as np
 from PIL import Image
 here=Path(__file__).resolve().parent;src=Path(sys.argv[1])
 exec((here.parents[1]/'little-front-v7'/'art'/'pack_slate.py').read_text().split("src=Path")[0]+"def clean("+(here.parents[1]/'little-front-v7'/'art'/'pack_slate.py').read_text().split("def clean(")[1].split("def red(")[0])
+def soften(im,cw,ch):
+    """Fade a shadow that reaches the edge of its cell, so it neither ends in a straight cut nor spills into the next."""
+    a=np.asarray(im).astype(float).copy();h,w=a.shape[:2];y,x=np.mgrid[:h,:w]
+    ramp=np.clip(np.minimum(np.minimum(x%cw,ch-1-y%ch),y%ch-1)/16,0,1);ramp=ramp*ramp*(3-2*ramp)
+    shade=(a[...,:3].max(2)<70)&(a[...,3]<200)
+    a[...,3]=np.where(shade,a[...,3]*ramp,a[...,3]);return Image.fromarray(a.astype('uint8'))
 # Target "hatches" uses the existing belt sheet as the source for all other
 # cells. Save losslessly to avoid a second lossy pass over the original art.
 for name in sys.argv[2:] or('works','works2','belts','town','walls','carts'):
@@ -19,4 +25,4 @@ for name in sys.argv[2:] or('works','works2','belts','town','walls','carts'):
         im.save(p,lossless=True,exact=True,method=6)
         print(name,im.size,p.stat().st_size)
         continue
-    im=Image.open(src/(name+'.png')).convert('RGBA') if name[:5]=='robot' else Image.fromarray(clean(Image.open(src/(name+'.png')),2.2 if name[:5]=='works' else 1.2));p=here.parent/(name+'.webp');im.save(p,quality=90,alpha_quality=95,method=6);print(name,im.size,p.stat().st_size)
+    im=Image.open(src/(name+'.png')).convert('RGBA') if name[:5]=='robot' else Image.fromarray(clean(Image.open(src/(name+'.png')),2.2 if name[:5]=='works' else 1.2));im=soften(im,96,112) if name=='walls' else im;p=here.parent/(name+'.webp');im.save(p,quality=90,alpha_quality=95,method=6);print(name,im.size,p.stat().st_size)
