@@ -567,7 +567,7 @@ function cancel(b,i=b.q.length-1){let q=b.q[i];if(q){pay(N(b.s),q.c,-1);if(q.ty=
 // ================================================================ MOVEMENT
 // One distance field is shared by everyone heading to the same place. 0 land, 1 land with transports, 2 sea.
 // Domains 4 and 5 are China's land routes. Walls and gates cost extra because they must be broken.
-function step(dom,c){if(dom===7)return ground[c]===1?3:step(6,c);if(dom===6)return step(0,c)&&(shun[c]?9:bl[c]?14:hm[c]?8:laidOn[c]?5:way[c]?1:2);if(dom>3){if(wl[c])return 9;dom-=4}let g=ground[c];if(dom===3)return g||wl[c]?0:bl[c]?5:1;if(dom<2&&wl[c]&&!gl[c])return 0;if(dom===2)return g===1?1:0;if(g>1)return 0;if(g===1)return dom?1:0;return bl[c]?5:hm[c]?3:1}
+function step(dom,c,soft){if(dom===7)return ground[c]===1?3:step(6,c);if(dom===6)return step(0,c,1)&&(shun[c]?9:bl[c]?14:hm[c]?8:laidOn[c]?5:way[c]?1:2);if(dom>3){if(wl[c])return 9;dom-=4}let g=ground[c];if(dom===3)return g||wl[c]?0:bl[c]?5:1;if(dom<2&&wl[c]&&!gl[c])return 0;if(dom===2)return g===1?1:0;if(g>1)return 0;if(g===1)return dom?1:0;return bl[c]?(LITE&&!soft?18:5):hm[c]?3:1}
 const OUT=1e9,DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1]
 let budget=6
 // Costs per cell with a solid rim, so the search never has to check the map edge.
@@ -629,13 +629,14 @@ const heading=(dx,dy)=>((Math.round(Math.atan2(dx,-dy)/(Math.PI/4))%8)+8)%8
 function turn(u,dx,dy){if(abs(dx)+abs(dy)<.01)return;let a=Math.atan2(dx,-dy*1.34);u.a??=a;let d=((a-u.a+Math.PI*3)%TAU)-Math.PI;u.a+=clamp(d,-.5,.5);u.h=((Math.round(u.a/(Math.PI/4))%8)+8)%8}
 function speedOf(u){let v=U[u.k][8];if(u.k==='citizen')v*=.93+u.i*.618%1*.14;if(u.boat)v=26;if(N(u.s).march>0&&!civ(u.k)&&!naval(u.k))v*=1.5;return u.pace?min(v,u.pace):v}
 // ================================================================ PLACES
-function footprint(k,x,y,fn){let [,,,,hx,hy]=B[k];for(let b=y-hy*.7;b<=y+hy*.7;b+=C/2)for(let a=x-hx*.8;a<=x+hx*.8;a+=C/2)fn(a,b)}
+function footprint(k,x,y,fn,wide){let [,,,,hx,hy]=B[k],fx=wide?.95:.8,fy=wide?.9:.7;for(let b=y-hy*fy;b<=y+hy*fy;b+=C/2)for(let a=x-hx*fx;a<=x+hx*fx;a+=C/2)fn(a,b)}
 function block(){if(holdBlock)return;bl.fill(0);wl.fill(0);gl.fill(0);let nw=0
  for(let b of S.b)if(b.k==='wall'){nw++;for(let a of [-6,0,6])for(let c of [-4,0,4]){let i=cell(b.x+a,b.y+c);wl[i]=bl[i]=1}}
  for(let b of S.b)if(b.k==='gate'){nw+=1000;for(let a of [-10,-5,0,5,10])for(let c of [-4,0,4]){let i=cell(b.x+a,b.y+c);wl[i]=gl[i]=1;bl[i]=0}}
  // Every path is planned around walls, so paths are redrawn when walls or gates change.
  if(nw!==walls_){walls_=nw;fields.clear();view.walls=1}
- for(let b of S.b)if(!WALLS.includes(b.k)&&!['farm','dock','rig','well'].includes(b.k)&&!b.sea)footprint(b.k,b.x,b.y,(a,c)=>{if(b.k!=='city'||abs(a-b.x)<30&&abs(c-b.y)<18)bl[cell(a,c)]=1});survey()}
+ let sb=0;for(let b of S.b)if(!WALLS.includes(b.k)&&!['farm','dock','rig','well'].includes(b.k)&&!b.sea){sb+=b.i;footprint(b.k,b.x,b.y,(a,c)=>{if(b.k!=='city'||abs(a-b.x)<30&&abs(c-b.y)<18)bl[cell(a,c)]=1},LITE)};if(LITE&&sb!==solid_){solid_=sb;fields.clear()};survey()}
+let solid_=-1
 const nearest=(list,x,y)=>{let best=null,d=1e9;for(let q of list){let e=dist(q.x,q.y,x,y);if(e<d){d=e;best=q}}return best&&{o:best,d}}
 const spot=(list,x,y,r)=>list.findIndex(([a,b])=>dist(a,b,x,y)<r)
 const slots=b=>b.k==='farm'||b.k==='well'||b.k==='rig'?1:b.k==='camp'||b.k==='mine'?b.cap||4:b.k==='coal'?2:0
@@ -2696,7 +2697,7 @@ function ui(force){
  let short=v=>v>=10000?D(v/1000)+'k':v>=1000?(D(v/100)/10).toFixed(1)+'k':D(v),oil=age(n)||mine(0,'well').length||mine(0,'plant').length
  put($('#res'),RES.filter(r=>r!=='know'&&(r!=='oil'||oil)).map(r=>'<button data-a="res:'+r+'" class="'+(n.raw[r]>=cap?'cap':'')+'" aria-label="'+RNAME[r]+'">'+svg(RI[r])+'<span>'+short(n.res[r])+'</span></button>').join(''))
  put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>'+(n.autoLv?'<button data-a=autolv class=auto aria-label="Automation '+AUTO[n.autoLv][0]+'">Auto</button>':''))
- let Z=S.zed,alert=Z.on&&Z.next-S.t<=45&&!(Z.side&&cities(1).length)?'Horde in '+clock(Z.next-S.t):!Z.on&&Z.warned?'Plague in '+clock(max(0,Z.start-S.t)):n.capT?'Capital held '+n.capT+'/'+CAPTIME:n.landT?'70% land '+n.landT+'/'+LANDTIME:n.wonT?'Wonders '+n.wonT+'/'+WONDERTIME:N(1).capT?'Retake your capital! '+(CAPTIME-N(1).capT):N(1).landT?''+nameOf(1)+' 70% land '+N(1).landT+'/'+LANDTIME:N(1).wonT?''+nameOf(1)+' wonders '+N(1).wonT+'/'+WONDERTIME:n.singT?'Singularity '+n.singT+'/'+HOLD:N(1).singT?''+nameOf(1)+'’s Singularity '+N(1).singT+'/'+HOLD+'. Destroy its data centre':''
+ let Z=S.zed,alert=Z.on&&Z.next-S.t<=45&&!(Z.side&&cities(1).length)?'Horde in '+clock(Z.next-S.t):!Z.on&&Z.warned?'Plague in '+clock(max(0,Z.start-S.t)):!LITE&&n.capT?'Capital held '+n.capT+'/'+CAPTIME:!LITE&&n.landT?'70% land '+n.landT+'/'+LANDTIME:!LITE&&n.wonT?'Wonders '+n.wonT+'/'+WONDERTIME:!LITE&&N(1).capT?'Retake your capital! '+(CAPTIME-N(1).capT):!LITE&&N(1).landT?''+nameOf(1)+' 70% land '+N(1).landT+'/'+LANDTIME:!LITE&&N(1).wonT?''+nameOf(1)+' wonders '+N(1).wonT+'/'+WONDERTIME:n.singT?'Singularity '+n.singT+'/'+HOLD:N(1).singT?''+nameOf(1)+'’s Singularity '+N(1).singT+'/'+HOLD+'. Destroy its data centre':''
  let bomb=S.m.filter(m=>m.k==='nuke'&&m.s===1).sort((a,b)=>a.T-a.t-b.T+b.t)[0],foeC=N(1).singT&&centre(1)
  let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=built(0,'library')[0]
  put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>',view.hot],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Library',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="'+(hot?'hot':'')+'" data-a="'+a+'" aria-label="'+l+(a==='army'?' '+arm:a==='idle'?' '+idle:'')+'">'+svg(p)+'<span>'+l+'</span>'+(a==='army'&&arm?'<b class=badge>'+arm+'</b>':a==='idle'?'<b class="badge warm">'+idle+'</b>':'')+'</button>').join(''))
