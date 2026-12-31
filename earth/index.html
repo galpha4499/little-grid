@@ -1097,10 +1097,12 @@ function zpass(x0,y0,x1,y1){
  let c0=cell(x0,y0),c1=cell(x1,y1);if(!step(3,c0))return true;if(!step(3,c1))return false;if(c0===c1)return true
  let dx=c1%GW-c0%GW,dy=D(c1/GW)-D(c0/GW);return !(dx&&dy)||step(3,c0+dx)&&step(3,c0+dy*GW)
 }
+// Whether a wall stands on the straight line between two points.
+function walled(x,y,a,b){let n=Math.ceil(Math.hypot(a-x,b-y)/5);for(let i=1;i<n;i++)if(wl[cell(x+(a-x)*i/n,y+(b-y)*i/n)])return true;return false}
 function zmove(u,x,y,dt){
  let d=dist(u.x,u.y,x,y);if(d<4)return true
  let tx=x,ty=y
- if(d>60&&!clearLine(3,u.x,u.y,x,y)){
+ if((d>60||walled(u.x,u.y,x,y))&&!clearLine(3,u.x,u.y,x,y)){
   let f=field(3,x,y),c=cell(u.x,u.y)
   if(f){if(f[c]>=OUT){u.blocked=S.t}else{let e=c
    for(let i=0;i<4;i++){let cx=e%GW,cy=(e/GW)|0,best=e;for(let j=0;j<8;j++){let a=cx+DX[j],b=cy+DY[j];if(a<0||b<0||a>=GW||b>=GH)continue;let q=b*GW+a;if(f[q]<f[best]&&!(j>3&&(!step(3,cy*GW+a)||!step(3,b*GW+cx))))best=q}
@@ -1115,9 +1117,10 @@ function zmove(u,x,y,dt){
 // The nearest living thing, then the nearest building. A fallen city draws them in to finish it.
 function zpick(u){
  let h=u.home&&byId.get(u.home);if(h&&!u.w&&gap(u,h)>340)return 0
- let R0=u.w?200:150,best=0,sc=1e9
- around(u.x,u.y,R0,v=>{if(v.s===2||v.fly||flies(v.k)||naval(v.k)||v.boat)return;let q=gap(u,v)-(v.i===u.tg?25:0);if(q<sc){sc=q;best=v.i}})
- let far=S.t-(u.blocked||-9)<3?520:R0
+ // Once walled off, it turns on the walls instead of whoever stands behind them.
+ let R0=u.w?200:150,best=0,sc=1e9,shut=S.t-(u.blocked||-9)<3
+ around(u.x,u.y,R0,v=>{if(v.s===2||v.fly||flies(v.k)||naval(v.k)||v.boat)return;if(shut&&walled(u.x,u.y,v.x,v.y))return;let q=gap(u,v)-(v.i===u.tg?25:0);if(q<sc){sc=q;best=v.i}})
+ let far=shut?520:R0
  for(let b of S.b)if(b.s!==2&&(b.hp>0||b.k==='city'&&b.done>=1)){let q=gap(u,b)-radius(b);if(q>far)continue;q+=b.k==='city'&&b.hp<=0?-40:30;if(q<sc){sc=q;best=b.i}}
  return best
 }
