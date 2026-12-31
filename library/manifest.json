@@ -1,0 +1,397 @@
+{
+ "about": "Finalised Earth artwork, as approved by the owner. Each entry records where it lives in the game and how to rebuild it.",
+ "assets": [
+  {
+   "id": "farm",
+   "name": "Farm",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     0,
+     0,
+     336,
+     336
+    ],
+    [
+     0,
+     336,
+     336,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, farm2()",
+   "commit": "159fd50",
+   "files": [
+    "farm/v1-blue.png",
+    "farm/v1-red.png"
+   ],
+   "note": "Round 1. Astra polish in PR 45 pending."
+  },
+  {
+   "id": "camp",
+   "name": "Timber camp",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     336,
+     0,
+     672,
+     336
+    ],
+    [
+     336,
+     336,
+     672,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, camp2()",
+   "commit": "159fd50",
+   "files": [
+    "camp/v1-blue.png",
+    "camp/v1-red.png"
+   ],
+   "note": "Round 1. Astra polish in PR 45 pending."
+  },
+  {
+   "id": "mine",
+   "name": "Mine",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     672,
+     0,
+     1008,
+     336
+    ],
+    [
+     672,
+     336,
+     1008,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, mine2()",
+   "commit": "159fd50",
+   "files": [
+    "mine/v1-blue.png",
+    "mine/v1-red.png"
+   ],
+   "note": "Round 1. Astra polish in PR 45 pending."
+  },
+  {
+   "id": "well",
+   "name": "Oil well",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     1008,
+     0,
+     1344,
+     336
+    ],
+    [
+     1008,
+     336,
+     1344,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, well2()",
+   "commit": "159fd50",
+   "files": [
+    "well/v1-blue.png",
+    "well/v1-red.png"
+   ],
+   "note": "Round 1. Astra polish in PR 45 pending."
+  },
+  {
+   "id": "rig",
+   "name": "Oil platform",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     1344,
+     0,
+     1680,
+     336
+    ],
+    [
+     1344,
+     336,
+     1680,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, rig2()",
+   "commit": "159fd50",
+   "files": [
+    "rig/v1-blue.png",
+    "rig/v1-red.png"
+   ],
+   "note": "Round 1. Astra polish in PR 45 pending."
+  },
+  {
+   "id": "refinery",
+   "name": "Refinery",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/base/build.webp",
+   "cells": [
+    [
+     2016,
+     672,
+     2352,
+     1008
+    ],
+    [
+     2016,
+     1008,
+     2352,
+     1344
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job build, refinery2()",
+   "commit": "159fd50",
+   "files": [
+    "refinery/v1-blue.png",
+    "refinery/v1-red.png"
+   ],
+   "note": "Round 1. Astra polish in PR 45 pending."
+  },
+  {
+   "id": "power",
+   "name": "Power station",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/works.webp",
+   "cells": [
+    [
+     0,
+     0,
+     336,
+     336
+    ],
+    [
+     0,
+     336,
+     336,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job works, power()",
+   "commit": "159fd50",
+   "files": [
+    "power/v1-blue.png",
+    "power/v1-red.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "chip",
+   "name": "Circuit factory",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/works.webp",
+   "cells": [
+    [
+     1008,
+     0,
+     1344,
+     336
+    ],
+    [
+     1008,
+     336,
+     1344,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job works, chip()",
+   "commit": "159fd50",
+   "files": [
+    "chip/v1-blue.png",
+    "chip/v1-red.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "server",
+   "name": "Server factory",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/works.webp",
+   "cells": [
+    [
+     1344,
+     0,
+     1680,
+     336
+    ],
+    [
+     1344,
+     336,
+     1680,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job works, server()",
+   "commit": "159fd50",
+   "files": [
+    "server/v1-blue.png",
+    "server/v1-red.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "atom",
+   "name": "Nuclear plant",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/works2.webp",
+   "cells": [
+    [
+     0,
+     0,
+     336,
+     336
+    ],
+    [
+     0,
+     336,
+     336,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job works2, atom()",
+   "commit": "159fd50",
+   "files": [
+    "atom/v1-blue.png",
+    "atom/v1-red.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep",
+   "name": "Underwater data centre",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/works2.webp",
+   "cells": [
+    [
+     336,
+     0,
+     672,
+     336
+    ],
+    [
+     336,
+     336,
+     672,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job works2, deep()",
+   "commit": "159fd50",
+   "files": [
+    "deep/v1-blue.png",
+    "deep/v1-red.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "data",
+   "name": "AI data centre",
+   "version": 1,
+   "approved": "2026-12-31",
+   "sheet": "earth-next/works2.webp",
+   "cells": [
+    [
+     672,
+     0,
+     1008,
+     336
+    ],
+    [
+     672,
+     336,
+     1008,
+     672
+    ]
+   ],
+   "source": "earth-next/art/render_works.py, job works2, data()",
+   "commit": "159fd50",
+   "files": [
+    "data/v1-blue.png",
+    "data/v1-red.png"
+   ],
+   "note": ""
+  },
+  {
+   "id": "tank",
+   "name": "Tank",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/motor.webp",
+   "cells": [
+    [
+     0,
+     256,
+     2048,
+     384
+    ],
+    [
+     0,
+     1792,
+     2048,
+     1920
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py, tracked() and howitzer()",
+   "commit": "159fd50",
+   "files": [
+    "tank/v1-blue.png",
+    "tank/v1-red.png"
+   ],
+   "note": "Sixteen bearings in one strip. The heavy tank uses the tank."
+  },
+  {
+   "id": "artillery",
+   "name": "Artillery",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/motor.webp",
+   "cells": [
+    [
+     0,
+     512,
+     2048,
+     640
+    ],
+    [
+     0,
+     2048,
+     2048,
+     2176
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py, tracked() and howitzer()",
+   "commit": "159fd50",
+   "files": [
+    "artillery/v1-blue.png",
+    "artillery/v1-red.png"
+   ],
+   "note": "Sixteen bearings in one strip. The heavy tank uses the tank."
+  }
+ ]
+}

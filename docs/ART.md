@@ -34,6 +34,10 @@ Sources are `earth-next/art/render_works.py` and `pack_works.py`. They build on 
 
 The original pictures of land, cities, buildings and units are in `earth-next/base/`. Improve them there. `little-front-v7/art/` belongs to the shared game: read its scripts, and copy one into `earth-next/art/` to change it, but never edit that folder.
 
+## Finalised artwork
+
+Approved versions are kept in `library/` with their source and cells. Match them, and leave them as they are unless the owner asks for a change.
+
 ## Handing over
 
 1. Change art files and their render scripts only. Leave the game code alone.
