@@ -1,6 +1,6 @@
 # Power, industry and conveyor art for The Singularity: Earth, built from the parts in ../../little-front-v7/art/render_slate.py.
 #   pip install bpy numpy pillow
-#   python render_works.py works|belts|town|walls OUTDIR SCALE SAMPLES
+#   python render_works.py works|works2|belts|town|walls OUTDIR SCALE SAMPLES
 #   python pack_works.py OUTDIR
 import sys
 from pathlib import Path
@@ -219,6 +219,41 @@ def store(g,team,go):
             g.cyl(19.25+u,y-3.75+u,2.6,.15,22,gun,n=8)
         g.cyl(15.5,y,27.4,.95,.8,gun,n=16)
     gantry(g,8.4,5.5,31.4,6)
+def atom(g,team,go):
+    slab(g,56,46,6,.7);g.box(6,-16.5,1.2,40,9,.15,tar)
+    # reactor building: a ribbed drum under a shallow dome
+    g.cyl(-13,5,1.2,12.4,1.8,cond,n=40);g.cyl(-13,5,3,11.6,15,conl,n=40);g.cyl(-13,5,14.6,11.75,1.7,team,n=40);g.cyl(-13,5,18,12,.8,edge,n=40)
+    g.dome(-13,5,18.8,11.3,wht,.62,40,9);g.cyl(-13,5,25.6,1.7,1.1,slated,n=16);g.cyl(-13,5,26.7,.35,4,steel_,n=8)
+    for i in range(16):
+        a=i*pi/8
+        with local(g,-13,5,3,rz=math.degrees(a)):g.box(11.7,0,0,.7,1.1,11.4,con)
+    with local(g,-13,5,1.2,rz=-90):g.box(12,0,0,3.4,6,6.4,slated);g.box(13.8,0,.4,.3,4.2,4.8,black);g.box(13.9,0,5.4,.3,5.4,.7,goldm)
+    # turbine hall
+    g.box(13.5,7.5,1.2,25,16,9.6,con);g.box(13.5,7.5,1.2,25.6,16.6,1.5,cond);panes(g,13.5,7.5,2.8,25,16,6.6,4,5.4,2.6,3.6,6);flat(g,13.5,7.5,10.8,25,16,team)
+    for x in(6,13.5,21):vent(g,x,10,12.6,1.5)
+    for y in(3.4,6.2):beam(g,(-2,y,9),(3,y,9),.75,steel_)
+    # squat stack, water tanks and switchgear
+    g.cyl(-22,16,1.2,1.25,29,conl,1,18);g.cyl(-22,16,24,1.2,1.8,team,n=18);g.cyl(-22,16,30.2,1.05,.3,black,n=18)
+    for x in(-23,-16.5):g.cyl(x,-13.5,1.2,2.7,5.2,conl,n=22);g.cyl(x,-13.5,6.4,2.8,.5,edge,n=22);g.cyl(x,-13.5,4.2,2.78,.7,cyan,n=22)
+    for i in range(3):
+        x=5+i*6.6;g.box(x,-7,1.2,4,4.4,4.4,slated);g.box(x,-7,5.6,4.4,4.8,.45,edge);[g.cyl(x+a,-7,6,.3,2.2,copper,.18,8) for a in(-1.2,0,1.2)]
+    door(g,20,-.7,1.2,6,6.4);fence(g,-26,-20.5,26,-20.5,1.2,edge);flag(g,25.5,-13,1,18,team,8)
+def deep(g,team,go):
+    # A steel raft with three sealed halls, half under water, lit from inside
+    for x in(-21,21):
+        for y in(-13,13):g.cyl(x,y,-7,2.5,13,yel,2.2,18);g.cyl(x,y,5.6,3,.9,slated,n=18);g.cyl(x,y,6.5,.35,4,steel_,n=8);ball(g,x,y,11,.75,circ if x*y>0 else cyan,None,10,6,1,0)
+    for y in(-13,13):g.cyl(-21,y,1.2,1,42,steel_,axis='x',n=12)
+    for x in(-21,21):g.cyl(x,-13,1.2,1,26,steel_,axis='y',n=12)
+    for i,y in enumerate((-9,0,9)):
+        g.cyl(-17,y,1.6,3.9,34,conl if i!=1 else con,axis='x',n=28)
+        for x in(-17.6,16.6):g.cyl(x,y,1.6,3.5,1,slated,axis='x',n=28)
+        for x in(-12,-4,4,12):g.cyl(x-.5,y,1.6,4.1,1,frame,axis='x',n=28)
+        for x in(-8,0,8):
+            with local(g,x,y,1.6,rx=38):g.cyl(-2,0,0,0.01,.01,black);g.box(0,-4,-.8,4.6,.5,1.7,cyan)
+        g.cyl(-15.4,y,1.6,4.02,1.6,team,axis='x',n=28)
+    g.box(0,0,6.1,13,7,1,slated);g.box(0,0,7.1,8.4,5.2,4.6,wht);panes(g,0,0,7.5,8.4,5.2,3.6,2.6,3.6,1.6,1.9,6);flat(g,0,0,11.7,8.4,5.2,team,.6)
+    lattice(g,3,1,12,2.2,24,.5,steel_,5,.2);ball(g,3,1,25,.9,circ,None,12,7,1,0);g.cyl(-2.4,0,12.6,1.9,.5,wht,2.3,20)
+    fence(g,-21,-14.6,21,-14.6,2.4,yel)
 WORKS=['power','coal','pylon','chip','server','store']
 if what=='works':
     catcher();g=Mesh();cw=112;size=dict(power=.88,pylon=.8,chip=.93,server=.93,store=.95)
@@ -226,6 +261,41 @@ if what=='works':
         for t,c in enumerate(('1189ff','ff4829')):
             at(g,i*cw+cw/2,t*cw+74,-32,size.get(k,1));random.seed(i);globals()[k](g,solid(c,.5),None)
     g.make('b',.13);camera(3*cw,cw,6*cw,2*cw,K,'works.png',True)
+# Goods lorries: 16 bearings. Rows, for blue then red: hay, logs, crates, sealed container, empty.
+if what=='carts':
+    catcher();g=Mesh();cw=32
+    def wheel(x,y,r=1.5):
+        g.cyl(x-.45,y,r,r,.9,rubber,axis='x',n=16);g.cyl(x-.5,y,r,r*.45,1,edge,axis='x',n=10)
+    def lorry(team,load):
+        q=random.Random(3)
+        for y in(5.2,-3.2,-6.4):
+            for x in(-2.55,2.55):wheel(x,y)
+        g.box(0,-.6,1.5,3.4,16.4,.8,gun);g.box(0,8,1.2,5.4,.9,1.4,slated)
+        g.box(0,5.4,2.1,5.4,4.6,2.6,team,.98);g.box(0,4.9,4.7,5.1,3.6,2.2,team,.86,.8);g.box(0,6.95,4.9,4.2,.3,1.5,black);[g.box(x,4.9,4.9,.3,2.3,1.4,black) for x in(-2.42,2.42)]
+        g.box(0,4.6,6.85,3.4,1.6,.4,edge);[g.box(x,7.8,2.6,1,.3,.7,warm) for x in(-1.8,1.8)]
+        g.box(0,-3.1,2.3,5.8,10.6,.55,wd);g.box(0,2.1,2.8,5.8,.4,2.4,slate_)
+        if load in('hay','empty','crates'):
+            for x in(-2.8,2.8):g.box(x,-3.1,2.8,.3,10.6,1.3 if load=='empty' else 1.7,frame)
+            g.box(0,-8.3,2.8,5.8,.3,1.3,frame)
+        if load=='hay':
+            for i,(x,y,z) in enumerate(((-1.35,.2,0),(1.35,.2,0),(-1.35,-3,0),(1.35,-3,0),(-1.35,-6.2,0),(1.35,-6.2,0),(0,-1.4,2.3),(0,-4.8,2.3))):g.box(x,y,2.85+z,2.55,3,2.25,hay,.96);g.box(x,y,2.8+z,2.65,.35,2.35,wd)
+        if load=='logs':
+            for i,(x,z) in enumerate(((-1.8,0),(0,0),(1.8,0),(-.9,1.5),(.9,1.5),(0,3))):g.cyl(x,-8.7,3.75+z,.92,11,logs,axis='y',n=12);g.cyl(x,-8.8,3.75+z,.68,.15,wdl,axis='y',n=12)
+            for y in(-6.6,-.2):[g.box(x,y,2.8,.35,.5,4.2,gun) for x in(-2.75,2.75)]
+        if load=='crates':
+            for i,(x,y,h,m) in enumerate(((-1.3,.2,2.8,wdl),(1.3,.1,2.3,wd),(-1.3,-3.1,2.3,cond),(1.3,-3.2,3,wdl),(-1.2,-6.3,2.8,wd),(1.4,-6.2,2.2,team))):g.box(x,y,2.85,2.4,2.8,h,m,.97);g.box(x,y,2.85+h*.45,2.5,2.9,.3,gun)
+        if load=='box':
+            g.box(0,-3.1,2.85,5.5,10.4,4.8,conl,.99);g.box(0,-3.1,7.6,5.7,10.6,.4,edge);g.box(0,-3.1,4.6,5.62,10.5,1,team);[g.box(0,y,2.85,5.68,.3,4.8,cond) for y in(-7.2,-5.2,-1,1)];g.box(0,-8.35,3.3,4.6,.2,3.8,slated)
+    for t,c in enumerate(('1189ff','ff4829')):
+        for j,load in enumerate(('hay','logs','crates','box','empty')):
+            for i in range(16):at(g,i*cw+16,(t*5+j)*cw+20,-i*22.5,.88);lorry(solid(c,.5),load)
+    g.make('b',.07);camera(8*cw,5*cw,16*cw,10*cw,K,'carts.png',True)
+if what=='works2':
+    catcher();g=Mesh();cw=112;yel=mat('d9a321',.6,vary=.15)
+    for i,(k,z) in enumerate((('atom',.92),('deep',.9))):
+        for t,c in enumerate(('1189ff','ff4829')):
+            at(g,i*cw+cw/2,t*cw+74,-32,z);random.seed(i);globals()[k](g,solid(c,.5),None)
+    g.make('b',.13);camera(cw,cw,2*cw,2*cw,K,'works2.png',True)
 # Homes, shops, parks and clock towers that grow around a city.
 if what=='town':
     exec('def townhouse('+(old/'render_slate.py').read_text().split('def townhouse(')[1].split('def skyscraper(')[0])

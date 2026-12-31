@@ -43,3 +43,5 @@ Sources are `earth/art/render_works.py` and `pack_works.py`. They build on the p
 - `earth/belts.webp`, third row, cells 9 to 12: loading hatches for the four sides of a works yard.
 - `earth/walls.webp`, 2304 x 784, cells of 96 x 112. Rows: timber run, stone run, worn timber, worn stone (24 angles each), timber gate, stone gate (12 angles shut, then 12 open), then two posts and two pennants. Each piece stands on a point 88 pixels down its cell.
 - `earth/people1.webp` to `people5.webp`, 2304 x 1408, cells of 72 x 64, blue on the left and red on the right. Rows: 4 idle, 8 walking, 10 working. Made by `render_people.py` and `pack_people.cjs` from the original citizen. The people differ in build, skin, hair, headgear and pack. Their waistcoats always carry the nation's colour.
+- `earth/works2.webp`, 672 x 672, laid out like `works.webp`. Columns: nuclear plant, underwater data centre.
+- `earth/carts.webp`, 1536 x 960, cells of 96. Sixteen bearings clockwise from away. Rows: hay, logs, crates, sealed container, empty, in blue and then in red.
