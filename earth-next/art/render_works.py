@@ -4,7 +4,7 @@
 #   python pack_works.py OUTDIR
 import sys
 from pathlib import Path
-what,dest,scale,spp=sys.argv[1:5];old=Path(__file__).resolve().parents[2]/'little-front-v7'/'art'
+ARGV=sys.argv[:];what,dest,scale,spp=sys.argv[1:5];old=Path(__file__).resolve().parents[2]/'little-front-v7'/'art'
 __file__=str(old/'render_slate.py');sys.argv=['x','none',dest,scale,spp]
 exec((old/'render_slate.py').read_text())
 coalm=mat('23272b',.7,vary=.5,scale=1.6);rubber=mat('45474a',.95,vary=.12,scale=1.2);frame=mat('77858c',.6,.3,.1);circ=mat('57d79a',.35,vary=0,glow=1.3)
@@ -770,3 +770,143 @@ if what=='walls':
             blockstone(x*2.3,y*2.3,13.8,2,2,2,st1,q)
     for c,m in((2,blue),(3,red)):put(c,6);g.cyl(0,0,0,.35,11,steel_,.25,8);[g.box(1.2+k*1.7,0,6.6+k*.35,1.75,.35,3.9-k*.7,m) for k in range(4)]
     g.make('b',.07);camera(N*cw/2,3.5*ch,N*cw,7*ch,K,'walls.png',True)
+# ---------------------------------------------------------------- resource buildings for base/build.webp, closer to their real counterparts
+stub=mat('c9b27a',.95,vary=.25,scale=1.2);orem=mat('7a5a46',.9,vary=.45,scale=1.4);chips=mat('c99a5e',.95,vary=.3,scale=1.1);rust=mat('8a5236',.75,.2,.3);lifeb=mat('e8702a',.6,vary=.08)
+def grainbin(g,x,y,z,r,h,team=None):
+    'A corrugated steel grain bin with a cone roof and a ring of stiffeners.'
+    g.cyl(x,y,z,r+.45,.8,cond,n=26);g.cyl(x,y,z+.8,r,h,steel_,n=30)
+    for i in range(int(h/1.05)):g.cyl(x,y,z+1.25+i*1.05,r+.07,.2,edge,n=30)
+    if team:g.cyl(x,y,z+.8+h*.84,r+.12,.55,team,n=30)
+    g.cyl(x,y,z+.8+h,r+.4,r*.55,steel_,.95,30);g.cyl(x,y,z+.8+h+r*.55,1,.55,edge,n=12)
+    for i in range(int(h/1.3)):g.box(x+r*.74,y-r*.7,z+1.4+i*1.3,1,.3,.2,gun)
+def tractor(g,x,y,z,rz,team):
+    with local(g,x,y,z,rz=rz):
+        for s in(-1,1):g.cyl(s*1.55-(s<0)*1.1,1.8,2.1,2.1,1.1,black,axis='x',n=18);g.cyl(s*1.45-(s<0)*.8,-3,1.25,1.25,.8,black,axis='x',n=14)
+        g.box(0,-1.6,1.4,2.2,4.6,2,team,.92);g.box(0,1.5,1.3,2.6,2.4,1.3,gun);g.box(0,1.3,2.6,2.5,2.4,2.9,glasd);g.box(0,1.3,5.5,2.8,2.8,.3,team)
+        g.cyl(.6,-2.2,3.4,.18,2.2,black,n=6)
+def loader(g,x,y,z,rz,team,k=1):
+    'A wheeled log loader with its grapple full.'
+    with local(g,x,y,z,rz=rz,k=k):
+        for a in(-1,1):
+            for b in(-2.3,2.5):g.cyl(a*1.6-(a<0)*1,b,1.45,1.45,1,black,axis='x',n=16)
+        g.box(0,.4,1.2,3.1,7.8,1.9,yel);g.box(0,2.6,3.1,3,2.8,1.8,yel);g.box(0,-.3,3.1,2.5,2.6,2.7,glasd);g.box(0,-.3,5.8,2.9,3,.3,yel);g.box(0,.4,2.95,3.25,7.9,.35,team)
+        for s in(-1,1):beam(g,(s*1.1,-1.4,3.2),(s*1.1,-6,2.6),.32,yel)
+        g.box(0,-6.6,1.7,3.6,1.1,1.5,gun)
+        for i,(u,v) in enumerate(((-.9,0),(.9,0),(0,1.2))):g.cyl(-4.5,-6.9+u*.3,2.2+v,.55,9,logs,axis='x',n=10)
+def headframe(g,x,y,z,h,team):
+    'A steel headframe: two legs, raking back-legs and twin sheave wheels.'
+    for s in(-3.4,3.4):
+        for e in(-1.1,1.1):beam(g,(x+s,y+e,z),(x+s*.5,y+e*.7,z+h),.42,slate_)
+        beam(g,(x+s,y+13,z-1),(x+s*.5,y+1,z+h-.6),.6,slate_)
+        for f in(.2,.4,.6,.8):
+            beam(g,(x+s*(1-.5*f),y-1.1,z+h*f),(x+s*(1-.5*f),y+1.1,z+h*f),.22,edge);beam(g,(x+s*(1-.5*f),y+1.1,z+h*f),(x+s*(1-.5*f),y+13-12*f,z-1+(h+.4)*f),.22,edge)
+            beam(g,(x+s*(1-.5*f),y-1.1,z+h*f),(x+s*(1-.5*(f+.2)),y+1.1*.7,z+h*(f+.2)),.16,edge)
+    for f in(.2,.4,.6,.8,.98):beam(g,(x-3.4*(1-.5*f),y-1.1,z+h*f),(x+3.4*(1-.5*f),y-1.1,z+h*f),.28,edge)
+    g.box(x,y+.3,z+h-.2,5.4,5,.8,slated)
+    for u in(-1,1):
+        g.cyl(x+u-.3,y,z+h+3.4,3.6,.6,team,axis='x',n=28);g.cyl(x+u-.36,y,z+h+3.4,2.8,.75,black,axis='x',n=28);g.cyl(x+u-.5,y,z+h+3.4,.7,1.05,steel_,axis='x',n=10)
+        for i in range(8):a=i*pi/4;beam(g,(x+u-.05,y,z+h+3.4),(x+u-.05,y+2.9*cos(a),z+h+3.4+2.9*sin(a)),.15,edge)
+def farm2(g,team,go):
+    go(0,2,45);g.box(0,0,.05,40,40,.55,soil);q=random.Random(3)
+    for i in range(18):
+        u=-18.7+i*2.2
+        if i in(6,12):continue                                # tram lines
+        if i>=15:
+            g.box(u,0,.55,1.9,38.6,.45,stub)                  # harvested strip
+            continue
+        for j in range(24):
+            h=2.5+q.random()*.9;g.box(u+q.uniform(-.15,.15),-18.6+j*1.62,.45,1.95,1.5,h,hay,.7)
+            if q.random()<.25:g.box(u,-18.6+j*1.62,.45+h,.8,.7,.6,goldm,.3)
+    for v in(-12,-2,8):g.cyl(13.6,v,1.8,1.3,2.4,hay,axis='x',n=16);g.cyl(13.55,v,1.8,.9,.12,stub,axis='x',n=14)
+    go(0,2,45);tractor(g,13.6,15,.5,180,team) if 0 else None
+    with local(g,15.8,-4,.5,k=1.55):tractor(g,0,0,0,0,team)
+    go(0,-15,45,.66);slab(g,24,19,3,.6);g.box(-4,0,1.2,12,11,7,brk);g.box(-4,0,1.2,12.6,11.6,1.4,stnd);panes(g,-4,0,2.2,12,11,5.6,4,5,1.8,2.6,6);pitched(g,-4,0,8.2,12,11,5.4,brk)
+    grainbin(g,6.6,-3.2,1,3.1,9,team);grainbin(g,7.6,4.2,1,2.6,7.5,None)
+    lattice(g,9.8,.4,1,1.6,17,.8,steel_,5,.2);beam(g,(9.8,.4,17.5),(6.6,-3.2,13.8),.22,steel_);beam(g,(9.8,.4,17.5),(7.6,4.2,12),.22,steel_);flag(g,-10.5,-7,1,16,team,7)
+def camp2(g,team,go):
+    slab(g,46,36,5,.6)
+    for x in(-9,0,9):
+        for y in(-2,11):g.box(x,y,1,1.3,1.3,10,wd)
+    g.box(0,4.5,1,17,10,2.6,cond);g.box(1,4.5,3.6,15,2.4,1.2,logs);g.cyl(2.5,3.1,4.3,3.1,.35,steel_,axis='y',n=30);g.cyl(2.5,2.9,4.3,.7,.7,gun,axis='y',n=12)
+    pitched(g,0,4.5,11,24,17,5.6,wd);g.box(0,-4.4,10.9,25.5,.5,1.2,team)
+    for j in range(4):
+        for i in range(6-j):
+            y=-15+i*3.05+j*1.52;g.cyl(-22.5,y,2.6+j*2.6,1.5,14,logs,axis='x',n=14);g.cyl(-8.45,y,2.6+j*2.6,1.15,.12,wdl,axis='x',n=14)
+    for i,(x,y) in enumerate(((7,-11),(14,-11),(14,-4.5))):
+        for j in range(4 if i else 3):g.box(x,y,1.1+j*1.35,6,5,1.05,wdl);[g.box(x+a,y,2.1+j*1.35,.5,5,.3,wd) for a in(-2,2)]
+    g.box(17.5,9,1,5.5,6,8,conl);panes(g,17.5,9,2.4,5.5,6,5,3,5,1.8,2.4,6);flat(g,17.5,9,9,5.5,6,team,1)
+    heap(g,20.3,.2,1,3.9,5.4,chips,4,40);chute(g,(12,3.5,4),(18.6,1,8.2),1.6)
+    loader(g,-1.5,-12.5,1,-90,team,1.5)
+def mine2(g,team,go):
+    slab(g,46,34,5,.6)
+    g.box(-1,7,1,22,14,12,con);g.box(-1,-.2,1,11,1,9.6,slate_);g.box(-1,-.8,1,8,1,8.2,black);[g.box(-1+x,-1.2,8.2,1.2,.5,.6,amber) for x in(-3,3)]
+    for i in range(3):g.box(-9.5+i*8.5,7,13,1.1,14.6,.9,slated)
+    flat(g,-1,7,13,22,14,team)
+    headframe(g,15.5,-3,1,34,team)
+    g.box(15.5,-3,1,6,5,7,cond);g.box(15.5,-5.6,1.4,3.6,.4,4.6,black);beam(g,(14.5,-3,39.8),(9,7,13.6),.13,black);beam(g,(16.5,-3,39.8),(9.5,9,13.6),.13,black)
+    for y in(-13.2,-10.4):g.box(0,y,1,44,.6,.7,steel_)
+    for i in range(14):g.box(-21+i*3.2,-11.8,.8,.9,4.6,.35,wd)
+    q=random.Random(5)
+    for i in range(3):
+        x=-14+i*9.5;g.box(x,-11.8,2.2,7,4.4,3.4,rust,1.1);g.box(x,-11.8,2.8,7.3,4.7,.7,team if i==1 else edge)
+        for j in range(9):ball(g,x-2.6+q.random()*5.2,-13+q.random()*2.4,5.6+q.random()*.8,1.05,[orem,cond,copper][j%3],q,6,4,.8,.3)
+        for a in(-2.2,2.2):g.cyl(x+a,-14.3,2,.95,.6,black,axis='y',n=12)
+    heap(g,20,-8.6,1,3.6,4.6,orem,9,40);chute(g,(15,0,7),(16,-4.6,7.2),1.6) if 0 else None
+def pumphead(g):
+    'The horse head: its face is an arc round the bearing, so the rod hangs straight.'
+    R=12.6;A=[-.33+i*.08 for i in range(9)];P=[]
+    for y in(-1,1):P+=[(R*cos(a),y,R*sin(a)) for a in A]+[(9.6,y,R*sin(A[-1])*.85),(9.6,y,R*sin(A[0])*.7)]
+    n=len(A)+2;g.add(P,[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],slate_)
+def well2(g,team,go):
+    slab(g,34,26,4,.5);g.box(-2,0,.8,22,7,1.2,cond)
+    for s in(-1,1):
+        beam(g,(-4.2,s*2.4,2),(0,s*.6,15),.5,slate_);beam(g,(3.8,s*2.4,2),(0,s*.6,15),.5,slate_);beam(g,(-2.4,s*1.7,8),(2.1,s*1.7,8),.3,edge)
+    g.box(0,0,14.4,2.2,2.6,1.4,gun)
+    with local(g,0,0,16.2,ry=-8):
+        g.box(-.5,0,-.7,22.6,1.3,1.9,team);g.box(-.5,-.7,.6,21.4,.15,.5,edge);pumphead(g);g.box(-11.2,0,-1.6,1.1,4.6,1,gun)
+    for s in(-1,1):beam(g,(-11,s*2.1,16.6),(-12.2,s*2.5,6.2),.32,steel_)
+    g.box(-10.5,0,2,4.4,3.4,4.2,gun)
+    for s in(-1,1):
+        with local(g,-11.4,s*2.5,6.2,ry=-30):g.box(-1,0,-.8,5.4,.7,1.6,slated);g.box(-3.4,0,-1.8,3.4,.9,3.6,slated)
+    g.box(-15.4,0,2,3,2.4,2.5,steel_);g.box(-13.4,-1.6,2.2,3.8,.6,2.4,yel)
+    for s in(-.35,.35):beam(g,(11.55,s,13.2),(11.55,s,6.8),.07,black)
+    g.box(11.55,0,6.6,.5,1.4,.35,gun);beam(g,(11.55,0,6.8),(11.55,0,3),.16,steel_)
+    g.cyl(11.55,0,1,1.4,1.4,steel_,n=14);g.cyl(11.55,0,2.4,.7,1.2,gun,n=10);g.box(11.55,0,2.8,3.2,.5,.5,team);g.cyl(13.1,0,2.5,.45,.7,goldm,axis='x',n=8)
+    tank(g,-11,9,1,3.8,8.5,team);tank(g,-2.4,10,1,3.3,7,None);g.cyl(5,9.5,1,1.3,6,steel_,.9,14);g.dome(5,9.5,7,1.3,steel_,.8,14,4)
+    beam(g,(12,1.5,1.7),(12,10,1.7),.35,steel_);beam(g,(12,10,1.7),(6,10,1.7),.35,steel_);beam(g,(4,10,1.7),(-.5,10,1.7),.35,steel_)
+    g.box(11.5,-8,1,5,4.5,4.4,conl);flat(g,11.5,-8,5.2,5,4.5,None,.7);fence(g,15.2,-11.5,15.2,11,1)
+def rig2(g,team,go):
+    rig(g,team,go)
+    for x in(-12,2):                                           # lifeboats on davits
+        with local(g,x,-16.8,17.6):g.box(0,0,0,5.6,2.3,1.6,lifeb,.82);g.box(0,0,1.5,4.2,1.8,.6,lifeb,.8);[beam(g,(u,.4,4.2),(u,.4,1.8),.12,steel_) for u in(-2.2,2.2)];[g.box(u,.6,4.1,.4,1.8,.4,steel_) for u in(-2.2,2.2)]
+def floater(g,x,y,z,r,h,team):
+    'A floating-roof tank: low and wide, with a wind girder and a stair.'
+    g.cyl(x,y,z,r,h,wht,n=32);g.cyl(x,y,z+h*.82,r+.5,.45,edge,n=32);g.cyl(x,y,z+h,r+.2,.35,edge,n=32);g.cyl(x,y,z+h-.9,r-.3,.4,conl,n=32);g.cyl(x,y,z+h-.55,r*.35,.2,slated,n=16);g.cyl(x,y,z+h*.5,r+.12,h*.14,team,n=32)
+    for i in range(int(h/1.2)):
+        with local(g,x,y,z,rz=-40):g.box(r+.4,-1.2+i*.9*0,.6+i*1.2,.9,1.2,.2,gun)
+def refinery2(g,team,go):
+    slab(g,50,40,6,.7)
+    floater(g,-15,9,1,7,6.5,team);floater(g,-15,-7,1,7,6.5,None)
+    for x,y,r,h in ((1,11,2.6,33),(8.6,11.5,2.1,26),(2,1,2.4,22)):
+        g.cyl(x,y,1,r+.7,2,cond,n=18);g.cyl(x,y,2,r,h,steel_,n=22);g.dome(x,y,h+2,r,steel_,.8,22,5)
+        for f in(.28,.55,.82):g.cyl(x,y,2+h*f,r+.9,.4,slated,n=22);g.cyl(x,y,2.6+h*f,r+.15,1,team if f>.8 else edge,n=22)
+        for j in range(int(h/1.6)):g.box(x+r*.72,y-r*.78,3+j*1.6,1.2,.35,.25,yel)
+    for z,y0,y1 in((8,-8,12),(13,-4,12)):
+        for a in(0,1.4):beam(g,(5.4+a,y0,z),(5.4+a,y1,z),.5,[steel_,copper][z>9],10);beam(g,(-9,6+a,z),(16,6+a,z),.5,[steel_,copper][z>9],10)
+    for y in(-7,-1,5):g.box(6,y,1.2,.8,.8,13,slate_)
+    g.box(15,-9.5,1.2,13,11,8,conl);panes(g,15,-9.5,1.4,13,11,7,3.2,6.6,2,3.2,7);flat(g,15,-9.5,9.2,13,11,team);vent(g,13,-8,11.2,1.1);vent(g,17.4,-11,11.2,1.1)
+    g.box(1,-12,1.2,8,6,8,slate_);g.box(1,-12,9.2,8.6,6.6,.6,edge);stack(g,3,-12,9.8,.9,11,None,steel_)    # fired heater
+    for i in range(3):g.box(-2.2+i*2.6,-15.15,2.4,1.4,.3,1.2,hot)
+    ball(g,15.5,3.4,6.8,4.4,wht,None,20,12,1,.0);[beam(g,(15.5+3.4*cos(a),3.4+3.4*sin(a),1),(15.5+3.4*cos(a),3.4+3.4*sin(a),6.4),.4,steel_) for a in np.arange(0,6.28,1.047)];g.cyl(15.5,3.4,6.3,4.5,.8,team,n=24)
+    lattice(g,19.5,12,1,2.4,34,.45,steel_,8,.2);g.cyl(19.5,12,1,.55,36,steel_,.45,10);ball(g,19.5,12,38,1.7,hot,None,10,6,1.4)
+NEW=dict(farm=farm2,camp=camp2,mine=mine2,well=well2,rig=rig2,refinery=refinery2)
+if what=='build':
+    ONLY=ARGV[5].split(",") if len(ARGV)>5 else list(NEW);OLD=len(ARGV)>6
+    catcher();g=Mesh();cw=112;SIZE=dict(barracks=.93,plant=.92,factory=.92,silo=.93,market=.94,univ=.95,refinery=.95,space=.97)
+    for i,k in enumerate(BUILD):
+        if k not in ONLY:continue
+        for t,c in enumerate(('1189ff','ff4829')):
+            px,py=(i%12)*cw+cw/2,(i//12*2+t)*cw+74
+            def go(dx,dy,yw=0,s=1,z=0):at(g,px+dx,py+dy,yw,s*SIZE.get(k,1),z)
+            go(0,0,-32);random.seed(i);(MODEL[k] if OLD else NEW.get(k,MODEL[k]))(g,solid(c,.5),go)
+    g.make('b',.13);camera(6*cw,2*cw,12*cw,4*cw,K,'build.png',True)
