@@ -293,70 +293,113 @@ if what=='carts':
 # The death robot: a hunched walker with a siege cannon, a rotary gun and two missile pods.
 # One sheet a side, without shadows, which the game casts from the same picture. 16 bearings clockwise from away. Rows: standing, six walking, firing.
 if what in('robot0','robot1'):
-    g=Mesh();cw,ch=80,84;team=solid(('1189ff','ff4829')[what=='robot1'],.45)
-    ar=mat('9aa0a0',.6,.22,.1,scale=.5);arl=mat('c9cbc5',.62,.12,.1,scale=.5);ard=mat('5b6469',.6,.35,.08);jt=mat('2a3035',.6,.4,.05);amb=mat('ff8a1e',.4,vary=0,glow=1.6);vis=mat('ff6a14',.3,vary=0,glow=2.4)
-    from contextlib import contextmanager
+    g=Mesh();cw,ch=80,84;from contextlib import contextmanager;team=mat(('0f74dc','ea4024')[what=='robot1'],.42,.15,.2,.5)
+    ar=mat('8e938f',.52,.35,.26,.42);arl=mat('c3c4bb',.55,.2,.22,.42);ard=mat('4f575b',.5,.45,.16,.5);jt=mat('252a2e',.5,.5,.05);amb=mat('ff8a1e',.4,vary=0,glow=1.6);vis=mat('ff6a14',.3,vary=0,glow=2.4)
+    # Armour is lofted from rounded rings, so every plate curves. (height, width, depth, x, y)
+    def sq(v,e):return math.copysign(abs(v)**e,v)
+    def loft(rings,m,e=.55,n=0):
+        # Octagons with cut corners give crisp chamfers. The chest and head pass n for a true curve.
+        P=[];F=[];k=len(rings);c=.29 if e<.7 else .33
+        pts=[(1,-1+2*c),(1,1-2*c),(1-2*c,1),(-1+2*c,1),(-1,1-2*c),(-1,-1+2*c),(-1+2*c,-1),(1-2*c,-1)] if not n else [(sq(cos((i+.5)*2*pi/n),e),sq(sin((i+.5)*2*pi/n),e)) for i in range(n)]
+        N=len(pts)
+        for z,w,d,x,y in rings:P+=[(x+w/2*a,y+d/2*b,z) for a,b in pts]
+        for j in range(k-1):
+            for i in range(N):F.append((j*N+i,j*N+(i+1)%N,(j+1)*N+(i+1)%N,(j+1)*N+i))
+        F.append(tuple(reversed(range(N))));F.append(tuple(range((k-1)*N,k*N)));g.add(P,F,m,bool(n))
+    def pad(x,y,z,w,d,h,m,t=1,e=.5,r=.13):
+        'A cushion-edged block'
+        q=[(0,1-2.1*r),(r*.3,1-.8*r),(r,1),(1-r,1),(1-r*.3,1-.8*r),(1,1-2.1*r)]
+        loft([(z+h*f,w*u*(1+(t-1)*f),d*u*(1+(t-1)*f),x,y) for f,u in q],m,e)
     @contextmanager
-    def along(a,b,roll=0):
+    def along(a,b):
         'z runs from a to b, and y stays on the forward side'
         a=Vector(a);b=Vector(b);z=(b-a);l=z.length;z=z/l;y=Vector((0,1,.35));y=(y-z*y.dot(z)).normalized();x_=y.cross(z);old=g.M
         g.M=old@Matrix(((x_.x,y.x,z.x,a.x),(x_.y,y.y,z.y,a.y),(x_.z,y.z,z.z,a.z),(0,0,0,1)))
         yield l
         g.M=old
-    def plate(x,y,z,w,d,h,m,t=.9):g.box(x,y,z,w,d,h,m,t);
+    def disc_(x,y,z,r,h,m,axis='x'):g.cyl(x,y,z,r,h,m,axis=axis,n=28)
     def leg(e,step,lift,drop):
-        hip=Vector((e*7,-1,27-drop));foot=Vector((e*(12.5),step,2.2+lift));mid=(hip+foot)/2;v=foot-hip;reach=max(1.2,math.sqrt(max(1.5,14.8**2-(v.length/2)**2)));fw=Vector((e*.28,1,.25));fw=(fw-v.normalized()*fw.dot(v.normalized())).normalized();knee=mid+fw*reach*.8
-        ball(g,*hip,4.3,jt,None,16,10,1,0)
+        hip=Vector((e*7,-1,28-drop));foot=Vector((e*12.5,step,3+lift));mid=(hip+foot)/2;v=foot-hip;reach=math.sqrt(max(1.5,15.4**2-(v.length/2)**2));fw=Vector((e*.3,1,.25));fw=(fw-v.normalized()*fw.dot(v.normalized())).normalized();knee=mid+fw*reach*.8
+        ball(g,*hip,4.6,jt,None,24,14,1,0)
         with along(hip,knee) as l:
-            g.cyl(0,0,0,2.5,l,jt,2.2,14);plate(0,.5,1.4,7.4,7,l-3.6,ar,.86);plate(e*.5,2.6,2.2,5.6,3.6,l-5.6,arl,.85);g.box(e*3.7,.4,3,1,4.6,l-7,team,.9)
-        ball(g,*knee,3.7,jt,None,16,10,1,0)
+            g.cyl(0,0,0,2.4,l,jt,2.1,20)
+            loft([(1.2,5,5,0,.2),(2.2,7.6,7.4,0,.5),(l*.42,9,9.2,e*.3,1),(l*.72,7.4,8,0,1),(l-2.4,5.4,6,0,.6)],ar,.72)
+            loft([(3,3.4,2,e*.2,4.4),(4.6,5.2,3.4,e*.2,4.6),(l*.6,5.6,3.2,e*.2,4.9),(l-3.6,3.6,2,0,4)],arl,.7)
+            loft([(l*.26,1,3.4,e*4.3,.8),(l*.34,1.6,5,e*4.5,.9),(l*.6,1.5,4.6,e*4.1,1),(l*.7,.8,3,e*3.7,1)],team,.7)
+        ball(g,*knee,3.9,jt,None,24,14,1,0)
         with along(knee,foot) as l:
-            g.cyl(0,0,0,2.3,l,jt,2,14);plate(0,.2,1.8,6.4,6.8,l-2.6,ard,1.22);plate(0,2.4,1,6.6,4.6,l-2.2,ar,1.2);plate(0,4.3,-2.2,6.2,3,6.4,team,.72);plate(0,5,3.6,4.2,1.6,l-6.4,arl,1.1)
-            for s in(-1,1):g.cyl(s*3.1,-2.4,1.4,.7,l-3,steel_,n=8)
-        with local(g,foot.x,foot.y,foot.z-2.2,rz=-e*7):
-            g.box(0,1.2,0,8.4,12.6,2.3,ard,.86);g.box(0,.6,2.2,6.6,8,2.1,ar,.76);g.box(0,5.4,1.9,6.2,3.6,1.6,arl,.7)
-            for s in(-1,0,1):g.box(s*2.7,7.7,0,2.1,3.2,1.8,jt,.7)
-            g.box(0,-5.8,0,4.6,3,2,jt,.7)
+            g.cyl(0,0,0,2.2,l,jt,2,20)
+            for s in(-1,1):disc_(s*3.9-.45,0,0,2.5,.9,arl);disc_(s*4.2-.4,0,0,1.3,.8,ard)
+            # kneecap, then a shin that swells at the calf and flares over the foot
+            loft([(-4,3.4,2,0,3.6),(-2.8,5.6,3.6,0,4),(0,7,4.4,0,4.6),(2.6,6,3.8,0,4.6),(4.4,3.6,2,0,4)],team,.72)
+            loft([(1.6,5,5,0,-.4),(3,7,7.4,0,-.6),(l*.4,8.2,9.2,0,-1),(l*.72,7.8,8.6,0,-.4),(l*.95,9.4,9.8,0,.4),(l+.6,8.4,8.8,0,.6)],ar,.72)
+            loft([(4.6,2.6,1.6,0,3.2),(5.8,4.4,3,0,3.4),(l*.7,5,3.2,0,3.8),(l*.92,6,3.4,0,4.6),(l,4.8,2,0,4.6)],arl,.7)
+            for s in(-1,1):g.cyl(s*2.6,-4.8,2.4,.75,l-5,steel_,n=12)
+        with local(g,foot.x,foot.y,foot.z-3,rz=-e*8):
+            loft([(0,8,12.6,0,1),(.7,9.4,14.4,0,1),(2,9,13.6,0,.8),(3.6,7.4,9.6,0,-.2),(4.8,5.4,6.4,0,-.8)],ard,.62)
+            loft([(2.4,6.6,6,0,3.4),(3.2,6.4,6.6,0,3),(4.4,5,5,0,1.8),(5,3.6,3.4,0,1.2)],arl,.7)
+            for s in(-1,0,1):
+                with local(g,s*2.9,7.6,.1,rz=-s*8):loft([(0,2.2,4.4,0,0),(.6,2.7,5.2,0,0),(1.6,2.4,4.4,0,-.3),(2.5,1.4,2.6,0,-1)],jt,.7)
+            loft([(0,4,3.2,0,-6.6),(.8,4.8,4,0,-6.6),(2.2,3.4,3,0,-6)],jt,.7)
     def robot(row):
-        walk=1<=row<=6;fire=row==7;p=(row-1)*pi/3;sw=cos(p)*7.6 if walk else 0;bob=abs(sin(p))*1.5 if walk else 0;drop=2.2-bob+(1.1 if fire else 0)
+        walk=1<=row<=6;fire=row==7;p=(row-1)*pi/3;sw=cos(p)*7.8 if walk else 0;bob=abs(sin(p))*1.5 if walk else 0;drop=2.4-bob+(1.1 if fire else 0)
         for e in(-1,1):
-            st=e*sw if walk else (5.4 if e<0 else -4.6);li=max(0,-e*sin(p))*5 if walk else 0;leg(e,st,li,drop)
+            st=e*sw if walk else (5.8 if e<0 else -4.8);li=max(0,-e*sin(p))*5 if walk else 0;leg(e,st,li,drop)
         rec=3.6 if fire else 0
-        with local(g,0,-.4-rec*.25,27-drop,rx=-7+(5 if fire else 0),rz=(-sw*.9 if walk else -5)):
-            # hips, waist and hull
-            plate(0,0,-3.4,12.6,8.6,5.6,ard,.92);plate(0,4.6,-3.8,6.4,2,6,team,.8);g.cyl(0,0,1.6,4.8,3.4,jt,n=20)
-            ball(g,0,-.4,12.4,10.6,ar,None,26,16,.86,0);[g.box(s_*5.2,-1,20.2,1.6,9,1.2,arl) for s_ in(-1,1)];plate(0,-6.6,5.6,15,8,12.5,ard,.8);plate(0,-9.8,8,9.5,3,8,jt,.86)
+        with local(g,0,-.4-rec*.25,28-drop,rx=-8+(5 if fire else 0),rz=(-sw*.9 if walk else -6)):
+            # hips and waist
+            loft([(-4.4,6,5,0,.4),(-3.4,10,7.6,0,.3),(-.6,13.4,9.4,0,0),(1.6,11.6,8.6,0,0),(2.6,8.4,7,0,0)],ard,.7)
+            loft([(-5.4,2.6,1.6,0,4.6),(-4,4.8,2.8,0,4.8),(-1,6.4,3.2,0,4.6),(1.2,5,2.2,0,4)],team,.7)
+            for s in(-1,1):loft([(-3.4,3,4.4,s*7,1),(-2,4.6,6.4,s*7.2,1),(1,4.4,6,s*6.8,.6),(2.2,2.8,4,s*6.4,.4)],ar,.7)
+            g.cyl(0,0,2,4.9,3.6,jt,n=28);g.cyl(0,0,3.4,5.4,.7,steel_,n=28)
+            # hull: a barrel chest under a sloping collar
+            loft([(4.4,9,8,0,.2),(5.6,13.4,11.6,0,.4),(9,18,15.6,0,.5),(13,20.4,17.2,0,0),(16.6,18.8,16,0,-.6),(19.6,14,12.4,0,-1.4),(21.2,8.6,8,0,-1.8)],ar,.84,14)
+            loft([(5.4,6,2.4,0,6),(6.6,8.8,4,0,7),(10,10.6,4.4,0,8),(12.4,8.6,3.4,0,7.8)],arl,.74);[g.cyl(-2.8,10.15+i*.12,7.2+i*1.3,.36,5.6,jt,axis='x',n=10) for i in range(3)]
             for s in(-1,1):
-                g.cyl(s*3.4,-10.6,9,1.5,10,jt,1.2,12);g.cyl(s*3.4,-10.6,18.6,1.6,.7,amb,n=12)
-                plate(s*7,5.4,5.4,5.8,6.6,9,arl,.84);plate(s*7.2,6.2,13.6,5,5,2.4,team,.85)
-            plate(0,7.8,3.2,8.6,4.4,5.4,arl,.82);[g.box(0,10,4+i*1.35,5.6,.5,.6,jt) for i in range(3)]
-            # cockpit
-            g.cyl(0,7,15.2,5.2,1.5,ard,4.6,20);ball(g,0,5.8,16.4,5.1,ard,None,18,10,.92,0);g.box(0,10,15.7,6.8,1.7,2.3,vis,.92);g.box(0,9.7,18.1,7.4,2.5,1.2,team,.86);g.cyl(3.6,1,21,.18,7,steel_,n=6)
+                loft([(7,3.4,4,s*7.4,5.2),(8.4,5,6.4,s*7.6,5.2),(12.6,5.6,7.2,s*7.6,4.6),(15.4,4,5,s*7.2,3.4)],arl,.72)
+                loft([(13.6,3,3.2,s*6.6,5.6),(14.6,4.8,5,s*6.8,5.4),(16.4,4.6,4.6,s*6.4,4),(17.8,2.8,2.6,s*6,2.8)],team,.72)
+                g.cyl(s*3.5,-9.4,8.6,1.7,11.4,jt,1.35,18);g.cyl(s*3.5,-9.4,19.8,1.75,.8,arl,n=18);g.cyl(s*3.5,-9.4,20.5,1.2,.25,amb,n=18)
+            loft([(6,8,3,0,-7),(7.6,11,5,0,-7.4),(14,11,5,0,-7.6),(17,7,3,0,-6.6)],ard,.7)
+            for z in(9.2,16.4):loft([(z,18.6 if z<10 else 19.3,16 if z<10 else 16.5,0,.45 if z<10 else -.55),(z+.45,18.8 if z<10 else 19.1,16.1 if z<10 else 16.4,0,.4 if z<10 else -.6)],jt,.84,14)
+            pad(0,-3,20.4,5.6,5.2,1.1,arl,.8);pad(-6,-3.6,18.6,3,4.4,1.6,ard,.85);pad(6,-3.6,18.6,3,4.4,1.6,ard,.85)
+            # sunken head with one long visor
+            g.cyl(0,4.4,15.4,5.8,1.6,ard,5.2,32);loft([(15.6,10,9.6,0,4.4),(18,10.6,10.2,0,4.4),(20.4,8.4,8,0,3.8),(22,4.6,4.6,0,3.2)],ar,.72)
+            loft([(15.6,7.6,2.4,0,8.2),(16.3,8.8,3.4,0,8.2),(17.9,8.8,3.4,0,8),(18.6,7.4,2.4,0,7.6)],jt,.75);loft([(16.5,6.2,1,0,9.7),(16.8,6.8,1.3,0,9.75),(17.5,6.8,1.3,0,9.7),(17.8,6,1,0,9.55)],vis,.8)
+            loft([(18.4,7,3,0,7.4),(19.2,7.6,4,0,6.8),(20.8,5,5,0,5.4),(21.8,2.4,3.4,0,4.4)],team,.8);g.cyl(4.6,-1,20,.2,8,steel_,n=8)
             for s in(-1,1):
-                # shoulders and missile pods
-                ball(g,s*12.4,-.4,14.4,5.1,jt,None,16,10,1,0);plate(s*14.2,-.4,14.6,8.4,10.6,4.6,ar,.86);g.box(s*14.4,-.4,19,6.6,8.2,1.1,arl,.9)
-                with local(g,s*13.6,-1.6,20.4,rx=9,ry=s*7):
-                    g.box(0,0,0,10.4,11.6,7.8,ar,.98);g.box(0,-.2,7.6,10.8,12,1,arl,.94);g.box(0,-.6,8.5,5,9.4,.7,team,.94);g.box(s*5.3,-.2,1.2,.7,9.8,5.4,team);[g.box(0,5.4,z,10.9,1.5,.9,team) for z in(-.2,7.1)];g.box(0,5.7,.6,9.6,.7,6.6,jt)
+                # rounded shoulders carrying the pods
+                ball(g,s*12.6,-.4,14.4,5.2,jt,None,24,14,1,0)
+                loft([(11,6,8.4,s*15.6,-.4),(12.6,9.4,11.8,s*15,-.4),(16,10.6,12.6,s*14.4,-.4),(18.8,8.4,10.4,s*13.8,-.6),(20.2,5,7,s*13.4,-.8)],ar,.84)
+                loft([(12.4,1.4,5,s*19.6,-.4),(14,2,7.4,s*19.8,-.4),(16.4,1.8,7,s*19.2,-.4),(17.8,1,4.4,s*18.4,-.4)],team,.76)
+                with local(g,s*13.8,-1.6,20.8,rx=10,ry=s*8):
+                    pad(0,-.2,0,10.6,12.2,8,ar,.97,.42,.15);pad(0,-.6,7.2,8.6,10,1.6,arl,.92,.45,.3);pad(0,-.8,8.3,4,8,.9,team,.9,.5,.3);pad(s*5.1,-.4,1.5,1.4,8.8,4.8,team,1,.5,.2)
+                    loft([(.3,9.6,1.8,0,5.4),(.9,10.4,2.4,0,5.5),(6.9,10.4,2.4,0,5.5),(7.6,9.6,1.8,0,5.4)],team,.42);loft([(1,8.4,1.4,0,6.3),(1.4,9,1.6,0,6.3),(6.4,9,1.6,0,6.3),(6.8,8.4,1.4,0,6.3)],jt,.4)
                     for i in range(3):
-                        for j in range(2):g.cyl(-3+i*3,5.7,2.3+j*3.1,1.18,.8,ard,axis='y',n=14);g.cyl(-3+i*3,6.35,2.3+j*3.1,.92,.35,amb,axis='y',n=14)
+                        for j in range(2):g.cyl(-2.9+i*2.9,6.7,2.45+j*2.9,1.25,.7,ard,axis='y',n=20);g.cyl(-2.9+i*2.9,7.1,2.45+j*2.9,.95,.42,amb,.6,20,'y')
             # siege cannon on the right
-            el=(16.6,1.6,7.6)
-            with along((13.4,-.4,13.6),el) as l:g.cyl(0,0,0,2.6,l,jt,n=14);plate(0,0,.6,6,6.4,l-1.4,ar,.92)
-            ball(g,*el,3.6,jt,None,14,9,1,0)
-            with local(g,16.8,1.5-rec,7,rx=-3):
-                g.box(0,2.6,-3.9,8.2,11,7.8,ar,.94);g.box(0,2.4,3.7,6.6,9.4,1.3,arl,.9);g.box(0,4.6,4.8,6,2.6,.7,team);g.box(4.2,2.6,-2.4,.8,8.4,4.8,team);g.box(0,-3.6,-2.8,6,3,5.6,ard)
-                g.cyl(0,7.6,0,3.9,3.2,ard,axis='y',n=24);g.cyl(0,10.6,0,3,13,ar,axis='y',n=24);g.cyl(0,13,0,3.35,1.4,arl,axis='y',n=24);g.cyl(0,17,0,3.35,1.4,arl,axis='y',n=24);g.cyl(0,21.6,0,4,4.4,ard,axis='y',n=24);g.cyl(0,25.7,0,2.7,.5,black,axis='y',n=24)
+            el=(17,1.6,7.6)
+            with along((13.6,-.4,13.6),el) as l:g.cyl(0,0,0,2.6,l,jt,n=20);loft([(.4,4.4,4.6,0,0),(1.6,6.4,6.8,0,0),(l-1.6,6,6.4,0,0),(l-.4,4,4.4,0,0)],ar,.75)
+            ball(g,*el,3.9,jt,None,24,14,1,0);disc_(20.2,1.6,7.6,2.4,.9,arl)
+            with local(g,17.2,1.5-rec,7,rx=-3):
+                with local(g,0,-3.6,0,rx=-90):
+                    loft([(0,5,5,0,0),(1,7.4,7.4,0,0),(5,9,9.2,0,0),(9,8.8,9,0,0),(11.6,7.6,7.8,0,0),(12.6,6,6.2,0,0)],ar,.78)
+                    loft([(1.6,3.4,1.6,0,-4),(2.8,5.2,2.6,0,-4.2),(8.6,5.4,2.6,0,-4.3),(10.6,3.4,1.6,0,-3.8)],arl,.72);loft([(4.4,2.6,.8,0,-5.4),(5,3.4,1,0,-5.5),(7.4,3.4,1,0,-5.5),(8,2.6,.8,0,-5.4)],team,.6)
+                    loft([(2.4,1,3.6,4.3,0),(3.4,1.6,5,4.5,0),(8,1.6,5,4.5,0),(9.4,1,3.4,4.1,0)],team,.7)
+                for y,r,h,m,r2 in((8.6,3.7,1.4,ard,3.7),(10,3.05,14,ar,2.8),(12.4,3.5,1.1,arl,3.5),(15.6,3.4,1.1,arl,3.4),(18.8,3.3,1.1,arl,3.3),(22,3.3,1.2,ard,4.1),(23.2,4.1,3.2,ard,4.1),(26.4,4.1,.8,ard,3.6),(27.1,2.7,.25,black,2.7)):g.cyl(0,y,0,r,h,m,r2,32,'y')
+                for a in range(6):g.cyl(3.9*cos(a*pi/3),23.8,3.9*sin(a*pi/3),.55,2,jt,axis='y',n=10)
             # rotary gun on the left
-            el=(-16.8,2.4,7.8)
-            with along((-13.4,-.4,13.6),el) as l:g.cyl(0,0,0,2.6,l,jt,n=14);plate(0,0,.6,6,6.4,l-1.4,ar,.92)
-            ball(g,*el,3.5,jt,None,14,9,1,0)
-            with local(g,-16.8,2.4,7,rx=-3,rz=3):
-                g.box(0,3,-3.4,7,9.6,6.8,ar,.92);g.box(0,2.8,3.2,5.6,8,1.2,arl,.9);g.box(0,4.6,4.2,5,2.4,.7,team);g.box(-3.7,3,-2,.7,7,4,team);g.cyl(0,7.6,0,3,2.6,ard,axis='y',n=20)
-                for i in range(6):g.cyl(1.55*cos(i*pi/3),10,1.55*sin(i*pi/3),.72,9.4,jt,axis='y',n=10)
-                for y in(12.6,18):g.cyl(0,y,0,2.5,.9,arl,axis='y',n=20)
+            el=(-17,2.4,7.8)
+            with along((-13.6,-.4,13.6),el) as l:g.cyl(0,0,0,2.6,l,jt,n=20);loft([(.4,4.4,4.6,0,0),(1.6,6.4,6.8,0,0),(l-1.6,6,6.4,0,0),(l-.4,4,4.4,0,0)],ar,.75)
+            ball(g,*el,3.8,jt,None,24,14,1,0);disc_(-21,2.4,7.8,2.3,.9,arl)
+            with local(g,-17,2.4,7,rx=-3,rz=3):
+                with local(g,0,-2.4,0,rx=-90):
+                    loft([(0,4,4.2,0,0),(1,6.4,6.6,0,0),(4.6,7.8,8,0,0),(8.4,7.4,7.6,0,0),(10.4,5.8,6,0,0)],ar,.78);loft([(1.6,3,1.4,0,-3.4),(2.8,4.6,2.4,0,-3.6),(7,4.6,2.4,0,-3.7),(8.8,3,1.4,0,-3.2)],arl,.72);loft([(2.4,1,3,-3.7,0),(3.4,1.6,4.4,-3.9,0),(6.8,1.6,4.4,-3.9,0),(8,1,3,-3.5,0)],team,.7)
+                g.cyl(0,7.6,0,3.1,2.4,ard,2.7,28,'y')
+                for i in range(6):g.cyl(1.6*cos(i*pi/3),9.6,1.6*sin(i*pi/3),.74,10.4,steel_,axis='y',n=14);g.cyl(1.6*cos(i*pi/3),19.95,1.6*sin(i*pi/3),.42,.12,black,axis='y',n=10)
+                for y in(12.4,18):g.cyl(0,y,0,2.65,1,ard,axis='y',n=28)
     for row in range(8):
         for i in range(16):at(g,i*cw+cw/2,row*ch+60,-i*22.5,.98);robot(row)
-    g.make('b',.13);camera(8*cw,4*ch,16*cw,8*ch,K,what+'.png',True)
+    g.make('b',.16);camera(8*cw,4*ch,16*cw,8*ch,K,what+'.png',True)
 if what=='works2':
     catcher();g=Mesh();cw=112;yel=mat('d9a321',.6,vary=.15)
     for i,(k,z) in enumerate((('atom',.92),('deep',.9))):
