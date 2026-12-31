@@ -19,7 +19,7 @@ Every asset must look as if one person made it. The reference is the existing bu
 
 Ground, forests, cities, units and buildings share this look. New work must match the weakest and the strongest of them alike, so improve a whole family together rather than one piece.
 
-## Sheets in `earth/`
+## Sheets in `earth-next/`
 
 Sizes, cell order and transparency are fixed, so artwork can be replaced without changing the game.
 
@@ -30,7 +30,7 @@ Sizes, cell order and transparency are fixed, so artwork can be replaced without
   - Row 3: belt bend, pipe joint, grain, logs, ore, coal, circuits, servers.
 - **`town.webp`**, 1980 x 180, cells of 132 x 180. Three homes for each of four heights, then shop, park and clock tower. No team colour.
 
-Sources are `earth/art/render_works.py` and `pack_works.py`. They build on the parts in `render_slate.py`. Run `python earth/art/check_art.py` before delivering.
+Sources are `earth-next/art/render_works.py` and `pack_works.py`. They build on the parts in `render_slate.py`. Run `python earth-next/art/check_art.py` before delivering.
 
 ## Handing over
 
@@ -40,9 +40,9 @@ Sources are `earth/art/render_works.py` and `pack_works.py`. They build on the p
 
 ## Sheets added since
 
-- `earth/belts.webp`, third row, cells 9 to 12: loading hatches for the four sides of a works yard.
-- `earth/walls.webp`, 2304 x 784, cells of 96 x 112. Rows: timber run, stone run, worn timber, worn stone (24 angles each), timber gate, stone gate (12 angles shut, then 12 open), then two posts and two pennants. Each piece stands on a point 88 pixels down its cell.
-- `earth/people1.webp` to `people5.webp`, 2304 x 1408, cells of 72 x 64, blue on the left and red on the right. Rows: 4 idle, 8 walking, 10 working. Made by `render_people.py` and `pack_people.cjs` from the original citizen. The people differ in build, skin, hair, headgear and pack. Their waistcoats always carry the nation's colour.
-- `earth/works2.webp`, 672 x 672, laid out like `works.webp`. Columns: nuclear plant, underwater data centre.
-- `earth/carts.webp`, 1536 x 960, cells of 96. Sixteen bearings clockwise from away. Rows: hay, logs, crates, sealed container, empty, in blue and then in red.
-- `earth/robot0.webp` (blue) and `robot1.webp` (red), 3840 x 2016, cells of 240 x 252 with the ground 180 pixels down. Sixteen bearings clockwise from away. Rows: standing, six walking, firing. No shadow is painted, because the game casts one from the same picture. The look: hunched and heavy, worn, chamfered plates over dark joints, never plain boxes or soft plastic shapes, a siege cannon on its right arm, a rotary gun on its left, two amber missile pods and a glowing visor.
+- `earth-next/belts.webp`, third row, cells 9 to 12: loading hatches for the four sides of a works yard.
+- `earth-next/walls.webp`, 2304 x 784, cells of 96 x 112. Rows: timber run, stone run, worn timber, worn stone (24 angles each), timber gate, stone gate (12 angles shut, then 12 open), then two posts and two pennants. Each piece stands on a point 88 pixels down its cell.
+- `earth-next/people1.webp` to `people5.webp`, 2304 x 1408, cells of 72 x 64, blue on the left and red on the right. Rows: 4 idle, 8 walking, 10 working. Made by `render_people.py` and `pack_people.cjs` from the original citizen. The people differ in build, skin, hair, headgear and pack. Their waistcoats always carry the nation's colour.
+- `earth-next/works2.webp`, 672 x 672, laid out like `works.webp`. Columns: nuclear plant, underwater data centre.
+- `earth-next/carts.webp`, 1536 x 960, cells of 96. Sixteen bearings clockwise from away. Rows: hay, logs, crates, sealed container, empty, in blue and then in red.
+- `earth-next/robot0.webp` (blue) and `robot1.webp` (red), 3840 x 2016, cells of 240 x 252 with the ground 180 pixels down. Sixteen bearings clockwise from away. Rows: standing, six walking, firing. No shadow is painted, because the game casts one from the same picture. The look: hunched and heavy, worn, chamfered plates over dark joints, never plain boxes or soft plastic shapes, a siege cannon on its right arm, a rotary gun on its left, two amber missile pods and a glowing visor.
