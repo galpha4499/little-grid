@@ -530,6 +530,18 @@ if what=='belts':
             g.box(-1.6,0,-.1,8.2,10.6,1.5,cond);g.box(-2.2,-4.6,1.3,6.4,1.3,6.8,slated);g.box(-2.2,4.6,1.3,6.4,1.3,6.8,slated);g.box(-2.2,0,7.6,7,10.8,1.5,slate_);g.box(-2.2,0,9.1,5.6,9.2,.6,edge)
             g.box(-4.6,0,1.3,1.4,8,6.3,black);g.box(1.15,0,6.9,.4,8.2,.9,goldm);g.box(.6,0,1.2,5.2,5.6,1.3,rubber)
             for s in(-1,1):g.box(1.3,s*4.6,1.4,.35,.9,5.4,goldm)
+            # Raised folded seams on the canopy and paired guide rails. Leave
+            # the mouth dark so the moving belt is visible between the jambs.
+            for y in (-4,0,4):
+                g.box(-2.2,y,9.68,5.8,.4,.25,frame)
+            for s in (-1,1):
+                g.box(-2.2,s*5.31,4.9,5.6,.24,.64,frame)
+                g.box(.64,s*3.15,1.28,5.2,.6,1.75,frame)
+                g.box(1.45,s*4.6,1.5,.38,1.15,1.42,gun)
+                g.box(1.48,s*4.6,4.07,.33,1,.7,slated)
+            for x in (-.7,.7,2.1):
+                g.cyl(x,-2.7,2.5,.3,5.4,steel_,axis='y',n=10)
+            g.box(1.34,0,7.9,.4,10.9,.45,edge)
     g.make('b',.08);camera(N*cw/2,1.5*cw,N*cw,3*cw,K,'belts.png',True)
 if what=='walls':
     # 24 columns of 48 x 56. Rows: timber run, stone run, both worn, timber gate shut (12 angles) and open (12), stone gate the same, then posts and pennants.
@@ -540,7 +552,19 @@ if what=='walls':
         ux,uy=cos(a),-sin(a);l=math.hypot(ux,uy*SY);u=Vector((ux,uy*SY,0))/l;w=Vector((-u.y,u.x,0))
         g.M=Matrix.Translation((c*cw+cw/2,-(r*ch+44)*SY,0))@Matrix(((u.x,w.x,0,0),(u.y,w.y,0,0),(0,0,1,0),(0,0,0,1)));return LEN*l
     def stake(x,y,h,r,m,q):
-        g.cyl(x,y,-.3,r,h,m,r*.94,9);g.cyl(x,y,h-.3,r*.94,1.9,cut,.12,9)
+        # Faceted axe cuts. Keep the lower radius and centre line of the run.
+        g.cyl(x,y,-.3,r,h-.65,m,r*.95,9)
+        ring=[]
+        for j in range(9):
+            a=j*2*pi/9
+            ring.append((x+.95*r*cos(a),y+.95*r*sin(a),h-.54+q.uniform(-.34,.34)))
+        foot=[(u,v,h-.97) for u,v,z in ring]
+        g.add(foot+ring,[(j,(j+1)%9,9+(j+1)%9,9+j) for j in range(9)],m)
+        tip=(x+q.uniform(-.39,.39),y+q.uniform(-.25,.25),h+q.uniform(.82,1.95))
+        for j in range(9):
+            g.add([ring[j],ring[(j+1)%9],tip],[(0,1,2)],cut if j%3 else logl)
+        for side in (-1,1):
+            beam(g,(x,side*r+y,h*.5),(x+.18,side*r*.95+y,h-.9),.077,logd)
     def timber(e,worn=0,seed=1):
         q=random.Random(seed);n=max(3,round(e/2.15))
         for i in range(n):
@@ -551,36 +575,55 @@ if what=='walls':
             for s in(-1,1):
                 if worn and z>5:continue
                 g.cyl(-e/2-.2,s*1.35,z,.5,e+.4,logl,axis='x',n=8)
-        for x in(-e*.25,e*.25):g.box(x,-1.55,2.6,.5,.7,1.5,rope);g.box(x,1.55,2.6,.5,.7,1.5,rope)
+                for x in (-e*.25,e*.25):
+                    for d in (-.24,.24):
+                        g.cyl(x+d-.16,s*1.35,z,.62,.32,rope,axis='x',n=9)
+    def blockstone(x,y,z,w,d,h,m,q):
+        # A chipped corner, recessed mortar and a lighter exposed top edge.
+        pts=octo(w,d,min(w*.28,q.uniform(.2,.52)))
+        prism(g,z,h,m,pts,.96,x,y)
+        prism(g,z+h-.08,.13,st3,[(a*.96,b*.96) for a,b in pts],.92,x,y)
     def stone(e,worn=0,seed=1,H=9.6):
         q=random.Random(seed);g.box(0,0,-.2,e+.4,6.2,1.5,st2)
         rows=4;bh=(H-1.2)/rows
+        if not worn:
+            g.box(0,0,1.2,e,4.51,H-1.25,cond)
         for k in range(rows):
             n=max(2,round(e/3.6));off=(k%2)*.5
             for i in range(-1,n+1):
                 a=max(-e/2,-e/2+(i+off)*e/n);b=min(e/2,-e/2+(i+1+off)*e/n)
                 if b-a<.5 or worn and k>1 and q.random()<.42:continue
-                g.box((a+b)/2,0,1.2+k*bh,b-a-.16,5+(q.random()-.5)*.35,bh-.13,[st1,st2,st3,st1][q.randrange(4)])
+                blockstone((a+b)/2,0,1.2+k*bh,b-a-.1,5+q.uniform(-.32,.32),
+                           bh-.19,q.choice((st1,st2,st3,st1)),q)
         if not worn:
-            g.box(0,0,H,e+.3,5.7,.7,st3);n=max(2,round(e/4.4))
+            n=max(2,round(e/4.4))
+            for i in range(n):
+                blockstone(-e/2+(i+.5)*e/n,0,H,e/n-.06,5.72,.67,st2,q)
             for i in range(n):
                 x=-e/2+(i+.5)*e/n
                 for s in(-1,1):g.box(x,s*2.1,H+.7,e/n*.56,1.5,2,st1);g.box(x,s*2.1,H+2.7,e/n*.62,1.7,.35,st3)
         else:
             for i in range(5):ball(g,(q.random()-.5)*e,(3.6+q.random()*1.8)*(-1 if q.random()<.7 else 1),.5,.7+q.random()*.6,st1,q,6,4,.8,.3)
     def gate(e,isstone,op):
+        start=len(g.v)
         X=e/2+.4
         for s in(-1,1):
             if isstone:
                 g.box(s*X,0,-.2,6.6,7.6,1.8,st2);q=random.Random(5+s)
                 for k in range(6):
-                    for y in(-1,1):g.box(s*X+(k%2-.5)*.18,y*1.7,1.6+k*2.35,5.7,3.3,2.24,[st1,st3,st2][q.randrange(3)])
+                    for y in (-1,1):
+                        blockstone(s*X+(k%2-.5)*.18,y*1.7,1.6+k*2.35,
+                                   5.7,3.3,2.18,q.choice((st1,st3,st2)),q)
+                for side in (-1,1):
+                    g.box(s*X,side*3.44,8,.87,.27,3.85,gun)
+                    g.box(s*X,side*3.51,11.85,1.74,.5,.44,st3)
                 g.box(s*X,0,15.7,6.6,7.4,.8,st3)
                 for a in(-1,1):
                     for b in(-1,1):g.box(s*X+a*2.1,b*2.4,16.5,1.9,2,2.2,st1)
             else:
                 for a in(-1,1):
-                    for b in(-1,1):g.cyl(s*X+a*1.5,b*1.6,-.3,1.35,15+a*.5,[logd,logl][a>0],1.25,10);g.cyl(s*X+a*1.5,b*1.6,14.7+a*.5,1.25,1.7,cut,.15,10)
+                    for b in (-1,1):
+                        stake(s*X+a*1.5,b*1.6,15+a*.5,1.35,logl if a>0 else logd,random.Random(9*s+3*a+b))
                 for z in(3.6,9,12.8):g.box(s*X,0,z,6.2,6.4,.75,rope if z==9 else logl)
         top=13.2 if isstone else 12.4
         if isstone:g.box(0,0,top,e-4,4.4,2.4,st1);g.box(0,0,top+2.4,e-3.6,5,.6,st3)
@@ -592,14 +635,39 @@ if what=='walls':
                 n=4
                 for i in range(n):g.box(-s*(i+.5)*half/n,0,.3,half/n-.12,1.1,top-.9,[logl,logd][i%2])
                 for z in(2.2,8.6):g.box(-s*half/2,-.75,z,half-.2,.45,.9,gun);g.box(-s*half/2,.75,z,half-.2,.45,.9,gun)
-                g.cyl(-s*half*.8,-1.15,6,.55,.5,steel_,axis='y',n=10)
+                # Brace each leaf from the low hinge to the high latch.
+                for side in (-1,1):
+                    beam(g,(-s*.7,side*.63,2.6),(-s*(half-.7),side*.63,8.6),.44,cut)
+                    for z in (2.2,8.6):
+                        for f in (.12,.88):
+                            g.cyl(-s*half*f,side*1.04-.12,z+.42,.25,.25,edge,axis='y',n=8)
+                    g.cyl(-s*half*.8,side*1.02-.24,6,.55,.5,steel_,axis='y',n=10)
+        # Bevel just the projecting foot of steep gates. With only 12 units
+        # below the pivot, the original plinth spilled into the following row.
+        limit=g.M.translation.y-11.3*SY
+        for i in range(start,len(g.v)):
+            x,y,z=g.v[i]
+            if y<limit and z<.5:
+                g.v[i]=(x,limit,z)
     for i in range(N):
         a=i*pi/N
         e=put(i,0,a);timber(e,0,i+1);e=put(i,1,a);stone(e,0,i+1);e=put(i,2,a);timber(e,1,i+1);e=put(i,3,a);stone(e,1,i+1)
     for i in range(12):
         for j,(r,k) in enumerate(((4,0),(5,1))):
             for op in(0,1):e=put(i+12*op,r,i*pi/12)*20/LEN;gate(e,k,op)
-    put(0,6);[g.cyl(x,y,-.3,1.5,13,[logd,logl][x>0],1.4,10) or g.cyl(x,y,12.7,1.4,1.8,cut,.15,10) for x,y in((-.9,-.6),(.9,.6))];g.box(0,0,8,4.6,4,.8,rope);g.box(0,0,3,4.6,4,.8,rope)
-    put(1,6);g.box(0,0,-.2,7.4,7.4,1.8,st2);[g.box((k%2-.5)*.2,0,1.6+k*2.3,6.2,6.2,2.2,[st1,st3,st2][k%3]) for k in range(5)];g.box(0,0,13.1,7.2,7.2,.7,st3);[g.box(x*2.3,y*2.3,13.8,2,2,2,st1) for x in(-1,1) for y in(-1,1)]
+    put(0,6)
+    for x,y in ((-.9,-.6),(.9,.6)):
+        stake(x,y,13,1.5,logl if x>0 else logd,random.Random(x))
+    for z in (3,8):
+        prism(g,z,.8,rope,octo(4.8,4.3,.9))
+    put(1,6)
+    q=random.Random(18)
+    blockstone(0,0,-.2,7.4,7.4,1.8,st2,q)
+    for k in range(5):
+        blockstone((k%2-.5)*.2,0,1.6+k*2.3,6.2,6.2,2.15,(st1,st3,st2)[k%3],q)
+    blockstone(0,0,13.1,7.2,7.2,.7,st3,q)
+    for x in (-1,1):
+        for y in (-1,1):
+            blockstone(x*2.3,y*2.3,13.8,2,2,2,st1,q)
     for c,m in((2,blue),(3,red)):put(c,6);g.cyl(0,0,0,.35,11,steel_,.25,8);[g.box(1.2+k*1.7,0,6.6+k*.35,1.75,.35,3.9-k*.7,m) for k in range(4)]
     g.make('b',.07);camera(N*cw/2,3.5*ch,N*cw,7*ch,K,'walls.png',True)
