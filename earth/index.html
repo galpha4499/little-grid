@@ -666,7 +666,7 @@ const CITYNAMES=[['Washington','New York','Chicago','Houston','Denver','Atlanta'
 // A new underwater centre takes over the servers, the training and the lines of the one on land.
 function submerge(b){
  let o=S.b.find(z=>z!==b&&z.s===b.s&&z.k==='data');if(!o||S.test)return
- b.srv+=o.srv||0;b.q=o.q;for(let q of S.belts)if(q.b===o.i){q.b=b.i;q.p=null;q.r=0}byId.delete(o.i);S.b=S.b.filter(z=>z!==o);S.belts=S.belts.filter(q=>q.b!==b.i||gap(byId.get(q.a),b)<BELTMAX);rewire();block()
+ b.srv+=o.srv||0;b.q=o.q;for(let q of S.belts)if(q.b===o.i){q.b=b.i;q.p=null;q.r=0}byId.delete(o.i);S.b=S.b.filter(z=>z!==o);S.belts=S.belts.filter(q=>q.b!==b.i||byId.has(q.a)&&gap(byId.get(q.a),b)<BELTMAX);rewire();block()
 }
 function construct(s,k,x,y,crew){
  if(why(s,'b',k)||place(s,k,x,y))return null
@@ -1091,7 +1091,7 @@ function grid(){
    for(let a of g.n)for(let j=left.length-1;j>=0;j--)if(gap(a,left[j])<=LINK(a,left[j])){wires.push([a,left[j],g]);g.n.push(left.splice(j,1)[0])}
    for(let b of g.n)if(b.k==='power'&&b.fuel>0&&!(b.off>0))g.gen+=MW;else if(b.k==='atom'&&!(b.off>0))g.gen+=ATOM
   }
-  for(let b of S.b)if(b.s===s&&b.done>=1&&(LOAD[b.k]||b.k==='city')){let d=b.sea?nearest(built(s,'dock'),b.x,b.y)?.o||b:b,g=grids.find(g=>g.s===s&&g.n.some(q=>q===b||gap(q,d)<=NODE[q.k]+(b.sea?70:0)));b.gr=g?1:0;if(g){g.load+=loadOf(b);(g.u||(g.u=[])).push(b)}else b.pw=0}
+  for(let b of S.b)if(b.s===s&&b.done>=1&&(LOAD[b.k]||b.k==='city')){let d=b.sea?nearest(built(s,'dock'),b.x,b.y)?.o:b,g=d&&grids.find(g=>g.s===s&&g.n.some(q=>q===b||gap(q,d)<=NODE[q.k]+(b.sea?70:0)));b.gr=g?1:0;if(g){g.load+=loadOf(b);(g.u||(g.u=[])).push(b)}else b.pw=0}
  }
  for(let g of grids){g.r=g.load?min(1,g.gen/g.load):1;for(let b of g.u||[])b.pw=b.off>0?0:+g.r.toFixed(2)}
  if(S.test)for(let b of S.b)if(!b.s&&b.done>=1&&(LOAD[b.k]||b.k==='city'))b.pw=b.off>0?0:1
