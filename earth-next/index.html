@@ -1582,6 +1582,16 @@ const artReady=Promise.all(Object.keys(ART).map(async k=>{
  try{let q=new Image();q.src=['works','belts','town','walls','works2','carts','rigcopter'].includes(k)?k+'.webp':'base/'+k+'.webp';await q.decode();ART[k]=q}
  catch(e){
   if(k!=='artisan'&&k!=='armoured')throw e
+  // A cached image can fail to decode during a reload. Retry the squad
+  // sheet once from a complete response before using the legacy sprites.
+  if(k==='armoured'){
+   let url
+   try{
+    const q=new Image()
+    url=URL.createObjectURL(await (await fetch('base/armoured.webp')).blob())
+    q.src=url;await q.decode();ART[k]=q;return
+   }catch{}finally{if(url)URL.revokeObjectURL(url)}
+  }
   // Only decode the legacy people sheet if an optional animation fails.
   const q=new Image();q.src='base/men.webp';await q.decode();ART.men=q
  }
@@ -1686,6 +1696,10 @@ function drawGround(){
  if(treads.length>460)treads.splice(0,treads.length-460);treads=treads.filter(q=>t-q.t<16)
  for(let age_=0;age_<3;age_++){x.beginPath();for(let q of treads){if(D((t-q.t)/5.4)!==age_||!onscreen(q.a,q.b,10))continue;let dx=q.c-q.a,dy=(q.d-q.b)*YK,m=Math.hypot(dx,dy)||1,nx=-dy/m*4.6,ny=dx/m*4.6/YK;for(let e of [-1,1]){x.moveTo(q.a+nx*e,q.b+ny*e+4);x.lineTo(q.c+nx*e,q.d+ny*e+4)}}x.strokeStyle='#33261a';x.globalAlpha=[.3,.19,.09][age_];x.lineWidth=2.1;x.setLineDash([1.5,1.1]);x.stroke();x.setLineDash([]);x.globalAlpha=1}
  for(let g of graves){let e=S.t-g.t;if(g.boat||g.q||e>46||!onscreen(g.x,g.y,40)||!(S.reveal||seen[tcell(g.x,g.y)]))continue;if(at(g.x,g.y)===1){if(e<9){x.globalAlpha=.6*(1-e/9);disc(g.x,g.y,14+e*2,7+e,'#0d1a22',.5*(1-e/9))}continue}
+  if((g.k==='troops'||g.k==='sf')&&ART.armoured?.height>=52*70){
+   if(t-g.t<2&&(S.reveal||vis[tcell(g.x,g.y)]))drawFallen(g,t-g.t)
+   continue
+  }
   let c=husk(g);if(!c)continue;x.globalAlpha=min(1,(46-e)/8);x.drawImage(c,g.x-31,g.y-34,62,62);x.globalAlpha=1;if(e<16&&vis[tcell(g.x,g.y)]|S.reveal){let k=1-e/16;for(let j=0;j<4;j++){let p=(t*.42+j/4+g.x*.1)%1;cloud('soot',j,g.x-9*p,g.y-8-32*p,4+11*p,.62*k*(1-p)*min(1,p*6),p)}blaze(g.x,g.y-5,.9*k)}}
 }
 const lastTread=new WeakMap()
@@ -1715,9 +1729,9 @@ const onscreen=(a,b,m)=>a>cx-vw/2/z-m&&a<cx+vw/2/z+m&&b>cy-vh/2/z-m&&b<cy+vh/2/z
 let ZSF=null
 function blackOps(){
  if(ZSF!==null)return ZSF;ZSF=0;if(!ART.armoured)return 0
- try{let H0=min(ART.armoured.height,42*70),c=document.createElement('canvas');c.width=16*80;c.height=H0;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(ART.armoured,0,0,16*80,H0,0,0,16*80,H0)
+ try{let H0=ART.armoured.height,c=document.createElement('canvas');c.width=16*80;c.height=H0;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(ART.armoured,0,0,16*80,H0,0,0,16*80,H0)
   let d=g.getImageData(0,0,c.width,c.height),p=d.data
-  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let r=p[i],gg=p[i+1],b=p[i+2],l=.3*r+.59*gg+.11*b,skin=r>gg&&gg>b&&r-b>38;if(skin)continue;let k=l<150?.42:.6;p[i]=l*k;p[i+1]=l*k*1.02;p[i+2]=l*k*.95}
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let r=p[i],gg=p[i+1],b=p[i+2],l=.3*r+.59*gg+.11*b,band=b-r>48&&b-gg>25;if(band)continue;let k=l<150?.42:.6;p[i]=l*k;p[i+1]=l*k*1.02;p[i+2]=l*k*.95}
   g.putImageData(d,0,0);ZSF=c}catch{ZSF=0}
  return ZSF
 }
@@ -1967,8 +1981,29 @@ function details(b){
 // Render-only animation. Never store a pose on a unit (including in saves)
 // or sample the simulation RNG. All five miniatures share one squad order.
 const poses=new WeakMap()
-const formation=[[-8,6],[4,8],[-4,-3],[9,-1],[0,-12]]
+// Point, two fire positions and two trailing wings, inside the old bounds.
+const formation=[[0,8],[-4.5,-1],[5,-2],[-8,-12],[9,-11]]
 const rank=formation.map(()=>({}))
+function squadSheet(u){return u.k==='sf'&&u.s===0&&blackOps()||ART.armoured}
+function squadPositions(u,a,b,line){
+ const c=Math.cos(line)*1.3,s=Math.sin(line)*1.3
+ const nf=u.k==='sf'?3:5,rk=rank.slice(0,nf)
+ for(let j=0;j<nf;j++){
+  const [dx,dy]=formation[j],p=rk[j]
+  p.j=j;p.x=a+(c*dx+s*dy)*SOLDIER;p.y=b+.574*(s*dx-c*dy)*SOLDIER
+ }
+ rk.sort((p,q)=>p.y-q.y||p.j-q.j)
+ return rk
+}
+function drawFallen(g,age){
+ const sheet=squadSheet(g),bearing=Math.round(g.a*16/TAU)&15
+ x.globalAlpha=min(1,(2-age)*1.5)
+ for(const p of squadPositions(g,g.x,g.y,g.a)){
+  const row=44+clamp(D((age-p.j*.033)*14),0,7)
+  infantryFrame(x,g.s,bearing,row,p.x,p.y,sheet,SOLDIER)
+ }
+ x.globalAlpha=1
+}
 function faceStep(from,to,limit){
  const delta=to-from
  return from+clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-limit,limit)
@@ -2029,13 +2064,16 @@ function drawPeople(u,a,b,f,citizen){
   for(const [ox,oy,n] of [[0,-3,2],[-5,1,0],[4,3,4]]){const q=n?PEOPLE[((u.i*7+D(u.i/6))+n)%6]||who:who;x.drawImage(q||img,col*72,row*64,72,64,a+ox-18*k,b+oy-24*k,36*k,32*k)}
   return true
  }
- const c=Math.cos(pose.line)*1.3,s=Math.sin(pose.line)*1.3
- const nf=u.k==='sf'?3:5,rk=rank.slice(0,nf),sheet=u.k==='sf'&&u.s===0&&blackOps()||ART.armoured
- for(let j=0;j<nf;j++){
-  const [dx,dy]=formation[j],p=rk[j]
-  p.j=j;p.x=a+(c*dx+s*dy)*SOLDIER;p.y=b+.574*(s*dx-c*dy)*SOLDIER
+ const rk=squadPositions(u,a,b,pose.line),sheet=squadSheet(u)
+ // One man goes down on a nonfatal hit. Finish the recovery even under
+ // continuous fire. The pose is local to this view, never part of the unit.
+ if(sheet.height>=52*70&&u.hit!=null&&now-u.hit<.2&&(pose.down==null||now-pose.down>=1.15)){
+  pose.down=u.hit
+  pose.member=(u.i+Math.round(u.hit*10))%rk.length
+  pose.bearing=facing
+  const hit=rk.find(p=>p.j===pose.member)
+  pose.hitX=hit.x;pose.hitY=hit.y
  }
- rk.sort((p,q)=>p.y-q.y||p.j-q.j)
  // shoot() refreshes show for three seconds on an actual shot. Time the
  // five recoil poses off that event, including the final shot at a target.
  const since=u.show>0?3-u.show+.1*f:Infinity
@@ -2048,15 +2086,26 @@ function drawPeople(u,a,b,f,citizen){
  }
  const brace=!moving&&(since<.85||u.tg||u.o?.a==='hit')
  for(let p of rk){
+  const age=now-pose.down
+  if(p.j===pose.member&&age<1.1){
+   const row=44+clamp(D(min(age,1.1-age)*17),0,7)
+   // Stay on the ground, then catch up with a moving squad.
+   const catchUp=clamp((age-.6)*2,0,1)
+   const px=pose.hitX+(p.x-pose.hitX)*catchUp,py=pose.hitY+(p.y-pose.hitY)*catchUp
+   infantryFrame(x,u.s,pose.bearing,row,px,py,sheet,SOLDIER)
+   continue
+  }
   const offset=p.j*.382,shot=since-((u.i+p.j*3)%5)*.035
   let row=moving?(fast?20:4)+D((pose.step+offset)*16)%16:D((idle+offset)*4)%4
   if(shot>=0&&shot<.21)row=37+D(shot/.07)
   else if(brace)row=36
+  const kneel=sheet.height>=44*70&&row>=36&&!moving&&(p.j===1||p.j===2)
+  if(kneel)row+=4
   const bearing=row>=36&&since<.36?(pose.shot??facing):facing
   infantryFrame(x,u.s,bearing,row,p.x,p.y,sheet,SOLDIER)
   if(shot>=0&&shot<.062){
    const angle=bearing*TAU/16,dx=Math.cos(angle),dy=Math.sin(angle)
-   const mx=p.x+(1.65*dx+10.15*dy)*SOLDIER,my=p.y+(-11.9+.574*(1.65*dy-10.15*dx))*SOLDIER
+   const mx=p.x+(1.69*dx+10.77*dy)*SOLDIER,my=p.y+((kneel?-9.59:-11.29)+.574*(1.69*dy-10.77*dx))*SOLDIER
    puff(mx,my,3,'#ffae32',.95);disc(mx,my,1.05,.85,'#fff5b4')
   }
  }
