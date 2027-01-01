@@ -1,7 +1,7 @@
 // Every file this game needs is in its own folder.
 // The working copy and the shared game are cached apart.
-const prefix=location.pathname.includes('/earth-next/')?'singularity-next-':'singularity-world-',version=prefix+'22'
-const files=['./','./index.html','./manifest.json','./192.png','./512.png','./works.webp','./belts.webp','./town.webp','./walls.webp','./works2.webp','./carts.webp','./robot0.webp','./robot1.webp','./rigcopter.webp',...[1,2,3,4,5].map(i=>'./people'+i+'.webp'),...['land','motor','fleet','build','cities','aviation','icons','horizon','artisan','armoured','men'].map(k=>'./base/'+k+'.webp')]
+const prefix=location.pathname.includes('/earth-next/')?'singularity-next-':'singularity-world-',version=prefix+'24'
+const files=[...['worker','woman','clerk','runner','brute','soldier'].map(k=>'./dead_'+k+'.webp'),'./','./index.html','./manifest.json','./192.png','./512.png','./works.webp','./belts.webp','./town.webp','./walls.webp','./works2.webp','./carts.webp','./robot0.webp','./robot1.webp','./rigcopter.webp',...[1,2,3,4,5].map(i=>'./people'+i+'.webp'),...['land','motor','fleet','build','cities','aviation','icons','horizon','artisan','armoured','men'].map(k=>'./base/'+k+'.webp')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})))
