@@ -307,7 +307,7 @@
     "deep/v1-blue.png",
     "deep/v1-red.png"
    ],
-   "note": "Current version in the game."
+   "note": ""
   },
   {
    "id": "data",
@@ -1122,6 +1122,34 @@
     "carts/v1.png"
    ],
    "note": "Astra, approved with her vehicles. Current version in the game."
+  },
+  {
+   "id": "deep",
+   "name": "Underwater data centre (submerged)",
+   "version": 2,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/works2.webp",
+   "cells": [
+    [
+     336,
+     0,
+     672,
+     336
+    ],
+    [
+     336,
+     336,
+     672,
+     672
+    ]
+   ],
+   "source": "earth-lite/art/render_works.py + pack_works.py (Astra); waterline, buoy light and bubbles drawn in earth-lite/index.html",
+   "commit": "PR #87",
+   "files": [
+    "deep/v2-blue.png",
+    "deep/v2-red.png"
+   ],
+   "note": "Astra (#73): tanks under water, team-coloured marker buoy above. Same size and footprint. Current version in the game."
   }
  ]
 }
