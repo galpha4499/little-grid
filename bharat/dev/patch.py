@@ -152,3 +152,4 @@ exec(compile(open('bharat/dev/flourishing_village.py').read(),'bharat/dev/flouri
 exec(compile(open('bharat/dev/postproduction_consistency.py').read(),'bharat/dev/postproduction_consistency.py','exec'))
 exec(compile(open('bharat/dev/period_mine.py').read(),'bharat/dev/period_mine.py','exec'))
 exec(compile(open('bharat/dev/local_supply_depiction.py').read(),'bharat/dev/local_supply_depiction.py','exec'))
+exec(compile(open('bharat/dev/save_notice.py').read(),'bharat/dev/save_notice.py','exec'))
