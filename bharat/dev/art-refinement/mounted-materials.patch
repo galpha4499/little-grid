@@ -1,0 +1,49 @@
+--- a/w/rider_textures.py
++++ b/w/rider_textures.py
+@@ -6,9 +6,10 @@
+ body=lambda _:body0('m_armor_pants_tunic_long')
+ umail('uhorse',(112,36,30),(112,36,30),(88,48,40))
+ umail('ucamel',(112,36,30),(96,80,60),(100,86,68),(.8,.78,.76))
+-# cloth is brown with subdued red edges. No religious text or insignia.
++# Refined mounted-only cloth: muted wine-brown and a narrow gilt braid; no new geometry.
+ v,u=np.mgrid[:256,:256];tone=(.81+.35*noise(256,9))*(.92+.15*noise(256,55));dist=np.minimum(np.minimum(u,255-u),np.minimum(v,255-v))
+-cloth=np.broadcast_to(np.array((81,67,51)),(256,256,3)).copy();cloth=np.where(((dist>=8)&(dist<13))[...,None],np.array((162,58,40)),cloth)
++cloth=np.broadcast_to(np.array((83,41,39)),(256,256,3)).copy();cloth=np.where(((dist>=8)&(dist<13))[...,None],np.array((162,62,44)),cloth)
++cloth=np.where(((dist>=13)&(dist<16))[...,None],np.array((156,116,59)),cloth)
+ sv(cloth*tone[...,None],'horsecloth.png')
+ for p,n in [('structural/rome_siege_onager.png','onager.png'),('props/spart_sail_a.png','recurve.png'),('props/quiver_dark.png','quiver.png'),('props/prop_weap.dds','weap.png')]:
+  a=np.asarray(Image.open(T+p).convert('RGB')).astype(float);sv(a*np.array((.93,.90,.85)),n)
+--- a/bake/bake4.py
++++ b/bake/bake4.py
+@@ -213,15 +213,15 @@
+     return f
+ # ---- Umayyad
+ CONE=[(.31,.17),(.315,.27),(.29,.45),(.2,.66),(.07,.86),(.025,.95),(.01,1.06)]
+-def cone(out,H):out.append(tube(H,CONE,mat('8b8880',.38,.75,vary=.12),18));out.append(tube(H,[(.325,.17),(.33,.235),(.30,.24)],mat('6d5a3a',.5,.6),18))
++def cone(out,H,mounted=False):out.append(tube(H,CONE,mat('a39e91' if mounted else '8b8880',.38,.75,vary=.12),18));out.append(tube(H,[(.325,.17),(.33,.235),(.30,.24)],mat('806a45' if mounted else '6d5a3a',.5,.6),18))
+ def mailhood(out,an,t,root):worn(out,P_+'helmet/byza_coif_full.dae',an,t,root,'mail')
+ def tie(M):return pennon(M)
+ def uspear(mode,t):
+     an={'idle':SPN+'idle_relax_shield_01.dae','walk':SPN+'walk_relax_shield.dae','hit':SPN+'attack_melee_01.dae','fall':A+'infantry/death_a.dae'}[mode];I=np.eye(4)
+     out=man(I,SK+'m_armor_tunic_long_sleeves.dae','uspear',an,t,[(P_+'new/head_beard_small.dae','prop-head','face_p'),SPEAR]);mailhood(out,an,t,I);p=parts(SK+'m_armor_tunic_long_sleeves.dae',an,t)[1];cone(out,p['prop-head']);out+=bigshield(p['prop-shield']);return out
+-def bigshield(M):
++def bigshield(M,mounted=False):
+     r=.86;y=lambda q:SIDE*(.2*(1-q*q));o=Shape(M);o.lathe([(r*q,y(q)) for q in(.01,.3,.6,.85,1)]+[(r,-.03),(.01,-.03)],26);e=Shape(M);e.lathe([(r*.95,y(.95)+.03),(r*1.03,.03),(r*1.03,-.04),(r*.95,-.05)],26);k=Shape(M);k.lathe([(.01,.34),(.13,.3),(.2,.19)],12);k.lathe([(r*.52,y(.52)+.03),(r*.56,y(.56)+.03)],26)
+-    return [o.out(mat('4a382b',vary=.3,scale=.8)),e.out(mat('6b5a41',.6,.3,vary=.15)),k.out(mat('8a7448',.45,.6,vary=.1))]
++    return [o.out(mat('4a382b',vary=.3,scale=.8)),e.out(mat('8f744b' if mounted else '6b5a41',.6,.3,vary=.15)),k.out(mat('b08a49' if mounted else '8a7448',.45,.6,vary=.1))]
+ def uarcher(mode,t):
+     an={'idle':A+'infantry/archer/idle_relax_01.dae','walk':A+'infantry/archer/walk_relax.dae','hit':A+'infantry/archer/attack_ranged.dae','fall':A+'infantry/death_a.dae'}[mode];I=np.eye(4)
+     out=man(I,SK+'m_armor_tunic_long_sleeves.dae','uarch',an,t,[(P_+'new/head_beard_small.dae','prop-head','face_p'),hat('maur_inf_big_turban_a','turban_red')]);p=parts(SK+'m_armor_tunic_long_sleeves.dae',an,t)[1]
+--- a/bake/riders.py
++++ b/bake/riders.py
+@@ -20,8 +20,8 @@
+     if camel:head.append(hat('maur_inf_big_turban_a','turban_red'))
+     props(out,p0,r,head)
+     if not camel:
+-        mailhood(out,rd,t,r);cone(out,r@p0['prop-head'])
+-    out+=bigshield(r@p0['prop-shield'])
++        mailhood(out,rd,t,r);cone(out,r@p0['prop-head'],mounted=True)
++    out+=bigshield(r@p0['prop-shield'],mounted=True)
+     out.append(pennon(r@p0['prop-weapon_R']))
+     return out
+ def uhorse(mode,t):return mounted(mode,t)
