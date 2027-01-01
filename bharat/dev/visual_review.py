@@ -11,4 +11,6 @@ def rep(a,b):
 rep("i=moving?D(pose.step*8):D(idle*2+n)%2;pastFrame(x,key,0,act,i,facing,a+ox,b+oy)","i=moving?D(pastStep(u,a,b)/10*8+n*3)%8:D(idle*2+n)%2;pastFrame(x,key,0,act,i,facing,a+ox,b+oy)")
 rep("pick(p.j,24,.75)","pick(p.j,k==='ucamel'?48:24,.75)")
 rep("pick(p.j,11,.6)","pick(p.j,k==='sbow'||k==='ubow'?7.5:11,.6)")
+# Power line: it stopped 62 units short of a town centre, to meet the homes. The fort has none, so the wire hung in the air.
+rep(":[q.x+(o.x-q.x)*62/max(62,gap(q,o)),q.y+(o.y-q.y)*50/max(50,gap(q,o))-22],P=",":expeditionHQ(q)?[q.x+(o.x-q.x)*22/max(22,gap(q,o)),q.y+(o.y-q.y)*12/max(12,gap(q,o))-16]:[q.x+(o.x-q.x)*62/max(62,gap(q,o)),q.y+(o.y-q.y)*50/max(50,gap(q,o))-22],P=")
 p.write_text(s)
