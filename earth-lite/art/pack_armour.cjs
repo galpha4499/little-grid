@@ -2,7 +2,7 @@
 const {createCanvas,loadImage}=require('@napi-rs/canvas')
 const {writeFileSync}=require('node:fs')
 const {join}=require('node:path')
-const bearings=16,rows=52
+const bearings=16,mainRows=52,extraRows=15,rows=mainRows+extraRows
 // Suppress low-alpha noise from the shadow catcher. Keep the contact
 // shadows within their own cell, including the outermost headings.
 function finishAtlas(im){
@@ -44,6 +44,22 @@ async function bake(){
   if(im.width!==96*bearings||im.height!==84*rows)throw Error('Wrong infantry render dimensions')
   a.drawImage(finishAtlas(im),side*atlas.width/2,0,atlas.width/2,atlas.height)
  }
- writeFileSync(join(__dirname,'../base/armoured.webp'),atlas.toBuffer('image/webp',94))
+ // Keep the main file within its pre-pass transfer budget. Both sheets
+ // retain 80 x 70 cells, US on the left and China on the right.
+ function save(name,first,count,quality,budget=Infinity){
+  const sheet=createCanvas(atlas.width,70*count)
+  sheet.getContext('2d').drawImage(atlas,0,-70*first)
+  for(let q=quality;q>=75;q--){
+   const bytes=sheet.toBuffer('image/webp',q)
+   if(bytes.length>budget)continue
+   writeFileSync(join(__dirname,'../base/'+name+'.webp'),bytes)
+   console.log(name,bytes.length,'bytes, quality',q)
+   return
+  }
+  throw Error('Infantry sheet exceeds budget')
+ }
+ save('armoured',0,mainRows,94,2438992)
+ // Scenario only. Cover 0–1, lean 2–4, vault 5–10, slide 11–14.
+ save('armoured-sf',mainRows,extraRows,86)
 }
 bake().catch(e=>{console.error(e);process.exitCode=1})

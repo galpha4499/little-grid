@@ -2037,6 +2037,8 @@ function details(b){
 const poses=new WeakMap()
 const workerGroup=[[0,-3,2],[-5,1,0],[4,3,4]]
 // Point, two fire positions and two trailing wings, inside the old bounds.
+// Idle bearings are offsets in sixteenths of a turn, in formation order.
+const idleBearings=[0,-2,3,-5,6]
 const formation=[[0,8],[-4.5,-1],[5,-2],[-8,-12],[9,-11]]
 const rank=formation.map(()=>({}))
 function squadSheet(u){return u.k==='sf'&&u.s===0&&blackOps()||ART.armoured}
@@ -2156,16 +2158,26 @@ function drawPeople(u,a,b,f,citizen){
    continue
   }
   const offset=p.j*.382,shot=since-((u.i+p.j*3)%5)*.035
-  let row=moving?(fast?20:4)+D((pose.step+offset)*16)%16:D((idle+offset)*4)%4
+  // Two breathing frames per stance. Never change knees just to scan.
+  const low=p.j===0||p.j===1
+  let row=moving?(fast?20:4)+D((pose.step+offset)*16)%16:(low?2:0)+(D((idle+offset)*2)&1)
   if(shot>=0&&shot<.21)row=37+D(shot/.07)
   else if(brace)row=36
   const kneel=sheet.height>=44*70&&row>=36&&!moving&&(p.j===1||p.j===2)
   if(kneel)row+=4
-  const bearing=row>=36&&since<.36?(pose.shot??facing):facing
+  let bearing=facing
+  if(row>=36)bearing=since<.36?(pose.shot??facing):facing
+  else if(!moving)bearing=(facing+idleBearings[p.j])&15
+  else if(p.j>=3){
+   // One wing glances back, easing through the existing sprite bearings.
+   // Only the display heading changes. The wedge stays on its course.
+   const glance=p.j===4?Math.round(3*max(0,Math.cos(idle*TAU))**3):0
+   bearing=(facing+(p.j===3?-1:1+glance))&15
+  }
   infantryFrame(x,u.s,bearing,row,p.x,p.y,sheet,SOLDIER)
   if(shot>=0&&shot<.062){
    const angle=bearing*TAU/16,dx=Math.cos(angle),dy=Math.sin(angle)
-   const mx=p.x+(1.69*dx+10.77*dy)*SOLDIER,my=p.y+((kneel?-9.59:-11.29)+.574*(1.69*dy-10.77*dx))*SOLDIER
+   const mx=p.x+(1.66*dx+10.42*dy)*SOLDIER,my=p.y+((kneel?-9.54:-11.52)+.574*(1.66*dy-10.42*dx))*SOLDIER
    puff(mx,my,3,'#ffae32',.95);disc(mx,my,1.05,.85,'#fff5b4')
   }
  }
