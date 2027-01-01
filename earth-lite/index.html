@@ -2117,7 +2117,7 @@ function skylight(){
 // The dead are citizens, drained of colour, baked once from the citizen artwork.
 let ZART=null
 function deadArt(){
- if(ZART!==null)return ZART;ZART=0;if(!ART.artisan)return 0
+ if(ZART!==null)return ZART;if(!ART.artisan)return 0;ZART=0
  try{let c=document.createElement('canvas');c.width=16*72;c.height=20*64;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(ART.artisan,16*72,0,16*72,20*64,0,0,16*72,20*64)
   let d=g.getImageData(0,0,c.width,c.height),p=d.data
   for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let r=p[i],gg=p[i+1],b=p[i+2],l=.3*r+.59*gg+.11*b,skin=r>gg&&gg>b&&r-b>38
@@ -2591,6 +2591,7 @@ function draw(f=1){
  if(mode?.m==='drop'&&mode.x){ring(mode.x,mode.y,30,'#c9ff9a',2.2);ring(mode.x,mode.y,6,'#c9ff9a',2)}
  if(mode?.m==='strike'&&mode.x)ring(mode.x,mode.y,mode.k==='hijack'?HIJACKR:95,'#8feaff',2.5);if(mode?.m==='launch'&&mode.x){let w=mode.k==='nuke'?140:38;ring(mode.x,mode.y,w,'#ffd23f',2.5);ring(mode.x,mode.y,6,'#ffd23f',2.5)}
  if(drag?.box){let [a,b]=toWorld(drag.x,drag.y),[c,d]=toWorld(drag.cx,drag.cy);x.strokeStyle='#c9ff9a';x.fillStyle='#b9ff8a22';x.lineWidth=1.6/z;x.fillRect(a,b,c-a,d-b);x.strokeRect(a,b,c-a,d-b)}
+ if(started)threatArrows()
 }
 function plate(b){
  if(b.k!=='city'){if((sel.includes(b.i)||S.t-b.hit<8&&(!WALLS.includes(b.k)||b.hp<b.mx*.5))&&b.done>=1)bar(b.x,b.y+B[b.k][5]+6,34,b.hp/b.mx,b.s?'#ff6a5a':hpc(b.hp/b.mx));return}
@@ -2606,6 +2607,21 @@ function plate(b){
  x.fillStyle='#eef7fc';x.fillText(b.name,cap?6:1,.5)
  if(b.done<1)bar(0,11,w-6,b.done,'#ffd45e');else if(b.as)bar(0,11,w-6,1-b.as/60,'#ffd45e');else if(b.hp<b.mx-1)bar(0,11,w-6,b.hp/b.mx,b.s?'#ff6a5a':'#5db8ff');x.restore()
 }
+function threats(){let Z=S.zed,L=[];if(!Z?.on)return L
+ for(let b of S.b)if(b.hive&&b.s===2&&b.hp>0)L.push({x:b.x,y:b.y,k:'Hive',hive:1})
+ if(Z.warned&&Z.from)L.push({x:Z.from[0],y:Z.from[1],k:'Horde gathering'})
+ let m=S.u.filter(u=>u.s===2&&u.w&&u.v===0);if(m.length){let a=0,b=0;for(let u of m){a+=u.x;b+=u.y}L.push({x:a/m.length,y:b/m.length,k:'Horde of '+m.length})}
+ return L}
+// An arrow at the edge of the screen points to each danger that is out of sight. Hives get one only just after they are reported.
+function threatArrows(){
+ let fresh=news.some(q=>q.kind==='war'&&/hive/i.test(q.txt)&&S.t-q.t<20),L=threats().filter(q=>!q.hive||fresh);if(!L.length)return
+ x.save();x.setTransform(dpr,0,0,dpr,0,0);let top=118,bot=vh-128,lft=26,rgt=vw-26,cxs=vw/2,cys=(top+bot)/2,pulse=.75+.25*Math.sin(t*5)
+ for(let q of L){let px=(q.x-cx)*z+vw/2,py=(q.y-cy)*z+vh/2;if(px>lft&&px<rgt&&py>top&&py<bot)continue
+  let dx=px-cxs,dy=py-cys,k=min((rgt-cxs)/max(1,abs(dx)),(bot-cys)/max(1,abs(dy))),ax=cxs+dx*k,ay=cys+dy*k,a=Math.atan2(dy,dx)
+  x.save();x.translate(ax,ay);x.rotate(a);x.globalAlpha=pulse;x.fillStyle='#e8322a';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(14,0);x.lineTo(-9,-11);x.lineTo(-4,0);x.lineTo(-9,11);x.closePath();x.fill();x.stroke();x.restore()
+  x.font='700 12px system-ui,sans-serif';x.textAlign='center';let tx=clamp(ax-Math.cos(a)*30,44,vw-44),ty=clamp(ay-Math.sin(a)*24+4,top-6,bot+10),w=x.measureText(q.k).width+10
+  x.globalAlpha=.9;x.fillStyle='#2a0907';x.fillRect(tx-w/2,ty-12,w,17);x.globalAlpha=1;x.fillStyle='#ffd0c8';x.fillText(q.k,tx,ty)}
+ x.restore()}
 function drawMini(){
  if(!ART.land)return;let g=mini.getContext('2d'),f=192/W,h=220/H;g.drawImage(ART.land,0,0,192,220)
  for(let i=0;i<owner.length;i++)if(owner[i]>=0&&(owner[i]===0||seen[i])){g.fillStyle=owner[i]?'#ff3a2a3d':'#2a8bff3d';g.fillRect(i%TW*TC*f,D(i/TW)*TC*h,TC*f+.3,TC*h+.3)}
@@ -2613,6 +2629,7 @@ function drawMini(){
  for(let b of S.b)if(b.s===0||b.sn){g.fillStyle=b.s?b.s>1?'#9be05a':'#ff6b51':'#43b9ff';let r=b.k==='city'?5:WALLS.includes(b.k)?1:2;g.fillRect(b.x*f-r,b.y*h-r,r*2,r*2);if(b.k==='city'){g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(b.x*f-r,b.y*h-r,r*2,r*2)}}
  for(let u of S.u)if(u.s===0||vis[tcell(u.x,u.y)]&&!hidden(u,0)){g.fillStyle=u.s?u.s>1?'#c3f58a':'#ff8a7a':'#a6d6ff';g.fillRect(u.x*f-1.5,u.y*h-1.5,3,3)}
  for(let q of news)if(q.kind==='war'&&S.t-q.t<8&&q.x){g.strokeStyle='#ffe08a';g.lineWidth=2;g.beginPath();g.arc(q.x*f,q.y*h,6+4*Math.sin(S.t*6),0,7);g.stroke()}
+ for(let q of threats()){let r=q.hive?4:3;g.fillStyle='#e8322a';g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.arc(q.x*f,q.y*h,r,0,7);g.fill();g.stroke();g.strokeStyle='#ff5a4a';g.lineWidth=2;g.beginPath();g.arc(q.x*f,q.y*h,r+4+3*Math.sin(S.t*4),0,7);g.stroke()}
  g.strokeStyle='#061522';g.lineWidth=5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h);g.strokeStyle='#fff5cd';g.lineWidth=2.5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h)
 }
 // ================================================================ CONTROLS
