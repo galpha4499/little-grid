@@ -1,0 +1,24 @@
+const fs=require('fs'),assert=require('node:assert/strict');
+const h=fs.readFileSync('bharat/index.html','utf8');
+const s=h.split('<script id=engine>')[1].split('</script>')[0];
+new Function(s+`
+ testGame(1);
+ const fort=cities(0).find(expeditionHQ);
+ if(!fort||fort.name!=='Expedition Fort'||fort.h.length)throw Error('HQ must be a fort without civilian lots');
+ if(!order(fort,'u','scout')||!order(fort,'u','truck'))throw Error('HQ logistics training not available');
+ for(let i=0;i<30;i++)tick(.1);
+ if(!S.u.some(u=>u.s===0&&u.k==='scout')||!S.u.some(u=>u.s===0&&u.k==='truck'))throw Error('HQ logistics failed');
+ showAll();
+ const town=cities(0).find(c=>!expeditionHQ(c));
+ if(!town)throw Error('No separate civilian town');
+ for(let i=0;i<4;i++)growCity(town,1);
+ if(!town.h?.length||fort.h.length)throw Error('Civilian growth mixed with fort');
+ const old=JSON.parse(pack()),saved=old.b.find(b=>b.k==='city'&&b.cap0===1);saved.name='New Dawn';saved.h=[[80,0,0,0]];
+ if(!unpack(JSON.stringify(old)))throw Error('Old save did not migrate');
+ const recovered=cities(0).find(expeditionHQ);
+ if(recovered.name!=='Expedition Fort'||recovered.h.length)throw Error('Old capital migration incorrect');
+ console.log('HQ, scout and truck construction, separate town growth and older save migration pass.');
+`)();
+assert(h.includes("pastTown:0"));assert(h.includes("function drawPastCity"));assert(h.includes("open:hq"));
+assert(fs.existsSync('bharat/pastTown.webp'));assert(fs.readFileSync('bharat/sw.js','utf8').includes('./pastTown.webp'));
+console.log('Period atlas, separate draw routines, cache and HQ menu present.');

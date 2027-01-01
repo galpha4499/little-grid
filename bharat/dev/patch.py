@@ -1,0 +1,90 @@
+import re,shutil,sys
+p='bharat/index.html'
+s=open('earth-lite/index.html').read()
+def r(a,b,n=1):
+    global s
+    c=s.count(a)
+    if c!=n: sys.exit(f'{c} matches, want {n}: {a[:90]}')
+    s=s.replace(a,b)
+eng=open('bharat/dev/engine.js').read();drw=open('bharat/dev/draw.js').read()
+# engine
+r("const mult=(a,b,d)=>",eng+"const mult=(a,b,d)=>")
+r("const names=['United States','China']","const names=['The Expedition','The Umayyad army']")
+r("civ=k=>['citizen','van','merchant'].includes(k)","civ=k=>['citizen','van','merchant','surya','parimal'].includes(k)")
+r("[['Washington','New York','Chicago','Houston','Denver','Atlanta','Seattle','Boston'],['Beijing','Shanghai','Shenzhen','Wuhan','Chengdu','Harbin','Guangzhou','Nanjing']","[SCEN.town,[SCEN.camp]")
+r("if(k==='city'&&s===2)b.h=undefined","if(k==='city'&&s)b.h=undefined")
+r("if(c.k==='city'&&c.s<2&&c.done>=1){growCity(c)" if "if(c.k==='city'&&c.s<2&&c.done>=1){growCity(c)" in s else "for(let c of S.b)if(c.k==='city'&&c.s<2&&c.done>=1){growCity(c)","for(let c of S.b)if(c.k==='city'&&c.s<1&&c.done>=1){growCity(c)" if "for(let c of S.b)if(c.k==='city'&&c.s<2&&c.done>=1){growCity(c)" not in s else "if(c.k==='city'&&c.s<1&&c.done>=1){growCity(c)")
+# speed: a squad sprints, slows while firing, and never waits for the slowest
+r("return u.pace?min(v,u.pace):v}","if(u.k==='para')return v*(u.show>2.3?.68:1);return u.pace?min(v,u.pace):v}")
+r("give(u,{a:'go',x:a,y:b,gx,gy,atk:mode==='attack'&&!civ(u.k),pace:slow})","if(u.k==='para')[a,b]=cover(a,b);give(u,{a:'go',x:a,y:b,gx,gy,atk:mode==='attack'&&!civ(u.k),pace:slow})")
+r("let row={armour:0,","let row={eleph:0,foot:0,horse:0,bow:2,siege:3,vip:3,armour:0,")
+r("if(war&&(!o||o.atk)){","if(u.panic>0)return stampede(u,dt)\n if(u.stun>0){u.stun-=dt;return}\n if(war&&(!o||o.atk&&u.k!=='para')){")
+r("const room=u=>","const room=u=>cls(u.k)==='eleph'?34:cls(u.k)==='siege'?34:cls(u.k)==='horse'?28:cls(u.k)==='foot'||cls(u.k)==='bow'?20:")
+# damage
+r("g.k==='general'&&g.s===t.s&&g!==t&&gap(g,t)<130))v*=.75","(g.k==='general'||g.k==='qasim')&&g.s===t.s&&g!==t&&gap(g,t)<130))v*=.75\n  if(t.s===1&&S.sc?.down)v*=1.25")
+r("if((cls(t.k)==='inf'||cls(t.k)==='at')&&t.still>4&&!t.boat)v*=.6","if((cls(t.k)==='inf'||cls(t.k)==='at')&&(t.still>4||t.k==='para'&&t.still>.6&&covered(t.x,t.y))&&!t.boat)v*=.6")
+r("  t.hp-=v;t.hit=S.t;if(t.s===0&&!(S.alarm>S.t)){","  t.hp-=v;t.hit=S.t;if(t.k==='eleph'&&!t.pdone&&t.hp>0&&t.hp<maxHp(t.s,t.k)*SCEN.panic.below){t.pdone=1;t.panic=SCEN.panic.time;t.pa=from?Math.atan2(t.x-from.x,-(t.y-from.y)):Math.random()*TAU;if(!t.s)say(0,LINES.panic,t.x,t.y,'war')}\n  if(t.s===0&&!(S.alarm>S.t)){")
+r("area=k==='mlrs'?34:k==='mech'?26:0","area=k==='mlrs'?34:k==='mech'?26:k==='tank'||k==='heavy'?20:k==='gun'?26:k==='usiege'?18:0")
+r("*mult(k,t.q?'bld':targetClass(t))\n","*mult(k,t.q?'bld':targetClass(t))*(SINDH.includes(k)&&S.u.some(g=>g.k==='dahir'&&g.s===u.s&&gap(g,u)<150)?1.3:1)\n if(k==='usiege'&&!t.q&&cls(t.k)==='armour'&&Math.random()<.08){t.stun=5;if(!t.s)say(0,'A lucky stone has stopped your tank for a moment',t.x,t.y,'war')}\n")
+r(" fx.push({k:cls(k)==='arty'?'shell':"," if(['foot','horse'].includes(cls(k)))return\n fx.push({k:cls(k)==='arty'||cls(k)==='siege'?'shell':cls(k)==='bow'||cls(k)==='eleph'?'arrow':")
+r("l:cls(k)==='arty'?.8:.36,m:cls(k)==='arty'?.8:.36})\n}","l:cls(k)==='arty'||cls(k)==='siege'?.8:.36,m:cls(k)==='arty'||cls(k)==='siege'?.8:.36})\n}")
+r("*(cls(best.v.k)==='armour'?.65:1),b,b.s)","*(cls(best.v.k)==='armour'?b.s?.02:.65:b.s&&flies(best.v.k)?0:1),b,b.s)")
+r("fx.push({k:'shot',a:b.x,b:b.y-26","fx.push({k:b.s||b.old?'arrow':'shot',a:b.x,b:b.y-26")
+r("(cls(u.k)==='inf'||cls(u.k)==='at'||zed(u.k))&&gap(u,b)<78)","(['inf','at','foot','horse'].includes(cls(u.k))||zed(u.k))&&gap(u,b)<78)")
+# hand to hand: bodies keep units apart, so reach counts from the edge of the other one
+r("let d=gap(u,t)-radius(t),r=reach(u);if(naval","let d=gap(u,t)-radius(t),r=reach(u)+(U[u.k][7]<30&&ANCIENT.has(u.k)&&!t.q?(room(u)+room(t))/2-9:0);if(naval")
+# turns
+r("for(let s of [0,1])if(S.demo||s&&!S.calm&&S.tut==null)brain(s)","if(S.demo)brain(0);if(!S.calm)host();story()")
+r("win(s,'conquest')","s&&win(s,'conquest')")
+r("let m=B.city[2]*(1+","if(c.s)continue;let m=B.city[2]*(1+")
+r("u.cd=U[u.k][6]*(arty?.72:1);shoot(u,t)","u.cd=U[u.k][6]*(arty?.72:1)*(thirsty(u)?2.5:1);shoot(u,t)")
+r("if(u.boat)v=26;if(N(u.s).march","if(u.boat)v=26;if(thirsty(u))v*=.3;if(N(u.s).march")
+# start
+r("for(let s of [0,1]){\n  let f=y=>s?H-y:y,c=erect(s,'city',470,f(1330),1);c.cap0=s+1;territory()","for(let s of [0,1]){\n  let f=y=>s?H-y:y,c=erect(s,'city',470,f(1330),1);c.cap0=s+1;territory();if(s)continue")
+r("spawn(s,LITE?'troops':'scout',520,f(1290));spawn(s,'troops',430,f(1285));spawn(s,'troops',462,f(1280))","")
+r("for(let c of S.b)if(c.k==='city')for(let i=0;i<4;i++)growCity(c,1);survey();fog()","for(let c of S.b)if(c.k==='city'&&!c.s)for(let i=0;i<4;i++)growCity(c,1);survey();territory();budget=60;setScene();rewire();budget=60;wireUp(99);rehash();territory();fog()")
+r("S.zed={on:0,n:0,start:ZED.start[diff]","S.zed={on:0,n:ZED.rounds,start:1e9")
+r("&&!['transport','merchant','van'].includes(k)),i=0,j=0","&&!['transport','merchant','van'].includes(k)&&!(ANCIENT.has(k)&&U[k][1]==='none')),i=0,j=0")
+r("if(!S.b.length&&0)","",0)
+# page
+r("HOME_='singularityEarthLite'","HOME_='akhandBharat711'")
+r("const TOWNX=",drw+"const TOWNX=")
+r(" if(zed(u.k))return drawDead(u,f)\n"," if(zed(u.k))return drawDead(u,f)\n const old=ANCIENT.has(u.k)\n")
+r("u.k==='atgm'||u.k==='sf'){let e=ease_","u.k==='atgm'||u.k==='sf'||u.k==='para'){let e=ease_")
+r("const human=k==='citizen'||k==='troops'||k==='sf',yaw=human","const human=k==='citizen'||k==='troops'||k==='sf'||k==='para',yaw=human||old")
+r("&&u.k!=='mech'&&at(a,b)!==1)for(let j=0;j<2;j++)","&&u.k!=='mech'&&(!old||cls(u.k)==='horse'||u.panic>0)&&at(a,b)!==1)for(let j=0;j<2;j++)")
+r(" if(k==='mech')drawMech(x,a,b,yaw,u.s,"," if(old&&!u.boat)drawAncient(u,a,b,f)\n else if(k==='mech')drawMech(x,a,b,yaw,u.s,")
+r("u.k==='heli'?34:k==='troops'?28:","u.k==='heli'?34:cls(u.k)==='eleph'?u.k==='dahir'?58:46:cls(u.k)==='siege'?38:k==='troops'||k==='para'||old?28:")
+r("&&!civ(u.k)&&cls(u.k)!=='inf')smoke(","&&!civ(u.k)&&cls(u.k)!=='inf'&&!old)smoke(")
+r(" if(k==='sf')k='troops'\n"," if(k==='sf'||k==='para')k='troops'\n if(ANCIENT.has(k)){let big=cls(k)==='eleph'?.52:cls(k)==='siege'?.66:cls(k)==='vip'||k==='qasim'?1.2:.8;g.save();g.translate(a,b+10);g.scale(big,big);figure(g,k,s,0,0,1);g.restore();return}\n")
+r("else if(MOTOR.includes(k)||k==='troops'||k==='sf'||k==='citizen')","else if(MOTOR.includes(k)||k==='troops'||k==='sf'||k==='para'||ANCIENT.has(k)||k==='citizen')")
+r("if((g.k==='troops'||g.k==='sf')&&ART","if(ANCIENT.has(g.k)){drawFallenAncient(g);continue}\n  if((g.k==='troops'||g.k==='sf'||g.k==='para')&&ART")
+r(" let f=.8+.08*level(b),era=age(N(b.s)),lay=b.lay||0;townGround("," if(b.s===1)return drawCamp(b)\n let f=.8+.08*level(b),era=age(N(b.s)),lay=b.lay||0;townGround(")
+r(" if(f.k==='gunfire'){mote("," if(f.k==='arrow')return\n if(f.k==='gunfire'){mote(")
+r(" if(f.k==='gunfire'){x.globalComp"," if(f.k==='arrow'){for(let j=0;j<5;j++){let e=q*1.15-j*.05;if(e<0||e>1)continue;let o=(j-2)*3,h=Math.sin(e*Math.PI)*16,X=f.a+(f.c-f.a)*e+o,Y=f.b+(f.d-f.b)*e-3-h,e2=min(1,e+.05),h2=Math.sin(e2*Math.PI)*16;stroke([[X,Y],[f.a+(f.c-f.a)*e2+o,f.b+(f.d-f.b)*e2-3-h2]],'#3b2a18',.9)}return}\n if(f.k==='gunfire'){x.globalComp")
+# words
+r("<p>Build a nation and reach the Singularity before '+nameOf(1)+'.</p>'","'+(on?'<p>'+SCEN.name+'. Demo</p>':'<p><b>'+SCEN.name+'. Demo</b></p>'+LINES.open.split('\\n\\n').map(q=>'<p>'+q+'</p>').join(''))")
+s=s.replace("page('The Singularity: Earth',NOTE_+''+(on","page('Akhand Bharat',NOTE_+(on")
+r("<h3>Your nation</h3>","<h3>Your people</h3>")
+r("""<button class="btn big" data-a=teach>Tutorial</button>""","")
+r("'Nation name')+'<div","'Name')+'<div")
+r("let learnt=false,lesson_={i:-1};try{learnt=!!localStorage.getItem(TKEY)}catch{}","let learnt=true,lesson_={i:-1}")
+r(" if(S.test||!home_)return ''\n"," if(S.test||!home_)return ''\n let G=goal(),T_=G&&G.at();if(T_&&(!S.sc.safe||S.sec%40<14))return [G.t,'see:'+T_.i]\n")
+r("conquest:'Every city has fallen.'","conquest:'Your last town has fallen. Sindh is lost, as it was the first time.',sindh:'The Umayyad camp is broken, Raja Dahir lives, and his daughters are home. Sindh did not fall.',dahir:'Raja Dahir has fallen, and Sindh falls with him.'")
+r("['The plague','Some minutes in, a hive rises","['Old weapons and new','Rifles go through mail and shields, and your squad outranges every bow. Arrows do nothing to a tank, but a crowd of spearmen can overrun one left alone, and a catapult stone may stop it for a moment. Tanks and helicopters burn oil whenever they move or fire, so drill a well early. Their strength is numbers, and horsemen who catch soldiers in the open. Special forces fire on the run and settle behind the nearest cover by themselves. A badly hurt elephant panics and tramples both sides.'],\n['Dahir and his daughters','Keep Raja Dahir alive: if he falls, Sindh is lost. His men strike harder near him. Send special forces to the old fort and Surya Devi and Parimal Devi will follow them. Once they are home, spearmen come in to join them.'],\n['The plague','Not in this scenario. In the main game, some minutes in, a hive rises")
+r("'Take every enemy city, or reach the Singularity and hold it for two minutes.'","'Bring Dahir’s daughters home, then break the Umayyad camp: bring its defences down and stand soldiers beside it. You lose if Raja Dahir falls, or your last town.'")
+s=re.sub(r'<title>.*?</title>','<title>Akhand Bharat</title>',s,count=1)
+open(p,'w').write(s)
+d='bharat/'
+m=open(d+'manifest.json').read().replace('The Singularity: Earth','Akhand Bharat').replace('"short_name":"Earth"','"short_name":"Bharat"');open(d+'manifest.json','w').write(m)
+w=open('earth-lite/sw.js').read();w=re.sub(r"prefix='singularity-lite-',version=prefix\+'\d+'","prefix='akhand-bharat-',version=prefix+'1'",w);open(d+'sw.js','w').write(w)
+print(len(s))
+
+# Apply scenario-only creative palette and roster restoration.
+exec(compile(open('bharat/dev/theme.py').read(),'bharat/dev/theme.py','exec'))
+
+# Apply the expedition HQ and period settlements.
+exec(compile(open('bharat/dev/settlements.py').read(),'bharat/dev/settlements.py','exec'))
+
+# Apply demo UI, roster naming and test-ground display polish.
+exec(compile(open('bharat/dev/demo_polish.py').read(),'bharat/dev/demo_polish.py','exec'))
