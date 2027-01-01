@@ -1,0 +1,29 @@
+{
+  "atlas": [
+    1696,
+    819
+  ],
+  "frames": 256,
+  "row_contract": {
+    "idle": [
+      0,
+      2
+    ],
+    "walk": [
+      2,
+      8
+    ],
+    "attack": [
+      10,
+      3
+    ],
+    "fall": [
+      13,
+      3
+    ]
+  },
+  "px": 2,
+  "max_source_edge_alpha": 27,
+  "min_opaque_source_pixels": 854,
+  "bytes": 522364
+}

@@ -160,3 +160,12 @@ from runpy import run_path
 p=Path('bharat/index.html')
 p.write_text(run_path('bharat/dev/bridge_banks.py')['apply_bridge_banks'](p.read_text()))
 p.write_text(run_path('bharat/dev/home_shadows.py')['apply_home_shadows'](p.read_text()))
+exec(compile(open('bharat/dev/story_consistency.py').read(),'bharat/dev/story_consistency.py','exec'))
+# Reviewed small visual and reliability corrections from Claude's two review branches.
+exec(compile(open('bharat/dev/visual_review.py').read(),'bharat/dev/visual_review.py','exec'))
+exec(compile(open('bharat/dev/save_notice.py').read(),'bharat/dev/save_notice.py','exec'))
+exec(compile(open('bharat/dev/plague_art_on_demand.py').read(),'bharat/dev/plague_art_on_demand.py','exec'))
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/checkpoint_restore.py')['apply_checkpoint_restore'](p.read_text()))
+exec(compile(open('bharat/dev/campaign_scope.py').read(),'bharat/dev/campaign_scope.py','exec'))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'35'",sw.read_text(),count=1))
+exec(compile(open('bharat/dev/qasim_distinct.py').read(),'bharat/dev/qasim_distinct.py','exec'))
