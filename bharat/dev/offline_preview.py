@@ -3,8 +3,8 @@ from pathlib import Path
 import base64,json,re,sys
 root=Path('bharat');src=(root/'index.html').read_text()
 def data(p):return 'data:image/webp;base64,'+base64.b64encode((root/p).read_bytes()).decode()
-assets={p.relative_to(root).as_posix():data(p.relative_to(root)) for p in root.rglob('*.webp') if 'dev' not in p.relative_to(root).parts}
-credits={p.name:p.read_text() for p in (root/'past').glob('*') if p.suffix.lower() in ('.txt','.md')}
+assets={p.relative_to(root).as_posix():data(p.relative_to(root)) for p in sorted(root.rglob('*.webp')) if 'dev' not in p.relative_to(root).parts}
+credits={p.name:p.read_text() for p in sorted((root/'past').glob('*')) if p.suffix.lower() in ('.txt','.md')}
 def rep(a,b):
  global src
  assert src.count(a)==1,(a[:120],src.count(a))
@@ -20,4 +20,5 @@ for p in ['base/land.webp','base/horizon.webp']:
  src=re.sub(r'url\((["\'])'+re.escape(p)+r'\1\)', 'url("'+assets[p]+'")',src)
 src=src.replace('<link rel="apple-touch-icon" href="192.png"><link rel="manifest" href="manifest.json">','')
 src=src.replace("HOME_='akhandBharat711'","HOME_='akhandBharat711OfflinePreview'")
+src=src.replace('No offline cache here','Standalone · embedded artwork works offline')
 Path(sys.argv[1] if len(sys.argv)>1 else 'Akhand-Bharat-Playable-Draft.html').write_text(src)

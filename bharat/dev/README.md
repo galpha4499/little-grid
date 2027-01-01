@@ -39,3 +39,9 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - Elite special forces gain modest health and speed, can explicitly fortify (same existing dug-in game damage modifier), and leave fortification on movement.
 - Villager atlases are two separate 0 A.D.-derived WebPs with 320 total frames and 845,824 decoded pixels. See `past/VILLAGER-CREDITS.md`.
 - Regression tests: `arrival.test.cjs`, `royal_encounter.test.cjs`, `expedition_economy.test.cjs`, campaign guard/mission handover, past units, settlement, demo polish, smoke. Headless engine tests do not substitute for real phone testing.
+
+## Final historical roster
+- All 13 unique historical atlases (including two unarmed villager variants) use 23,194,464 decoded pixels, under the 32M cap. Al-Qasim aliases the generic horseman sheet and displays three mounted figures with a small banner; no duplicate decode.
+- Meghnadh Squad is named and only its point man's existing blue helmet band is recoloured to muted ochre using a bounded per-frame cache. No leader-specific stats or separate atlas.
+- `final_art.test.cjs` verifies all loaded art tables, cache entries, aliases and credit lines.
+- `python bharat/dev/offline_preview.py OUTPUT.html` creates the self-contained portable build, including all past artwork and embedded source/credit information. It retains the separate preview save namespace.

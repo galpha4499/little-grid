@@ -110,3 +110,7 @@ exec(compile(open('bharat/dev/royal_encounter.py').read(),'bharat/dev/royal_enco
 exec(compile(open('bharat/dev/elite_expedition.py').read(),'bharat/dev/elite_expedition.py','exec'))
 # Period village industries and wooden bridge styling using existing assets.
 exec(compile(open('bharat/dev/period_villages.py').read(),'bharat/dev/period_villages.py','exec'))
+# Completed generic Umayyad unit atlases, shared commander sheet.
+exec(compile(open('bharat/dev/umayyad_render.py').read(),'bharat/dev/umayyad_render.py','exec'))
+# Meghnadh Squad: distinct lead helmet, unchanged sprite scale and stats.
+exec(compile(open('bharat/dev/leaders.py').read(),'bharat/dev/leaders.py','exec'))

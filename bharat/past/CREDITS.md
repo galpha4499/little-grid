@@ -31,3 +31,6 @@ The two civilian variants `village1.webp` and `village2.webp` are also derived f
 
 ## Remaining allied Sindhi units
 The Sindhi archer (`sarcher.webp`), Raja Dahir (`dahir.webp`), Surya Devi and Parimal Devi (`surya.webp`, `parimal.webp`) derive from 0 A.D. and are separately licensed CC BY-SA 3.0. See [round one source, modifications and credits](ROUND1-CREDITS.md).
+
+## Umayyad army
+The generic spearman, archer, horseman, camel rider and stone-thrower sheets derive from 0 A.D. and Millennium A.D. CC BY-SA 3.0 art. Al-Qasim shares the horseman atlas; his mounted group and banner are game-rendered. See [Umayyad credits](UMAYYAD-CREDITS.md) and [Millennium A.D. art licence](LICENSE-MILLENNIUM-ART.txt).
