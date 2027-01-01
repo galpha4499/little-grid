@@ -229,3 +229,17 @@ exec(compile(open('bharat/dev/regular_wave_capacity.py').read(),'bharat/dev/regu
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_living_city.py')['apply_sindh_living_city'](p.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/sindh_living_city.py')['apply_sindh_living_city_sw'](sw.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'44'",sw.read_text(),count=1))
+# Do not revive a save legitimately deleted in another tab.
+exec(compile(open('bharat/dev/multitab_deletion_guard.py').read(),'bharat/dev/multitab_deletion_guard.py','exec'))
+# Keep idle ground units from being shunted along a friendly convoy path.
+exec(compile(open('bharat/dev/idle_lane_yield.py').read(),'bharat/dev/idle_lane_yield.py','exec'))
+# Expose actual royal escort and safe/occupation progress without issuing orders.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/royal_rescue_feedback.py')['apply_royal_rescue_feedback'](p.read_text()))
+# Historical mount/wagon gait tracks actual rendered displacement.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/historical_locomotion.py')['apply_historical_locomotion'](p.read_text()))
+# Make the existing opt-in army automation respect the campaign roster.
+exec(compile(open('bharat/dev/campaign_automation.py').read(),'bharat/dev/campaign_automation.py','exec'))
+# Original period building variants and small job/market animation details.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_market_life.py')['apply_sindh_market_life'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/sindh_market_life.py')['apply_sindh_market_life_sw'](sw.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'45'",sw.read_text(),count=1))

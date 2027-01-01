@@ -35,6 +35,6 @@ localStorage.setItem(HOME_+'.arrival.complete',JSON.stringify({v:1,sc:{map:1,com
 act('checkpoint');assert(!checkpointReview);assert.equal(S.t,42);assert.equal(localStorage.getItem(KEY),active);
 localStorage.setItem(HOME_+'.arrival.complete',cp);
 act('begin2');assert.equal(dlg.dataset.k,'replace-campaign');act('confirmbegin:begin2');assert.equal(S.t,0);assert.equal(S.sc.royalIntro,1);assert.equal(localStorage.getItem(HOME_+'.arrival.complete'),cp);
-newGame(0,1,0,1);started=false;mem.delete(KEY);dlg.dataset.k='start';assert(!campaignSaveExists());act('begin');assert(started);assert.equal(S.sc.map,1);assert.equal(JSON.parse(localStorage.getItem(KEY)).sc.map,1);
+newGame(0,1,0,1);started=false;mem.delete(KEY);slotSeen=null;slotConflict=false;dlg.dataset.k='start';assert(!campaignSaveExists());act('begin');assert(started);assert.equal(S.sc.map,1);assert.equal(JSON.parse(localStorage.getItem(KEY)).sc.map,1);
 console.log('Checkpoint review, save failure and rollback, return, campaign reset confirm/cancel, fresh start PASS');
 `)(assert);
