@@ -25,3 +25,8 @@ These two sheets are derived from art of the free game **0 A.D.** and carry its 
 - New shapes of our own: round leather shield, timber howdah, hanging saddle cloth, blue ties on the spears.
 - Panic made from the 0 A.D. run, with the trunk raised and the ears spread.
 - Rendered in Blender with The Singularity's camera, sun and scale as picture sheets in 16 bearings.
+
+## Unfinished units (folder `unfinished/`)
+Also from 0 A.D., same author and licence: bodies m_robe, f_dress and m_armor_tunic_*, heads head_beard and head_female_c, maur_inf_turban_a, bow_long_indian_a, the archer, citizen and elephantry movements, and their textures. The parasol, throne, quivers and shawls are our own shapes.
+
+The Umayyad scripts also use one cloth model (byza_coif) from **Millennium A.D.**, https://github.com/0ADMods/millenniumad, commit 91636b405ee8d0088ec3a34fba6074dbd5c9d0f3, CC BY-SA 3.0. Credit it to "The Council of Modders, Fallen Empire Studio, Scion Development", with links to http://creativecommons.org/licenses/by-sa/3.0/ and http://www.wildfiregames.com/.
