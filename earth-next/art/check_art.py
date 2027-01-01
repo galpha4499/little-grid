@@ -10,7 +10,7 @@ def look(im):
 def cells(im,w,h):return [im.crop((x,y,x+w,y+h)) for y in range(0,im.height,h) for x in range(0,im.width,w)]
 R=[look(c) for c in cells(Image.open(ref).convert('RGBA'),336,336) if np.asarray(c)[...,3].mean()>8];lo=np.min(R,0);hi=np.max(R,0)
 works=Image.open(here/'works.webp').convert('RGBA');belts=Image.open(here/'belts.webp').convert('RGBA');town=Image.open(here/'town.webp').convert('RGBA')
-for im,size,n in((works,(2016,672),'works'),(Image.open(here/'works2.webp'),(1008,672),'works2'),(belts,(2688,336),'belts'),(town,(1980,180),'town'),(Image.open(here/'walls.webp'),(2304,784),'walls'),(Image.open(here/'carts.webp'),(1536,960),'carts'),*((Image.open(here/f'robot{i}.webp'),(3840,2016),f'robot{i}') for i in(0,1)),*((Image.open(here/f'people{i}.webp'),(2304,1408),f'people{i}') for i in range(1,6))):
+for im,size,n in((works,(2016,672),'works'),(Image.open(here/'works2.webp'),(1008,672),'works2'),(belts,(2688,336),'belts'),(town,(1980,180),'town'),(Image.open(here/'walls.webp'),(2304,784),'walls'),(Image.open(here/'carts.webp'),(1536,960),'carts'),*((Image.open(here/f'robot{i}.webp'),(3840,2016),f'robot{i}') for i in(0,1)),(Image.open(here/'base/artisan.webp'),(4608,5760),'artisan'),*((Image.open(here/f'people{i}.webp'),(4608,3200),f'people{i}') for i in range(1,6))):
     if im.size!=size:bad.append(f'{n} is {im.size}, not {size}')
 for i,(c,name) in enumerate(zip(cells(works,336,336)+cells(Image.open(here/'works2.webp').convert('RGBA'),336,336),['power','coal','pylon','chip','server','store']*2+['atom','deep','data']*2)):
     v=look(c);a=np.asarray(c)[...,3]
