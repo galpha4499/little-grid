@@ -138,3 +138,4 @@ exec(compile(open('bharat/dev/expedition_roster.py').read(),'bharat/dev/expediti
 from pathlib import Path
 import re
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'29'",sw.read_text(),count=1))
+exec(compile(open('bharat/dev/rescue_guidance.py').read(),'bharat/dev/rescue_guidance.py','exec'))

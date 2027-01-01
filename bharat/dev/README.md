@@ -75,3 +75,8 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - Existing helicopter can visually deploy nearby Paras with two restrained rope silhouettes. Requires the actual available aircraft and visible dry destination, preserves the existing cooldown, does not duplicate any logical helicopter, and safely resumes from saved deployment. Existing SF parachute animation remains in the testing ground.
 - Scenario-specific help now describes this smaller expedition rather than the full Singularity military tree.
 - Regression additions: `opening_gate.test.cjs`, `invasion_scale.test.cjs`, `cinematic_story.test.cjs`, `expedition_roster.test.cjs`, `para_rope.test.cjs`. PWA cache 29; draft publication only when owner approves.
+
+## Rescue guidance hotfix (draft v10)
+- Mixed-army formation can settle Paras just beyond the original 75-unit contact radius even after clearing the king's besiegers. Contact now tolerates 110 for the king and princesses, but requires living Paras and still requires the same guard victory. Subsequent escort movement stays unchanged. Actual mixed-army order tests reproduced and then resolved the issue.
+- Split the rescue into five explicit goals: defeat besiegers/contact the king, escort to Expedition Fort, contact princesses, escort both to Expedition Fort, capture invading camp. The gold ring now marks the actual return destination; tapping the objective locates it without deselecting Paras.
+- Updated king-safe and carriage dialogue to explain escort controls. `rescue_guidance.test.cjs` covers guard gating, initial contact, five stages, destination markers, legacy save reload and selection-safe hint. Cache 30; still draft only.
