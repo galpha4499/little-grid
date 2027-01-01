@@ -98,3 +98,13 @@ exec(compile(open('bharat/dev/past_units.py').read(),'bharat/dev/past_units.py',
 exec(compile(open('bharat/dev/handover_polish.py').read(),'bharat/dev/handover_polish.py','exec'))
 # Campaign mission remains visible and protected; underwater centre stays in Earth Lite only.
 exec(compile(open('bharat/dev/mission_handover.py').read(),'bharat/dev/mission_handover.py','exec'))
+# Two-map campaign opening, compact river village and explicit progression.
+exec(compile(open('bharat/dev/arrival.py').read(),'bharat/dev/arrival.py','exec'))
+# Traditional workers, expedition research and direct metal fortifications.
+exec(compile(open('bharat/dev/expedition_economy.py').read(),'bharat/dev/expedition_economy.py','exec'))
+# Draw the historical civilian worker atlases.
+exec(compile(open('bharat/dev/villager_render.py').read(),'bharat/dev/villager_render.py','exec'))
+# Map 2 protection and rescue, with short in-game dialogue.
+exec(compile(open('bharat/dev/royal_encounter.py').read(),'bharat/dev/royal_encounter.py','exec'))
+# Elite game units and engineer release after first village.
+exec(compile(open('bharat/dev/elite_expedition.py').read(),'bharat/dev/elite_expedition.py','exec'))

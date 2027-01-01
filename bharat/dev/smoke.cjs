@@ -5,7 +5,7 @@ scripts.forEach(s=>new Function(s));
 new Function(h.split('<script id=engine>')[1].split('</script>')[0] + `
  testGame(1);showAll();
  const roster=new Set(S.u.map(u=>u.k));for(const b of S.b)for(const p of b.planes||[])roster.add(p.k);
- const missing=Object.keys(U).filter(k=>!roster.has(k)&&!zed(k));
+ const missing=Object.keys(U).filter(k=>!roster.has(k)&&!zed(k)&&!cut('u',k));
  if(missing.length)throw Error('Demo roster missing '+missing.join(', '));
  if(!unpack(pack()))throw Error('Save/restore invalid');
  for(let i=0;i<25;i++)tick(.1);

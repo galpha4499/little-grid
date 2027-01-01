@@ -380,6 +380,8 @@ button:focus-visible{outline-color:#eecb91}
 
 /* BHARAT_HANDOVER_POLISH_V1 */
 dialog.wood{background:var(--glass);border-color:var(--glassline);box-shadow:inset 0 1px #ebd5b222,0 6px 20px #100f0b91}dialog[data-k=start] .row:first-child button{background:#2c2b20db;border-color:var(--glassline)}
+
+#msg .story{pointer-events:auto;max-width:min(240px,100%);background:#22231cf4;border:1px solid #b6a18366;border-radius:9px;padding:7px 9px;color:#eadcc8;font-size:12px;line-height:1.3}#msg .story strong{color:#f0d18d}#msg .story p{margin:5px 0 6px}#msg .story button{padding:5px 10px;min-height:26px}
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
@@ -396,7 +398,7 @@ dialog.wood{background:var(--glass);border-color:var(--glassline);box-shadow:ins
 // The simpler rules. Everything named in CUT is left out of play, and LITE turns off the rules listed beside it.
 // Set LITE to 0 and empty CUT to bring the full game back.
 const LITE=1 // no nation powers, rare resources, commerce limit, attrition, caravans, science tracks, or wins other than conquest and the Singularity
-const CUT={u:[],b:['tower','liberty','collider','space','smelter','deep'],t:['inf','arm','art','nav','tax','pat','workT','oilT']},cut=(type,k)=>!!CUT[type]?.includes(k)
+const CUT={u:['troops'],b:['tower','liberty','collider','space','smelter','deep','library','univ'],t:['inf','arm','art','nav','tax','pat','workT','oilT']},cut=(type,k)=>!!CUT[type]?.includes(k)
 const MAP='a102b38a102b38a102b38a101b39a101b39a100b40a100b40a4c4a93b39a2c8a78c4a9b33d3b3ac10a76c6a9b31d5b2ac10a75c8a8b30d7bc12a73c10a8b29d7bc12a55c7a11c10a8b29d7bc12a52c13a8c10a8b29d7bc12a51c15a7c10a8b30d5b2ac10a51c17a7c8a9b31d3b3ac10a51c17a8c6a10b37a2c8a52c17a9c4a10b38a4c4a55c15a24b38a64c13a24b39a67c7a27b39a101b39a101b39a100b40a100b40a100b40a99b41a23c5a59d3a8b42a20c11a54d7a5b22d2b19a19c13a52d9a3b22d4b18a19c13a52d9a2b23d4b18a18c15a51d9ab25d2b19a19c13a32d5a15d9b47a19c13a30d9a15d5a2b47a20c11a30d11a21b47a23c5a32d13a20b47a61d11a21b47a11d3a47d11a21b47a8d9a46d7a24b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a7d11a76b37d6b3a7d11a76b38d4b4a8d9a77b38d4b4a10d5a79b46a94b46a95b45a95b45a30c6a60b44a27c12a39c7a11b44a25c16a36c9a11b43a24c18a34c11a10b43a24c18a33c13a10b42a24c18a33c13a10b42a6c5a14c16a35c11a11b42a4c9a14c12a38c9a11b43a3c11a16c6a42c7a12b43a2c13a82b43a2c13a81b44a2c13a81b44a2c13a81b44a3c11a83b43a4c9a84b43a6c5a31d7a12c9a28b42a40d11a9c11a27b42a40d11a9c11a28b41a40d11a9c11a28b41a41d9a11c9a30b40a44d3a53b40a100b40a101b39a101b39a101b20a6b13a102b16a12b10a103b14a11da2b9a102b14ac3a6d5ab8a21b3a58b2a15b16ac5a5d5a2b8a15ba4b6a17b7a4b7a15b7a4ba7b18a2c5a6d3a4b23a4b30a4b29a4b26a3c3a14b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a17b11a15b11a18b25a20b6a39b3a22b3a30b17a20b6a99b16a18b7a102b14a16b8a102b15a14b9a101b17a12b10a101b20a6b13a101b39a42d7a51b40a40d11a49b40a40d11a10c9a30b40a40d11a9c11a28b41a41d9a10c11a28b41a44d3a13c11a27b42a6c5a50c9a28b42a4c9a84b43a3c11a83b43a2c13a81b44a2c13a81b44a2c13a81b44a2c13a82b43a3c11a16c6a42c7a12b43a4c9a14c12a38c9a11b43a6c5a14c16a35c11a11b42a24c18a33c13a10b42a24c18a33c13a10b42a24c18a34c11a10b43a25c16a36c9a11b43a27c12a39c7a11b44a30c6a60b44a95b45a11d3a81b45a8d9a77b46a7d11a76b46a7d11a76b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a8d9a47d5a25b37d6b3a10d5a47d9a23b38d4b4a61d11a22b38d4b4a60d13a20b47a61d11a21b47a23c5a33d11a15d3a3b47a20c11a32d7a15d7ab47a19c13a52d9b47a19c13a52d9b47a18c15a51d9ab25d2b19a19c13a52d9a2b23d4b18a19c13a54d5a5b22d4b18a20c11a66b22d2b19a23c5a70b42a99b41a100b40a100b40a100b40a101b39a101b39a67c7a27b39a64c13a24b39a4c4a55c15a24b38a2c8a52c17a9c4a10b38ac10a51c17a8c6a10b37ac10a51c17a7c8a9b31d3b3c12a51c15a7c10a8b30d5b2c12a52c13a8c10a8b29d7bc12a55c7a11c10a8b29d7bc12a73c10a8b29d7bac10a75c8a8b30d7bac10a76c6a9b31d5b2a2c8a78c4a9b33d3b3a4c4a93b39a100b40a100b40a101b39a101b39a102b38a102b38a102b38',WOODS=[[255, 1285, 72, 42], [705, 1435, 84, 44], [330, 1075, 92, 42], [815, 1070, 62, 40], [85, 1010, 66, 50], [655, 945, 58, 28], [60, 1470, 58, 60], [900, 1470, 48, 50], [255, 315, 72, 42], [705, 165, 84, 44], [330, 525, 92, 42], [815, 530, 62, 40], [85, 590, 66, 50], [655, 655, 58, 28], [60, 130, 58, 60], [900, 130, 48, 50], [1185, 770, 26, 20]],HILLS=[[665, 1235, 58, 34], [125, 1180, 56, 36], [885, 1285, 46, 32], [455, 935, 54, 28], [665, 365, 58, 34], [125, 420, 56, 36], [885, 315, 46, 32], [455, 665, 54, 28], [1285, 770, 24, 17]],OILS=[[385, 1185], [790, 1185], [60, 1330], [560, 1075], [960, 1395], [385, 415], [790, 415], [60, 270], [560, 525], [960, 205], [1260, 845]],RIGS=[[1160, 1130], [1130, 1440], [1160, 470], [1130, 160]],RARE=LITE?[]:[[270, 1185], [745, 985], [945, 1180], [470, 1500], [270, 415], [745, 615], [945, 420], [470, 100], [1215, 840]]
 // ================================================================ RULES
 const W=1400,H=1600,C=10,GW=140,GH=160,YK=1.3,TAU=Math.PI*2
@@ -407,6 +409,11 @@ const AGES=['Industrial','Modern','Information'],AGENEED=LITE?[0,0]:[4,10]
 const names=['The Expedition','The Umayyad army'],colors=['#3f9bff','#ff5a4a','#9be05a']
 // 0 land, 1 water, 2 forest, 3 rock
 const ground=(()=>{let g=new Uint8Array(GW*GH),i=0;for(let m of MAP.matchAll(/([a-d])(\d*)/g))for(let n=+m[2]||1;n--;)g[i++]='abcd'.indexOf(m[1]);return g})()
+// BHARAT_ARRIVAL_V1
+const BASE_GROUND=ground.slice(),ARRIVAL_BOUNDS=[80,650,1100,1190],FULL_BOUNDS=[0,0,W,H]
+const region=(stage=S?.sc?.map)=>stage===1?ARRIVAL_BOUNDS:FULL_BOUNDS
+const inRegion=(x,y,r=region())=>x>=r[0]&&y>=r[1]&&x<r[2]&&y<r[3]
+function setMapRegion(stage){const r=region(stage);ground.set(BASE_GROUND);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(!inRegion(x*C+5,y*C+5,r))ground[y*GW+x]=3;let n=0;for(let i=0;i<landCell.length;i++){let x=i%TW*TC+10,y=D(i/TW)*TC+10;landCell[i]=inRegion(x,y,r)&&at(x,y)!==1?1:0;n+=landCell[i]}landCell.total=n;fields.clear();view.border=true;view.roads=null}
 const cell=(x,y)=>clamp(D(y/C),0,GH-1)*GW+clamp(D(x/C),0,GW-1),at=(x,y)=>ground[cell(x,y)]
 const RAREKIND=[0,1,2,3,0,1,2,3,4]
 const RARES=[['Coal','+15 metal. Missiles, artillery and air defence cost 10% less.'],['Rubber','+15 oil. Vehicles cost 10% less.'],['Aluminium','+15 knowledge. Aircraft cost 20% less.'],['Cotton','+20 wealth. Infantry costs 10% less.'],['Uranium','+20 knowledge and oil. Missiles cost 25% less.']]
@@ -467,7 +474,7 @@ const ORBIT={n:3,cost:{metal:120,wealth:260,know:220,oil:100},time:70,turn:60,pa
 const U={
  citizen:['Worker group','city',{food:25},8,45,2,1.5,16,23,'civ',[0,0],'Gathers, builds and repairs.'],
  troops:['Infantry','barracks',{food:40,timber:15},8,78,6,1,62,18,'inf',[0,0],'Captures cities. Digs in when it stands still.'],
- sf:['Airborne special forces','barracks',{food:60,metal:40,wealth:40},14,92,13,1.1,72,22,'inf',[1,3],'Elite soldiers. They can airdrop onto any ground you have seen, once a minute.'],
+ sf:['Airborne special forces','barracks',{food:60,metal:40,wealth:40},14,105,13,1.1,72,26,'inf',[1,3],'Elite soldiers. They can airdrop onto any ground you have seen, once a minute.'],
  atgm:['Missile team','barracks',{food:35,metal:30},10,64,15,2.3,86,19,'at',[0,1],'Beats tanks and helicopters.'],
  scout:['Scout car','plant',{food:30,timber:25},8,78,7,1,60,42,'light',[0,0],'Fast eyes. Hunts missile teams and artillery.'],
  tank:['Tank',LITE?'barracks':'plant',{metal:55,oil:35},14,150,17,2,72,24,'armour',[0,1],'Beats infantry and light vehicles.'],
@@ -510,7 +517,7 @@ const VS={
 // Sindh, 711. Everything that makes this copy differ from the main game is here or asks SCEN, so that later
 // stages and chapters are mostly data: the sides, who starts where, the waves, the chapters and every spoken line.
 Object.assign(U,{
- para:['Expedition special forces','barracks',{food:70,metal:30},14,100,19,.75,98,30,'inf',[0,0],'Fast and quiet. Fires on the run, outranges every bow, and settles behind cover by itself.'],
+ para:['Expedition special forces','barracks',{food:70,metal:30},14,120,19,.75,98,32,'inf',[0,0],'Elite expedition squad. Fast movement, resilient and powerful. Fortify to hold position.'],
  sspear:['Sindhi spearmen','barracks',{food:30},5,74,7,1.2,15,19,'foot',[0,0],'Dahir’s men. Quick to raise. Strong against horsemen.'],
  sbow:['Sindhi archers','barracks',{food:25,timber:12},6,52,5,1.5,54,19,'bow',[0,0],'Tall bamboo bows. Keep them behind the spears.'],
  eleph:['War elephant','barracks',{food:110,wealth:40},16,560,30,2.2,24,18,'eleph',[0,0],'Breaks a line. Badly hurt, it panics and tramples whoever is near.'],
@@ -542,7 +549,7 @@ const SINDH=['sspear','sbow','eleph'],VIPS=['surya','parimal'],ANCIENT=new Set([
 // Numbers. By difficulty where there are three.
 const SCEN={name:'Akhand Bharat · Sindh, 711',side:['The Expedition','The Umayyad army'],town:['New Dawn','Nerun','Sehwan','Brahmanabad','Aror','Multan','Alor','Rawar'],camp:'The Umayyad camp',
  stock:{food:600,timber:600,metal:600,wealth:500,know:200,oil:160},
- start:{para:4,troops:2,heavy:2,gun:1,heli:1,dahir:1,eleph:3,sspear:5,sbow:4},
+ start:{para:4,scout:2,truck:1,heavy:1,gun:1,heli:1,dahir:1,eleph:3,sspear:5,sbow:4},
  guard:{uspear:36,ubow:22,uhorse:14,ucamel:4,usiege:4,qasim:1},guardMost:80,campHp:5200,
  // Oil burnt each second by a vehicle that is moving or firing. With none left it crawls and fires slowly.
  fuel:{armour:.3,arty:.2,aa:.2,light:.15,heli:.7},
@@ -566,12 +573,25 @@ const LINES={
  dry:'You are out of oil. Tanks and helicopters crawl until you pump more'}
 // A chapter: its goal, where a tap on the goal leads, when it is done, when it is lost, and what follows. The demo has one.
 // Add chapters here in order. Units, towns and stocks carry over by themselves, because the game simply goes on.
+// BHARAT_ROYAL_ENCOUNTER_V1
+const king=()=>S.u.find(u=>u.k==='dahir'&&u.s===0&&u.hp>0)
 const CHAPTERS=[
  {id:'demo',title:'The demo',start(){},goals:[
+  {t:'Reach and protect the cornered Raja Dahir',at:king,done:()=>!S.sc.royalIntro||S.sc.dahirMet},
+  {t:'Bring Raja Dahir to the Expedition Fort',at:king,done:()=>!S.sc.royalIntro||S.sc.dahirSafe},
   {t:'Bring Dahir’s daughters home from the old fort',at:()=>VIPS.map(k=>S.u.find(u=>u.k===k)).find(Boolean),done:()=>S.sc.safe},
   {t:'Break the Umayyad camp in the north',at:()=>cities(1)[0],done:()=>!cities(1).length}],
   lost:()=>S.sc.dahir&&!S.u.some(u=>u.k==='dahir'&&u.s===0&&u.hp>0)?'dahir':!VIPS.every(k=>S.u.some(u=>u.k===k&&u.s===0&&u.hp>0))?'daughters':null}]
-const chapter=()=>CHAPTERS[S.sc?.ch||0],goal=()=>S.sc&&chapter()?.goals.find(g=>!g.done())
+const arrivalVillages=()=>S.sc.villages.map(id=>byId.get(id))
+const arrivalResourceReady=k=>built(0,k).some(b=>k==='barracks'||ships(b)&&workers(b)>0)
+const arrivalResourcesReady=()=>['well','mine','barracks'].every(arrivalResourceReady)
+const arrivalResourceAdvice=()=>{let k=['well','mine','barracks'].find(k=>!arrivalResourceReady(k));let b=k&&mine(0,k)[0];return b?'see:'+b.i:k?'b:'+k:null}
+const ARRIVAL={id:'arrival',title:'Map 1 · Two villages',goals:[
+ {t:'Discover and secure the first river village',at:()=>arrivalVillages()[0],done:()=>S.sc.secured[0]},
+ {t:'Secure oil, metal and production',at:()=>arrivalVillages()[0],done:arrivalResourcesReady,action:arrivalResourceAdvice},
+ {t:'Discover and secure the second village',at:()=>arrivalVillages()[1],done:()=>S.sc.secured[1]}],
+ lost:()=>!S.b.some(b=>b.i===S.sc.hq&&b.s===0&&b.hp>0)?'base':arrivalVillages().some(v=>!v||v.s!==0||v.hp<=0)?'village':null}
+const chapter=()=>S.sc?.map===1?ARRIVAL:CHAPTERS[S.sc?.ch||0],goal=()=>S.sc&&chapter()?.goals.find(g=>!g.done())
 // Cover: open ground with a wall, a building, trees or rock beside it.
 function covered(x,y){let c=cell(x,y);for(let d of [1,-1,GW,-GW,GW+1,GW-1,-GW-1,-GW+1]){let q=c+d;if(q>=0&&q<ground.length&&(ground[q]>1||bl[q]||wl[q]))return true}return false}
 function cover(x,y){
@@ -590,26 +610,98 @@ function oldFort(){
  for(let r=0;r<420;r+=20)for(let i=0;i<16;i++){let x=700+Math.cos(i*TAU/16)*r,y=850+Math.sin(i*TAU/16)*r/YK,ok=x>90&&x<1000&&y>520&&y<1090;if(ok)for(let b=-34;b<=44&&ok;b+=10)for(let a=-40;a<=40;a+=10){let c=cell(x+a,y+b);if(ground[c]||bl[c]){ok=false;break}}if(ok&&field(0,470,1290)?.[cell(x,y+40)]<OUT)return [x,y]}
  return [640,900]
 }
-function setScene(){
+function arrivalScene(){
+ const d=S.diff??1;S.sc={map:1,ch:0,wave:0,next:[40,35,30][d],secured:[0,0],found:[0,0],villages:[],worksStarted:0,complete:0}
+ const n=N(0);Object.assign(n.res,SCEN.stock);n.r.age=1;n.lv.mil=n.lv.civ=4
+ let h=erect(0,'city',230,1000,1);h.cap0=1;h.name='Expedition Fort';S.sc.hq=h.i;territory()
+ for(let [j,cx,cy,name] of [[0,550,875,'River village'],[1,850,920,'East village']]){
+  let v=erect(0,'city',cx,cy,1);v.name=name;S.sc.villages.push(v.i);territory()
+  for(let [k,x,y] of [['farm',cx-15,cy+92],['farm',cx+45,cy+80],['farm',cx-30,cy+100],['store',cx-20,cy+55],['camp',cx+100,cy+105]]){
+   let pos=suggest(0,k,x,y,150);if(!pos)continue
+   let b=erect(0,k,...pos,1);if(k==='farm'||k==='camp'){let u=muster(0,'citizen',pos[0],pos[1]+23,2);u.villager=1;give(u,{a:'work',id:b.i})}
+  }
+  holdBlock=1;for(let i=0;i<6;i++){let x=cx+65,y=cy-10+i*12;if(i===2||i===3)continue;if(!place(0,'wall',x,y))erect(0,'wall',x,y,1)}if(!place(0,'gate',cx+65,cy+20))erect(0,'gate',cx+65,cy+20,1);holdBlock=0;block()
+  for(let i=0;i<6;i++)growCity(v,1)
+ }
+ for(let i=0;i<3;i++)muster(0,'citizen',245,1060,i)
+ let i=0;for(let k of ['para','para','para','para','scout','scout'])muster(0,k,230,1080,i++)
+ block();rehash();territory();budget=60;rewire();wireUp(99);survey();fog();grid();for(let n of nations())economy(n);narrative('Expedition commander','We made a one-way jump into the year 711. Two settlements are under threat. We must protect them.')
+}
+function arrivalStartWorks(){
+ const X=S.sc;if(X.worksStarted)return;X.worksStarted=1
+ for(let [k,x,y] of [['well',560,1075],['mine',425,890],['barracks',500,1010]]){
+  if(mine(0,k).length)continue
+  let pos=suggest(0,k,x,y,200);if(!pos)continue
+  let b=erect(0,k,...pos,0),crew=crewFor(0,b,1);if(crew.length)give(crew[0],{a:'build',id:b.i})
+ }
+}
+function arrivalHost(){
+ const X=S.sc,d=S.diff??1;if(X.complete||X.wave>=2)return
+ if(S.tut!=null){X.next++;return}
+ let j=X.wave
+ if(j===1&&(!X.secured[0]||!arrivalResourcesReady()))return
+ if(j===1&&!X.resourceTime){X.resourceTime=1;X.next=S.t+35
+  let v=arrivalVillages()[0];muster(0,'heavy',v.x-20,v.y+75,1);muster(0,'heli',v.x+25,v.y+70,2);say(0,'The engineers have restored a battle tank and helicopter.',v.x,v.y,'lab')
+ }
+ let v=arrivalVillages()[j];if(!v||(!X.found[j]&&S.t<X.next))return
+ let n=j?[14,17,20][d]:[10,12,14][d],L=[]
+ for(let i=0;i<n;i++)L.push(muster(1,['uspear','ubow','uspear','uhorse'][i%4],j?930:740,j?1050:900,i))
+ X.wave++;march(L,v);say(0,'Invading force approaching '+v.name,v.x,v.y,'war')
+}
+function arrivalStory(){
+ const X=S.sc,V=arrivalVillages(),lost=ARRIVAL.lost();if(lost)return win(1,lost)
+ for(let j=0;j<2;j++)if(!X.found[j]&&S.u.some(u=>u.s===0&&u.hp>0&&!ANCIENT.has(u.k)&&armed(u.k)&&gap(u,V[j])<150)){X.found[j]=1;say(0,'Discovered '+V[j].name,V[j].x,V[j].y,'lab')}
+ if(X.wave>0&&!X.secured[X.wave-1]&&!S.u.some(u=>u.s===1&&u.hp>0)){
+  let j=X.wave-1;X.secured[j]=1;X.found[j]=1;say(0,V[j].name+' secured',V[j].x,V[j].y,'lab');if(j===0){arrivalStartWorks();narrative('Village elder','You have our thanks. We have oil and metal deposits nearby. Your engineers may establish a base.')}else narrative('Village elder','Word of your arrival has spread. Raja Dahir needs your help.')
+ }
+ if(!X.complete&&X.secured.every(Boolean)&&arrivalResourcesReady()){X.complete=1;view.stageReady=1;say(0,'Both villages secured. Raja Dahir awaits.',V[1].x,V[1].y,'lab')}
+}
+function setScene(royalIntro=false){
  let diff=S.diff??1,c=cities(0)[0],q=cities(1)[0];S.sc={ch:0,wave:0,next:SCEN.wave.first[diff],grow:0,col:0,safe:0,rally:0,dahir:1,down:0}
  Object.assign(N(0).res,SCEN.stock);let n=N(0);n.r.age=1;n.lv.mil=n.lv.civ=4
  for(let [k,x,y] of [['barracks',560,1390],['coal',330,1400],['power',390,1230],['airbase',640,1330]]){let p=suggest(0,k,x,y,420);if(p){let b=erect(0,k,p[0],p[1],1);if(k==='coal')for(let i=0;i<2;i++)give(spawn(0,'citizen',p[0]+i*9,p[1]+18),{a:'work',id:b.i})}}
  // The landing camp: a wall across the north with a gate in it.
  holdBlock=1;for(let i=-9;i<=9;i++){let x=c.x+i*12,y=c.y-168,k=i?'wall':'gate';if(i===1||i===-1)continue;if(!place(0,k,x,y))erect(0,k,x,y,1)}holdBlock=0;block()
- let i=0;for(let k of ['eleph','dahir','sspear','sbow','para','troops','heavy','gun','heli'])for(let j=SCEN.start[k];j-->0;i++)muster(0,k,c.x+20,c.y-120,i)
+ let i=0;for(let k of ['eleph','dahir','sspear','sbow','para','scout','truck','heavy','gun','heli'])for(let j=SCEN.start[k];j-->0;i++)muster(0,k,c.x+20,c.y-120,i)
  let [fx_,fy]=oldFort(),f=erect(0,'fort',fx_,fy,1);f.old=1;S.sc.fort=f.i
  for(let [j,k] of VIPS.entries())muster(0,k,fx_+14+j*8,fy+40)
  muster(0,'sspear',fx_-20,fy+40);muster(0,'sbow',fx_-34,fy+44)
  q.mx=q.hp=SCEN.campHp;i=0;for(let k in SCEN.guard)for(let j=SCEN.guard[k];j-->0;i++){let u=muster(1,k,q.x,q.y+70,i);u.guard=1}
+ if(royalIntro)royalEncounter()
 }
 // The Umayyad side has no industry. Its camp sends columns, and replaces its guard.
+function narrative(speaker,text){S.dialogue??=[];S.dialogue.push({speaker,text})}
+function royalEncounter(){
+ const X=S.sc,k=king();if(!k)return;X.royalIntro=1;X.dahirMet=0;X.dahirSafe=0
+ let move=(u,x,y)=>{[u.x,u.y]=snap(0,x,y);u.px=u.x;u.py=u.y;give(u,null)}
+ move(k,650,1090)
+ let e=S.u.filter(u=>u.s===0&&['sspear','sbow'].includes(u.k)).slice(0,2);e.forEach((u,i)=>move(u,630+i*40,1110))
+ let L=[...S.u.filter(u=>u.s===1&&u.k==='uspear').slice(0,5),...S.u.filter(u=>u.s===1&&u.k==='ubow').slice(0,3)]
+ X.royalGuard=L.map(u=>u.i)
+ L.forEach((u,i)=>{move(u,720+i%4*15,1050+D(i/4)*20);u.guard=0})
+ narrative('Expedition commander','Our scouts report a royal party surrounded by the invading force. We must reach them.')
+}
+function royalStory(){
+ const X=S.sc,k=king();if(!k)return win(1,'dahir')
+ let para=nearest(S.u.filter(u=>u.s===0&&u.k==='para'&&u.hp>0),k.x,k.y)
+ if(!X.dahirMet&&para&&para.d<SCEN.follow&&!S.u.some(u=>u.s===1&&u.hp>0&&X.royalGuard.includes(u.i))){
+  X.dahirMet=1;narrative('Raja Dahir','I am Dahir, king of Sindh. You have my thanks. My daughters Surya Devi and Parimal Devi are trapped at the old fort. They are in grave danger. Please bring them to safety.')
+ }
+ if(X.dahirMet&&!X.dahirSafe){
+  let h=cities(0).find(expeditionHQ)||cities(0)[0]
+  if(h&&gap(h,k)<SCEN.home){X.dahirSafe=1;narrative('Expedition commander','The king is safe. Now we must find his daughters.')}
+  else if(para&&para.d>26)give(k,{a:'go',x:para.o.x+12,y:para.o.y+8,atk:false})
+ }
+}
 function march(L,t){for(let u of L)give(u,{a:'go',x:t.x+(u.i%7-3)*9,y:t.y+40+(u.i%3)*9,gx:t.x,gy:t.y+46,atk:true});for(let u of L){let [x,y]=snap(4,u.o.x,u.o.y);u.o.x=x;u.o.y=y;[u.o.gx,u.o.gy]=snap(4,u.o.gx,u.o.gy);u.goal=t.i}}
 function host(){
+ if(S.sc?.map===1)return arrivalHost()
  let c=cities(1)[0],X=S.sc,d=S.diff??1,V=SCEN.wave;if(!X||!c||c.hp<=0&&c.grab>0)return
  // BHARAT_CAMPAIGN_GUARD_V1: Tutorial time advances industry but not campaign deadlines.
  if(S.tut!=null){X.tutDelay=(X.tutDelay||0)+1;X.next++;return}
+ if(X.royalIntro&&!X.dahirSafe){X.royalDelay=(X.royalDelay||0)+1;X.next++;return}
  let mineU=S.u.filter(u=>u.s===1),room_=V.cap-mineU.length
- if(!X.col&&S.t>=SCEN.column.at+(X.tutDelay||0)){X.col=1;let f=byId.get(X.fort),L=[],i=0;for(let k of ['uspear','ubow','uhorse'])for(let j=SCEN.column[k];j-->0;i++)L.push(muster(1,k,c.x,c.y+95,i));if(f&&f.s===0){march(L,f);say(0,LINES.column,f.x,f.y,'war')}}
+ if(!X.col&&S.t>=SCEN.column.at+(X.tutDelay||0)+(X.royalDelay||0)){X.col=1;let f=byId.get(X.fort),L=[],i=0;for(let k of ['uspear','ubow','uhorse'])for(let j=SCEN.column[k];j-->0;i++)L.push(muster(1,k,c.x,c.y+95,i));if(f&&f.s===0){march(L,f);say(0,LINES.column,f.x,f.y,'war')}}
  if(S.t>=X.next){
   X.next=S.t+V.gap[d];X.wave++;let w=X.wave,n=min(room_,V.most[d],Math.round(V.size[d]+V.grow[d]*w)),L=[],home_=nearest(cities(0),c.x,c.y)?.o
   if(n>2&&home_){let i=0;for(let [k,f] of SCEN.mix)for(let j=Math.round(n*f);j-->0;i++)L.push(muster(1,k,c.x,c.y+95,i));for(let j=min(5,D((w+1)/2));j-->0;i++)L.push(muster(1,'usiege',c.x,c.y+95,i))
@@ -627,10 +719,10 @@ function burn(){
 const thirsty=u=>u.s===0&&N(0).dry&&SCEN.fuel[cls(u.k)]>0
 function story(){
  burn()
- let X=S.sc;if(!X||S.won!=null)return;let c=cities(0)[0],ladies=S.u.filter(u=>VIPS.includes(u.k))
+ let X=S.sc;if(!X||S.won!=null)return;if(X.map===1)return arrivalStory();if(X.royalIntro&&!X.dahirSafe){let lost=chapter().lost?.();if(lost)return win(1,lost);royalStory();if(S.won!=null||!X.dahirSafe)return}let c=cities(0)[0],ladies=S.u.filter(u=>VIPS.includes(u.k))
  if(!X.safe&&ladies.length){
   for(let u of ladies){let p=nearest(S.u.filter(v=>v.s===0&&v.k==='para'&&v.hp>0),u.x,u.y);if(p&&(X.met||p.d<SCEN.follow)){if(!X.met){X.met=1;say(0,LINES.found,u.x,u.y,'lab')}if(p.d>26)give(u,{a:'go',x:p.o.x+(u.k==='surya'?-9:9),y:p.o.y+8,atk:false})}}
-  if(c&&X.met&&ladies.length===VIPS.length&&VIPS.every(k=>ladies.some(u=>u.k===k&&u.s===0&&u.hp>0))&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home)){X.safe=1;X.rally=S.t+20;say(0,LINES.safe,c.x,c.y,'lab')}
+  if(c&&X.met&&ladies.length===VIPS.length&&VIPS.every(k=>ladies.some(u=>u.k===k&&u.s===0&&u.hp>0))&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home)){X.safe=1;X.rally=S.t+20;say(0,LINES.safe,c.x,c.y,'lab');if(X.royalIntro)narrative('Raja Dahir','Both my daughters are safe. Sindh will stand with the expedition. Together we shall repel the invading army.')}
  }
  if(X.safe&&c&&S.t>=X.rally){X.rally=S.t+SCEN.rally;if(popOf(0)<popCap(N(0))&&!c.as){muster(0,'sspear',c.x+40,c.y+60);say(0,LINES.rally,c.x,c.y)}}
  if(!X.down&&!S.u.some(u=>u.k==='qasim')){X.down=1;say(0,LINES.qasim,0,0,'lab')}
@@ -645,7 +737,7 @@ const TRACK={
  com:['Commerce',['timber','food'],'+45 commerce limit and richer trade',['Railways','Joint stock','Motorways','Free trade','Digital banking','World market']],
  sci:['Science',['food','wealth'],'Research costs 9% less and sight grows',['Chemistry','Electricity','Radio','Computing','Satellites','Networks']]}
 const T={
- age:['Next age','library',{food:260,know:120},40,2,'New units and buildings. Two more levels in every science.'],
+ age:['Next age','fort',{food:260,know:120},40,2,'New units and buildings. Two more levels in every science.'],
  inf:['Infantry drill','barracks',{food:90,know:30},20,3,'Infantry and missile teams gain 15% health and damage.'],
  arm:['Armour plating','plant',{metal:90,know:40},22,3,'Vehicles gain 15% health and damage.'],
  art:['Ballistics','factory',{metal:80,know:50},22,3,'Artillery and air defence gain 15% damage and 8% range.'],
@@ -655,7 +747,7 @@ const T={
  workT:['Better tools','smelter',{wealth:80,know:60},20,3,'All farms, camps and mines gather 25% more.'],
  oilT:['Cracking','refinery',{wealth:90,know:90},24,2,'All wells gather 25% more.'],
  para:['Airborne training','barracks',{food:120,metal:80,know:80},30,1,'Unlocks special forces, who airdrop onto any ground you have seen.'],
- stone:['Stone walls','city',{timber:200,metal:120,know:60},30,1,'Every wall and gate becomes stone, more than twice as strong. New ones cost metal too.'],
+ stone:['Stone walls','city',{metal:120},30,1,'Upgrade every timber wall and gate with mined metal. New stone walls and gates also consume metal directly.'],
  shield:['Missile shield','silo',{metal:250,know:350},40,1,'Stops one missile over your land, then recharges for three minutes. Adds two to the doomsday clock.']}
 const MISSILE={cruise:['Cruise missile',{metal:90,know:40},18,1,'One heavy blow to a building or unit.'],nuke:['Nuclear missile',{metal:220,know:220},45,1,'Flattens everything around the target, yours included, and burns the ground. Stops your trade for 60s.']}
 // Nuclear weapons and AI share one doomsday clock. Every balance figure for both is here.
@@ -691,6 +783,8 @@ function nation(s,power){return {s,power,res:{food:180,timber:180,metal:100,weal
 const N=s=>S.n[s],nations=()=>S.n.slice(0,2),nameOf=s=>N(s)?.name||names[s],age=n=>n.r.age||0,techs=n=>n.lv.mil+n.lv.civ+n.lv.com+n.lv.sci,R=(n,k)=>n.r[k]||0
 const mine=(s,k)=>S.b.filter(b=>b.s===s&&(!k||b.k===k)),built=(s,k)=>S.b.filter(b=>b.s===s&&b.k===k&&b.done>=1),cities=s=>built(s,'city')
 const has=(s,k)=>S.b.some(b=>b.s===s&&b.k===k&&b.done>=1&&!b.as)
+// BHARAT_EXPEDITION_ECONOMY_V1; legacy queues are retained if restoring an older save.
+const researchBase=s=>built(s,'library').find(b=>b.q.some(q=>q.ty==='l'||q.ty==='t'&&q.k==='age')&&!b.as)||cities(s).find(b=>expeditionHQ(b)&&!b.as)||built(s,'fort').find(b=>!b.as)||built(s,'library').find(b=>!b.as)
 const popOf=s=>S.u.reduce((v,u)=>v+((u.hj>0?1-u.s:u.s)===s?1:0),0)+S.b.reduce((v,b)=>v+(b.s===s?(b.sch||0)+(b.planes||[]).length:0),0)
 const popCap=n=>(S.test&&!n.s?500:42)+18*n.lv.mil+cities(n.s).reduce((sum,c)=>sum+(c.as?0:district(c).beds),0),cityCap=n=>2+n.lv.civ+age(n)+(S.test&&!n.s?20:0),comCap=n=>LITE?1e9:(100+45*n.lv.com)*(n.power===1?1.25:1)
 const rare=(s,k)=>S.u.some(u=>u.s===s&&u.k==='merchant'&&u.on!=null&&RAREKIND[u.on]===k)
@@ -722,7 +816,7 @@ function why(s,type,k,b){
  if(cut(type,k))return 'Left out of this version'
  if(LITE&&type==='l')return 'Each new age raises this by itself'
  if(b&&b.as)return 'This city is still being assimilated'
- if(type==='u'){let [a,m]=U[k][10]
+ if(type==='u'){if(S.sc?.map===1&&!S.sc.secured[0]&&!s&&!['para','scout','citizen'].includes(k))return 'Secure the first village to unlock production';let [a,m]=U[k][10]
   if(k==='tank'&&age(n)>0)return 'Battle tanks have replaced these';if(k==='sf'&&!R(n,'para'))return 'Research Airborne training at a barracks';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(n.lv.mil<m)return 'Needs Military level '+m
   if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Grow a city or research Military'
   if(k==='mech'&&S.u.filter(u=>u.s===s&&u.k==='mech').length+S.b.reduce((v,q)=>v+(q.s===s?q.q.filter(z=>z.k==='mech').length:0),0)>=4)return 'Four death robots is the limit'
@@ -731,12 +825,12 @@ function why(s,type,k,b){
  }
  if(type==='b'){let a=B[k][6];if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(k==='city'&&mine(s,'city').length>=cityCap(n))return 'City limit. Research Civics'
   if((k==='library'||k==='data')&&mine(s,k).length)return 'You already have a '+B[k][0].toLowerCase();if(WONDERS[k]&&S.b.some(q=>q.k===k))return 'Already built somewhere in the world';if(ONLY.includes(k)&&mine(s,k).length)return 'You already have a '+B[k][0].toLowerCase();if(k==='pad'&&!has(s,'dish'))return 'Needs a tracking station';if(k==='orbit'&&!n.sat)return 'Needs a satellite in orbit';if((k==='rig'||k==='deep'||k==='lift')&&!has(s,'dock'))return 'Needs a dock';if(k==='deep'){let q=mine(s,'data');if(q.some(b=>b.sea))return 'You already have an underwater data centre';if(q.some(b=>b.done<1))return 'Finish your data centre first'};if(k==='refinery'&&mine(s,k).length>=2)return 'Two refineries is the limit'}
- if(type==='sch'){if((b.sch||0)+b.q.filter(q=>q.ty==='sch').length>=7)return 'Seven scholars is the limit';if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Grow a city or research Military'}
+ if(type==='sch'){if((b.sch||0)+b.q.filter(q=>q.ty==='sch').length>=7)return 'Seven research engineers is the limit';if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Grow a city or research Military'}
  if(type==='m'){let a=MISSILE[k][3];if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(k==='nuke'&&n.lv.mil<NUKE.mil)return 'Needs Military level '+NUKE.mil;if((b.miss?.length||0)+b.q.length>=4)return 'The silo is full';if(k==='nuke'&&S.b.some(q=>q.s===s&&(q.miss?.includes('nuke')||q.q.some(z=>z.k==='nuke'))))return 'One nuclear missile at a time'}
  if(type==='sat'){if((n.sat||0)+S.b.reduce((v,q)=>v+(q.s===s?q.q.filter(z=>z.ty==='sat').length:0),0)>=ORBIT.n)return 'Three satellites is the limit';if(!has(s,'dish'))return 'Needs a tracking station'}
  if(type==='ai'){if(k>=5||k!==(n.mind||0))return 'Complete';if(age(n)<MIND[k][3])return 'Needs the '+AGES[MIND[k][3]]+' Age';if(b?.q.length)return 'In progress';let c=b||centre(s);if(!S.test&&(c?.srv||0)<NEED[k])return 'Needs '+NEED[k]+' servers. You have '+D(c?.srv||0)}
  if(type==='l'){let l=n.lv[k];if(l>=6)return 'Complete';if(l>=2*(age(n)+1))return 'Needs the '+AGES[age(n)+1]+' Age';if(S.b.some(q=>q.s===s&&q.q.some(z=>z.k===k&&z.ty==='l')))return 'In progress'}
- if(type==='t'){let l=R(n,k);if(l>=T[k][4])return 'Complete';if(k==='age'&&techs(n)<AGENEED[l])return 'Needs '+AGENEED[l]+' library levels. You have '+techs(n)
+ if(type==='t'){let l=R(n,k);if(l>=T[k][4])return 'Complete';if(k==='age'&&techs(n)<AGENEED[l])return 'Needs '+AGENEED[l]+' research levels. You have '+techs(n)
   if(k==='stone'&&age(n)<1)return 'Needs the Modern Age';if(k==='para'&&age(n)<1)return 'Needs the Modern Age'
   if(k!=='age'&&k!=='shield'&&k!=='stone'&&k!=='para'&&l>age(n))return 'Needs the '+AGES[l]+' Age';if(k==='shield'&&age(n)<1)return 'Needs the Modern Age';if(S.b.some(q=>q.s===s&&q.q.some(z=>z.k===k&&z.ty==='t')))return 'In progress'}
  let c=cost(s,type,k);if(!can(n,c))return 'Needs more '+lacks(n,c).join(' and ');return ''
@@ -826,7 +920,7 @@ const spot=(list,x,y,r)=>list.findIndex(([a,b])=>dist(a,b,x,y)<r)
 const slots=b=>b.k==='farm'||b.k==='well'||b.k==='rig'?1:b.k==='camp'||b.k==='mine'?b.cap||4:b.k==='coal'?2:0
 const touching=(g,x,y)=>{let n=0;for(let i=0;i<20;i++)for(let r of [22,32,42])if(at(x+Math.cos(i*TAU/20)*r,y+Math.sin(i*TAU/20)*r*.75)===g)n++;return n}
 function place(s,k,x,y){
- let [,,,,hx,hy]=B[k];if(x<hx+4||x>W-hx-4||y<hy+16||y>H-hy-8)return 'Too close to the edge'
+ let [,,,,hx,hy]=B[k];if(S.sc?.map===1&&(!inRegion(x-hx,y-hy)||!inRegion(x+hx,y+hy)))return 'Outside this map';if(x<hx+4||x>W-hx-4||y<hy+16||y>H-hy-8)return 'Too close to the edge'
  let who=ownerAt(x,y)
  if(s<2&&who===1-s)return 'Inside the enemy border'
  if(k==='deep'){for(let i=0;i<20;i++)for(let r of [0,24,40])if(at(x+Math.cos(i*TAU/20)*r,y+Math.sin(i*TAU/20)*r*.7)!==1||x<800)return 'Place it on open sea';if([...OILS,...RIGS].some(([a,b])=>dist(a,b,x,y)<48)||S.b.some(b=>gap(b,{x,y})<(b.k==='lift'?95:60)))return 'Something is already here';let q=nearest(built(s,'dock'),x,y);return q&&q.d<260?'':'Too far from your dock'}
@@ -871,6 +965,7 @@ function submerge(b){
 }
 function construct(s,k,x,y,crew){
  if(why(s,'b',k)||place(s,k,x,y))return null
+ crew=crew.filter(u=>workerCan(u,k));if(!crew.length)crew=crewFor(s,{k,x,y},2);if(!crew.length&&!S.test)return null
  pay(N(s),cost(s,'b',k));let b=erect(s,k,x,y);for(let u of crew)give(u,{a:'build',id:b.i});return b
 }
 function spawn(s,k,x,y,from){
@@ -882,8 +977,12 @@ const maxHp=(s,k)=>zed(k)?U[k][4]*(1+.06*(S.zed?.wave||0)):U[k][4]*(cls(k)==='ar
 const reach=u=>U[u.k][7]*(cls(u.k)==='arty'||cls(u.k)==='aa'?1+.08*R(N(u.s),'art'):1)
 const sight=(s,k)=>(k==='scout'?190:flies(k)?170:naval(k)?160:k==='citizen'?95:130)*(1+.06*N(s).lv.sci)
 // BHARAT_MISSION_HANDOVER_V1
-const waitingVIP=u=>!!(S.sc&&!S.test&&!S.sc.safe&&!S.sc.met&&VIPS.includes(u?.k))
-const give=(u,o)=>{if(o&&waitingVIP(u))return;u.o=o;u.tg=0;u.pace=o?.pace||0;u.stuck=0;u.idle=0;u.at=0}
+// BHARAT_ELITE_EXPEDITION_V1
+const waitingEngineer=u=>!!(S.sc?.map===1&&!S.sc.secured[0]&&u?.s===0&&u.k==='citizen'&&!u.villager)
+const elite=u=>u?.k==='para'||u?.k==='sf'
+const workerCan=(u,b)=>!waitingEngineer(u)&&(!u.villager||['farm','camp'].includes(typeof b==='string'?b:b?.k))
+const waitingVIP=u=>!!(S.sc&&!S.test&&(S.sc.royalIntro&&!S.sc.dahirMet&&u?.k==='dahir'||!S.sc.safe&&!S.sc.met&&VIPS.includes(u?.k)))
+const give=(u,o)=>{if(o&&(waitingVIP(u)||waitingEngineer(u)||['build','work'].includes(o.a)&&!workerCan(u,byId.get(o.id))))return;if(o)u.fortified=0;u.o=o;u.tg=0;u.pace=o?.pace||0;u.stuck=0;u.idle=0;u.at=0}
 // Send a group in formation: armour in front, support behind.
 function send(list,x,y,mode='attack'){
  let row={eleph:0,foot:0,horse:0,bow:2,siege:3,vip:3,armour:0,light:0,inf:1,at:1,heli:1,aa:2,arty:3,sup:3,gen:2},L=list.filter(u=>u.k!=='van').sort((a,b)=>(row[cls(a.k)]??1)-(row[cls(b.k)]??1));if(!L.length)return
@@ -902,12 +1001,12 @@ function yieldOf(s,k,b){
  return 38*(1+.25*R(n,'oilT')+.33*min(2,built(s,'refinery').filter(z=>z.pw>0).length))
 }
 function economy(n){
- let s=n.s,raw={food:10,timber:10,metal:0,wealth:0,know:0,oil:0},crew={}
+ let s=n.s,rb=researchBase(s),raw={food:10,timber:10,metal:0,wealth:0,know:0,oil:0},crew={}
  for(let u of S.u)if(u.s===s&&u.o?.a==='work'&&u.at)crew[u.o.id]=(crew[u.o.id]||0)+1
  for(let b of S.b)if(b.s===s&&b.done>=1&&!cityOf(b)?.as&&!(b.off>0)){
   if(JOB[b.k]&&crew[b.i]&&ships(b))raw[JOB[b.k]]+=min(slots(b),crew[b.i])*perWorker(s,b.k,b)
   if(b.k==='chip'&&b.sold)raw.wealth+=b.sold*30
-  if(b.k==='univ')raw.know+=6+6*(b.sch||0)
+  if(b.k==='univ'||b===rb&&b.k!=='library')raw.know+=6+6*(b.sch||0)
   if(b.k==='city'&&!b.as)raw.wealth+=8+3*level(b)+(openTown(b)?district(b).shops:0)
  }
  raw.wealth+=n.land*110*(1+.5*R(n,'tax'))
@@ -962,19 +1061,19 @@ const radius=t=>t.q?B[t.k][4]*.75:0
 function pick(u,r){
  // Best target nearby: what this unit beats, then what is close.
  let best=null,score=-1e9,A=u.k
- around(u.x,u.y,r,v=>{if(v.s===u.s||v.fly||!seesAt(u.s,v.x,v.y))return;let m=mult(A,targetClass(v));if(!m||hidden(v,u.s))return;let q=m*60-gap(u,v)*.7+(armed(v.k)?35:0)+(v.i===u.tg?14:0);if(q>score){score=q;best=v}})
+ around(u.x,u.y,r,v=>{if(v.s===u.s||v.fly||!seesAt(u.s,v.x,v.y)||S.sc?.map===1&&u.s===1&&v.s===0&&v.villager)return;let m=mult(A,targetClass(v));if(!m||hidden(v,u.s))return;let q=m*60-gap(u,v)*.7+(armed(v.k)?35:0)+(v.i===u.tg?14:0);if(q>score){score=q;best=v}})
  if(['aa'].includes(cls(A)))return best
  for(let b of S.b)if(b.s!==u.s&&!WALLS.includes(b.k)&&!(b.k==='city'&&b.hp<=0)){let d=gap(u,b)-radius(b);if(d>r||!seesAt(u.s,b.x,b.y))continue;let m=mult(A,'bld');if(!m)continue;let q=m*(b.k==='city'||b.k==='fort'?46:22)-d*.7;if(q>score){score=q;best=b}}
  return best
 }
-function hurt(t,v,from,s){
+function hurt(t,v,from,s){if(S.sc?.map===1&&s===1&&t?.s===0&&t.villager)return;
  if(t?.s===0&&S.wards?.some(w=>w.end>S.t&&Math.hypot(w.a-t.x,w.b-t.y)<=80))v*=.3
  if(!t||t.hp<=0)return
  if(t.q){t.hp-=v;t.hit=S.t;if(t.k==='city')t.hp=max(0,t.hp);if(t.s===0&&(!(S.alarm>S.t))){S.alarm=S.t+14;say(0,(t.k==='city'?t.name:B[t.k][0])+' is under attack',t.x,t.y,'war')}}
  else{
   let n=N(t.s);if(!civ(t.k)&&S.u.some(g=>(g.k==='general'||g.k==='qasim')&&g.s===t.s&&g!==t&&gap(g,t)<130))v*=.75
   if(t.s===1&&S.sc?.down)v*=1.25
-  if((cls(t.k)==='inf'||cls(t.k)==='at')&&(t.still>4||t.k==='para'&&t.still>.6&&covered(t.x,t.y))&&!t.boat)v*=.6   // dug in
+  if((cls(t.k)==='inf'||cls(t.k)==='at')&&(t.still>4||elite(t)&&t.fortified||t.k==='para'&&t.still>.6&&covered(t.x,t.y))&&!t.boat)v*=.6   // dug in
   if(from&&!flies(t.k)&&!naval(t.k)&&t.a!=null){let q=Math.cos(Math.atan2(from.x-t.x,-(from.y-t.y)*YK)-t.a);if(q<-.4)v*=1.5;else if(q<.35)v*=1.2}   // flank and rear
   t.hp-=v;t.hit=S.t;if(t.k==='eleph'&&!t.pdone&&t.hp>0&&t.hp<maxHp(t.s,t.k)*SCEN.panic.below){t.pdone=1;t.panic=SCEN.panic.time;t.pa=from?Math.atan2(t.x-from.x,-(t.y-from.y)):Math.random()*TAU;if(!t.s)say(0,LINES.panic,t.x,t.y,'war')}
   if(t.s===0&&!(S.alarm>S.t)){S.alarm=S.t+14;say(0,(civ(t.k)?'Your workers are':'Your units are')+' under attack',t.x,t.y,'war')}
@@ -1001,7 +1100,7 @@ function fight(u,t,dt){
 }
 // Special forces in the air: carried along the flight line, then dropped by parachute.
 const DROPWAIT=60
-function airdrop(L,x,y){let n=0;for(let [i,u] of L.entries()){if(u.k!=='sf'||u.dropT>S.t||u.fly)continue;let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);u.fly={x0:u.x,y0:u.y,x1:a,y1:b,t:0,T:3+dist(u.x,u.y,a,b)/260,lead:n===0};give(u,null);u.explore=0;n++}if(n)say(0,'Special forces are in the air',x,y);return n}
+function airdrop(L,x,y){let n=0;for(let [i,u] of L.entries()){if(u.k!=='sf'||u.dropT>S.t||u.fly)continue;let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);u.fly={x0:u.x,y0:u.y,x1:a,y1:b,t:0,T:3+dist(u.x,u.y,a,b)/260,lead:n===0};give(u,null);u.fortified=0;u.explore=0;n++}if(n)say(0,'Special forces are in the air',x,y);return n}
 // Explorers head for the nearest ground your side has never seen, and keep going until none is left.
 function explore(u){
  // One distance map from where the explorer stands tells which unseen ground it can actually reach.
@@ -1013,9 +1112,11 @@ function explore(u){
  let [,i,x0,y0]=best[D(Math.random()*min(3,best.length))];u.xgoal=i;give(u,{a:'go',x:x0,y:y0,atk:false})
 }
 function think(u,dt){
- if(waitingVIP(u)){if(u.o)give(u,null);u.mv=0;return}
+ if(waitingEngineer(u)){if(u.o)give(u,null);u.mv=0;return}
+ if(waitingVIP(u)){if(u.o)give(u,null);if(u.k!=='dahir'){u.mv=0;return}}
  if(u.fly){let f=u.fly;f.t+=dt;let q=min(1,f.t/f.T);u.x=f.x0+(f.x1-f.x0)*q;u.y=f.y0+(f.y1-f.y0)*q;turn(u,f.x1-f.x0,f.y1-f.y0);u.mv=1;if(q>=1){u.fly=null;u.dropT=S.t+DROPWAIT;u.still=0}return}
  u.cd-=dt;u.mv=0;u.still+=dt;u.look-=dt;if(u.show>0)u.show-=dt
+ if(elite(u)&&u.fortified&&!u.boat){let t=pick(u,reach(u));if(t&&gap(u,t)-radius(t)<=reach(u))fight(u,t,dt);return}
  let o=u.o,war=U[u.k][5]>0&&u.k!=='citizen'&&!u.boat
  if(o?.a==='pray'){
   let c=byId.get(o.id)
@@ -1057,7 +1158,7 @@ function workSpot(b,i,u){
 }
 // Idle citizens look for work where the nation earns least against its commerce limit.
 function employ(u){
- let n=N(u.s),site=S.b.filter(b=>b.s===u.s&&b.done<1&&gap(b,u)<500).sort((a,b)=>gap(a,u)-gap(b,u))[0];if(site)return give(u,{a:'build',id:site.i})
+ let n=N(u.s),site=S.b.filter(b=>b.s===u.s&&b.done<1&&workerCan(u,b)&&gap(b,u)<500).sort((a,b)=>gap(a,u)-gap(b,u))[0];if(site)return give(u,{a:'build',id:site.i})
  let best=job(u)||job(u,1);if(best)give(u,{a:'work',id:best.i})
 }
 // Income once everyone now walking to work has arrived.
@@ -1069,7 +1170,7 @@ function outlook(s){
 // Best open post. Resources at the commerce limit are skipped unless nothing else is left.
 function job(u,any){
  let n=N(u.s),{load,pot}=outlook(u.s),cap=comCap(n),want={food:1,timber:1,metal:.95,oil:1.15},best=null,sc=-1e9
- for(let b of S.b)if(b.s===u.s&&b.done>=1&&slots(b)>(load[b.i]||0)&&b.hp>b.mx*.3&&!cityOf(b)?.as){let r=JOB[b.k];if(!r||r==='metal'&&feeds(b)){let v=110-(load[b.i]||0)*8-gap(b,u)*.08;if(v>sc){sc=v;best=b}continue}if(!any&&pot[r]>=cap)continue;let v=want[r]*100-pot[r]/cap*100-gap(b,u)*.08-(n.res[r]>900?60:0);if(v>sc){sc=v;best=b}}
+ for(let b of S.b)if(b.s===u.s&&b.done>=1&&workerCan(u,b)&&slots(b)>(load[b.i]||0)&&b.hp>b.mx*.3&&!cityOf(b)?.as){let r=JOB[b.k];if(!r||r==='metal'&&feeds(b)){let v=110-(load[b.i]||0)*8-gap(b,u)*.08;if(v>sc){sc=v;best=b}continue}if(!any&&pot[r]>=cap)continue;let v=want[r]*100-pot[r]/cap*100-gap(b,u)*.08-(n.res[r]>900?60:0);if(v>sc){sc=v;best=b}}
  return best
 }
 // When a resource is over the limit by a whole worker, one of them moves to where the nation is short.
@@ -1092,14 +1193,14 @@ function complete(b,q){
   if(q.k==='age'){if(LITE)n.lv.mil=n.lv.civ=2*(age(n)+1);say(-1,(s?''+nameOf(1)+' enters':'Welcome to')+' the '+AGES[age(n)]+' Age'+(s?'':age(n)===1?'. Artillery, ships, aircraft, missiles, the data centre and the tracking station are open'+(LITE?'':'. Bring supply trucks into enemy land'):LITE?'. Satellites, the space elevator and the last two stages of AI are open':'. Wonders and the last two stages of AI are open'),b.x,b.y,s?'war':'lab');if(age(n)===1)for(let u of S.u)if(u.s===s&&u.k==='tank'){u.k='heavy';u.hp=u.hp/U.tank[4]*U.heavy[4]}}
   else{if(q.k==='shield')S.doom+=2;if(q.k==='stone'){for(let w of S.b)if(w.s===s&&WALLS.includes(w.k)){w.mx*=STONE;w.hp*=STONE};view.dirty=true}say(s,T[q.k][0]+' '+(T[q.k][4]>1?n.r[q.k]+' ':'')+'ready',b.x,b.y,'lab')}
   if(['inf','arm','nav'].includes(q.k)){let c={inf:['inf','at'],arm:['light','armour'],nav:['ship','sub']}[q.k],f=(1+.15*n.r[q.k])/(.85+.15*n.r[q.k]);for(let u of S.u)if(u.s===s&&c.includes(cls(u.k)))u.hp*=f}
- }else if(q.ty==='sch')b.sch++
+ }else if(q.ty==='sch')b.sch=(b.sch||0)+1
  else if(q.ty==='ai')wake_(b,q.k)
  else if(q.ty==='sat')orbit_(b)
  else if(q.ty==='m'){b.miss.push(q.k);say(s,MISSILE[q.k][0]+' ready to launch',b.x,b.y,'lab')}
  else if(air(q.k))b.planes.push({k:q.k,rest:0,hp:maxHp(s,q.k)})
  else{
   let sea=naval(q.k),x=b.x,y=b.y+B[b.k][5]+8;if(sea){[x,y]=snap(2,b.x+40,b.y);if(x<900)[x,y]=snap(2,b.x+80,b.y)}else [x,y]=snap(0,x+(S.seq%5-2)*7,y)
-  let u=spawn(s,q.k,x,y);let to=civ(q.k)&&q.k!=='citizen'?null:b.rally||(civ(q.k)?null:n.rally);if(to){let t=to.id&&byId.get(to.id);if(q.k==='citizen'&&t&&slots(t))give(u,{a:t.done<1?'build':'work',id:t.i});else send([u],to.x,to.y)}else if(q.k==='citizen')u.idle=2.2
+  let u=spawn(s,q.k,x,y);if(!s&&q.k==='citizen'&&b.k==='city'&&!expeditionHQ(b))u.villager=1;let to=civ(q.k)&&q.k!=='citizen'?null:b.rally||(civ(q.k)?null:n.rally);if(to){let t=to.id&&byId.get(to.id);if(q.k==='citizen'&&t&&slots(t))give(u,{a:t.done<1?'build':'work',id:t.i});else send([u],to.x,to.y)}else if(q.k==='citizen')u.idle=2.2
   if(!sea&&!to&&!civ(q.k))send([u],x+(S.seq%7-3)*13,y+16+S.seq%3*9)
  }
 }
@@ -1411,7 +1512,7 @@ function clear_(u){
  if(hm[cell(u.x,u.y)]){let a=u.x+Math.sin(u.i)*1.4,c=u.y+1;if(step(domain(u),cell(a,c))){u.x=clamp(a,5,W-5);u.y=clamp(c,8,H-5);u.post=null}}
 }
 function tick(dt){
- if(S.won!=null)return
+ if(S.won!=null||S.sc?.complete)return
  S.t+=dt;if(S.faith){S.grace=min(faithCap(),S.grace+dt*faithRate());if(S.wards?.length)S.wards=S.wards.filter(w=>w.end>S.t)}budget=5;rehash()
  for(let u of S.u){u.px=u.x;u.py=u.y;u.dig=0;if(u.hp>0)zed(u.k)?zthink(u,dt):think(u,dt)}
  // Keep units from standing inside one another. Big vehicles need more room than soldiers.
@@ -1621,7 +1722,7 @@ function brain(s,P){
  let homes=cities(s);if(!homes.length)return
  let main=homes.find(c=>c.cap0)||homes[0],have=k=>mine(s,k).length,cits=S.u.filter(u=>u.s===s&&u.k==='citizen'),nc=homes.length
  let jobs=S.b.reduce((v,b)=>v+(b.s===s&&b.done>=1?slots(b):0),0),qc=homes.reduce((v,c)=>v+c.q.length,0)
- let ready=age(n)<2&&techs(n)>=AGENEED[age(n)]&&!built(s,'library')[0]?.q.length
+ let ready=age(n)<2&&techs(n)>=AGENEED[age(n)]&&!researchBase(s)?.q.length
  if(E&&cits.length+qc<min(jobs+3,14+nc*7,ready?20+10*age(n):40))for(let c of homes)if(!c.as&&c.q.length<1&&order(c,'u','citizen'))break
  // Builders
  let cap=comCap(n),raw=n.raw,A=age(n),L=techs(n),sites=S.b.filter(b=>b.s===s&&b.done<1),save=A<2&&L>=AGENEED[A]?cost(s,'t','age'):null
@@ -1647,7 +1748,7 @@ function brain(s,P){
    if(construct(s,k,p[0],p[1],crewFor(s,{x:p[0],y:p[1]},k==='farm'?1:k==='city'||WONDERS[k]||k==='fort'?4:2)))break
   }}
  // Library and upgrades
- let lib=built(s,'library')[0]
+ let lib=researchBase(s)
  if(E&&lib&&!lib.q.length){
   if(!order(lib,'t','age')){
    let w={mil:popOf(s)>popCap(n)-9?-2:.5,civ:nc>=cityCap(n)?-.6:.4,com:RES.some(r=>r!=='know'&&raw[r]>cap*.92)?-1:0,sci:.1}
@@ -1655,7 +1756,7 @@ function brain(s,P){
    if(!(techs(n)>=AGENEED[A]&&n.res.know>cost(s,'t','age').know*.6))for(let k of ks.slice(0,2))if(order(lib,'l',k))break
    if(ks[0])save??=cost(s,'l',ks[0])}
  }
- if(E)for(let u of built(s,'univ'))if(u.q.length<1&&n.res.wealth>60)order(u,'sch')
+ if(E)for(let u of [...built(s,'univ'),...(lib&&lib.k!=='library'?[lib]:[])])if(u.q.length<1&&n.res.wealth>60)order(u,'sch')
  if(E)for(let k in T)if(k!=='age'&&T[k][1]!=='library'&&Math.random()<.12){let b=built(s,T[k][1])[0];if(b&&!b.q.length&&n.res.know>(cost(s,'t',k).know||0)+20)order(b,'t',k)}
  // The AI is fed from what the library can spare
  let dc=centre(s);if(E&&dc&&!dc.q.length&&(n.mind||0)<5){let c=cost(s,'ai',n.mind||0),spare=A<2&&L>=AGENEED[A]-1?cost(s,'t','age').know:60;if(has(s,'silo')&&!N(s).nukes&&S.doom>2&&!S.b.some(q=>q.s===s&&q.miss?.includes('nuke')))spare+=300;if(n.res.know>c.know+spare)order(dc,'ai',n.mind||0)}
@@ -1685,7 +1786,7 @@ function guard(s,a){
   let near=free.filter(u=>gap(u,c)<750).slice(0,max(4,l.length));if(near.length){for(let u of near)u.post??=[u.x,u.y];send(near,l[0].x,l[0].y);free=free.filter(u=>!near.includes(u))}}
 }
 const AUTO=[['Off',null],['Economy',{eco:1}],['Economy and defence',{eco:1,def:1}],['Economy, army and defence',{eco:1,army:1,def:1}]]
-const crewFor=(s,p,n)=>S.u.filter(u=>u.s===s&&u.k==='citizen'&&u.o?.a!=='build'&&u.o?.a!=='pray'&&gap(u,p)<700).sort((a,b)=>gap(a,p)+(a.o?60:0)-gap(b,p)-(b.o?60:0)).slice(0,n)
+const crewFor=(s,p,n)=>S.u.filter(u=>u.s===s&&u.k==='citizen'&&workerCan(u,p)&&u.o?.a!=='build'&&u.o?.a!=='pray'&&gap(u,p)<700).sort((a,b)=>gap(a,p)+(a.o?60:0)-gap(b,p)-(b.o?60:0)).slice(0,n)
 // On Easy, Ember answers these weapons but never uses them first
 const provoked=s=>S.diff>0||S.first===1-s
 function bombard(s,t,army,all){
@@ -1740,7 +1841,7 @@ function testGame(diff=1){
 /* BHARAT_POLISH_V1 */
 function arrangeTestLineup(){
  if(!S.test)return null
- const keys=['para','troops','sspear','sbow','eleph','dahir','surya','parimal'];
+ const keys=['para','scout','sspear','sbow','eleph','dahir','surya','parimal'];
  const units=keys.map(k=>S.u.find(u=>u.s===0&&u.k===k)).filter(Boolean)
  if(!units.length)return null
  const xs=[450,500,400,550,350,610,280,680],ys=[1010,960,1060,900,1110,840,1160]
@@ -1756,29 +1857,29 @@ function showAll(){
  let c=cities(0)[0];if(!c)return 0;let n=0
  if(cities(0).length<2){let p=suggest(0,'city',900,1340,260);if(p){erect(0,'city',p[0],p[1],1);territory();n++}}
  if(!mine(0,'wall').length){holdBlock=1;for(let i=0;i<11;i++){let x=c.x-60+i*12,y=c.y+215;if(!place(0,'wall',x,y)&&i!==5)erect(0,'wall',x,y,1);if(i===5)erect(0,'gate',x,y,1)}holdBlock=0;block();n++}
- for(let k in B){if(['wall','gate','city','deep','lift'].includes(k)||mine(0,k).length||WONDERS[k]&&S.b.some(q=>q.k===k))continue;let p=k==='dock'?suggest(0,k,980,c.y,700):suggest(0,k,c.x,c.y,k==='rig'?1400:420);if(p){erect(0,k,p[0],p[1],1);n++}}
+ for(let k in B){if(['wall','gate','city','deep','lift','library','univ'].includes(k)||mine(0,k).length||WONDERS[k]&&S.b.some(q=>q.k===k))continue;let p=k==='dock'?suggest(0,k,980,c.y,700):suggest(0,k,c.x,c.y,k==='rig'?1400:420);if(p){erect(0,k,p[0],p[1],1);n++}}
  if(!mine(0,'lift').length&&built(0,'dock')[0]){let q=built(0,'dock')[0],p=suggest(0,'lift',q.x+110,q.y,300);if(p){erect(0,'lift',p[0],p[1],1);n++}}
- territory();let L=Object.keys(U).filter(k=>!zed(k)&&!air(k)&&!['transport'].includes(k)&&!(ANCIENT.has(k)&&U[k][1]==='none')),i=0,j=0
+ territory();let L=Object.keys(U).filter(k=>!cut('u',k)&&!zed(k)&&!air(k)&&!['transport'].includes(k)&&!(ANCIENT.has(k)&&U[k][1]==='none')),i=0,j=0
  for(let k of L){let a=c.x-150+(i%7)*50,b=c.y+150+D(i/7)*44,sea=naval(k),[x,y]=sea?snap(2,1090+j%2*70,c.y-250+D(j++/2)*75):snap(0,a,b);if(!S.u.some(u=>!u.s&&u.k===k)){spawn(0,k,x,y);n++}if(!sea)i++}
  for(let b of built(0,'airbase'))if(!b.planes.length)b.planes.push(...['jet','bomber'].filter(k=>U[k]).map(k=>({k,rest:0,hp:U[k][4]})))
  rehash();return n
 }
 // ================================================================ SET-UP AND SAVES
-function newGame(power=0,diff=1,demo=0){
+function newGame(power=0,diff=1,demo=0,stage=2,royalIntro=false){
  S={v:1,t:0,seq:0,sec:0,n:[nation(0,LITE?-1:power),nation(1,LITE?-1:(power+1+D(Math.random()*5))%6),nation(2,-1)],u:[],b:[],p:[],m:[],doom:4,won:null,how:'',burn:[],rogue:null,diff,demo,belts:[]}
  N(2).name='The dead';S.faith={n:0,hold:0};S.grace=30
  S.zed={on:0,n:ZED.rounds,start:1e9,warned:0,wave:0,next:0,grow:0,made:0,side:D(Math.random()*2),from:null,rise:[]}
- byId.clear();fields.clear();fx=[];news=[];seen.fill(0);acc1=0;if(demo)S.reveal=1
+ byId.clear();fields.clear();fx=[];news=[];seen.fill(0);acc1=0;view.stageReady=0;view.over=0;view.roads=null;if(demo)S.reveal=1
+ S.sc=stage===1?{map:1}:null;setMapRegion(stage);if(stage===1){arrivalScene();return}
  for(let s of [0,1]){
   let f=y=>s?H-y:y,c=erect(s,'city',470,f(1330),1);c.cap0=s+1;if(expeditionHQ(c))c.name='Expedition Fort';territory();if(s)continue
-  let lib=suggest(s,'library',400,f(1395),200);erect(s,'library',...lib,1)
   for(let i=0;i<3;i++){let p=suggest(s,'farm',560,f(1345),220),b=erect(s,'farm',...p,1),u=spawn(s,'citizen',p[0],p[1]+10);give(u,{a:'work',id:b.i})}
   let sp=suggest(s,'store',545,f(1290),260);erect(s,'store',...sp,1)
   let p=suggest(s,'camp',345,f(1290),160),b=erect(s,'camp',...p,1);for(let i=0;i<2;i++)give(spawn(s,'citizen',p[0]+i*8,p[1]+16),{a:'work',id:b.i})
   for(let i=0;i<3;i++)spawn(s,'citizen',455+i*14,f(1330)+42);
   N(s).ai.size=diff===2?8:diff?7:9
  }
- block();rehash();territory();budget=40;rewire();wireUp(99);for(let c of S.b)if(c.k==='city'&&!c.s)for(let i=0;i<4;i++)growCity(c,1);survey();territory();budget=60;setScene();rewire();budget=60;wireUp(99);rehash();territory();fog();grid();for(let n of nations())economy(n)
+ block();rehash();territory();budget=40;rewire();wireUp(99);for(let c of S.b)if(c.k==='city'&&!c.s)for(let i=0;i<4;i++)growCity(c,1);survey();territory();budget=60;setScene(royalIntro);rewire();budget=60;wireUp(99);rehash();territory();fog();grid();for(let n of nations())economy(n)
 }
 function pack(){let {...q}=S;q.seen=Array.from(seen).join('');q.doomv=S.doom;return JSON.stringify(q,(k,v)=>k==='px'||k==='py'?undefined:typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v)}
 function unpack(txt){
@@ -1791,7 +1892,7 @@ function unpack(txt){
  let kept={};q.b=q.b.filter(b=>{if(b.k==='granary'||b.k==='mill')b.k='smelter';if(b.k!=='smelter')return true;let i=b.s+':'+(b.city||b.i);if(kept[i]){if(b.done>=1)kept[i].done=1,kept[i].hp=kept[i].mx;return false}kept[i]=b;return true})
  for(let b of q.b)if(b.q?.length)b.q=b.q.filter(z=>{if(!['farmT','woodT','mineT'].includes(z.k))return true;for(let r in z.c)q.n[b.s].res[r]+=z.c[r];return false})
  for(let n of q.n){n.r.workT=max(n.r.workT||0,n.r.farmT||0,n.r.woodT||0,n.r.mineT||0);delete n.r.farmT;delete n.r.woodT;delete n.r.mineT}
- for(let i=0;i<seen.length;i++)seen[i]=+q.seen[i]||0;delete q.seen;S=q;for(const c of S.b)if(expeditionHQ(c)){c.h=[];if(c.name==='New Dawn')c.name='Expedition Fort'}byId.clear();fields.clear();fx=[];news=[];for(let u of S.u){u.px=u.x;u.py=u.y;byId.set(u.i,u)}for(let b of S.b)byId.set(b.i,b);for(let p of S.p){p.px=p.x;p.py=p.y}
+ for(let i=0;i<seen.length;i++)seen[i]=+q.seen[i]||0;delete q.seen;S=q;setMapRegion(q.sc?.map===1?1:2);view.stageReady=0;view.over=0;for(const c of S.b)if(expeditionHQ(c)){c.h=[];if(c.name==='New Dawn')c.name='Expedition Fort'}byId.clear();fields.clear();fx=[];news=[];for(let u of S.u){u.px=u.x;u.py=u.y;byId.set(u.i,u)}for(let b of S.b)byId.set(b.i,b);for(let p of S.p){p.px=p.x;p.py=p.y}
  block();rehash();territory();fog()
  // Games saved before storehouses: each nation is given one per city, and old belts are laid again.
  let had=S.belts.length;S.belts=S.belts.filter(v=>TAKES[byId.get(v.a)?.k]?.includes(byId.get(v.b)?.k))
@@ -2308,6 +2409,11 @@ function drawPeople(u,a,b,f,citizen){
  pose.x=a;pose.y=b;pose.time=now
  const facing=Math.round(pose.yaw*16/TAU)&15
  const idle=now*.39+seed
+ if(citizen&&u.villager&&PAST.village1?.i&&PAST.village2?.i){
+  // BHARAT_VILLAGER_RENDER_V1. Traditional workers use the same unarmed bodies and frozen ground scale.
+  for(const [ox,oy,n] of workerGroup){let key=(u.i+n)%2?'village1':'village2',act=moving?'walk':'idle',i=moving?D(pose.step*8):D(idle*2+n)%2;pastFrame(x,key,0,act,i,facing,a+ox,b+oy)}
+  return true
+ }
  if(citizen){
   const job=!site?-1:u.o.a==='build'?3:site.k==='well'||site.k==='rig'?4:site.k==='farm'?2:site.k==='camp'?1:0
   const phase=site?D((now*[1.05,.91,.77,1.34,.78][job]+seed)*10)%10:0
@@ -2648,7 +2754,7 @@ function figure(g,k,s,x,y,f,o={}){
 }
 // PAST_UNITS_V1. Moving sheets for the units of 711, in bharat/past with their credits. A unit keeps its plain
 // figure until its sheet has loaded, or for good if it can't load. Cells: x, y, width, height, foot x, foot y.
-const PAST={"eleph":{"f":"eleph","px":2,"r":{"idle":[0,1],"walk":[1,6],"attack":[7,4],"panic":[11,4],"fall":[15,3]},"c":[785,1988,119,116,85,81,174,2106,126,114,93,81,575,2106,136,113,99,81,301,2106,148,114,102,86,1086,1626,148,120,101,93,2061,869,144,127,98,99,1791,459,132,135,94,105,2057,314,122,140,89,107,2180,314,120,140,86,107,1099,459,122,136,84,104,395,869,122,128,80,99,0,1127,129,125,84,97,1322,1748,131,118,85,93,450,1748,129,119,84,89,1454,1748,122,118,80,85,1577,1748,114,118,76,83,2031,1378,129,122,89,86,1235,1626,137,120,99,85,1692,1748,145,118,104,85,1373,1626,157,120,107,91,1335,1127,157,124,105,98,2019,600,151,132,101,105,1501,314,136,141,95,110,809,165,129,146,90,112,1713,165,128,145,89,111,1109,314,128,142,86,108,1128,600,129,133,82,102,518,869,138,128,86,100,1493,1127,142,124,87,96,1636,1127,141,124,87,92,883,1378,130,123,83,88,1778,1127,123,124,82,87,2161,1378,127,122,89,85,1531,1626,136,120,99,85,1838,1748,144,118,105,85,580,1748,156,119,108,90,130,1127,156,125,107,98,0,736,152,132,103,105,1638,314,138,141,97,110,149,165,130,147,94,113,280,165,129,147,91,113,281,314,128,143,87,109,1924,459,127,135,82,104,657,869,138,128,87,101,1902,1127,142,124,88,97,287,1127,138,125,87,93,2045,1127,129,124,83,89,2175,1127,119,124,80,87,0,1503,123,122,87,85,1668,1626,136,120,98,84,1983,1748,145,118,104,84,737,1748,158,119,109,89,0,1253,158,124,108,96,1035,736,155,131,105,104,1777,314,140,141,99,110,939,165,133,146,94,112,410,165,132,147,92,113,2112,165,130,144,88,110,2052,459,128,135,83,105,796,869,133,128,87,102,159,1253,136,124,88,98,971,999,135,126,88,94,296,1253,129,124,83,89,426,1127,117,125,78,87,124,1503,126,122,87,86,896,1748,133,119,95,84,1481,1869,143,117,102,84,2129,1748,156,118,106,88,426,1253,158,124,106,96,153,736,155,132,103,103,0,459,140,140,98,109,1842,165,132,145,94,111,543,165,133,147,93,112,410,314,131,143,89,109,1258,600,133,133,84,103,930,869,140,128,87,102,585,1253,142,124,87,98,1107,999,137,126,86,95,728,1253,128,124,82,90,1014,1378,118,123,78,87,251,1503,126,122,88,85,1805,1626,134,120,96,84,0,1869,143,118,103,84,144,1869,155,118,107,88,857,1253,157,124,107,96,1191,736,153,131,104,103,141,459,141,140,99,109,1073,165,131,146,95,112,1205,165,130,146,92,112,0,314,131,144,89,110,400,600,130,134,84,104,0,999,138,127,87,101,1015,1253,142,124,87,98,1158,1253,138,124,87,93,1297,1253,127,124,83,89,1425,1253,118,124,78,87,378,1503,128,122,90,85,1030,1748,136,119,98,84,300,1869,145,118,105,85,446,1869,159,118,110,89,1544,1253,157,124,107,97,309,736,153,132,104,105,1918,314,138,141,97,110,677,165,131,147,93,113,1336,165,128,146,91,112,542,314,127,143,87,109,0,600,127,135,82,104,0,869,134,129,86,101,544,1127,136,125,87,97,1702,1253,135,124,88,92,1838,1253,127,124,83,88,1966,1253,120,124,80,86,139,999,121,127,83,92,2087,1253,124,124,88,89,1940,1626,133,120,93,86,1350,1988,145,115,96,85,712,2106,145,113,95,87,905,1988,146,116,96,89,507,1503,134,122,93,91,1245,999,127,126,90,92,261,999,128,127,89,92,681,1127,129,125,87,91,1133,1378,131,123,86,92,606,1869,136,118,88,92,1625,1869,139,117,89,91,1771,1503,136,121,88,90,811,1127,128,125,84,91,1373,999,120,126,80,91,1345,736,122,131,84,94,1071,869,126,128,91,91,0,1378,131,124,97,89,1052,1988,134,116,100,86,858,2106,137,113,102,87,1765,1869,136,117,101,91,1265,1378,132,123,98,94,1494,999,128,126,93,95,390,999,127,127,89,95,518,999,128,127,85,95,642,1503,128,122,82,93,743,1869,134,118,84,93,2074,1626,137,120,84,95,135,869,134,129,83,97,1392,600,127,133,81,97,1520,600,119,133,78,96,1222,459,124,136,85,102,1347,459,129,136,91,102,463,736,147,132,96,99,1908,1503,160,121,98,92,1187,1988,162,116,97,88,1398,1378,157,123,96,91,1468,736,141,130,91,94,544,459,124,137,86,95,283,459,126,138,85,95,531,600,130,134,88,93,940,1127,134,125,90,91,0,1748,139,120,93,91,1902,1869,142,117,94,91,2069,1503,140,121,93,91,1623,999,129,126,87,93,1640,600,123,133,83,99,1465,165,125,146,86,109,1238,314,131,142,94,107,1477,459,143,136,100,103,647,999,158,127,104,98,140,1748,161,120,104,92,132,1378,157,124,101,94,1198,869,143,128,94,97,128,600,129,135,91,99,669,459,131,137,91,99,662,600,134,134,91,97,1753,999,135,126,89,94,290,1378,140,124,90,93,1889,999,146,126,92,99,258,600,141,135,91,104,1370,314,130,142,86,107,1591,165,121,146,81,109,431,1378,127,124,89,89,0,1626,136,121,97,87,1496,1988,146,115,103,83,2045,1869,157,117,105,89,2036,999,159,126,104,96,801,459,152,137,100,103,1975,165,136,145,93,108,1413,0,126,153,88,110,1285,0,127,154,87,109,2085,0,129,148,84,105,954,459,144,137,94,101,1342,869,161,128,104,98,771,1503,167,122,108,95,939,1503,159,122,105,90,137,1626,141,121,95,86,1556,1378,121,123,83,87,611,736,124,132,87,96,1504,869,134,128,96,93,878,1869,153,118,103,85,1643,1988,171,115,107,86,1678,1378,174,123,105,94,797,600,164,134,101,102,1939,0,145,149,96,107,520,0,131,160,91,110,128,0,128,162,88,110,1158,0,126,155,85,106,670,314,147,143,102,102,1610,736,162,130,114,98,279,1626,173,121,120,95,453,1626,167,121,115,90,621,1626,148,121,102,86,1773,736,125,130,87,93,270,869,124,129,85,93,1075,1127,132,125,93,90,1815,1988,149,115,101,82,0,1988,167,117,104,87,1099,1503,173,122,104,94,962,600,165,134,101,101,0,165,148,148,96,107,652,0,130,159,92,110,257,0,132,162,92,110,910,0,130,156,88,107,818,314,146,143,98,102,736,736,165,132,111,100,1853,1378,177,123,118,97,1273,1503,170,122,113,92,770,1626,149,121,99,88,1208,1127,126,125,85,89,1764,600,125,133,86,96,1639,869,135,128,95,93,1032,1869,154,118,102,85,1965,1988,173,115,106,86,559,1378,177,124,105,94,1621,459,169,136,102,102,1790,0,148,150,96,107,390,0,129,161,92,110,0,0,127,164,89,110,783,0,126,158,86,107,132,314,148,144,102,102,1899,736,169,130,116,99,1444,1503,175,122,122,95,920,1626,165,121,117,90,302,1748,147,120,102,86,2069,736,119,130,81,93,1775,869,137,128,103,88,168,1988,153,117,114,83,322,1988,167,117,118,87,0,2106,173,115,117,92,806,999,164,127,109,101,965,314,143,143,97,109,1540,0,128,153,84,114,1041,0,116,156,73,114,1669,0,120,151,73,109,410,459,133,138,84,101,1913,869,147,128,95,94,1167,1748,154,119,101,87,490,1988,154,117,100,80,737,1378,145,124,94,81,902,736,132,132,85,87,1890,600,128,133,90,89,1140,2106,145,108,85,79,996,2106,143,113,89,82,645,1988,139,117,90,80,450,2106,124,114,80,75,1425,2106,108,105,62,69,1534,2106,109,105,59,71,1644,2106,119,100,70,68,1914,2106,125,94,75,60,1334,2222,127,85,69,49,923,2222,146,86,77,47,130,2222,155,89,86,53,1764,2106,149,95,90,60,1286,2106,138,108,90,68,1187,1869,147,118,94,74,1620,1503,150,122,90,78,1335,1869,145,118,80,80,2117,2222,132,71,74,36,1852,2222,137,79,84,42,1718,2222,133,83,87,44,1585,2222,132,84,81,46,0,2222,129,90,70,56,2040,2106,132,94,73,62,286,2222,134,89,74,61,1070,2222,128,86,73,56,1462,2222,122,85,66,51,792,2222,130,87,59,53,2173,2106,128,93,52,57,550,2222,121,88,51,56,672,2222,119,88,59,51,421,2222,128,89,64,46,1199,2222,134,86,67,40,1990,2222,126,76,61,33]},"sspear":{"f":"spear","px":2.5,"r":{"idle":[0,2],"walk":[2,8],"attack":[10,6],"fall":[16,4]},"c":[340,360,48,58,38,39,389,360,57,58,44,39,373,479,64,56,48,39,278,650,68,54,50,40,588,537,67,55,51,43,708,298,60,59,48,47,122,168,54,64,45,50,0,101,52,66,42,52,53,101,48,66,39,53,796,168,51,63,38,52,757,234,51,61,37,51,447,360,52,58,37,48,656,537,54,55,37,44,758,706,53,53,37,41,711,537,50,55,37,40,404,420,47,57,37,39,452,420,48,57,38,39,501,420,57,57,44,39,762,537,64,55,48,39,347,650,66,54,49,40,438,479,64,56,49,44,769,298,58,59,46,47,848,168,54,63,45,50,102,101,51,66,41,52,154,101,48,66,39,53,903,168,51,63,38,53,809,234,51,61,37,51,500,360,51,58,37,48,503,479,53,56,37,45,812,706,52,53,37,41,414,650,50,54,37,40,559,420,47,57,37,40,607,420,46,57,37,39,654,420,53,57,41,39,557,479,59,56,44,39,465,650,61,54,45,40,827,537,61,55,46,43,552,360,61,58,49,47,955,168,58,63,49,50,203,101,56,66,47,53,260,101,52,66,43,54,855,101,51,65,39,55,1014,168,52,63,38,53,861,234,52,61,38,51,828,298,54,59,37,48,617,479,54,56,37,44,527,650,52,54,37,40,672,479,47,56,37,40,614,360,48,58,38,39,720,479,55,56,43,39,889,537,62,55,46,39,580,650,64,54,47,40,952,537,64,55,48,43,663,360,61,58,48,47,0,234,56,63,47,50,313,101,52,66,43,52,801,0,50,67,41,54,177,168,51,64,38,53,914,234,51,61,37,52,883,298,52,59,37,49,708,420,54,57,37,46,645,650,54,54,37,42,1017,537,50,55,36,40,776,479,47,56,37,39,725,360,48,58,39,39,763,420,55,57,43,39,0,594,62,55,46,39,865,706,67,53,49,39,63,594,65,55,48,43,774,360,64,58,48,47,57,234,61,63,47,50,366,101,53,66,43,52,420,101,48,66,39,53,229,168,50,64,37,53,966,234,52,61,37,51,839,360,51,58,36,48,824,479,53,56,36,45,933,706,53,53,37,41,700,650,50,54,37,39,878,479,47,56,36,39,819,420,48,57,40,39,868,420,55,57,44,39,129,594,63,55,48,39,987,706,64,53,47,40,193,594,64,55,48,44,891,360,61,58,48,47,280,168,57,64,46,51,852,0,54,67,44,53,907,0,49,67,39,54,338,168,51,64,37,53,1019,234,51,61,36,51,936,298,53,59,36,48,258,594,56,55,37,44,751,650,55,54,38,41,807,650,54,54,38,39,924,420,49,57,38,39,953,360,47,58,40,39,1001,360,53,58,43,40,315,594,60,55,46,40,862,650,62,54,46,41,376,594,64,55,48,44,0,420,61,58,48,48,119,234,58,63,47,51,469,101,55,66,44,53,525,101,51,66,40,54,907,101,50,65,36,54,178,234,52,63,37,52,457,298,54,60,37,49,974,420,55,57,37,45,441,594,55,55,38,41,497,594,51,55,38,39,1030,420,49,57,39,39,926,479,46,56,39,39,973,479,49,56,40,40,549,594,56,55,43,40,0,761,60,53,45,40,606,594,62,55,48,44,62,420,62,58,50,48,418,234,59,62,49,51,577,101,55,66,45,53,633,101,53,66,41,54,958,101,52,65,37,54,478,234,52,62,36,52,0,298,51,61,36,49,990,298,54,59,37,46,1023,479,54,56,37,42,925,650,52,54,38,39,669,594,48,55,39,39,718,594,46,55,38,39,765,594,48,55,38,39,978,650,54,54,42,39,0,706,59,54,45,40,814,594,62,55,48,43,0,479,63,57,50,47,52,298,62,61,51,50,390,168,56,64,47,52,687,101,55,66,43,54,447,168,52,64,37,54,531,234,51,62,36,52,115,298,51,61,36,50,0,360,53,59,36,47,0,537,54,56,37,43,60,706,51,54,37,40,112,706,47,54,37,38,55,537,45,56,37,39,877,594,50,55,40,39,160,706,55,54,42,39,61,761,59,53,44,40,928,594,61,55,47,43,125,420,61,58,49,47,167,298,60,61,51,50,500,168,56,64,47,52,743,101,54,66,43,54,557,168,51,64,38,54,231,234,53,63,37,53,228,298,55,61,37,50,54,360,57,59,37,47,101,537,55,56,37,43,216,706,51,54,37,40,990,594,47,55,37,39,268,706,46,54,34,39,157,537,48,56,33,39,315,706,55,54,33,38,70,815,58,51,32,37,950,868,63,47,37,36,953,815,60,49,38,36,598,761,54,52,38,35,371,706,50,54,36,35,1038,594,47,55,37,36,653,761,46,52,38,36,129,815,47,51,39,37,452,815,56,50,41,37,1014,815,62,49,42,38,417,868,62,48,40,39,480,868,58,48,37,39,700,761,53,52,36,40,64,479,52,57,36,38,206,537,56,56,35,38,422,706,60,54,37,38,0,868,65,49,43,37,509,815,61,50,44,37,121,761,57,53,43,37,179,761,53,53,39,37,754,761,50,52,37,37,571,815,46,50,36,37,66,868,47,49,37,37,177,815,56,51,37,38,618,815,61,50,37,38,114,868,63,49,37,38,178,868,61,49,36,38,233,761,55,53,36,38,263,537,51,56,36,38,0,650,51,55,35,39,52,650,54,55,33,39,805,761,54,52,31,38,240,868,56,49,35,37,680,815,54,50,38,36,234,815,52,51,38,35,735,815,49,50,35,34,297,868,46,49,33,34,228,918,48,46,38,33,444,918,49,45,41,33,277,918,55,46,42,34,1014,868,61,47,42,35,0,918,62,47,40,36,539,868,61,48,40,38,785,815,56,50,38,38,483,706,52,54,37,39,1011,101,46,65,34,56,583,234,53,62,30,54,315,537,65,56,26,47,344,868,72,49,23,38,601,868,74,48,22,35,860,761,69,52,22,32,187,420,62,58,27,30,112,360,51,59,33,29,250,420,49,58,38,28,300,420,103,58,48,28,289,761,110,53,55,31,63,918,110,47,55,33,333,918,110,46,55,35,676,868,110,48,55,40,381,537,71,56,55,49,637,234,58,62,43,55,428,0,47,71,35,62,691,0,56,68,31,58,609,168,65,64,29,52,453,537,68,56,26,43,287,815,70,51,28,36,117,479,67,57,31,34,512,298,60,60,36,32,0,0,54,100,39,70,55,0,101,100,46,70,157,0,110,98,55,70,930,761,110,52,55,36,842,815,110,50,55,37,107,650,110,55,55,44,284,298,110,61,55,52,957,0,71,67,55,59,476,0,58,69,43,62,535,0,48,69,34,57,798,101,56,66,32,53,395,298,61,61,30,47,400,761,62,53,29,40,463,761,63,53,33,36,218,650,59,55,36,34,185,479,54,57,38,33,268,0,53,95,39,70,322,0,105,94,50,70,536,706,110,54,55,33,787,868,110,48,55,34,647,706,110,54,55,41,164,360,110,59,55,48,285,234,71,63,55,54,0,168,63,65,47,57,748,0,52,68,37,59,527,761,70,53,46,40,0,815,69,52,47,37,240,479,63,57,47,39,696,234,60,62,44,42,675,168,57,64,41,43,357,234,60,63,45,44,275,360,64,59,48,44,304,479,68,57,52,42,522,537,65,56,51,41,573,298,67,60,52,46,733,168,62,64,48,50,1029,0,57,67,43,53,584,0,53,69,41,53,638,0,52,69,40,52,64,168,57,65,39,49,641,298,66,60,43,45,494,918,53,45,33,33,548,918,56,42,36,32,757,918,55,39,35,30,705,918,51,40,31,28,661,918,43,41,24,28,813,918,37,39,22,26,912,918,39,38,24,26,96,966,44,36,27,23,141,966,53,36,30,24,195,966,59,36,33,25,851,918,60,39,34,27,605,918,55,42,34,29,174,918,53,47,33,31,358,815,48,51,30,33,407,815,44,51,31,34,898,868,51,48,33,34,280,1004,60,28,32,15,934,966,55,30,28,20,726,966,51,32,27,22,952,918,49,37,25,23,1002,918,44,37,22,21,347,966,43,35,17,18,677,966,48,33,18,18,990,966,56,30,25,16,401,1004,59,27,30,14,521,1004,57,26,31,11,880,966,53,31,29,13,0,966,49,37,25,18,50,966,45,37,23,20,255,966,45,36,29,21,391,966,51,35,33,20,0,1004,59,30,34,16,341,1004,59,28,30,15,579,1004,54,26,26,16,60,1004,50,30,25,19,540,966,49,34,25,19,443,966,45,35,23,18,590,966,43,34,17,17,778,966,50,32,19,17,111,1004,57,30,26,15,461,1004,59,27,30,14,634,1004,55,26,31,11,169,1004,51,30,28,12,489,966,50,35,26,17,301,966,45,36,23,19,634,966,42,34,26,20,829,966,50,32,31,18,221,1004,58,30,32,16]}}
+const PAST={"eleph":{"f":"eleph","px":2,"r":{"idle":[0,1],"walk":[1,6],"attack":[7,4],"panic":[11,4],"fall":[15,3]},"c":[785,1988,119,116,85,81,174,2106,126,114,93,81,575,2106,136,113,99,81,301,2106,148,114,102,86,1086,1626,148,120,101,93,2061,869,144,127,98,99,1791,459,132,135,94,105,2057,314,122,140,89,107,2180,314,120,140,86,107,1099,459,122,136,84,104,395,869,122,128,80,99,0,1127,129,125,84,97,1322,1748,131,118,85,93,450,1748,129,119,84,89,1454,1748,122,118,80,85,1577,1748,114,118,76,83,2031,1378,129,122,89,86,1235,1626,137,120,99,85,1692,1748,145,118,104,85,1373,1626,157,120,107,91,1335,1127,157,124,105,98,2019,600,151,132,101,105,1501,314,136,141,95,110,809,165,129,146,90,112,1713,165,128,145,89,111,1109,314,128,142,86,108,1128,600,129,133,82,102,518,869,138,128,86,100,1493,1127,142,124,87,96,1636,1127,141,124,87,92,883,1378,130,123,83,88,1778,1127,123,124,82,87,2161,1378,127,122,89,85,1531,1626,136,120,99,85,1838,1748,144,118,105,85,580,1748,156,119,108,90,130,1127,156,125,107,98,0,736,152,132,103,105,1638,314,138,141,97,110,149,165,130,147,94,113,280,165,129,147,91,113,281,314,128,143,87,109,1924,459,127,135,82,104,657,869,138,128,87,101,1902,1127,142,124,88,97,287,1127,138,125,87,93,2045,1127,129,124,83,89,2175,1127,119,124,80,87,0,1503,123,122,87,85,1668,1626,136,120,98,84,1983,1748,145,118,104,84,737,1748,158,119,109,89,0,1253,158,124,108,96,1035,736,155,131,105,104,1777,314,140,141,99,110,939,165,133,146,94,112,410,165,132,147,92,113,2112,165,130,144,88,110,2052,459,128,135,83,105,796,869,133,128,87,102,159,1253,136,124,88,98,971,999,135,126,88,94,296,1253,129,124,83,89,426,1127,117,125,78,87,124,1503,126,122,87,86,896,1748,133,119,95,84,1481,1869,143,117,102,84,2129,1748,156,118,106,88,426,1253,158,124,106,96,153,736,155,132,103,103,0,459,140,140,98,109,1842,165,132,145,94,111,543,165,133,147,93,112,410,314,131,143,89,109,1258,600,133,133,84,103,930,869,140,128,87,102,585,1253,142,124,87,98,1107,999,137,126,86,95,728,1253,128,124,82,90,1014,1378,118,123,78,87,251,1503,126,122,88,85,1805,1626,134,120,96,84,0,1869,143,118,103,84,144,1869,155,118,107,88,857,1253,157,124,107,96,1191,736,153,131,104,103,141,459,141,140,99,109,1073,165,131,146,95,112,1205,165,130,146,92,112,0,314,131,144,89,110,400,600,130,134,84,104,0,999,138,127,87,101,1015,1253,142,124,87,98,1158,1253,138,124,87,93,1297,1253,127,124,83,89,1425,1253,118,124,78,87,378,1503,128,122,90,85,1030,1748,136,119,98,84,300,1869,145,118,105,85,446,1869,159,118,110,89,1544,1253,157,124,107,97,309,736,153,132,104,105,1918,314,138,141,97,110,677,165,131,147,93,113,1336,165,128,146,91,112,542,314,127,143,87,109,0,600,127,135,82,104,0,869,134,129,86,101,544,1127,136,125,87,97,1702,1253,135,124,88,92,1838,1253,127,124,83,88,1966,1253,120,124,80,86,139,999,121,127,83,92,2087,1253,124,124,88,89,1940,1626,133,120,93,86,1350,1988,145,115,96,85,712,2106,145,113,95,87,905,1988,146,116,96,89,507,1503,134,122,93,91,1245,999,127,126,90,92,261,999,128,127,89,92,681,1127,129,125,87,91,1133,1378,131,123,86,92,606,1869,136,118,88,92,1625,1869,139,117,89,91,1771,1503,136,121,88,90,811,1127,128,125,84,91,1373,999,120,126,80,91,1345,736,122,131,84,94,1071,869,126,128,91,91,0,1378,131,124,97,89,1052,1988,134,116,100,86,858,2106,137,113,102,87,1765,1869,136,117,101,91,1265,1378,132,123,98,94,1494,999,128,126,93,95,390,999,127,127,89,95,518,999,128,127,85,95,642,1503,128,122,82,93,743,1869,134,118,84,93,2074,1626,137,120,84,95,135,869,134,129,83,97,1392,600,127,133,81,97,1520,600,119,133,78,96,1222,459,124,136,85,102,1347,459,129,136,91,102,463,736,147,132,96,99,1908,1503,160,121,98,92,1187,1988,162,116,97,88,1398,1378,157,123,96,91,1468,736,141,130,91,94,544,459,124,137,86,95,283,459,126,138,85,95,531,600,130,134,88,93,940,1127,134,125,90,91,0,1748,139,120,93,91,1902,1869,142,117,94,91,2069,1503,140,121,93,91,1623,999,129,126,87,93,1640,600,123,133,83,99,1465,165,125,146,86,109,1238,314,131,142,94,107,1477,459,143,136,100,103,647,999,158,127,104,98,140,1748,161,120,104,92,132,1378,157,124,101,94,1198,869,143,128,94,97,128,600,129,135,91,99,669,459,131,137,91,99,662,600,134,134,91,97,1753,999,135,126,89,94,290,1378,140,124,90,93,1889,999,146,126,92,99,258,600,141,135,91,104,1370,314,130,142,86,107,1591,165,121,146,81,109,431,1378,127,124,89,89,0,1626,136,121,97,87,1496,1988,146,115,103,83,2045,1869,157,117,105,89,2036,999,159,126,104,96,801,459,152,137,100,103,1975,165,136,145,93,108,1413,0,126,153,88,110,1285,0,127,154,87,109,2085,0,129,148,84,105,954,459,144,137,94,101,1342,869,161,128,104,98,771,1503,167,122,108,95,939,1503,159,122,105,90,137,1626,141,121,95,86,1556,1378,121,123,83,87,611,736,124,132,87,96,1504,869,134,128,96,93,878,1869,153,118,103,85,1643,1988,171,115,107,86,1678,1378,174,123,105,94,797,600,164,134,101,102,1939,0,145,149,96,107,520,0,131,160,91,110,128,0,128,162,88,110,1158,0,126,155,85,106,670,314,147,143,102,102,1610,736,162,130,114,98,279,1626,173,121,120,95,453,1626,167,121,115,90,621,1626,148,121,102,86,1773,736,125,130,87,93,270,869,124,129,85,93,1075,1127,132,125,93,90,1815,1988,149,115,101,82,0,1988,167,117,104,87,1099,1503,173,122,104,94,962,600,165,134,101,101,0,165,148,148,96,107,652,0,130,159,92,110,257,0,132,162,92,110,910,0,130,156,88,107,818,314,146,143,98,102,736,736,165,132,111,100,1853,1378,177,123,118,97,1273,1503,170,122,113,92,770,1626,149,121,99,88,1208,1127,126,125,85,89,1764,600,125,133,86,96,1639,869,135,128,95,93,1032,1869,154,118,102,85,1965,1988,173,115,106,86,559,1378,177,124,105,94,1621,459,169,136,102,102,1790,0,148,150,96,107,390,0,129,161,92,110,0,0,127,164,89,110,783,0,126,158,86,107,132,314,148,144,102,102,1899,736,169,130,116,99,1444,1503,175,122,122,95,920,1626,165,121,117,90,302,1748,147,120,102,86,2069,736,119,130,81,93,1775,869,137,128,103,88,168,1988,153,117,114,83,322,1988,167,117,118,87,0,2106,173,115,117,92,806,999,164,127,109,101,965,314,143,143,97,109,1540,0,128,153,84,114,1041,0,116,156,73,114,1669,0,120,151,73,109,410,459,133,138,84,101,1913,869,147,128,95,94,1167,1748,154,119,101,87,490,1988,154,117,100,80,737,1378,145,124,94,81,902,736,132,132,85,87,1890,600,128,133,90,89,1140,2106,145,108,85,79,996,2106,143,113,89,82,645,1988,139,117,90,80,450,2106,124,114,80,75,1425,2106,108,105,62,69,1534,2106,109,105,59,71,1644,2106,119,100,70,68,1914,2106,125,94,75,60,1334,2222,127,85,69,49,923,2222,146,86,77,47,130,2222,155,89,86,53,1764,2106,149,95,90,60,1286,2106,138,108,90,68,1187,1869,147,118,94,74,1620,1503,150,122,90,78,1335,1869,145,118,80,80,2117,2222,132,71,74,36,1852,2222,137,79,84,42,1718,2222,133,83,87,44,1585,2222,132,84,81,46,0,2222,129,90,70,56,2040,2106,132,94,73,62,286,2222,134,89,74,61,1070,2222,128,86,73,56,1462,2222,122,85,66,51,792,2222,130,87,59,53,2173,2106,128,93,52,57,550,2222,121,88,51,56,672,2222,119,88,59,51,421,2222,128,89,64,46,1199,2222,134,86,67,40,1990,2222,126,76,61,33]},"sspear":{"f":"spear","px":2.5,"r":{"idle":[0,2],"walk":[2,8],"attack":[10,6],"fall":[16,4]},"c":[340,360,48,58,38,39,389,360,57,58,44,39,373,479,64,56,48,39,278,650,68,54,50,40,588,537,67,55,51,43,708,298,60,59,48,47,122,168,54,64,45,50,0,101,52,66,42,52,53,101,48,66,39,53,796,168,51,63,38,52,757,234,51,61,37,51,447,360,52,58,37,48,656,537,54,55,37,44,758,706,53,53,37,41,711,537,50,55,37,40,404,420,47,57,37,39,452,420,48,57,38,39,501,420,57,57,44,39,762,537,64,55,48,39,347,650,66,54,49,40,438,479,64,56,49,44,769,298,58,59,46,47,848,168,54,63,45,50,102,101,51,66,41,52,154,101,48,66,39,53,903,168,51,63,38,53,809,234,51,61,37,51,500,360,51,58,37,48,503,479,53,56,37,45,812,706,52,53,37,41,414,650,50,54,37,40,559,420,47,57,37,40,607,420,46,57,37,39,654,420,53,57,41,39,557,479,59,56,44,39,465,650,61,54,45,40,827,537,61,55,46,43,552,360,61,58,49,47,955,168,58,63,49,50,203,101,56,66,47,53,260,101,52,66,43,54,855,101,51,65,39,55,1014,168,52,63,38,53,861,234,52,61,38,51,828,298,54,59,37,48,617,479,54,56,37,44,527,650,52,54,37,40,672,479,47,56,37,40,614,360,48,58,38,39,720,479,55,56,43,39,889,537,62,55,46,39,580,650,64,54,47,40,952,537,64,55,48,43,663,360,61,58,48,47,0,234,56,63,47,50,313,101,52,66,43,52,801,0,50,67,41,54,177,168,51,64,38,53,914,234,51,61,37,52,883,298,52,59,37,49,708,420,54,57,37,46,645,650,54,54,37,42,1017,537,50,55,36,40,776,479,47,56,37,39,725,360,48,58,39,39,763,420,55,57,43,39,0,594,62,55,46,39,865,706,67,53,49,39,63,594,65,55,48,43,774,360,64,58,48,47,57,234,61,63,47,50,366,101,53,66,43,52,420,101,48,66,39,53,229,168,50,64,37,53,966,234,52,61,37,51,839,360,51,58,36,48,824,479,53,56,36,45,933,706,53,53,37,41,700,650,50,54,37,39,878,479,47,56,36,39,819,420,48,57,40,39,868,420,55,57,44,39,129,594,63,55,48,39,987,706,64,53,47,40,193,594,64,55,48,44,891,360,61,58,48,47,280,168,57,64,46,51,852,0,54,67,44,53,907,0,49,67,39,54,338,168,51,64,37,53,1019,234,51,61,36,51,936,298,53,59,36,48,258,594,56,55,37,44,751,650,55,54,38,41,807,650,54,54,38,39,924,420,49,57,38,39,953,360,47,58,40,39,1001,360,53,58,43,40,315,594,60,55,46,40,862,650,62,54,46,41,376,594,64,55,48,44,0,420,61,58,48,48,119,234,58,63,47,51,469,101,55,66,44,53,525,101,51,66,40,54,907,101,50,65,36,54,178,234,52,63,37,52,457,298,54,60,37,49,974,420,55,57,37,45,441,594,55,55,38,41,497,594,51,55,38,39,1030,420,49,57,39,39,926,479,46,56,39,39,973,479,49,56,40,40,549,594,56,55,43,40,0,761,60,53,45,40,606,594,62,55,48,44,62,420,62,58,50,48,418,234,59,62,49,51,577,101,55,66,45,53,633,101,53,66,41,54,958,101,52,65,37,54,478,234,52,62,36,52,0,298,51,61,36,49,990,298,54,59,37,46,1023,479,54,56,37,42,925,650,52,54,38,39,669,594,48,55,39,39,718,594,46,55,38,39,765,594,48,55,38,39,978,650,54,54,42,39,0,706,59,54,45,40,814,594,62,55,48,43,0,479,63,57,50,47,52,298,62,61,51,50,390,168,56,64,47,52,687,101,55,66,43,54,447,168,52,64,37,54,531,234,51,62,36,52,115,298,51,61,36,50,0,360,53,59,36,47,0,537,54,56,37,43,60,706,51,54,37,40,112,706,47,54,37,38,55,537,45,56,37,39,877,594,50,55,40,39,160,706,55,54,42,39,61,761,59,53,44,40,928,594,61,55,47,43,125,420,61,58,49,47,167,298,60,61,51,50,500,168,56,64,47,52,743,101,54,66,43,54,557,168,51,64,38,54,231,234,53,63,37,53,228,298,55,61,37,50,54,360,57,59,37,47,101,537,55,56,37,43,216,706,51,54,37,40,990,594,47,55,37,39,268,706,46,54,34,39,157,537,48,56,33,39,315,706,55,54,33,38,70,815,58,51,32,37,950,868,63,47,37,36,953,815,60,49,38,36,598,761,54,52,38,35,371,706,50,54,36,35,1038,594,47,55,37,36,653,761,46,52,38,36,129,815,47,51,39,37,452,815,56,50,41,37,1014,815,62,49,42,38,417,868,62,48,40,39,480,868,58,48,37,39,700,761,53,52,36,40,64,479,52,57,36,38,206,537,56,56,35,38,422,706,60,54,37,38,0,868,65,49,43,37,509,815,61,50,44,37,121,761,57,53,43,37,179,761,53,53,39,37,754,761,50,52,37,37,571,815,46,50,36,37,66,868,47,49,37,37,177,815,56,51,37,38,618,815,61,50,37,38,114,868,63,49,37,38,178,868,61,49,36,38,233,761,55,53,36,38,263,537,51,56,36,38,0,650,51,55,35,39,52,650,54,55,33,39,805,761,54,52,31,38,240,868,56,49,35,37,680,815,54,50,38,36,234,815,52,51,38,35,735,815,49,50,35,34,297,868,46,49,33,34,228,918,48,46,38,33,444,918,49,45,41,33,277,918,55,46,42,34,1014,868,61,47,42,35,0,918,62,47,40,36,539,868,61,48,40,38,785,815,56,50,38,38,483,706,52,54,37,39,1011,101,46,65,34,56,583,234,53,62,30,54,315,537,65,56,26,47,344,868,72,49,23,38,601,868,74,48,22,35,860,761,69,52,22,32,187,420,62,58,27,30,112,360,51,59,33,29,250,420,49,58,38,28,300,420,103,58,48,28,289,761,110,53,55,31,63,918,110,47,55,33,333,918,110,46,55,35,676,868,110,48,55,40,381,537,71,56,55,49,637,234,58,62,43,55,428,0,47,71,35,62,691,0,56,68,31,58,609,168,65,64,29,52,453,537,68,56,26,43,287,815,70,51,28,36,117,479,67,57,31,34,512,298,60,60,36,32,0,0,54,100,39,70,55,0,101,100,46,70,157,0,110,98,55,70,930,761,110,52,55,36,842,815,110,50,55,37,107,650,110,55,55,44,284,298,110,61,55,52,957,0,71,67,55,59,476,0,58,69,43,62,535,0,48,69,34,57,798,101,56,66,32,53,395,298,61,61,30,47,400,761,62,53,29,40,463,761,63,53,33,36,218,650,59,55,36,34,185,479,54,57,38,33,268,0,53,95,39,70,322,0,105,94,50,70,536,706,110,54,55,33,787,868,110,48,55,34,647,706,110,54,55,41,164,360,110,59,55,48,285,234,71,63,55,54,0,168,63,65,47,57,748,0,52,68,37,59,527,761,70,53,46,40,0,815,69,52,47,37,240,479,63,57,47,39,696,234,60,62,44,42,675,168,57,64,41,43,357,234,60,63,45,44,275,360,64,59,48,44,304,479,68,57,52,42,522,537,65,56,51,41,573,298,67,60,52,46,733,168,62,64,48,50,1029,0,57,67,43,53,584,0,53,69,41,53,638,0,52,69,40,52,64,168,57,65,39,49,641,298,66,60,43,45,494,918,53,45,33,33,548,918,56,42,36,32,757,918,55,39,35,30,705,918,51,40,31,28,661,918,43,41,24,28,813,918,37,39,22,26,912,918,39,38,24,26,96,966,44,36,27,23,141,966,53,36,30,24,195,966,59,36,33,25,851,918,60,39,34,27,605,918,55,42,34,29,174,918,53,47,33,31,358,815,48,51,30,33,407,815,44,51,31,34,898,868,51,48,33,34,280,1004,60,28,32,15,934,966,55,30,28,20,726,966,51,32,27,22,952,918,49,37,25,23,1002,918,44,37,22,21,347,966,43,35,17,18,677,966,48,33,18,18,990,966,56,30,25,16,401,1004,59,27,30,14,521,1004,57,26,31,11,880,966,53,31,29,13,0,966,49,37,25,18,50,966,45,37,23,20,255,966,45,36,29,21,391,966,51,35,33,20,0,1004,59,30,34,16,341,1004,59,28,30,15,579,1004,54,26,26,16,60,1004,50,30,25,19,540,966,49,34,25,19,443,966,45,35,23,18,590,966,43,34,17,17,778,966,50,32,19,17,111,1004,57,30,26,15,461,1004,59,27,30,14,634,1004,55,26,31,11,169,1004,51,30,28,12,489,966,50,35,26,17,301,966,45,36,23,19,634,966,42,34,26,20,829,966,50,32,31,18,221,1004,58,30,32,16]},"village1":{"f":"village1","px":2.5,"r":{"idle":[0,2],"walk":[2,8]},"c":[829,0,48,51,39,40,878,0,49,51,39,40,928,0,48,51,39,40,977,0,47,51,39,40,0,53,46,51,39,40,0,0,47,52,39,41,48,0,48,52,39,41,97,0,48,52,39,41,146,0,48,52,39,41,195,0,48,52,38,41,47,53,48,51,39,40,96,53,50,51,39,40,147,53,46,51,38,40,244,0,47,52,39,41,194,53,48,51,38,40,292,0,48,52,39,41,341,0,48,52,39,41,390,0,47,52,39,41,243,53,49,51,40,40,438,0,46,52,39,40,485,0,46,52,39,40,293,53,48,51,39,40,342,53,48,51,39,40,532,0,50,52,39,41,391,53,48,51,39,40,583,0,48,52,39,41,440,53,48,51,39,40,489,53,48,51,39,40,538,53,47,51,39,40,586,53,48,51,39,40,635,53,48,51,39,40,632,0,48,52,39,41,684,53,46,51,36,39,731,53,45,51,37,38,777,53,47,51,39,38,49,209,48,50,40,38,825,53,49,51,41,39,98,209,48,50,41,39,147,209,48,50,41,40,875,53,47,51,40,41,196,209,47,50,40,41,244,209,51,50,38,41,296,209,48,50,37,41,923,53,51,51,37,41,975,53,49,51,36,40,0,105,47,51,35,40,345,209,47,50,35,39,48,105,47,51,36,39,96,105,46,51,37,39,143,105,46,51,38,38,393,209,46,50,39,38,190,105,49,51,40,39,240,105,48,51,40,39,440,209,50,50,41,39,289,105,50,51,41,40,340,105,48,51,40,41,389,105,47,51,40,41,491,209,50,50,40,41,542,209,49,50,38,41,592,209,49,50,37,41,437,105,48,51,36,41,486,105,46,51,36,40,681,0,47,52,36,40,533,105,47,51,36,39,642,209,46,50,37,38,689,209,47,50,38,38,737,209,49,50,38,38,581,105,52,51,40,39,787,209,54,50,40,39,511,363,56,49,40,39,842,209,52,50,40,40,895,209,49,50,38,40,945,209,46,50,38,40,0,261,48,50,37,40,49,261,47,50,36,40,97,261,49,50,36,40,568,363,51,49,35,39,634,105,50,51,36,39,147,261,49,50,36,38,197,261,47,50,37,38,245,261,46,50,38,38,685,105,48,51,39,39,734,105,48,51,40,39,292,261,49,50,40,39,783,105,50,51,40,40,342,261,49,50,39,40,392,261,50,50,39,40,443,261,47,50,38,41,834,105,47,51,37,41,620,363,50,49,36,40,491,261,49,50,36,40,541,261,53,50,36,39,595,261,56,50,36,39,882,105,53,51,36,39,936,105,53,51,37,38,652,261,49,50,37,38,0,157,49,51,39,39,50,157,47,51,40,39,702,261,47,50,41,39,98,157,47,51,40,40,750,261,46,50,40,40,146,157,47,51,39,41,797,261,47,50,39,41,845,261,46,50,38,41,892,261,46,50,37,41,939,261,46,50,35,40,0,312,48,50,36,40,49,312,48,50,36,39,194,157,50,51,35,39,98,312,49,50,37,38,245,157,48,51,37,38,148,312,47,50,38,38,294,157,48,51,39,39,343,157,48,51,40,39,729,0,51,52,41,40,392,157,51,51,41,40,444,157,49,51,41,41,196,312,49,50,40,41,246,312,46,50,39,41,494,157,47,51,38,41,293,312,46,50,37,41,542,157,47,51,36,41,340,312,47,50,36,40,388,312,46,50,36,39,590,157,45,51,36,39,781,0,47,52,37,39,636,157,48,51,38,38,685,157,48,51,39,39,435,312,48,50,38,38,484,312,53,50,38,38,538,312,51,50,39,38,590,312,54,50,40,39,645,312,54,50,40,39,700,312,54,50,39,40,755,312,50,50,39,40,671,363,48,49,37,40,720,363,46,49,37,40,767,363,47,49,36,40,806,312,49,50,36,40,815,363,51,49,35,39,856,312,52,50,36,39,734,157,51,51,36,39,909,312,49,50,37,38,959,312,47,50,37,38,0,363,46,50,37,38,47,363,47,50,38,38,95,363,49,50,38,38,786,157,49,51,39,39,145,363,50,50,40,39,867,363,49,49,40,39,196,363,48,50,40,40,245,363,48,50,39,40,836,157,48,51,38,41,885,157,50,51,38,41,294,363,53,50,36,40,348,363,55,50,36,40,936,157,55,51,35,40,404,363,54,50,36,39,459,363,51,50,36,39,0,209,48,51,36,39]},"village2":{"f":"village2","px":2.5,"r":{"idle":[0,2],"walk":[2,8]},"c":[829,0,48,51,39,40,878,0,49,51,39,40,928,0,48,51,39,40,977,0,47,51,39,40,0,53,46,51,39,40,0,0,47,52,39,41,48,0,48,52,39,41,97,0,48,52,39,41,146,0,48,52,39,41,195,0,48,52,38,41,47,53,48,51,39,40,96,53,50,51,39,40,147,53,46,51,38,40,244,0,47,52,39,41,194,53,48,51,38,40,292,0,48,52,39,41,341,0,48,52,39,41,390,0,47,52,39,41,243,53,49,51,40,40,438,0,46,52,39,40,485,0,46,52,39,40,293,53,48,51,39,40,342,53,48,51,39,40,532,0,50,52,39,41,391,53,48,51,39,40,583,0,48,52,39,41,440,53,48,51,39,40,489,53,48,51,39,40,538,53,47,51,39,40,586,53,48,51,39,40,635,53,48,51,39,40,632,0,48,52,39,41,684,53,46,51,36,39,731,53,45,51,37,38,777,53,47,51,39,38,49,209,48,50,40,38,825,53,49,51,41,39,98,209,48,50,41,39,147,209,48,50,41,40,875,53,47,51,40,41,196,209,47,50,40,41,244,209,48,50,38,41,293,209,48,50,37,41,923,53,51,51,37,41,975,53,49,51,36,40,0,105,47,51,35,40,342,209,47,50,35,39,48,105,47,51,36,39,96,105,46,51,37,39,143,105,46,51,38,38,390,209,46,50,39,38,190,105,49,51,40,39,240,105,48,51,40,39,437,209,50,50,41,39,289,105,50,51,41,40,340,105,48,51,40,41,389,105,47,51,40,41,488,209,50,50,40,41,539,209,49,50,38,41,589,209,49,50,37,41,437,105,48,51,36,41,486,105,46,51,36,40,681,0,47,52,36,40,533,105,47,51,36,39,639,209,46,50,37,38,686,209,47,50,38,38,734,209,49,50,38,38,581,105,51,51,39,39,784,209,54,50,40,39,511,363,56,49,40,39,839,209,52,50,40,40,892,209,49,50,38,40,942,209,46,50,38,40,0,261,48,50,37,40,49,261,47,50,36,40,97,261,49,50,36,40,568,363,51,49,35,39,633,105,50,51,36,39,147,261,49,50,36,38,197,261,47,50,37,38,245,261,46,50,38,38,684,105,48,51,39,39,733,105,48,51,40,39,292,261,49,50,40,39,782,105,50,51,40,40,342,261,49,50,39,40,392,261,50,50,39,40,443,261,47,50,38,41,833,105,47,51,37,41,620,363,50,49,36,40,491,261,49,50,36,40,541,261,53,50,36,39,595,261,56,50,36,39,881,105,53,51,36,39,935,105,53,51,37,38,652,261,49,50,37,38,0,157,49,51,39,39,50,157,47,51,40,39,702,261,47,50,41,39,98,157,47,51,40,40,750,261,46,50,40,40,146,157,47,51,39,41,797,261,47,50,39,41,845,261,46,50,38,41,892,261,46,50,37,41,939,261,47,50,36,40,0,312,48,50,36,40,49,312,48,50,36,39,194,157,50,51,35,39,98,312,49,50,37,38,245,157,48,51,37,38,148,312,47,50,38,38,294,157,48,51,39,39,343,157,48,51,40,39,729,0,51,52,41,40,392,157,51,51,41,40,444,157,49,51,41,41,196,312,49,50,40,41,246,312,46,50,39,41,494,157,47,51,38,41,293,312,46,50,37,41,542,157,47,51,36,41,340,312,47,50,36,40,388,312,46,50,36,39,590,157,45,51,36,39,781,0,47,52,37,39,636,157,48,51,38,38,685,157,48,51,39,39,435,312,48,50,38,38,484,312,53,50,38,38,538,312,51,50,39,38,590,312,54,50,40,39,645,312,54,50,40,39,700,312,54,50,39,40,755,312,50,50,39,40,671,363,48,49,37,40,720,363,46,49,37,40,767,363,47,49,36,40,806,312,49,50,36,40,815,363,51,49,35,39,856,312,52,50,36,39,734,157,51,51,36,39,909,312,49,50,37,38,959,312,47,50,37,38,0,363,46,50,37,38,47,363,47,50,38,38,95,363,49,50,38,38,786,157,49,51,39,39,145,363,50,50,40,39,867,363,49,49,40,39,196,363,48,50,40,40,245,363,48,50,39,40,836,157,48,51,38,41,885,157,50,51,38,41,294,363,53,50,36,40,348,363,55,50,36,40,936,157,55,51,35,40,404,363,54,50,36,39,459,363,51,50,36,39,0,209,48,51,36,39]}}
 for(const k in PAST)artReady.then(async()=>{const q=new Image();q.src='past/'+PAST[k].f+'.webp';try{await q.decode()}catch{if(!q.naturalWidth)return}PAST[k].i=[q,0]},()=>{})
 // Side 1 gets the same sheet with its blue ties turned red, made only if it ever fields one.
 function pastSheet(k,s){
@@ -2990,11 +3096,11 @@ function paintFog(){
  c.putImageData(d,0,0)
 }
 const toWorld=(a,b)=>[cx+(a-vw/2)/z,cy+(b-vh/2)/z]
-function clampCam(){z=clamp(z,max(vw/W,vh/H,.42),2.6);let a=vw/2/z,b=vh/2/z,top=90/z,bot=100/z;cx=clamp(cx,min(a,W/2),max(W-a,W/2));cy=clamp(cy,min(b-top,H/2),max(H-b+bot,H/2))}
+function clampCam(){let [x0,y0,x1,y1]=region(),w=x1-x0,h=y1-y0;z=clamp(z,min(2.6,max(vw/w,vh/h,.42)),2.6);let a=vw/2/z,b=vh/2/z,top=90/z,bot=100/z;cx=clamp(cx,x0+min(a,w/2),x0+max(w-a,w/2));cy=clamp(cy,y0+min(b-top,h/2),y0+max(h-b+bot,h/2))}
 function draw(f=1){
  if(!S||!ART.land)return
  t=S.t+(paused?0:f*.1);let s=z*dpr;x.setTransform(1,0,0,1,0,0);x.fillStyle='#0c1e2d';x.fillRect(0,0,cv.width,cv.height);let jolt=t<quake?min(1,quake-t)*3.2:0;x.setTransform(s,0,0,s,(vw/2-cx*z+Math.sin(t*71)*jolt)*dpr,(vh/2-cy*z+Math.cos(t*83)*jolt)*dpr);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'
- x.drawImage(ART.land,0,0,W,H)
+ x.save();if(S.sc?.map===1){let r=region();x.beginPath();x.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);x.clip()}x.drawImage(ART.land,0,0,W,H)
  x.save();x.globalCompositeOperation='multiply';x.fillStyle='#c4b69c';x.fillRect(0,0,W,H);x.restore()
  // Beyond the northern and southern edge the land carries on into the haze.
  for(let south of [0,1]){let edge=south?H:0;if(south?cy+vh/2/z<H:cy-vh/2/z>0)continue;let q=ART.land.height/H,n=210;x.save();x.translate(0,edge);x.scale(1,-1);x.drawImage(ART.land,0,(south?H-n:0)*q,ART.land.width,n*q,0,south?-n:0,W,n);x.restore();let g=x.createLinearGradient(0,edge,0,edge+(south?n:-n));g.addColorStop(0,'#0c1e2d55');g.addColorStop(.45,'#0c1e2dd0');g.addColorStop(1,'#0c1e2d');x.fillStyle=g;x.fillRect(0,south?H:-n,W,n)}
@@ -3037,7 +3143,7 @@ function draw(f=1){
  if(mode?.m==='drop'&&mode.x){ring(mode.x,mode.y,30,'#c9ff9a',2.2);ring(mode.x,mode.y,6,'#c9ff9a',2)}
  if(mode?.m==='strike'&&mode.x)ring(mode.x,mode.y,mode.k==='hijack'?HIJACKR:95,'#8feaff',2.5);if(mode?.m==='launch'&&mode.x){let w=mode.k==='nuke'?140:38;ring(mode.x,mode.y,w,'#ffd23f',2.5);ring(mode.x,mode.y,6,'#ffd23f',2.5)}
  if(drag?.box){let [a,b]=toWorld(drag.x,drag.y),[c,d]=toWorld(drag.cx,drag.cy);x.strokeStyle='#c9ff9a';x.fillStyle='#b9ff8a22';x.lineWidth=1.6/z;x.fillRect(a,b,c-a,d-b);x.strokeRect(a,b,c-a,d-b)}
- if(started){threatArrows();passOver()}
+ x.restore();if(started){threatArrows();passOver()}
 }
 function plate(b){
  if(b.k!=='city'){if((sel.includes(b.i)||S.t-b.hit<8&&(!WALLS.includes(b.k)||b.hp<b.mx*.5))&&b.done>=1)bar(b.x,b.y+B[b.k][5]+6,34,b.hp/b.mx,b.s?'#ff6a5a':hpc(b.hp/b.mx));return}
@@ -3077,6 +3183,7 @@ function drawMini(){
  for(let q of news)if(q.kind==='war'&&S.t-q.t<8&&q.x){g.strokeStyle='#ffe08a';g.lineWidth=2;g.beginPath();g.arc(q.x*f,q.y*h,6+4*Math.sin(S.t*6),0,7);g.stroke()}
  for(let q of threats()){let r=q.hive?4:3;g.fillStyle='#e8322a';g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.arc(q.x*f,q.y*h,r,0,7);g.fill();g.stroke();g.strokeStyle='#ff5a4a';g.lineWidth=2;g.beginPath();g.arc(q.x*f,q.y*h,r+4+3*Math.sin(S.t*4),0,7);g.stroke()}
  g.strokeStyle='#061522';g.lineWidth=5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h);g.strokeStyle='#fff5cd';g.lineWidth=2.5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h)
+ if(S.sc?.map===1){let [a,b,c,d]=region();g.drawImage(mini,a*f,b*h,(c-a)*f,(d-b)*h,0,0,192,220);mini.style.height=(mini.clientWidth*(d-b)/(c-a))+'px'}else mini.style.height=''
  if(N(0).sat>0){let w=watch(0);g.fillStyle=w?'#0b3a4fe6':'#071621d9';g.fillRect(4,170,w===2?104:112,46);g.globalAlpha=w?1:.55;skyBit(436,548,144,102,0,7,175,1.05,g);g.globalAlpha=1;g.fillStyle=w?'#a9f1ff':'#b9c9d2';g.font='700 30px system-ui,sans-serif';g.textAlign='left';g.fillText(w===2?'All':working(0,'dish')?passLeft(0)+'s':'!',60,204)}
 }
 // ================================================================ CONTROLS
@@ -3100,7 +3207,7 @@ function setRally(b,x,y){
 }
 function flag(p){let k=clamp(1/z,.7,1.5);x.save();x.translate(p.x,p.y);x.scale(k,k);x.fillStyle='#0006';x.beginPath();x.ellipse(0,1,6,2.6,0,0,7);x.fill();x.strokeStyle='#0b1c28';x.lineWidth=3.4;x.beginPath();x.moveTo(0,0);x.lineTo(0,-24);x.stroke();x.strokeStyle='#e9f3f8';x.lineWidth=1.7;x.stroke();x.fillStyle='#ffcf71';x.strokeStyle='#0b1c28';x.lineWidth=1.2;x.beginPath();x.moveTo(1,-24);x.lineTo(16,-19+Math.sin(t*3));x.lineTo(1,-13);x.closePath();x.fill();x.stroke();x.restore()}
 function tap(sx,sy,dbl,right){
- let [wx,wy]=toWorld(sx,sy);if(wx<0||wy<0||wx>W||wy>H)return
+ let [wx,wy]=toWorld(sx,sy);if(!inRegion(wx,wy))return
  if(mode?.m==='belt'){let a=byId.get(mode.a);if(!a||a.s)return choose([]);let q=nearest(S.b.filter(b=>!b.s&&b!==a&&TAKES[a?.k]?.includes(b.k)),wx,wy),o=q&&q.d<60?q.o:hitTest(wx,wy),w=connect(a,o?.q?o:null);toast(w||(BY[a.k]==='road'?'Lorries are on their way':BY[a.k]==='pipe'?'Pipe laid':'Belt laid'));if(!w){choose([a.i]);save()}return}
  if(mode?.m==='rally'){let b=byId.get(mode.b);return mode.b&&(!b||b.s)?choose([]):setRally(b,wx,wy)}
  if(mode?.m==='build'&&mode.k==='wall'&&mode.a){mode.x=clamp(wx,20,W-20);mode.y=clamp(wy,30,H-20);return ui(true)}
@@ -3112,7 +3219,7 @@ function tap(sx,sy,dbl,right){
  if(mode?.m==='air'){if(o&&o.s>0){let n=strikeWith(0,mode.b?[byId.get(mode.b)]:S.b.filter(q=>q.s===0&&q.planes),o);toast(n?n+' aircraft on their way':'No ready aircraft within range');if(n){mode=null;ui(true)}}else toast('Tap an enemy target');return}
  if(o&&o.s===0&&!right){
   if(dbl&&!o.q){let k=o.k;return choose(S.u.filter(u=>u.s===0&&u.k===k&&onscreen(u.x,u.y,0)).map(u=>u.i))}
-  let cit=mineU.filter(u=>u.k==='citizen');if(cit.length&&o.q){let n=0,left=slots(o)-workers(o);for(let u of cit){if(o.done<1||o.hp<o.mx-1)give(u,{a:'build',id:o.i}),n++;else if(left-->0)give(u,{a:'work',id:o.i}),n++}if(n){view.ord=S.t;return toast(o.done<1?'Building':o.hp<o.mx-1&&!slots(o)?'Repairing':'Working here')}}
+  let cit=mineU.filter(u=>u.k==='citizen'&&workerCan(u,o));if(cit.length&&o.q){let n=0,left=slots(o)-workers(o);for(let u of cit){if(o.done<1||o.hp<o.mx-1)give(u,{a:'build',id:o.i}),n++;else if(left-->0)give(u,{a:'work',id:o.i}),n++}if(n){view.ord=S.t;return toast(o.done<1?'Building':o.hp<o.mx-1&&!slots(o)?'Repairing':'Working here')}}
   return choose([o.i])}
  if(o&&o.s>0)for(let u of mineU)u.explore=0
  if(o&&o.s>0){let army=mineU.filter(u=>armed(u.k)&&u.k!=='citizen');if(army.length){let n=0;for(let u of army)if(o.q?U[u.k][5]&&mult(u.k,'bld'):mult(u.k,targetClass(o))||0)give(u,o.q&&o.k==='city'&&o.hp<=0?{a:'go',x:o.x+(u.i%5-2)*14,y:o.y+34,atk:true}:{a:'hit',id:o.i}),n++;else give(u,{a:'go',x:o.x,y:o.y+40,atk:true});let sup=mineU.filter(u=>u.k==='truck'||u.k==='general'||u.k==='carrier');if(sup.length)send(sup,(o.x*2+mineU[0].x)/3,(o.y*2+mineU[0].y)/3);view.ord=S.t;return}if(!mineU.length||!right)return choose([o.i])}
@@ -3136,7 +3243,7 @@ cv.onpointerup=cv.onpointercancel=e=>{clearTimeout(hold);pts.delete(e.pointerId)
  if(d.moved||d.box)return;let now=performance.now(),dbl=now-lastTap.t<300&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<26;lastTap={t:dbl?0:now,x:e.clientX,y:e.clientY};tap(e.clientX,e.clientY,dbl,d.btn===2)}
 cv.oncontextmenu=e=>e.preventDefault()
 cv.onwheel=e=>{e.preventDefault();let [a,b]=toWorld(e.clientX,e.clientY);z*=Math.exp(-e.deltaY*.0014);clampCam();cx=a-(e.clientX-vw/2)/z;cy=b-(e.clientY-vh/2)/z;clampCam()}
-const jump=e=>{let r=mini.getBoundingClientRect();cx=(e.clientX-r.x)/r.width*W;cy=(e.clientY-r.y)/r.height*H;clampCam()}
+const jump=e=>{let r=mini.getBoundingClientRect(),[a,b,c,d]=region();cx=a+(e.clientX-r.x)/r.width*(c-a);cy=b+(e.clientY-r.y)/r.height*(d-b);clampCam()}
 mini.onpointerdown=e=>{mini.setPointerCapture(e.pointerId);jump(e)};mini.onpointermove=e=>{if(mini.hasPointerCapture(e.pointerId))jump(e)}
 addEventListener('keydown',e=>{if(dlg.open||e.target.closest?.('button')&&(e.key===' '||e.key==='Enter'))return;let k=e.key,p=60/z;if(k==='ArrowLeft')cx-=p;else if(k==='ArrowRight')cx+=p;else if(k==='ArrowUp')cy-=p;else if(k==='ArrowDown')cy+=p;else if(k===' '){e.preventDefault();act('pause')}else if(k==='Escape'){choose([])}else if(k==='.')act('idle');else if(k==='l')act('library');else if(k==='a')act('army');else return;clampCam()})
 // ================================================================ PANELS
@@ -3195,6 +3302,7 @@ function skyLine(b){
 }
 function buildMenu(){const T=buildTabs(),l=(T.find(([i])=>i===buildTab)||T[0]||[0,[]])[1];return l.map(k=>btn('build:'+k,B[k][0],k,{c:cost(0,'b',k),off:!!why(0,'b',k),n:mine(0,k).length||null})).join('')}
 const mix=L=>{let m={};for(let u of L)m[u.k]=(m[u.k]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function storyHtml(){let d=S.dialogue?.[0];const safe=v=>String(v).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));return d?'<div class="story"><strong>'+safe(d.speaker)+'</strong><p>'+safe(d.text)+'</p><button data-a=storynext>Continue</button></div>':''}
 function tipButton(text){return '<button class=tip data-a=tips>'+svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>')+'<span>'+text+'</span></button>'}
 function ui(force){
  if(!S)return;let n=N(0),cap=comCap(n)
@@ -3205,13 +3313,13 @@ function ui(force){
  put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>'+(n.autoLv?'<button data-a=autolv class=auto aria-label="Automation '+AUTO[n.autoLv][0]+'">Auto</button>':''))
  let Z=S.zed,alert=Z.on&&Z.next-S.t<=45&&!(Z.side&&cities(1).length)?'Horde in '+clock(Z.next-S.t):!Z.on&&Z.warned?'Plague in '+clock(max(0,Z.start-S.t)):!LITE&&n.capT?'Capital held '+n.capT+'/'+CAPTIME:!LITE&&n.landT?'70% land '+n.landT+'/'+LANDTIME:!LITE&&n.wonT?'Wonders '+n.wonT+'/'+WONDERTIME:!LITE&&N(1).capT?'Retake your capital! '+(CAPTIME-N(1).capT):!LITE&&N(1).landT?''+nameOf(1)+' 70% land '+N(1).landT+'/'+LANDTIME:!LITE&&N(1).wonT?''+nameOf(1)+' wonders '+N(1).wonT+'/'+WONDERTIME:n.singT?'Singularity '+n.singT+'/'+HOLD:N(1).singT?''+nameOf(1)+'’s Singularity '+N(1).singT+'/'+HOLD+'. Destroy its data centre':''
  let bomb=S.m.filter(m=>m.k==='nuke'&&m.s===1).sort((a,b)=>a.T-a.t-b.T+b.t)[0],foeC=N(1).singT&&centre(1)
- let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=built(0,'library')[0]
- put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>',view.hot],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Library',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="'+(hot?'hot':'')+'" data-a="'+a+'" aria-label="'+l+(a==='army'?' '+arm:a==='idle'?' '+idle:'')+'">'+svg(p)+'<span>'+l+'</span>'+(a==='army'&&arm?'<b class=badge>'+arm+'</b>':a==='idle'?'<b class="badge warm">'+idle+'</b>':'')+'</button>').join(''))
+ let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=researchBase(0)
+ put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>',view.hot],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Research',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="'+(hot?'hot':'')+'" data-a="'+a+'" aria-label="'+l+(a==='army'?' '+arm:a==='idle'?' '+idle:'')+'">'+svg(p)+'<span>'+l+'</span>'+(a==='army'&&arm?'<b class=badge>'+arm+'</b>':a==='idle'?'<b class="badge warm">'+idle+'</b>':'')+'</button>').join(''))
  // Messages, or advice when nothing is happening
- let tut=lesson(),mission=started&&(!tut||tut.goal)?campaignAdvice():null,fresh=tut&&!tut.goal?[]:news.filter(q=>S.t-q.t<9&&!tut).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(mission?tipButton(mission[0]):'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(!mission&&(tut?tut.goal:tips)&&!mode&&started?((s)=>s&&tipShow(s[0])?tipButton(s[0]):'')(advice()):''))+(tut?tut.html:''))
+ let tut=lesson(),mission=started&&(!tut||tut.goal)?campaignAdvice():null,fresh=tut&&!tut.goal?[]:news.filter(q=>S.t-q.t<9&&!tut).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(mission?tipButton(mission[0]):'')+(started&&!tut?storyHtml():'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(!mission&&(tut?tut.goal:tips)&&!mode&&started?((s)=>s&&tipShow(s[0])?tipButton(s[0]):'')(advice()):''))+(tut?tut.html:''))
  // Selection
  let o=one(),L=units(),h='',a=''
- if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]),c=cost(0,'b','wall').timber*L.length;h=headline('wall','Wall',mode.a?(L.length?'Tap where it ends · '+L.length+' pieces · '+c+' timber':'Tap where it ends, inside your border'):place(0,'wall',mode.x,mode.y)||'Tap where it starts, inside your border');a=''}
+ if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]),c=cost(0,'b','wall'),bill=Object.keys(c).map(r=>c[r]*L.length+' '+r).join(' + ');h=headline('wall','Wall',mode.a?(L.length?'Tap where it ends · '+L.length+' pieces · '+bill:'Tap where it ends, inside your border'):place(0,'wall',mode.x,mode.y)||'Tap where it starts, inside your border');a=''}
  else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y),lose=bad||WALLS.includes(mode.k)?0:homesIn(mode.k,mode.x,mode.y);h=headline(mode.k,B[mode.k][0],bad||(lose?'Clears '+lose+(lose>1?' homes':' home'):B[mode.k][7]));a=''}
  else if(mode?.m==='strike')h=headline('ai'+mode.k,STRIKE[mode.k][0],mode.x?(mode.k==='hijack'?prey(0,mode.x,mode.y).length+' vehicles in reach':nearest(cities(1),mode.x,mode.y)?.d<=90?STRIKE[mode.k][3]:'Tap an enemy city'):mode.k==='hijack'?'Tap a group of enemy vehicles':'Tap an enemy city')
  else if(mode?.m==='launch')h=headline(mode.k,MISSILE[mode.k][0],mode.x?(mode.k==='nuke'?S.doom+' left on the doomsday clock'+(S.doom<=1?'. This one ends the world.':''):MISSILE[mode.k][4]):'Tap a target')
@@ -3226,13 +3334,13 @@ function ui(force){
   if(expeditionHQ(b))sub='Expedition headquarters · '+Math.ceil(b.hp)+' health · engineers and light vehicles';
   h=headline(b.k==='pad'?'pad':face(b),b.k==='city'?b.name:nameB(b),sub,b.hp/b.mx,(b.cap0?'':'<button data-a=raze>Raze</button>')+X)
   if(b.done>=1&&!(b.as)){a=queueHtml(b)
-   if(b.k==='city')a+=order_('u','citizen',b,expeditionHQ(b)?'Engineers':'Worker group','citizen')+btn('menu:build','Build','works');if(expeditionHQ(b))for(const k of HQVEH)a+=order_('u',k,b,U[k][0],k)
+   if(b.k==='fort')a+=order_('u','citizen',b,'Engineers','citizen');if(b.k==='city')a+=order_('u','citizen',b,expeditionHQ(b)?'Engineers':'Sindhi villagers','citizen')+btn('menu:build','Build','works');if(expeditionHQ(b))for(const k of HQVEH)a+=order_('u',k,b,U[k][0],k)
    if(b.k==='city'){let p=prayersAt(b);a+=btn('pray','Pray','citizen',{n:p.length+'/'+prayerLimit(b)})+btn('release','Return','farm')}
    if(WALLS.includes(b.k)&&!R(n,'stone')&&home(0,b.x,b.y)===null&&cities(0)[0]||WALLS.includes(b.k)&&!R(n,'stone')&&cities(0)[0])a+=btn('stone','Turn to stone','wall,1',{c:cost(0,'t','stone'),off:!!why(0,'t','stone',cities(0)[0])})
    if(b.k==='city'&&!expeditionHQ(b))a=btn('district','Districts','city',{n:'+'+district(b).beds})+a
    if((b.k==='pad'||b.k==='lift')&&!/limit/.test(why(0,'sat','sat',b)))a+=order_('sat','sat',b,'Launch satellite','sat')
-   if(b.k==='library')a+=btn('library','Open library','lab')
-   if(b.k==='univ')a+=order_('sch','sch',b,'Scholar','univ')
+   if(b.k==='library'||researchBase(b.s)===b)a+=btn('library','Open research','lab')
+   if(b.k==='univ'||researchBase(b.s)===b)a+=order_('sch','sch',b,'Research engineer','citizen')
    for(let k in U)if(U[k][1]===b.k&&k!=='citizen'&&age(n)>=U[k][10][0]&&!(k==='tank'&&age(n))&&!(k==='heavy'&&!age(n)))a+=order_('u',k,b,U[k][0],k)
    for(let k in T)if(T[k][1]===b.k&&k!=='age')a+=R(n,k)>=T[k][4]||k==='stone'&&!age(n)||k!=='shield'&&k!=='stone'&&k!=='para'&&R(n,k)>age(n)?'':order_('t',k,b,T[k][0]+(T[k][4]>1?' '+(R(n,k)+1):''),k==='shield'?'shield':k==='stone'?'wall,1':'lab')
    if(TAKES[b.k])a=btn('belt:'+b.i,wire.has(b.i)?'Send elsewhere':'Connect',BY[b.k]==='road'?'road':'belt',{on:!wire.has(b.i)})+a
@@ -3245,10 +3353,10 @@ function ui(force){
    if(b.miss){a+=order_('m','cruise',b,'Cruise missile','cruise')+order_('m','nuke',b,'Nuclear missile','nuke');for(let k of ['nuke','cruise']){let m=b.miss.filter(q=>q===k).length;if(m)a=btn('launch:'+k,'Launch',k,{n:m,on:1})+a}}}
  }else if(o&&o.s>0){h=headline((o.k)+',1',o.q?(o.k==='city'?o.name:B[o.k][0]):U[o.k][0],(o.hive?'Hive · '+(o.hp<=0?'Walls down. Send infantry to cleanse it.':Math.ceil(max(0,o.hp))+' health'):(nameOf(o.s)+' · ')+(o.k==='city'&&o.hp<=0?'Walls down. Send infantry to take it.':Math.ceil(max(0,o.hp))+' health')),max(0,o.hp)/(o.mx||maxHp(o.s,o.k)),X)}
  else if(L.length){
-  let m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>u.still>4&&(cls(u.k)==='inf'||cls(u.k)==='at'))
-  h=headline(k,m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0],att?'Losing health in enemy land. Bring a supply truck.':dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':L.every(u=>u.explore)?'Exploring. Tap the ground to take back control.':m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11],hp,X)
+  let m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>(u.still>4||u.fortified)&&(cls(u.k)==='inf'||cls(u.k)==='at'))
+  h=headline(k,m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0],L.every(waitingEngineer)?'Engineers remain at the fort until the first village is secured.':att?'Losing health in enemy land. Bring a supply truck.':dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':L.every(u=>u.explore)?'Exploring. Tap the ground to take back control.':m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11],hp,X)
   if(L.some(u=>u.k==='citizen'))a+=btn('menu:build','Build','works')
-  else{a+=btn('stop','Hold here','fort');if(L.some(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)))a+=btn('explore',L.every(u=>u.explore)?'Stop exploring':'Explore','scout',{on:L.every(u=>u.explore)});if(L.some(u=>u.k==='sf')){let rd=L.filter(u=>u.k==='sf'&&!(u.dropT>S.t)&&!u.fly).length,wait=L.filter(u=>u.k==='sf'&&u.dropT>S.t).map(u=>u.dropT-S.t);a+=btn('drop','Airdrop'+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+btn('box','Select more','troops')}
+  else{a+=btn('stop','Hold here','fort');if(L.some(elite))a+=btn('fortify',L.filter(elite).every(u=>u.fortified)?'Leave fortification':'Fortify','wall',{on:L.filter(elite).every(u=>u.fortified)});if(L.some(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)))a+=btn('explore',L.every(u=>u.explore)?'Stop exploring':'Explore','scout',{on:L.every(u=>u.explore)});if(L.some(u=>u.k==='sf')){let rd=L.filter(u=>u.k==='sf'&&!(u.dropT>S.t)&&!u.fly).length,wait=L.filter(u=>u.k==='sf'&&u.dropT>S.t).map(u=>u.dropT-S.t);a+=btn('drop','Airdrop'+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+btn('box','Select more','troops')}
   if(L.every(u=>u.k==='citizen'))a=btn('auto','Find work','farm')+a
  }
  put($('#head'),h);let ac=$('#acts');put(ac,a);ac.hidden=!a;$('#panel').hidden=!h;$('#side').hidden=!!h
@@ -3294,10 +3402,10 @@ function pointAt(){
 // The next step in a few words, and what a tap on it does.
 function campaignAdvice(){
  if(S.test||S.won!=null)return null
- let g=goal(),at=g&&g.at();return g&&at?[!S.sc.met&&!S.sc.safe?'Send Expedition special forces to Dahir’s daughters':g.t,'see:'+at.i]:null
+ let g=goal(),at=g&&g.at();if(S.sc?.royalIntro&&!S.sc.dahirSafe)return g&&at?[g.t,'see:'+at.i]:null;if(S.sc?.map===1)return g&&at?[g.t,g.action?.()||'see:'+at.i]:null;return g&&at?[!S.sc.met&&!S.sc.safe?'Send Expedition special forces to Dahir’s daughters':g.t,'see:'+at.i]:null
 }
 function advice(){
- let n=N(0),k=q=>mine(0,q).length,lib=built(0,'library')[0],b=(q,s)=>[s,'b:'+q],free=lib&&!lib.q.length,home_=cities(0)[0]
+ let n=N(0),k=q=>mine(0,q).length,lib=researchBase(0),b=(q,s)=>[s,'b:'+q],free=lib&&!lib.q.length,home_=cities(0)[0]
  if(S.test||!home_)return ''
  let mission=campaignAdvice();if(mission)return mission
  if(S.zed.on&&!k('barracks'))return b('barracks','The dead are coming. Build a '+(LITE?'military base':'barracks'))
@@ -3309,7 +3417,7 @@ function advice(){
  if(!k('coal'))return b('coal','Dig for coal')
  if(!k('power'))return b('power','Build a power station')
  if(free&&!why(0,'l','com'))return ['Research Commerce','library']
- if(!k('univ'))return b('univ','Build a university')
+ if(!researchBase(0))return b('fort','Establish an expedition fort for research')
  if(free&&why(0,'t','age')==='')return ['Enter the next age','library']
  let full=cities(0).every(c=>c.full);if((full||k('city')<2)&&why(0,'b','city')==='')return b('city',full?'Your cities are full. Found another':'Found a second city')
  let e=energy(0);let sad=cities(0).find(c=>c.rest);if(sad&&!e.gen)return b('coal',sad.name+' is dark. Get the lights on');if(e.short)return e.gen?b('power','You need more power'):b('coal','Your power station needs coal')
@@ -3337,7 +3445,7 @@ function advice(){
 }
 // A wall is laid as a line of short pieces from the first tap to the second.
 function wallPts(){if(mode?.k!=='wall')return [];let [a,b]=mode.a||[mode.x,mode.y],d=Math.hypot(mode.x-a,mode.y-b),n=min(30,Math.ceil(d/12)),L=[];for(let i=0;i<=n;i++){let p=n?i/n:0,q=a+(mode.x-a)*p,r=b+(mode.y-b)*p;L.push([q,r,!place(0,'wall',q,r)&&!L.some(([u,v,ok])=>ok&&dist(u,v,q,r)<9)])}return L}
-function buildWall(L,crew){let n=0;holdBlock=1;for(let [a,b] of L){if(why(0,'b','wall')||place(0,'wall',a,b))continue;pay(N(0),cost(0,'b','wall'));let w=erect(0,'wall',a,b);if(!n)for(let u of crew)give(u,{a:'build',id:w.i});n++}holdBlock=0;block();return n}
+function buildWall(L,crew){crew=crew.filter(u=>workerCan(u,'wall'));if(!crew.length&&L.length)crew=crewFor(0,{k:'wall',x:L[0][0],y:L[0][1]},3);if(!crew.length&&!S.test)return 0;let n=0;holdBlock=1;for(let [a,b] of L){if(why(0,'b','wall')||place(0,'wall',a,b))continue;pay(N(0),cost(0,'b','wall'));let w=erect(0,'wall',a,b);if(!n)for(let u of crew)give(u,{a:'build',id:w.i});n++}holdBlock=0;block();return n}
 const clock=v=>D(max(0,v)/60)+':'+String(D(max(0,v)%60)).padStart(2,'0')
 function doBuild(k){let w=why(0,'b',k);if(w){toast(B[k][0]+': '+w);return}
  let L=units().filter(u=>u.k==='citizen'),c=one()?.q&&one().s===0?one():null,[a,b]=c?[c.x,c.y]:onscreen(cx,cy,0)?[cx,cy]:[470,1330],p=suggest(0,k,a,b,700);if(!p){toast(k==='dock'?'Your border must reach the sea. Found a city near the coast':(place(0,k,a,b)||'No room here')+'. Try another spot');p=[a,b]}
@@ -3360,6 +3468,7 @@ function districtPage(c,scroll=0){
 }
 function act(s){
  let [v,k,q]=s.split(':'),n=N(0),b=one()
+ if(v==='storynext'){S.dialogue?.shift();save();ui(true);return}
  if(v==='btab'){buildTab=+k||0;ui(true);return}
  if(v==='district'){if(b?.k==='city'&&!b.s)districtPage(b);return}
  if((v==='pray4'||v==='return4')){if(b?.k==='city'&&!b.s&&!b.as&&b.done>=1){assignPrayer(b,v==='pray4',4);districtPage(b,dlg.scrollTop)}return}
@@ -3370,7 +3479,7 @@ function act(s){
  else if(v==='box'){choose([]);boxMode=true;if(boxMode)toast('Drag across units to select them');ui(true)}
  else if(v==='army'){let L=S.u.filter(u=>u.s===0&&!civ(u.k)&&!naval(u.k)&&u.k!=='scout'),all=sel.length===L.length&&L.length&&L.every(u=>sel.includes(u.i));if(all)L=S.u.filter(u=>u.s===0&&naval(u.k)).length?S.u.filter(u=>u.s===0&&naval(u.k)):L;if(!L.length)return toast('No army yet. Build a '+(LITE?'military base':'barracks'));choose(L.map(u=>u.i));let g=L.reduce((a,u)=>[a[0]+u.x/L.length,a[1]+u.y/L.length],[0,0]);let c=nearest(L,...g).o;look(c.x,c.y)}
  else if(v==='idle'){let L=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o);if(!L.length)return toast('Everyone is working');let i=L.findIndex(u=>u.i===sel[0]);let u=L[(i+1)%L.length];choose([u.i]);look(u.x,u.y)}
- else if(v==='library'){if(!built(0,'library')[0])return toast('Build a library first');libraryPage();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+ else if(v==='library'){if(!researchBase(0))return toast('Build an expedition fort first');libraryPage();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
  else if(v==='see'){if(+k)look(+k,+q)}else if(v==='tips'){let [,a]=advice()||[];if(!a)return;let [w,g]=a.split(':');if(w==='b'){choose([]);doBuild(g)}else if(w==='see'){let o=byId.get(+g);if(o){choose([o.i]);look(o.x,o.y)}}else{let o=byId.get(+g);if(o)look(o.x,o.y);act(a)}}
  else if(v==='res'){let c=comCap(n);toast(RNAME[k]+' +'+Math.round(n.rate[k])+' every 30s'+(k==='know'?', no limit':n.raw[k]>=c?'. At the commerce limit of '+Math.round(c):'. Limit '+Math.round(c)))}
  else if(v==='build')doBuild(k)
@@ -3382,7 +3491,7 @@ function act(s){
  else if(v==='rename')renamePage(+k)
  else if(v==='named'){let q=tidy($('#newname').value),b=byId.get(+k);if(!q)return $('#newname').focus();if(b){b.name=q;dlg.close();ui(true)}else{setNation(q);n.name=q;menu()}save()}
  else if(v==='yes'){if(mode.m==='build'&&mode.k==='wall'){if(!mode.a){let w=place(0,'wall',mode.x,mode.y);if(w)return toast(w);mode.a=[mode.x,mode.y];toast('Now tap where the wall ends');return ui(true)}
-   let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,3);if(!crew.length)return toast('You need a citizen to build');let n=buildWall(wallPts().filter(p=>p[2]),crew);if(n){view.ord=S.t;choose([]);if(n<wallPts().filter(p=>p[2]).length)toast('Timber ran out after '+n+' pieces')}else toast(why(0,'b','wall')||'No room for a wall there')}
+   let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,3);if(!crew.length)return toast('You need a citizen to build');let n=buildWall(wallPts().filter(p=>p[2]),crew);if(n){view.ord=S.t;choose([]);if(n<wallPts().filter(p=>p[2]).length)toast('Building resources ran out after '+n+' pieces')}else toast(why(0,'b','wall')||'No room for a wall there')}
   else if(mode.m==='build'&&mode.k==='gate'){let w=place(0,'gate',mode.x,mode.y)||why(0,'b','gate');if(w)return toast(w);let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,2);if(!crew.length)return toast('You need a citizen to build')
    let old=S.b.filter(b=>b.s===0&&b.k==='wall'&&abs(b.x-mode.x)<17&&abs(b.y-mode.y)<10);for(let b of old)byId.delete(b.i);S.b=S.b.filter(b=>!old.includes(b));if(construct(0,'gate',mode.x,mode.y,crew)){view.ord=S.t;choose([])}}
   else if(mode.m==='build'){let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,WONDERS[mode.k]||mode.k==='city'||mode.k==='fort'?3:mode.k==='farm'?1:2);if(!crew.length)return toast('You need a citizen to build');let kk=mode.k;if(construct(0,kk,mode.x,mode.y,crew)){view.ord=S.t;choose([])}else toast(why(0,'b',kk)||place(0,kk,mode.x,mode.y))}
@@ -3399,20 +3508,23 @@ function act(s){
  else if(v==='strike'){let w=whyStrike(0,k);if(w)return toast(w);if(k==='rogue')return page('Unleash your AI?','<p>For 30 seconds every enemy vehicle and gun obeys you. Then, for 30 seconds, yours turn on you.</p><p>Your data centre burns out, your AI falls back to General AI, and the doomsday clock drops by two'+(S.doom<=2?'. <b>That ends the world, and nobody wins.</b>':' to '+(S.doom-2)+'.')+'</p><div class=row><button class="btn big" data-a=close>Hold it</button><button class="btn big" data-a=unleash>Unleash</button></div>');mode={m:'strike',k,x:0,y:0};ui(true)}
  else if(v==='unleash'){dlg.close();let w=strike(0,'rogue',0,0);if(w)toast(w);choose([])}
  else if(v==='air'){mode={m:'air',b:+k};ui(true)}else if(v==='launch'){mode={m:'launch',k,b:b.i,x:0,y:0};ui(true)}
- else if(v==='stop'){for(let u of units()){give(u,null);u.post=null;u.explore=0}}
+ else if(v==='fortify'){let L=units().filter(u=>elite(u)&&!u.fly&&!u.boat),on=!L.every(u=>u.fortified);for(let u of L){give(u,null);u.fortified=on?1:0;u.explore=0;u.post=null}toast(on?'Fortified position · reduced damage while stationary':'Fortification released');ui(true)}
+ else if(v==='stop'){for(let u of units()){give(u,null);u.fortified=0;u.post=null;u.explore=0}}
  else if(v==='explore'){let L=units().filter(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)&&!u.fly);if(!L.length)return;let on=L.every(u=>u.explore);for(let u of L){u.explore=on?0:1;give(u,null);u.idle=on?0:1;u.xgoal=null}toast(on?'Exploring stopped':'Exploring. They will keep finding new ground');ui(true)}
  else if(v==='drop'){let L=units().filter(u=>u.k==='sf'&&!(u.dropT>S.t)&&!u.fly);if(!L.length)return toast('No special forces are ready to drop');mode={m:'drop',ids:L.map(u=>u.i),x:0,y:0};ui(true)}else if(v==='march'){if(n.res.food>=60&&n.march<=0){n.res.food-=60;n.march=20;toast('The whole army moves faster for 20s')}else toast(n.march>0?'Already marching':'Needs 60 food')}
  else if(v==='only')choose(units().filter(u=>u.k===k).map(u=>u.i));else if(v==='home'){let L=units(),c=nearest(cities(0),L[0].x,L[0].y)?.o;if(c)send(L,c.x,c.y+50,'move')}
  else if(v==='auto'){for(let u of units()){give(u,null);employ(u)}choose([])}
  else if(v==='raze'){page('Raze this building?','<p>'+(b.k==='city'?b.name:B[b.k][0])+' will be removed. Nothing is refunded.</p><div class=row><button class="btn big" data-a=close>Keep it</button><button class="btn big" data-a="razeyes:'+b.i+'">Raze</button></div>')}
  else if(v==='razeyes'){let c=byId.get(+k);if(c){if(c.k==='city'&&cities(0).length<2){dlg.close();return toast('You cannot raze your last city')}byId.delete(c.i);S.b=S.b.filter(q=>q!==c);block();S.stale=1;sel=[]}dlg.close();ui(true)}
- else if(v==='close')dlg.close();else if(v==='track'){let l=built(0,'library')[0],w=l?why(0,'l',k,l):'No library';if(w)toastIn(w);else if(l.q.length>=6)toastIn('The queue is full');else order(l,'l',k);ui()}
- else if(v==='nextage'){let l=built(0,'library')[0],w=l?why(0,'t','age',l):'No library';if(w)toastIn(w);else order(l,'t','age');ui()}
- else if(v==='lcancel'){cancel(built(0,'library')[0],+k);ui()}
+ else if(v==='close'){if(!(S.sc?.map===1&&S.sc.complete))dlg.close()}else if(v==='track'){let l=researchBase(0),w=l?why(0,'l',k,l):'No research centre';if(w)toastIn(w);else if(l.q.length>=6)toastIn('The queue is full');else order(l,'l',k);ui()}
+ else if(v==='nextage'){let l=researchBase(0),w=l?why(0,'t','age',l):'No research centre';if(w)toastIn(w);else order(l,'t','age');ui()}
+ else if(v==='lcancel'){cancel(researchBase(0),+k);ui()}
  else if(v==='diff'){setup.diff=+k;startPage()}
  else if(v==='test'){if(started)save();testGame(setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.8,vw/1100);look(470,1325);started=true;paused=false;dlg.close();ui(true);toast('Testing ground. Everything is open and free, and nothing is saved')}
  else if(v==='leave'){location.reload()}else if(v==='all'){let q=showAll(),line=arrangeTestLineup();dlg.close();paused=false;if(line){z=clamp(vw/330,.78,1.8);look(line.x,line.y)}toast(q?q+' added. Use Unit gallery to inspect every type.':'Everything is here. Use Unit gallery.');ui(true)}else if(v==='gallery'){if(S.test)unitGallery()}else if(v==='calm'){S.calm=S.calm?0:1;menu()}else if(v==='outbreak'){S.zed.start=S.t+2;S.zed.n=0;S.zed.warned=1;S.calm=0;dlg.close();paused=false;ui(true)}
- else if(v==='begin'){save();newGame(0,setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);if(!learnt)teach();started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='begin'){save();newGame(0,setup.diff,0,1);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(1.6,vw/750);look(230,1000);started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='begin2'){save();newGame(0,setup.diff,0,2,true);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);if(!learnt)teach();started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='chapter2'){if(S.sc?.map!==1||!S.sc.complete)return;let name=N(0).name,diff=S.diff;try{localStorage.setItem(HOME_+'.arrival.complete',pack())}catch{return toast('Could not save the completed settlements. Free browser storage before continuing.')}newGame(0,diff,0,2,true);S.sc.arrivalComplete=1;N(0).name=name;godSelect(-1);flashGod=null;sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();paintFog();save();ui(true)}
  else if(v==='teach'){if(started)save();let real=false;try{real=localStorage.getItem(slotKey())!==null}catch{}newGame(0,setup.diff);if(real)S.prac=1;teach();godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
  else if(v==='tutnext'){S.tut++;choose([])}else if(v==='tutend'){finishLesson();ui(true)}
  else if(v==='resume'){dlg.close();started=true;paused=false;ui(true)}
@@ -3421,9 +3533,9 @@ function act(s){
 let toastIn=s=>{let q=$('#libnote');if(q)q.textContent=s;toast(s)}
 function page(title,body,k=''){dlg.dataset.k=k;dlg.innerHTML='<div class=row><h2>'+title+'</h2><button class=btn data-a=close aria-label="Close">✕</button></div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function libraryPage(){
- let n=N(0),l=built(0,'library')[0];if(!l)return dlg.close();let col={mil:'#e06a55',civ:'#5b9be8',com:'#e4c04a',sci:'#6fbf6a'},A=age(n)
- let body='<div class=row><h2>Library</h2><button class=btn data-a=close aria-label="Close">✕</button></div><p>'+AGES[A]+' Age'+(LITE?'':' · '+techs(n)+' levels')+' · <b>'+D(n.res.know)+'</b> knowledge</p>'
- body+=l.q.map((q,i)=>'<div class=row><div style="flex:1">'+(q.ty==='l'?TRACK[q.k][3][n.lv[q.k]]||TRACK[q.k][0]:'Next age')+'<div class=prog><i style="width:'+(i?0:q.t/q.T*100).toFixed(0)+'%"></i></div></div><button class=btn data-a="lcancel:'+i+'">Cancel</button></div>').join('')
+ let n=N(0),l=researchBase(0);if(!l)return dlg.close();let col={mil:'#e06a55',civ:'#5b9be8',com:'#e4c04a',sci:'#6fbf6a'},A=age(n)
+ let body='<div class=row><h2>Expedition research</h2><button class=btn data-a=close aria-label="Close">✕</button></div><p>'+AGES[A]+' Age'+(LITE?'':' · '+techs(n)+' levels')+' · <b>'+D(n.res.know)+'</b> knowledge</p>'
+ body+=l.q.map((q,i)=>'<div class=row><div style="flex:1">'+(q.ty==='l'?TRACK[q.k][3][n.lv[q.k]]||TRACK[q.k][0]:q.ty==='u'?U[q.k][0]:q.ty==='sch'?'Research engineer':q.ty==='t'?T[q.k][0]:q.k||q.ty)+'<div class=prog><i style="width:'+(i?0:q.t/q.T*100).toFixed(0)+'%"></i></div></div><button class=btn data-a="lcancel:'+i+'">Cancel</button></div>').join('')
  body+='<div class=lib>'
  if(A<2){let w=why(0,'t','age',l);body+='<button style="--k:#f2cf7a" data-a=nextage class="'+(w?'off':'')+'"><strong>Advance to the '+AGES[A+1]+' Age</strong><span class=pips>'+(LITE?'':min(techs(n),AGENEED[A])+'/'+AGENEED[A])+'</span><span>'+(w||T.age[5])+'</span><span></span><span class=c>'+costs(cost(0,'t','age'))+'</span></button>'}
  if(LITE)body+='<p>Each new age raises your population limit, lets you found more cities, widens your border and opens new units.</p>';else for(let k in TRACK){let v=n.lv[k],w=why(0,'l',k,l);body+='<button style="--k:'+col[k]+'" data-a="track:'+k+'" class="'+(w?'off':'')+'"><strong>'+TRACK[k][0]+(v<6?' · '+TRACK[k][3][v]:'')+'</strong><span class=pips>'+'●'.repeat(v)+'○'.repeat(6-v)+'</span><span>'+(w&&w!=='In progress'?w:TRACK[k][2])+(w==='In progress'?' · In progress':'')+'</span><span></span>'+(v<6?'<span class=c>'+costs(cost(0,'l',k))+'</span>':'')+'</button>'}
@@ -3441,29 +3553,31 @@ function renamePage(i){
 }
 dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.value)})
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
-function startPage(){
- paused=true;let st=dlg.scrollTop,on=started&&S&&S.won==null;page('Akhand Bharat: The Last Expedition',NOTE_+(on?'<p>'+SCEN.name+'. Demo</p>':'<p><b>'+SCEN.name+'. Demo</b></p>'+LINES.open.split('\n\n').map(q=>'<p>'+q+'</p>').join(''))+(on?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+'<h3>Your people</h3>'+nameBox('nation',setup.name||names[0],'Name')+'<div class="pick three" style="margin-top:10px">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(on?'':' go')+'" data-a=begin>'+(on?'New game':'Play')+'</button><button class="btn big" data-a=test>Testing ground</button>','start');dlg.scrollTop=st
+function arrivalCompletePage(){paused=true;save();page('Map 1 complete · Two villages secured','<p>Both villages are secure and your resource base stands. Raja Dahir has heard of your arrival.</p><p>Map 2 starts a prepared new deployment. The completed settlements are saved as a checkpoint; your name and difficulty carry forward.</p><button class="btn big go" data-a=chapter2>Continue to Map 2 · Raja Dahir</button>','chapter');let close=dlg.querySelector('[data-a=close]');if(close)close.hidden=true}
+function startPage(){if(S.sc?.map===1&&S.sc.complete)return arrivalCompletePage()
+
+ paused=true;let st=dlg.scrollTop,on=started&&S&&S.won==null;page('Akhand Bharat: The Last Expedition',NOTE_+(on?'<p>'+(S.sc?.map===1?'Map 1 · The two villages':'Map 2 · Raja Dahir and the rescue')+'</p>':'<p><b>Map 1 · The two villages</b></p>'+'<p>Two compact chapters · defend the villages, then rally with Raja Dahir.</p>')+(on?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+'<h3>Your people</h3>'+nameBox('nation',setup.name||names[0],'Name')+'<div class="pick three" style="margin-top:10px">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(on?'':' go')+'" data-a=begin>'+(on?'New campaign':'Play Map 1')+'</button><button class="btn big" data-a=begin2>Map 2 · Sindh demo</button><button class="btn big" data-a=test>Testing ground</button>','start');dlg.scrollTop=st
 }
 function unitGallery(){
  if(!S.test)return
  paused=true
- const groups=[['Expedition • modern',Object.keys(U).filter(k=>!ANCIENT.has(k)&&!zed(k)),0],['Kingdom of Sindh',SINDH.concat(['dahir','surya','parimal']),0],['Umayyad expedition',['uspear','ubow','uhorse','ucamel','usiege','qasim'],1]]
+ const groups=[['Expedition • modern',Object.keys(U).filter(k=>!cut('u',k)&&!ANCIENT.has(k)&&!zed(k)),0],['Kingdom of Sindh',SINDH.concat(['dahir','surya','parimal']),0],['Umayyad expedition',['uspear','ubow','uhorse','ucamel','usiege','qasim'],1]]
  const block=([label,keys,side])=>'<h3>'+label+'</h3><div class="bharatGallery">'+keys.map(k=>'<div class="bharatCard"><canvas width="96" height="96" data-p="'+k+','+side+'"></canvas><strong>'+U[k][0]+'</strong></div>').join('')+'</div>'
  page('Unit gallery','<p>Enlarged portraits for inspecting each unit, independent of the battlefield. The other historical figures are stand-ins until their final sheets arrive.</p>'+groups.map(block).join('')+'<button class="btn big go" data-a=menu>Back to testing ground</button>','gallery');paint(dlg)
 }
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
- page(nameOf(0),NOTE_+'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+(S.test?st('Optional plague',S.zed.on?hives().length+' hives':'Inactive'):'')+st('Electricity',energy(0).gen+' of '+energy(0).load+' MW')+st('Current objective',goal()?.t||'Complete')+(S.test?st('Expedition AI',STAGE(n)):'')+'</div><button class="btn big go" data-a=resume>Back to the war</button>'+(S.test?'<h3>Testing ground</h3><div class=sets>'+row('all','Place one of everything','›')+row('gallery','Unit gallery','›')+row('calm',nameOf(1),S.calm?'Asleep':'Awake')+row('outbreak','Start the plague','›')+row('leave','Leave and return to my game','›')+'</div>':'')+'<h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('teach','Expedition tutorial','›')+row('help','How to play','›')+row('report','Report','›')+(S.prac?row('leave','Back to my game','›'):row('new','New game','›'))+'</div><p class=ver>Akhand Bharat · <span id=offline>'+offline+'</span></p><p class=ver>War elephant and Sindhi spearmen based on art from <a href="http://www.wildfiregames.com/" target=_blank rel=noopener>0 A.D. by Wildfire Games</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/" target=_blank rel=noopener>CC BY-SA 3.0</a>. <a href="https://github.com/galpha4499/little-grid/blob/main/bharat/past/CREDITS.md" target=_blank rel=noopener>Files and changes</a></p>','menu');ui()}
-function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Age',n=>AGES[age(n)])+r('Civilian towns',n=>cities(n.s).filter(c=>!expeditionHQ(c)).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r(LITE?'Satellites':'Wonder points',n=>LITE?n.sat||0:wonderPts(n.s))+'</table><button class="btn big" data-a=resume>Back to the campaign</button>')}
-function over(){paused=true;let w=S.won,h={ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Your last town has fallen. Sindh is lost, as it was the first time.',sindh:'The Umayyad camp is broken, Raja Dahir lives, and his daughters are home. Sindh did not fall.',dahir:'Raja Dahir has fallen, and Sindh falls with him.',daughters:'The expedition could not protect both of Dahir’s daughters. Begin a new game to try again.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New game</button>','over')}
+ page(nameOf(0),NOTE_+'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+(S.test?st('Optional plague',S.zed.on?hives().length+' hives':'Inactive'):'')+st('Electricity',energy(0).gen+' of '+energy(0).load+' MW')+st('Chapter',S.sc?.map===1?'Map 1 · Arrival':'Map 2 · Raja Dahir')+st('Current objective',goal()?.t||'Complete')+(S.test?st('Expedition AI',STAGE(n)):'')+'</div><button class="btn big go" data-a=resume>Back to the war</button>'+(S.test?'<h3>Testing ground</h3><div class=sets>'+row('all','Place one of everything','›')+row('gallery','Unit gallery','›')+row('calm',nameOf(1),S.calm?'Asleep':'Awake')+row('outbreak','Start the plague','›')+row('leave','Leave and return to my game','›')+'</div>':'')+'<h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('teach','Expedition tutorial','›')+row('help','How to play','›')+row('report','Report','›')+(S.prac?row('leave','Back to my game','›'):row('new','New game','›'))+'</div><p class=ver>Akhand Bharat · <span id=offline>'+offline+'</span></p><p class=ver>War elephant, Sindhi spearmen and villagers based on art from <a href="http://www.wildfiregames.com/" target=_blank rel=noopener>0 A.D. by Wildfire Games</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/" target=_blank rel=noopener>CC BY-SA 3.0</a>. <a href="https://github.com/galpha4499/little-grid/blob/astra/bharat-demo/bharat/past/CREDITS.md" target=_blank rel=noopener>Files and changes</a></p>','menu');ui()}
+function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Age',n=>AGES[age(n)])+r('Civilian towns',n=>cities(n.s).filter(c=>!expeditionHQ(c)).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Research levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r(LITE?'Satellites':'Wonder points',n=>LITE?n.sat||0:wonderPts(n.s))+'</table><button class="btn big" data-a=resume>Back to the campaign</button>')}
+function over(){paused=true;let w=S.won,h={village:'A protected village fell. Begin a new game to try again.',base:'The expedition fort fell. Begin a new game to try again.',ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Your last town has fallen. Sindh is lost, as it was the first time.',sindh:'The Umayyad camp is broken, Raja Dahir lives, and his daughters are home. Sindh did not fall.',dahir:'Raja Dahir has fallen, and Sindh falls with him.',daughters:'The expedition could not protect both of Dahir’s daughters. Begin a new game to try again.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New game</button>','over')}
 function help(){paused=true;page('How to play',[
 ['City districts','Cities grow one home at a time while there is food, and past ten homes they need electricity. Each age lets them reach further: 16, 34, then 56 homes. Homes raise the population limit, and shops, a park and a clock tower come with them. They take real ground. Building there clears them. When a city is full, found another.'],
-['Controls','Drag to look around and pinch to zoom. Tap a unit or building to select it. Hold, then drag, to select many units. Build, Train, Army and Library sit at the bottom, and tuck away while something is selected. To choose where new units gather, tap Rally point on a city or military building, or Rally army under Train to set one place for all. Cities can be renamed from their own panel, and your nation from the menu. Dragging the map folds an open panel; tap its name to open it again. Double-tap a unit to select all of that kind on screen. With units selected, tap the ground to advance or an enemy to attack. Double-tap the ground to move without stopping to fight. With a mouse, drag to select, right-click to order and scroll to zoom.'],
-['Economy','Citizens farm, cut timber, mine metal and pump oil. Scholars gather knowledge. Land and trade bring wealth.'+(LITE?' A storehouse can buy and sell.':' A caravan sets out by itself for each pair of cities, and a storehouse can buy, sell and send merchants.')+' Tap a resource to see its income, counted every 30 seconds.'+(LITE?'':' A gold number has reached the commerce limit. Commerce research raises the limit on every resource except knowledge.')],
+['Controls','Drag to look around and pinch to zoom. Tap a unit or building to select it. Hold, then drag, to select many units. Build, Train, Army and Research sit at the bottom, and tuck away while something is selected. To choose where new units gather, tap Rally point on a city or military building, or Rally army under Train to set one place for all. Cities can be renamed from their own panel, and your nation from the menu. Dragging the map folds an open panel; tap its name to open it again. Double-tap a unit to select all of that kind on screen. With units selected, tap the ground to advance or an enemy to attack. Double-tap the ground to move without stopping to fight. With a mouse, drag to select, right-click to order and scroll to zoom.'],
+['Economy','Sindhi villagers farm and cut timber. Expedition engineers mine metal, pump oil and maintain advanced facilities. Research engineers gather knowledge. Land and trade bring wealth.'+(LITE?' A storehouse can buy and sell.':' A caravan sets out by itself for each pair of cities, and a storehouse can buy, sell and send merchants.')+' Tap a resource to see its income, counted every 30 seconds.'+(LITE?'':' A gold number has reached the commerce limit. Commerce research raises the limit on every resource except knowledge.')],
 ['Moving goods','Rock rides on belts, oil runs in pipes, and crops, timber, circuits and servers go by lorry. A farm, camp, mine or well earns nothing until it is joined to a storehouse, which happens by itself. To choose where goods go, select the building, tap Send elsewhere, then tap the place. An orange mark shows a building that is not joined to anything. Keep a storehouse near every city.'],
 ['Electricity',(LITE?'Airbases, silos, circuit and server factories, the data centre and the satellite buildings need power.':'Auto plants, factories, airbases, silos, refineries, workshops, circuit and server factories and the data centre need power.')+' So do city shops, parks and clock towers. A power station makes 40 MW and burns coal from one coal mine with two citizens. Cities carry power to everything near them and to neighbouring cities. Pylons reach further. From the Modern Age a nuclear plant makes 120 MW without coal, but the ground burns if it is destroyed. A city left dark for 90 seconds turns restless: its workers slow down and people move away until the lights return. When a grid is short, everything on it slows down.'],
 ['Industry','Send metal to a circuit factory, circuits to a server factory, and servers to the data centre. One of each keeps the next busy. Circuits sent to a storehouse are sold for wealth.'],
-['Cities',LITE?'Each new age lets you found more cities. Each city holds five farms and one university, and pushes your border outward. You can build only inside your border.':'Civics research and each new age let you found more cities. Each city holds five farms, one university and, from the Modern Age, one workshop, and pushes your border outward. You can build only inside your border.'],
-['Library',LITE?'The library researches the next age. Each age raises your population limit, lets you found more cities, widens your border and opens new units. Modern brings artillery, ships, aircraft, forts, missiles and the data centre. Information brings satellites, the space elevator and the last two stages of AI.':'Military raises population and unlocks units. Civics adds cities and border. Commerce raises income. Science makes research cheaper. Enough levels open the next age. Modern brings artillery, ships, aircraft, forts, missiles, the data centre and rare resources. Information brings wonders and the last two stages of AI.'],
+['Cities',LITE?'Each new age lets you found more cities. Each village holds up to five farms, and pushes your border outward. You can build only inside your border.':'Civics research and each new age let you found more cities. Each city holds five farms, one university and, from the Modern Age, one workshop, and pushes your border outward. You can build only inside your border.'],
+['Expedition research',LITE?'The expedition fort researches the next age. Each age raises your population limit, lets you found more cities, widens your border and opens new units. Modern brings artillery, ships, aircraft, forts, missiles and the data centre. Information brings satellites, the space elevator and the last two stages of AI.':'Military raises population and unlocks units. Civics adds cities and border. Commerce raises income. Science makes research cheaper. Enough levels open the next age. Modern brings artillery, ships, aircraft, forts, missiles, the data centre and rare resources. Information brings wonders and the last two stages of AI.'],
 ['War','Tanks beat infantry. Missile teams beat tanks. '+(LITE?'Infantry beat missile teams, and tanks beat artillery.':'Scout cars beat missile teams and artillery.')+' Artillery beats cities and forts. Helicopters beat tanks. Mobile SAM beats anything that flies. Hits from the side and rear hurt more, and infantry digs in when it stands still.'+(LITE?' In the Modern Age your tanks become battle tanks.':' In the Information Age, with Military level 5, the auto plant builds death robots: slow walking machines whose cannons hit a whole area. Four at most, and missile teams still beat them.')],
 ['Taking cities','Bring the walls down with tanks, or artillery later on, then stand infantry beside the city with more strength than its defenders. A captured city needs 60 seconds to assimilate.'],
 ...(LITE?[]:[['Attrition','From the Modern Age, an army inside the enemy border loses health unless a supply truck is close by. A general makes nearby units tougher and can order a forced march.']]),
@@ -3481,7 +3595,7 @@ function help(){paused=true;page('How to play',[
 ['The plague','Not in this scenario. In the main game, some minutes in, a hive rises in the wilds and the dead march on both nations. More hives follow until all are destroyed. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Bring a hive’s walls down, then send infantry in to end it. The plague can return twice. A nuclear strike or a rogue AI wakes it early.'],
 ['Walls','Walls stop the dead, enemy armies and your own units, and can stand outside your border: tap Build, then Wall, then tap where it starts and where it ends. Enemies must break through. A gate lets your units pass; place one on a wall to swap that stretch. In the Modern Age, select a wall and tap Turn to stone. Every wall and gate becomes more than twice as strong.'],
 ['Winning',LITE?'Bring Dahir’s daughters home, then break the Umayyad camp: bring its defences down and stand soldiers beside it. You lose if Raja Dahir falls, or your last town.':'Take every city, hold '+nameOf(1)+'’s capital for two minutes, hold 70% of the land for two minutes, lead by six wonder points for two and a half minutes, hold the Singularity for two minutes, or keep 9 citizens praying across 3 cities for 90 seconds to ascend.']].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the war':'Back')+'</button>')}
-dlg.addEventListener('cancel',e=>{if(!started||S.won!=null)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if((k==='menu'||k==='renamen')&&S.won==null){paused=false;ui()}else if(k==='district'){paused=!!view.districtPause;ui(true)}else if(k==='rename'){paused=!!view.was;ui(true)}})
+dlg.addEventListener('cancel',e=>{if(!started||S.won!=null||S.sc?.complete)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if((k==='menu'||k==='renamen')&&S.won==null){paused=false;ui()}else if(k==='district'){paused=!!view.districtPause;ui(true)}else if(k==='rename'){paused=!!view.was;ui(true)}})
 // Buttons are redrawn while the war runs, so presses are matched by action rather than by element.
 let press=null
 addEventListener('pointerdown',e=>{let b=e.target.closest?.('[data-a]');press=b&&!b.disabled?{a:b.dataset.a,x:e.clientX,y:e.clientY}:null},true)
@@ -3644,7 +3758,7 @@ function frame(now){
  let d=min(.12,(now-last)/1000)*speed;last=now
  if(!paused&&!document.hidden&&S&&S.won==null){acc+=handGod?d*.15:d;let n=0;while(acc>=.1&&n++<3){tick(.1);acc-=.1}if(acc>.1)acc=0}
  if(S.sec!==lastFog){lastFog=S.sec;unveil();paintFog();drawMini()}
- if(now-lastUi>220){lastUi=now;ui();godUI();drawMini();if(view.over){view.over=0;if(!S.prac)try{localStorage.removeItem(slotKey())}catch{}over()}}
+ if(now-lastUi>220){lastUi=now;ui();godUI();drawMini();if(view.stageReady){view.stageReady=0;arrivalCompletePage()}if(view.over){view.over=0;if(!S.prac)try{localStorage.removeItem(slotKey())}catch{}over()}}
  draw(paused?1:min(1,acc/.1));pointAt();requestAnimationFrame(frame)
 }
 let offline='Preparing offline play…'
@@ -3659,8 +3773,8 @@ async function prepare(){
 let resumed=false;try{let q=localStorage.getItem(KEY);if(q!==null){let was=S;try{resumed=unpack(q)}catch{S=was}if(!resumed)spare=q}}catch{}
 const liftPreview=location.search==='?preview=lift'
 if(liftPreview){newGame(0,1);started=false}
-else{if(!resumed)newGame(0,1);started=resumed}
-addEventListener('resize',()=>{layout();ui(true)});layout();if(resumed){let c=cities(0)[0];if(c)look(c.x,c.y)}else look(470,1325);paintFog()
+else{if(!resumed)newGame(0,1,0,1);started=resumed}
+addEventListener('resize',()=>{layout();ui(true)});layout();if(resumed){let c=cities(0)[0];if(c)look(c.x,c.y)}else look(S.sc?.map===1?230:470,S.sc?.map===1?1000:1325);paintFog()
 artReady.then(async()=>{
  if(liftPreview){
   await gauntlet.decode()

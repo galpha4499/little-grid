@@ -25,3 +25,6 @@ The two picture sheets in this folder (`eleph.webp`, `spear.webp`) are derived f
 - New shapes of our own: round leather shield, timber howdah, hanging saddle cloth, blue ties on the spears.
 - Panic made from the 0 A.D. run, with the trunk raised and the ears spread.
 - Rendered in Blender with The Singularity's camera, sun and scale as picture sheets in 16 bearings.
+
+## Sindhi villagers
+The two civilian variants `village1.webp` and `village2.webp` are also derived from 0 A.D. and separately licensed CC BY-SA 3.0. See [villager source, modifications, and credits](VILLAGER-CREDITS.md) and [upstream art licence](LICENSE-0AD-ART.txt).

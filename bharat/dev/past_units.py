@@ -10,7 +10,7 @@ if 'PAST_UNITS_V1' not in s:
         assert s.count(a)==1,(s.count(a),a[:120])
         s=s.replace(a,b)
     T={}
-    for k,n in (('eleph','eleph'),('sspear','spear')):
+    for k,n in (('eleph','eleph'),('sspear','spear'),('village1','village1'),('village2','village2')):
         j=json.loads(Path(f'bharat/past/{n}.json').read_text());T[k]=dict(f=n,px=j['px'],r=j['rows'],c=[v for c in j['cells'] for v in c])
     table=re.sub(r'(\d)\.0(?=[,\]])',r'\1',json.dumps(T,separators=(',',':')))
     rep('function drawAncient(u,a,b,f){\n','''// PAST_UNITS_V1. Moving sheets for the units of 711, in bharat/past with their credits. A unit keeps its plain
@@ -58,4 +58,5 @@ function drawAncient(u,a,b,f){
     html.write_text(s)
 sw=Path('bharat/sw.js');t=sw.read_text()
 if 'past/eleph' not in t:t=t.replace("const files=[","const files=['./past/eleph.webp','./past/spear.webp',",1)
+if 'past/village1' not in t:t=t.replace("const files=[","const files=['./past/village1.webp','./past/village2.webp',",1)
 t=re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'"+VERSION+"'",t,count=1);sw.write_text(t)
