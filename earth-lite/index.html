@@ -350,7 +350,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 <div id=divine hidden><button aria-label="Toggle God Mode"><span id=godOpen>✦ Faith</span><span id=godClose>Done</span><small id=mana>100</small></button><button value="0">Lift<small>12</small></button><button value="1">Mend<small>25</small></button><button value="2">Ward<small>35</small></button><button value="3">Bolt<small>45</small></button><div id=prayers></div></div><button id=volt data-a=volt hidden aria-label="Electricity"></button><dialog id=dlg class=wood></dialog>
 <script id=engine>
 'use strict';
-// Trimmed test copy. Everything named in CUT is left out of play, and LITE turns off the rules listed beside it.
+// The simpler rules. Everything named in CUT is left out of play, and LITE turns off the rules listed beside it.
 // Set LITE to 0 and empty CUT to bring the full game back.
 const LITE=1 // no nation powers, rare resources, commerce limit, attrition, caravans, science tracks, or wins other than conquest and the Singularity
 const CUT={u:['sf','mech','mlrs','truck','general','van','merchant','boat','carrier','bomber','scout'],b:['tower','liberty','collider','space','smelter','refinery','factory','plant'],t:['inf','arm','art','nav','tax','pat','workT','oilT','para']},cut=(type,k)=>!!CUT[type]?.includes(k)
@@ -1609,8 +1609,8 @@ function unpack(txt){
 // ================================================================ PICTURE
 const $=q=>document.querySelector(q),cv=$('#cv'),mini=$('#mini'),dlg=$('#dlg'),NEXT=0,HOME_='singularityEarthLite',KEY=HOME_+'.pacific.v1'
 // The working copy keeps its own saves. It starts once from a copy of the shared game's save.
-document.title+=' · Trimmed test';if(NEXT){document.title+=' · Working copy';try{if(!localStorage.getItem(HOME_+'.copied')){for(const k of ['.world.v1','.nation','.tutorial']){const v=localStorage.getItem('singularityEarth'+k);if(v!==null&&localStorage.getItem(HOME_+k)===null)localStorage.setItem(HOME_+k,v)}localStorage.setItem(HOME_+'.copied','1')}}catch{}}
-const NOTE_='<p style="color:#ffd27a;font-weight:700">Trimmed test copy. Fewer units and rules. The working copy is unchanged.</p>'
+if(NEXT){document.title+=' · Working copy';try{if(!localStorage.getItem(HOME_+'.copied')){for(const k of ['.world.v1','.nation','.tutorial']){const v=localStorage.getItem('singularityEarth'+k);if(v!==null&&localStorage.getItem(HOME_+k)===null)localStorage.setItem(HOME_+k,v)}localStorage.setItem(HOME_+'.copied','1')}}catch{}}
+const NOTE_=''
 // Older iPhones lack rounded rectangles on canvas; a plain rectangle stands in.
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h){this.rect(a,b,w,h)}
 $('#acts').addEventListener('scroll',e=>more(e.target),{passive:true})
