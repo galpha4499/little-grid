@@ -1,0 +1,37 @@
+/* AKHAND BHARAT: weathered bronze, dark leather and dry earth.
+   This palette is scenario-only. Hit areas and type sizes are unchanged. */
+:root{
+ --gold:#d8b47b;--soft:#c9ba9e;--line:#6e5c46;--ink:#1a1b17;
+ --lit:#f0e5d0;--sea:#95b5b3;--edge:#dcc6a92c;
+ --metal:linear-gradient(175deg,#39382deF,#22251fee 60%,#171b17f9);
+ --glass:linear-gradient(180deg,#2d2e24f2,#191c17f5);
+ --glassline:#b7a38652;--hair:#d0b99b29;--txt2:#c1b39e;
+ --well:linear-gradient(180deg,#10130fde,#29281eeb);
+ --raised:linear-gradient(155deg,#454239,#2a2c24 65%,#20241d);
+ --bevel:inset 0 1px #e4cba82a,inset 0 -2px #0c100c77,0 2px 5px #0b0d0b70
+}
+body{color:var(--lit);background:#1b211c}
+.wood,#top,#panel,#side,dialog{background:var(--glass);border-color:var(--glassline);box-shadow:inset 0 1px #ebd5b222,0 6px 20px #100f0b91}
+#mini{background:#263633;border-color:#ab947580;box-shadow:0 4px 14px #14140dc0}
+#stat b,#res span{color:#f7ecd9}
+#res small{color:#b5c7a0}
+#head strong,dialog h2,dialog h3{color:var(--gold);font-family:Georgia,serif}
+#msg button{background:#22231cee;color:#eadcc8;border-color:#b6a18366}
+#msg .war{background:#382722ee;border-color:#a9674e;color:#f2c4ab}
+#side button,#side button svg{color:#e0c8a1}
+#side button svg{stroke:#d8b47b}
+#side .on,.act.on,.pick .on{background:linear-gradient(150deg,#65543b,#3e392a);border-color:#c8a46f;box-shadow:inset 0 1px #e0c69d2a,0 2px 5px #17170f80}
+.act,.pick button,.lib button{background:var(--raised);border-color:#87735b9c;color:#f0e5d0}
+.act.off,.lib button.off{background:#26271f;border-color:#544a38;color:#aaa08e}
+.btab{background:#30342b;border-color:#6a6651;color:#dfd3bd}
+.btab.on{background:#c7a56d;color:#24241c}
+.go{background:linear-gradient(180deg,#d9b980,#a8854d)!important;color:#1d211a!important;border-color:#ead3a6!important}
+dialog::backdrop{background:#11140eae}
+dialog p,.set,.pick button strong{color:#eadfca}
+dialog[data-k=start]>.row:first-child{background:linear-gradient(180deg,#23251ce8,#29291bd4),url("base/land.webp") center/cover}
+dialog[data-k=start] h2{font-family:Georgia,serif;letter-spacing:1px;text-shadow:0 2px 4px #11150e}
+#divine,#volt{background:#262b22ef;border-color:#c9a8707d}
+#divine .lit{background:#d7b681;color:#20251e}
+.stats div{background:#25291f}
+.stats span,.ver{color:#b3a589}.stats b,.set b{color:#ebdbb9}
+button:focus-visible{outline-color:#eecb91}

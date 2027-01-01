@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Akhand Bharat</title>
-<meta name="theme-color" content="#102533"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Singularity">
+<title>Akhand Bharat: The Last Expedition</title>
+<meta name="theme-color" content="#24281f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bharat">
 <link rel="apple-touch-icon" href="192.png"><link rel="manifest" href="manifest.json">
 <style>
 :root{color-scheme:dark;--t:max(6px,env(safe-area-inset-top));--b:max(8px,env(safe-area-inset-bottom));--l:max(6px,env(safe-area-inset-left));--r:max(6px,env(safe-area-inset-right));--ink:#1a130a;--gold:#f2cf7a;--soft:#cdbf9f;--line:#7d6538;--paper:#2b2114}
@@ -336,6 +336,45 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 .divinity #toast{bottom:calc(var(--b) + 62px)}
 @media(max-width:360px){#divine button{min-width:48px}}
 #divine small{line-height:14px}#divine{font-variant-numeric:tabular-nums}#divine button{height:auto;min-height:46px}#prayers{color:#ffe6a2;font-size:11px;text-align:center;padding:3px;pointer-events:none}
+/* BHARAT_THEME_V2 */
+/* AKHAND BHARAT: weathered bronze, dark leather and dry earth.
+   This palette is scenario-only. Hit areas and type sizes are unchanged. */
+:root{
+ --gold:#d8b47b;--soft:#c9ba9e;--line:#6e5c46;--ink:#1a1b17;
+ --lit:#f0e5d0;--sea:#95b5b3;--edge:#dcc6a92c;
+ --metal:linear-gradient(175deg,#39382deF,#22251fee 60%,#171b17f9);
+ --glass:linear-gradient(180deg,#2d2e24f2,#191c17f5);
+ --glassline:#b7a38652;--hair:#d0b99b29;--txt2:#c1b39e;
+ --well:linear-gradient(180deg,#10130fde,#29281eeb);
+ --raised:linear-gradient(155deg,#454239,#2a2c24 65%,#20241d);
+ --bevel:inset 0 1px #e4cba82a,inset 0 -2px #0c100c77,0 2px 5px #0b0d0b70
+}
+body{color:var(--lit);background:#1b211c}
+.wood,#top,#panel,#side,dialog{background:var(--glass);border-color:var(--glassline);box-shadow:inset 0 1px #ebd5b222,0 6px 20px #100f0b91}
+#mini{background:#263633;border-color:#ab947580;box-shadow:0 4px 14px #14140dc0}
+#stat b,#res span{color:#f7ecd9}
+#res small{color:#b5c7a0}
+#head strong,dialog h2,dialog h3{color:var(--gold);font-family:Georgia,serif}
+#msg button{background:#22231cee;color:#eadcc8;border-color:#b6a18366}
+#msg .war{background:#382722ee;border-color:#a9674e;color:#f2c4ab}
+#side button,#side button svg{color:#e0c8a1}
+#side button svg{stroke:#d8b47b}
+#side .on,.act.on,.pick .on{background:linear-gradient(150deg,#65543b,#3e392a);border-color:#c8a46f;box-shadow:inset 0 1px #e0c69d2a,0 2px 5px #17170f80}
+.act,.pick button,.lib button{background:var(--raised);border-color:#87735b9c;color:#f0e5d0}
+.act.off,.lib button.off{background:#26271f;border-color:#544a38;color:#aaa08e}
+.btab{background:#30342b;border-color:#6a6651;color:#dfd3bd}
+.btab.on{background:#c7a56d;color:#24241c}
+.go{background:linear-gradient(180deg,#d9b980,#a8854d)!important;color:#1d211a!important;border-color:#ead3a6!important}
+dialog::backdrop{background:#11140eae}
+dialog p,.set,.pick button strong{color:#eadfca}
+dialog[data-k=start]>.row:first-child{background:linear-gradient(180deg,#23251ce8,#29291bd4),url("base/land.webp") center/cover}
+dialog[data-k=start] h2{font-family:Georgia,serif;letter-spacing:1px;text-shadow:0 2px 4px #11150e}
+#divine,#volt{background:#262b22ef;border-color:#c9a8707d}
+#divine .lit{background:#d7b681;color:#20251e}
+.stats div{background:#25291f}
+.stats span,.ver{color:#b3a589}.stats b,.set b{color:#ebdbb9}
+button:focus-visible{outline-color:#eecb91}
+
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
@@ -352,7 +391,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 // The simpler rules. Everything named in CUT is left out of play, and LITE turns off the rules listed beside it.
 // Set LITE to 0 and empty CUT to bring the full game back.
 const LITE=1 // no nation powers, rare resources, commerce limit, attrition, caravans, science tracks, or wins other than conquest and the Singularity
-const CUT={u:['sf','mech','mlrs','truck','general','van','merchant','boat','carrier','bomber','scout'],b:['tower','liberty','collider','space','smelter','refinery','factory','plant'],t:['inf','arm','art','nav','tax','pat','workT','oilT','para']},cut=(type,k)=>!!CUT[type]?.includes(k)
+const CUT={u:[],b:['tower','liberty','collider','space','smelter'],t:['inf','arm','art','nav','tax','pat','workT','oilT','para']},cut=(type,k)=>!!CUT[type]?.includes(k)
 const MAP='a102b38a102b38a102b38a101b39a101b39a100b40a100b40a4c4a93b39a2c8a78c4a9b33d3b3ac10a76c6a9b31d5b2ac10a75c8a8b30d7bc12a73c10a8b29d7bc12a55c7a11c10a8b29d7bc12a52c13a8c10a8b29d7bc12a51c15a7c10a8b30d5b2ac10a51c17a7c8a9b31d3b3ac10a51c17a8c6a10b37a2c8a52c17a9c4a10b38a4c4a55c15a24b38a64c13a24b39a67c7a27b39a101b39a101b39a100b40a100b40a100b40a99b41a23c5a59d3a8b42a20c11a54d7a5b22d2b19a19c13a52d9a3b22d4b18a19c13a52d9a2b23d4b18a18c15a51d9ab25d2b19a19c13a32d5a15d9b47a19c13a30d9a15d5a2b47a20c11a30d11a21b47a23c5a32d13a20b47a61d11a21b47a11d3a47d11a21b47a8d9a46d7a24b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a7d11a76b37d6b3a7d11a76b38d4b4a8d9a77b38d4b4a10d5a79b46a94b46a95b45a95b45a30c6a60b44a27c12a39c7a11b44a25c16a36c9a11b43a24c18a34c11a10b43a24c18a33c13a10b42a24c18a33c13a10b42a6c5a14c16a35c11a11b42a4c9a14c12a38c9a11b43a3c11a16c6a42c7a12b43a2c13a82b43a2c13a81b44a2c13a81b44a2c13a81b44a3c11a83b43a4c9a84b43a6c5a31d7a12c9a28b42a40d11a9c11a27b42a40d11a9c11a28b41a40d11a9c11a28b41a41d9a11c9a30b40a44d3a53b40a100b40a101b39a101b39a101b20a6b13a102b16a12b10a103b14a11da2b9a102b14ac3a6d5ab8a21b3a58b2a15b16ac5a5d5a2b8a15ba4b6a17b7a4b7a15b7a4ba7b18a2c5a6d3a4b23a4b30a4b29a4b26a3c3a14b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a17b11a15b11a18b25a20b6a39b3a22b3a30b17a20b6a99b16a18b7a102b14a16b8a102b15a14b9a101b17a12b10a101b20a6b13a101b39a42d7a51b40a40d11a49b40a40d11a10c9a30b40a40d11a9c11a28b41a41d9a10c11a28b41a44d3a13c11a27b42a6c5a50c9a28b42a4c9a84b43a3c11a83b43a2c13a81b44a2c13a81b44a2c13a81b44a2c13a82b43a3c11a16c6a42c7a12b43a4c9a14c12a38c9a11b43a6c5a14c16a35c11a11b42a24c18a33c13a10b42a24c18a33c13a10b42a24c18a34c11a10b43a25c16a36c9a11b43a27c12a39c7a11b44a30c6a60b44a95b45a11d3a81b45a8d9a77b46a7d11a76b46a7d11a76b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a8d9a47d5a25b37d6b3a10d5a47d9a23b38d4b4a61d11a22b38d4b4a60d13a20b47a61d11a21b47a23c5a33d11a15d3a3b47a20c11a32d7a15d7ab47a19c13a52d9b47a19c13a52d9b47a18c15a51d9ab25d2b19a19c13a52d9a2b23d4b18a19c13a54d5a5b22d4b18a20c11a66b22d2b19a23c5a70b42a99b41a100b40a100b40a100b40a101b39a101b39a67c7a27b39a64c13a24b39a4c4a55c15a24b38a2c8a52c17a9c4a10b38ac10a51c17a8c6a10b37ac10a51c17a7c8a9b31d3b3c12a51c15a7c10a8b30d5b2c12a52c13a8c10a8b29d7bc12a55c7a11c10a8b29d7bc12a73c10a8b29d7bac10a75c8a8b30d7bac10a76c6a9b31d5b2a2c8a78c4a9b33d3b3a4c4a93b39a100b40a100b40a101b39a101b39a102b38a102b38a102b38',WOODS=[[255, 1285, 72, 42], [705, 1435, 84, 44], [330, 1075, 92, 42], [815, 1070, 62, 40], [85, 1010, 66, 50], [655, 945, 58, 28], [60, 1470, 58, 60], [900, 1470, 48, 50], [255, 315, 72, 42], [705, 165, 84, 44], [330, 525, 92, 42], [815, 530, 62, 40], [85, 590, 66, 50], [655, 655, 58, 28], [60, 130, 58, 60], [900, 130, 48, 50], [1185, 770, 26, 20]],HILLS=[[665, 1235, 58, 34], [125, 1180, 56, 36], [885, 1285, 46, 32], [455, 935, 54, 28], [665, 365, 58, 34], [125, 420, 56, 36], [885, 315, 46, 32], [455, 665, 54, 28], [1285, 770, 24, 17]],OILS=[[385, 1185], [790, 1185], [60, 1330], [560, 1075], [960, 1395], [385, 415], [790, 415], [60, 270], [560, 525], [960, 205], [1260, 845]],RIGS=[[1160, 1130], [1130, 1440], [1160, 470], [1130, 160]],RARE=LITE?[]:[[270, 1185], [745, 985], [945, 1180], [470, 1500], [270, 415], [745, 615], [945, 420], [470, 100], [1215, 840]]
 // ================================================================ RULES
 const W=1400,H=1600,C=10,GW=140,GH=160,YK=1.3,TAU=Math.PI*2
@@ -581,7 +620,7 @@ function story(){
  let X=S.sc;if(!X||S.won!=null)return;let c=cities(0)[0],ladies=S.u.filter(u=>VIPS.includes(u.k))
  if(!X.safe&&ladies.length){
   for(let u of ladies){let p=nearest(S.u.filter(v=>v.s===0&&v.k==='para'),u.x,u.y);if(p&&(X.met||p.d<SCEN.follow)){if(!X.met){X.met=1;say(0,LINES.found,u.x,u.y,'lab')}if(p.d>26)give(u,{a:'go',x:p.o.x+(u.k==='surya'?-9:9),y:p.o.y+8,atk:false})}}
-  if(c&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home)){X.safe=1;X.rally=S.t+20;say(0,LINES.safe,c.x,c.y,'lab')}
+  if(c&&ladies.length===VIPS.length&&VIPS.every(k=>ladies.some(u=>u.k===k))&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home)){X.safe=1;X.rally=S.t+20;say(0,LINES.safe,c.x,c.y,'lab')}
  }
  if(X.safe&&c&&S.t>=X.rally){X.rally=S.t+SCEN.rally;if(popOf(0)<popCap(N(0))&&!c.as){muster(0,'sspear',c.x+40,c.y+60);say(0,LINES.rally,c.x,c.y)}}
  if(!X.down&&!S.u.some(u=>u.k==='qasim')){X.down=1;say(0,LINES.qasim,0,0,'lab')}
@@ -1691,7 +1730,7 @@ function showAll(){
  for(let k in B){if(['wall','gate','city','deep','lift'].includes(k)||mine(0,k).length||WONDERS[k]&&S.b.some(q=>q.k===k))continue;let p=k==='dock'?suggest(0,k,980,c.y,700):suggest(0,k,c.x,c.y,k==='rig'?1400:420);if(p){erect(0,k,p[0],p[1],1);n++}}
  if(!S.b.some(b=>!b.s&&b.sea)&&built(0,'dock')[0]){let q=built(0,'dock')[0],p=suggest(0,'deep',q.x+70,q.y,250);if(p){erect(0,'deep',p[0],p[1],1);n++}}
  if(!mine(0,'lift').length&&built(0,'dock')[0]){let q=built(0,'dock')[0],p=suggest(0,'lift',q.x+110,q.y,300);if(p){erect(0,'lift',p[0],p[1],1);n++}}
- territory();let L=Object.keys(U).filter(k=>!zed(k)&&!air(k)&&!['transport','merchant','van'].includes(k)&&!(ANCIENT.has(k)&&U[k][1]==='none')),i=0,j=0
+ territory();let L=Object.keys(U).filter(k=>!zed(k)&&!air(k)&&!['transport'].includes(k)&&!(ANCIENT.has(k)&&U[k][1]==='none')),i=0,j=0
  for(let k of L){let a=c.x-150+(i%7)*50,b=c.y+150+D(i/7)*44,sea=naval(k),[x,y]=sea?snap(2,1090+j%2*70,c.y-250+D(j++/2)*75):snap(0,a,b);if(!S.u.some(u=>!u.s&&u.k===k)){spawn(0,k,x,y);n++}if(!sea)i++}
  for(let b of built(0,'airbase'))if(!b.planes.length)b.planes.push(...['jet','bomber'].filter(k=>U[k]).map(k=>({k,rest:0,hp:U[k][4]})))
  rehash();return n
@@ -2875,6 +2914,7 @@ function draw(f=1){
  if(!S||!ART.land)return
  t=S.t+(paused?0:f*.1);let s=z*dpr;x.setTransform(1,0,0,1,0,0);x.fillStyle='#0c1e2d';x.fillRect(0,0,cv.width,cv.height);let jolt=t<quake?min(1,quake-t)*3.2:0;x.setTransform(s,0,0,s,(vw/2-cx*z+Math.sin(t*71)*jolt)*dpr,(vh/2-cy*z+Math.cos(t*83)*jolt)*dpr);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'
  x.drawImage(ART.land,0,0,W,H)
+ x.save();x.globalCompositeOperation='multiply';x.fillStyle='#c4b69c';x.fillRect(0,0,W,H);x.restore()
  // Beyond the northern and southern edge the land carries on into the haze.
  for(let south of [0,1]){let edge=south?H:0;if(south?cy+vh/2/z<H:cy-vh/2/z>0)continue;let q=ART.land.height/H,n=210;x.save();x.translate(0,edge);x.scale(1,-1);x.drawImage(ART.land,0,(south?H-n:0)*q,ART.land.width,n*q,0,south?-n:0,W,n);x.restore();let g=x.createLinearGradient(0,edge,0,edge+(south?n:-n));g.addColorStop(0,'#0c1e2d55');g.addColorStop(.45,'#0c1e2dd0');g.addColorStop(1,'#0c1e2d');x.fillStyle=g;x.fillRect(0,south?H:-n,W,n)}
  grain();waterLight()
@@ -2948,7 +2988,7 @@ function threatArrows(){
   x.globalAlpha=.9;x.fillStyle='#2a0907';x.fillRect(tx-w/2,ty-12,w,17);x.globalAlpha=1;x.fillStyle='#ffd0c8';x.fillText(q.k,tx,ty)}
  x.restore()}
 function drawMini(){
- if(!ART.land)return;let g=mini.getContext('2d'),f=192/W,h=220/H;g.drawImage(ART.land,0,0,192,220)
+ if(!ART.land)return;let g=mini.getContext('2d'),f=192/W,h=220/H;g.drawImage(ART.land,0,0,192,220);g.save();g.globalCompositeOperation='multiply';g.fillStyle='#c4b69c';g.fillRect(0,0,192,220);g.restore()
  for(let i=0;i<owner.length;i++)if(owner[i]>=0&&(owner[i]===0||seen[i])){g.fillStyle=owner[i]?'#ff3a2a3d':'#2a8bff3d';g.fillRect(i%TW*TC*f,D(i/TW)*TC*h,TC*f+.3,TC*h+.3)}
  if(!S.reveal)g.drawImage(fogC,0,0,192,220)
  for(let b of S.b)if(b.s===0||b.sn){g.fillStyle=b.s?b.s>1?'#9be05a':'#ff6b51':'#43b9ff';let r=b.k==='city'?5:WALLS.includes(b.k)?1:2;g.fillRect(b.x*f-r,b.y*h-r,r*2,r*2);if(b.k==='city'){g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(b.x*f-r,b.y*h-r,r*2,r*2)}}
@@ -3306,7 +3346,7 @@ function renamePage(i){
 dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.value)})
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
 function startPage(){
- paused=true;let st=dlg.scrollTop,on=started&&S&&S.won==null;page('Akhand Bharat',NOTE_+(on?'<p>'+SCEN.name+'. Demo</p>':'<p><b>'+SCEN.name+'. Demo</b></p>'+LINES.open.split('\n\n').map(q=>'<p>'+q+'</p>').join(''))+(on?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+'<h3>Your people</h3>'+nameBox('nation',setup.name||names[0],'Name')+'<div class="pick three" style="margin-top:10px">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(on?'':' go')+'" data-a=begin>'+(on?'New game':'Play')+'</button><button class="btn big" data-a=test>Testing ground</button>','start');dlg.scrollTop=st
+ paused=true;let st=dlg.scrollTop,on=started&&S&&S.won==null;page('Akhand Bharat: The Last Expedition',NOTE_+(on?'<p>'+SCEN.name+'. Demo</p>':'<p><b>'+SCEN.name+'. Demo</b></p>'+LINES.open.split('\n\n').map(q=>'<p>'+q+'</p>').join(''))+(on?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+'<h3>Your people</h3>'+nameBox('nation',setup.name||names[0],'Name')+'<div class="pick three" style="margin-top:10px">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(on?'':' go')+'" data-a=begin>'+(on?'New game':'Play')+'</button><button class="btn big" data-a=test>Testing ground</button>','start');dlg.scrollTop=st
 }
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
  page(nameOf(0),NOTE_+'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+st('Plague',S.zed.on?hives().length+(hives().length===1?' hive':' hives'):S.zed.n>=ZED.rounds?'Over':S.zed.n?'Asleep':'Not yet')+st('Electricity',energy(0).gen+' of '+energy(0).load+' MW')+st('Your AI',STAGE(n))+st(nameOf(1)+'’s AI',STAGE(N(1)))+st('Doomsday clock',max(0,S.doom)+' left')+'</div><button class="btn big go" data-a=resume>Back to the war</button>'+(S.test?'<h3>Testing ground</h3><div class=sets>'+row('all','Place one of everything','›')+row('calm',nameOf(1),S.calm?'Asleep':'Awake')+row('outbreak','Start the plague','›')+row('leave','Leave and return to my game','›')+'</div>':'')+'<h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('teach','Tutorial','›')+row('help','How to play','›')+row('report','Report','›')+(S.prac?row('leave','Back to my game','›'):row('new','New game','›'))+'</div><p class=ver>The Singularity: Earth · <span id=offline>'+offline+'</span></p>','menu');ui()}

@@ -79,3 +79,6 @@ d='bharat/'
 m=open(d+'manifest.json').read().replace('The Singularity: Earth','Akhand Bharat').replace('"short_name":"Earth"','"short_name":"Bharat"');open(d+'manifest.json','w').write(m)
 w=open('earth-lite/sw.js').read();w=re.sub(r"prefix='singularity-lite-',version=prefix\+'\d+'","prefix='akhand-bharat-',version=prefix+'1'",w);open(d+'sw.js','w').write(w)
 print(len(s))
+
+# Apply scenario-only creative palette and roster restoration.
+exec(compile(open('bharat/dev/theme.py').read(),'bharat/dev/theme.py','exec'))
