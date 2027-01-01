@@ -2289,7 +2289,7 @@ function drawPeople(u,a,b,f,citizen){
    const sheet=PEOPLE[(variant+n)%6]||who||img,compact=sheet!==img
    let col=facing,row=D(idle*4)%4
    if(site){
-    const action=job===4&&sheet.width===2304?3:job
+    const action=job===4&&sheet.height/sheet.width<.65?3:job
     const poseIndex=compact?action*5+(phase>>1):action*10+phase
     row=(compact?12:20)+(poseIndex>>1)
     col=(poseIndex&1)*8+(Math.round(pose.yaw*8/TAU)&7)

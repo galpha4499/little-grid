@@ -11,3 +11,4 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - `theme.css` and `theme.py` apply a weathered bronze/charcoal UI and terrain-only ochre grading. Units and their scale are untouched.
 - The scenario restores all previously developed non-plague modern and historical stand-in units to the test-ground roster. The optional plague remains a separate test action. Aircraft remain stationed in the airbase. This is a demo, not a claim that #84's finished sprite sheets exist.
 - `patch.py` regenerates the original scenario and applies the theme. `node bharat/dev/smoke.cjs` checks both scripts, roster, save namespace and restore; the original rescue and simulation tests remain available.
+- Approved main-branch worker WebPs from #83 are reused at half source resolution; drawing code detects the compact atlas by aspect ratio, retaining on-screen size.

@@ -24,13 +24,15 @@ if marker not in s:
     rep("g.drawImage(ART.land,0,0,192,220)","g.drawImage(ART.land,0,0,192,220);g.save();g.globalCompositeOperation='multiply';g.fillStyle='#c4b69c';g.fillRect(0,0,192,220);g.restore()")
     # Only the standalone scenario: restore the approved modern roster and required production buildings.
     rep("u:['sf','mech','mlrs','truck','general','van','merchant','boat','carrier','bomber','scout'],b:['tower','liberty','collider','space','smelter','refinery','factory','plant']","u:[],b:['tower','liberty','collider','space','smelter']")
+    # Match the approved half-resolution worker atlas from PR #83.
+    rep("job===4&&sheet.width===2304?3:job","job===4&&sheet.height/sheet.width<.65?3:job")
     # Test ground includes civilian vehicles as well as combat units. The optional plague button remains separate.
     rep("!['transport','merchant','van'].includes(k)&&!(ANCIENT.has(k)","!['transport'].includes(k)&&!(ANCIENT.has(k)")
     rep("if(c&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home))","if(c&&ladies.length===VIPS.length&&VIPS.every(k=>ladies.some(u=>u.k===k))&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home))")
     html.write_text(s)
 sw=root/'sw.js'
 s=sw.read_text()
-s=re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'2'",s,count=1)
+s=re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'3'",s,count=1)
 sw.write_text(s)
 # The existing standalone save key and PWA scope stay unchanged.
 m=root/'manifest.json'
