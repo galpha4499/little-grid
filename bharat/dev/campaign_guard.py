@@ -17,4 +17,6 @@ if 'BHARAT_CAMPAIGN_GUARD_V1' not in s:
     rep("dahir:'Raja Dahir has fallen, and Sindh falls with him.',", "dahir:'Raja Dahir has fallen, and Sindh falls with him.',daughters:'The expedition could not protect both of Dahir’s daughters. Begin a new game to try again.',")
     rep('VIPS.every(k=>ladies.some(u=>u.k===k))','VIPS.every(k=>ladies.some(u=>u.k===k&&u.s===0&&u.hp>0))')
     html.write_text(s)
-sw=root/'sw.js';s=sw.read_text();s=re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'6'",s,count=1);sw.write_text(s)
+# The menu's last line names this game.
+s=html.read_text();html.write_text(s.replace('The Singularity: Earth · ','Akhand Bharat · '))
+sw=root/'sw.js';s=sw.read_text();s=re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'7'",s,count=1);sw.write_text(s)
