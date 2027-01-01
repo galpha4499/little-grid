@@ -1,12 +1,12 @@
 {
- "about": "Finalised Earth artwork, as approved by the owner. Each entry records where it lives in the game and how to rebuild it.",
+ "about": "Finalised Earth artwork, as approved by the owner. Each entry records where it lives in the game (earth-lite, the one game) and how to rebuild it. Art is added here in the same change that puts it in the game.",
  "assets": [
   {
    "id": "farm",
    "name": "Farm",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      0,
@@ -34,7 +34,7 @@
    "name": "Timber camp",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      336,
@@ -62,7 +62,7 @@
    "name": "Mine",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      672,
@@ -90,7 +90,7 @@
    "name": "Oil well",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      1008,
@@ -118,7 +118,7 @@
    "name": "Oil platform",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      1344,
@@ -146,7 +146,7 @@
    "name": "Refinery",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      2016,
@@ -174,7 +174,7 @@
    "name": "Power station",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/works.webp",
+   "sheet": "earth-lite/works.webp",
    "cells": [
     [
      0,
@@ -195,14 +195,14 @@
     "power/v1-blue.png",
     "power/v1-red.png"
    ],
-   "note": ""
+   "note": "Current version in the game."
   },
   {
    "id": "chip",
    "name": "Circuit factory",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/works.webp",
+   "sheet": "earth-lite/works.webp",
    "cells": [
     [
      1008,
@@ -223,14 +223,14 @@
     "chip/v1-blue.png",
     "chip/v1-red.png"
    ],
-   "note": ""
+   "note": "Current version in the game."
   },
   {
    "id": "server",
    "name": "Server factory",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/works.webp",
+   "sheet": "earth-lite/works.webp",
    "cells": [
     [
      1344,
@@ -251,14 +251,14 @@
     "server/v1-blue.png",
     "server/v1-red.png"
    ],
-   "note": ""
+   "note": "Current version in the game."
   },
   {
    "id": "atom",
    "name": "Nuclear plant",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/works2.webp",
+   "sheet": "earth-lite/works2.webp",
    "cells": [
     [
      0,
@@ -279,14 +279,14 @@
     "atom/v1-blue.png",
     "atom/v1-red.png"
    ],
-   "note": ""
+   "note": "Current version in the game."
   },
   {
    "id": "deep",
    "name": "Underwater data centre",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/works2.webp",
+   "sheet": "earth-lite/works2.webp",
    "cells": [
     [
      336,
@@ -307,14 +307,14 @@
     "deep/v1-blue.png",
     "deep/v1-red.png"
    ],
-   "note": ""
+   "note": "Current version in the game."
   },
   {
    "id": "data",
    "name": "AI data centre",
    "version": 1,
    "approved": "2026-12-31",
-   "sheet": "earth-next/works2.webp",
+   "sheet": "earth-lite/works2.webp",
    "cells": [
     [
      672,
@@ -335,14 +335,14 @@
     "data/v1-blue.png",
     "data/v1-red.png"
    ],
-   "note": ""
+   "note": "Current version in the game."
   },
   {
    "id": "tank",
    "name": "Tank",
    "version": 1,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/motor.webp",
+   "sheet": "earth-lite/base/motor.webp",
    "cells": [
     [
      0,
@@ -363,14 +363,14 @@
     "tank/v1-blue.png",
     "tank/v1-red.png"
    ],
-   "note": "Sixteen bearings in one strip. The heavy tank uses the tank."
+   "note": "Sixteen bearings in one strip. The heavy tank uses the tank. Current version in the game."
   },
   {
    "id": "artillery",
    "name": "Artillery",
    "version": 1,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/motor.webp",
+   "sheet": "earth-lite/base/motor.webp",
    "cells": [
     [
      0,
@@ -391,14 +391,14 @@
     "artillery/v1-blue.png",
     "artillery/v1-red.png"
    ],
-   "note": "Sixteen bearings in one strip. The heavy tank uses the tank."
+   "note": "Sixteen bearings in one strip. The heavy tank uses the tank. Current version in the game."
   },
   {
    "id": "farm",
    "name": "Farm",
    "version": 2,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      0,
@@ -426,7 +426,7 @@
    "name": "Farm",
    "version": 3,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      0,
@@ -454,7 +454,7 @@
    "name": "Timber camp",
    "version": 2,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      336,
@@ -482,7 +482,7 @@
    "name": "Timber camp",
    "version": 3,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      336,
@@ -510,7 +510,7 @@
    "name": "Mine",
    "version": 2,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      672,
@@ -538,7 +538,7 @@
    "name": "Oil well",
    "version": 2,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      1008,
@@ -566,7 +566,7 @@
    "name": "Oil platform",
    "version": 2,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      1344,
@@ -594,7 +594,7 @@
    "name": "Refinery",
    "version": 2,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/build.webp",
+   "sheet": "earth-lite/base/build.webp",
    "cells": [
     [
      2016,
@@ -622,7 +622,7 @@
    "name": "Citizens (worker groups)",
    "version": 1,
    "approved": "2027-01-01",
-   "sheet": "earth-next/people1-5.webp, earth-next/base/artisan.webp",
+   "sheet": "earth-lite/people1-5.webp, earth-lite/base/artisan.webp",
    "source": "earth-next/art/render_people.py + pack_people.cjs (hard hat team, jacket navy)",
    "commit": "claude/astra-deliveries",
    "files": [
@@ -635,7 +635,7 @@
    "name": "Infantry squad",
    "version": 1,
    "approved": "2027-01-01",
-   "sheet": "earth-next/base/armoured.webp",
+   "sheet": "earth-lite/base/armoured.webp",
    "source": "earth-next/art/render_armour.py + pack_armour.cjs",
    "commit": "claude/astra-deliveries",
    "files": [
@@ -648,7 +648,7 @@
    "name": "Zombies, six types",
    "version": 1,
    "approved": "2027-01-01",
-   "sheet": "earth-next/dead_*.webp",
+   "sheet": "earth-lite/dead_*.webp",
    "source": "earth-next/art/render_dead.py + pack_dead.py",
    "commit": "claude/astra-deliveries",
    "files": [
@@ -661,7 +661,7 @@
    "name": "Timber and metal icons",
    "version": 1,
    "approved": "2027-01-01",
-   "sheet": "earth-next/index.html (RI svg)",
+   "sheet": "earth-lite/index.html (RI svg)",
    "source": "inline SVG",
    "commit": "claude/astra-deliveries",
    "files": [
@@ -682,6 +682,446 @@
     "pacific-map/land.webp"
    ],
    "note": "Astra (#59). Taken out of the game on Jan 1 (owner: too plain, needs more work); kept here for a richer version. Map code is in PR #59 and earth-lite/art/pacific.py."
+  },
+  {
+   "id": "tracking-station",
+   "name": "Ground tracking station",
+   "version": 1,
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
+   "files": [
+    "future/tracking-station/v1-blue.png",
+    "future/tracking-station/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "launch-complex",
+   "name": "Satellite launch complex",
+   "version": 1,
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
+   "files": [
+    "future/launch-complex/v1-blue.png",
+    "future/launch-complex/v1-red.png"
+   ],
+   "frameSize": 672,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "constellation-control",
+   "name": "Constellation control centre",
+   "version": 1,
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
+   "files": [
+    "future/constellation-control/v1-blue.png",
+    "future/constellation-control/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "rocket-launch",
+   "name": "Rocket launch",
+   "version": 1,
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
+   "files": [
+    "future/rocket-launch/v1-blue.png",
+    "future/rocket-launch/v1-red.png"
+   ],
+   "frameSize": 672,
+   "frames": 8,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "satellite",
+   "name": "Satellite in orbit",
+   "version": 1,
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
+   "files": [
+    "future/satellite/v1-blue.png",
+    "future/satellite/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "space-elevator",
+   "name": "Space elevator terminal",
+   "version": 1,
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
+   "files": [
+    "future/space-elevator/v1-blue.png",
+    "future/space-elevator/v1-red.png"
+   ],
+   "frameSize": 672,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "climber",
+   "name": "Tether climber",
+   "version": 1,
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
+   "files": [
+    "future/climber/v1-blue.png",
+    "future/climber/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 8,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "heavy-launch",
+   "name": "Heavy reusable launcher",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/heavy-launch/v1-blue.png",
+    "future/heavy-launch/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "habitat",
+   "name": "Lunar habitat",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/habitat/v1-blue.png",
+    "future/habitat/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "orbital-shipyard",
+   "name": "Orbital shipyard",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/orbital-shipyard/v1-blue.png",
+    "future/orbital-shipyard/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "atgm",
+   "name": "Anti-tank missile carrier",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     0,
+     2048,
+     128
+    ],
+    [
+     0,
+     1536,
+     2048,
+     1664
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "atgm/v1-blue.png",
+    "atgm/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Current version in the game."
+  },
+  {
+   "id": "scout",
+   "name": "Scout car",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     128,
+     2048,
+     256
+    ],
+    [
+     0,
+     1664,
+     2048,
+     1792
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "scout/v1-blue.png",
+    "scout/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Current version in the game."
+  },
+  {
+   "id": "heavy",
+   "name": "Heavy tank",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     384,
+     2048,
+     512
+    ],
+    [
+     0,
+     1920,
+     2048,
+     2048
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "heavy/v1-blue.png",
+    "heavy/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Current version in the game."
+  },
+  {
+   "id": "mlrs",
+   "name": "Rocket artillery",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     640,
+     2048,
+     768
+    ],
+    [
+     0,
+     2176,
+     2048,
+     2304
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "mlrs/v1-blue.png",
+    "mlrs/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Current version in the game."
+  },
+  {
+   "id": "sam",
+   "name": "Air defence",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     768,
+     2048,
+     896
+    ],
+    [
+     0,
+     2304,
+     2048,
+     2432
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "sam/v1-blue.png",
+    "sam/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Current version in the game."
+  },
+  {
+   "id": "truck",
+   "name": "Supply lorry",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     896,
+     2048,
+     1024
+    ],
+    [
+     0,
+     2432,
+     2048,
+     2560
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "truck/v1-blue.png",
+    "truck/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Drawn at LORRY=1.6 (owner's correction). Current version in the game."
+  },
+  {
+   "id": "van",
+   "name": "Van",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     1152,
+     2048,
+     1280
+    ],
+    [
+     0,
+     2688,
+     2048,
+     2816
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "van/v1-blue.png",
+    "van/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Current version in the game."
+  },
+  {
+   "id": "merchant",
+   "name": "Merchant car",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     1280,
+     2048,
+     1408
+    ],
+    [
+     0,
+     2816,
+     2048,
+     2944
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "merchant/v1-blue.png",
+    "merchant/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Current version in the game."
+  },
+  {
+   "id": "heli",
+   "name": "Attack helicopter (Mi-24 style)",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/motor.webp",
+   "cells": [
+    [
+     0,
+     1408,
+     2048,
+     1536
+    ],
+    [
+     0,
+     2944,
+     2048,
+     3072
+    ]
+   ],
+   "source": "earth-next/art/render_motor.py + pack_motor.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "heli/v1-blue.png",
+    "heli/v1-red.png"
+   ],
+   "note": "Astra vehicles, approved Jan 1. Sixteen bearings in one strip. Current version in the game."
+  },
+  {
+   "id": "rig-helicopter",
+   "name": "Oil platform helicopter",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/rigcopter.webp",
+   "cells": [
+    [
+     0,
+     0,
+     1024,
+     64
+    ],
+    [
+     0,
+     64,
+     1024,
+     128
+    ]
+   ],
+   "source": "earth-next/art/render_works.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "rig-helicopter/v1-blue.png",
+    "rig-helicopter/v1-red.png"
+   ],
+   "note": "Drawn at 3x size (owner), flies on and off the rig helideck. Current version in the game."
+  },
+  {
+   "id": "carts",
+   "name": "Vehicles inside buildings (tractor, loader, carts)",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/carts.webp",
+   "source": "earth-next/art/render_works.py (Astra)",
+   "commit": "PR #55",
+   "files": [
+    "carts/v1.png"
+   ],
+   "note": "Astra, approved with her vehicles. Current version in the game."
   }
  ]
 }
