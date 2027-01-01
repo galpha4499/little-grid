@@ -1,6 +1,6 @@
 # Akhand Bharat: The Last Expedition — living decision record
 
-**Single source of truth.** Dates are UAE local time. A superseded choice is closed, not an open review question. Update this same file on `astra/bharat-demo` whenever the owner changes direction or Dot makes a material creative call. Gaurang approves release; Dot owns creative direction and all unit/asset design. Claude owns consistency, browser/device testing, saves, speed, balance/error reporting and bounded technical fixes, not creative redesign. No merge or publication without Gaurang's explicit word. Scope `bharat/` only. The live `main` v8 remains protected while drafts are reviewed.
+**Single source of truth.** Dates are UAE local time. A superseded choice is closed, not an open review question. Update this same file on `astra/bharat-demo` whenever the owner changes direction or Dot makes a material creative call. Gaurang approves release; Dot owns creative direction and all unit/asset design. Claude owns consistency, browser/device testing, saves, speed, balance/error reporting and bounded technical fixes, not creative redesign. Grok is the third team for the bounded mature-content workstream only; Dot retains creative direction. No merge or publication without Gaurang's explicit word. Scope `bharat/` only. The live `main` v8 remains protected while drafts are reviewed.
 
 ## Current decisions and what they replaced
 
@@ -54,3 +54,7 @@ Creative art studies and optional source refinement are in separate `astra/bhara
 - **Creative call (Jan 2):** completed Map 1 review is a protected read-only checkpoint; a new campaign needs confirmation when a save exists. Loading/saving errors are visible. Replaces silent failures and inaccessible checkpoints.
 
 - **Creative call (Jan 2):** Qasim is now uniquely recognizable in every animation: weathered red turban and cloak, chestnut horse, central rider of three with generic flag escort. 256 verified animation cells. Replaces the generic horseman atlas alias. Same scale, rig and gameplay stats.
+
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 01:09 | Gaurang | Third team: Grok handles mature-content treatment on its independent branch, while Dot owns creative direction/unit/environment art and Claude handles consistency/testing. Optional mature visual effects; original/licensed work, only bharat/, draft PR and no merge or publication. | Two-team-only production allocation. |
