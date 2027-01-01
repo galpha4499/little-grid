@@ -45,12 +45,13 @@ def headgear(work,farm,woodcut,build):
   pill((0,-1.25,-1.35),.78 if t=='scarf' else .62,.6,3.1,hair,.8)
  if t=='hard' or (work and not farm):
   # Jobs that need a hard hat
-  h=orange if build or woodcut else ivory if t in ('brim','cap') else safety
+  # Hard hats carry the team colour, so each side's crews read apart at phone size.
+  h=team
   tube(0,.25,2.22,1.98,.23,h);g.dome(0,0,2.4,1.74,h,.82,20,6);block(0,0,3.46,.49,2.25,.45,h)
   # Folded lip and a dark base separate the hard hat from the face.
   tube(0,0,2.06,1.73,.18,umber)
   block(0,1.84,2.19,2.48,1.3,.25,h)
-  tube(0,0,2.42,1.77,.38,team,1.68)
+  tube(0,0,2.42,1.77,.38,ivory,1.68)
   return
  if t=='scarf':
   g.dome(0,-.08,1.75,1.78,canvas,1.02,18,6);tube(0,-.05,1.68,1.8,.42,team);pill((-.48,-1.75,1.1),.88,.67,1.23,canvas)
@@ -140,7 +141,8 @@ def civilian(row):
   band(foot,knee,.36,.42,.77,sand)
  pitch=7+strike*(25 if farm else 16)
  with local(.14*stride,0,hip,rx=-pitch,rz=stride*7):
-  profile((0,0,-.59),2.23*P["wide"],1.41*P["wide"],6.72,safety if (work and not farm) or P["top"] in ("hard","bare") else shirt,[(0,.79,.81),(.12,.93,.95),(.37,.85,.87),(.74,1.04,1),(.9,1,1),(1,.55,.65)],.93)
+  # Work jacket in the team's deep colour; shirt, sleeves and tape stay personal.
+  profile((0,0,-.59),2.23*P["wide"],1.41*P["wide"],6.72,navy,[(0,.79,.81),(.12,.93,.95),(.37,.85,.87),(.74,1.04,1),(.9,1,1),(1,.55,.65)],.93)
   block(0,0,.48,4.34,2.96,.63,umber)
   block(0,1.46,.56,.83,.19,.4,gold)
   block(-1.98,.27,.05,.83,1.44,1.55,sand)
