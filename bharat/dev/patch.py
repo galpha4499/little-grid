@@ -156,3 +156,4 @@ exec(compile(open('bharat/dev/royal_village_safety.py').read(),'bharat/dev/royal
 exec(compile(open('bharat/dev/army_without_royals.py').read(),'bharat/dev/army_without_royals.py','exec'))
 exec(compile(open('bharat/dev/order_to_objective.py').read(),'bharat/dev/order_to_objective.py','exec'))
 exec(compile(open('bharat/dev/close_resumes.py').read(),'bharat/dev/close_resumes.py','exec'))
+exec(compile(open('bharat/dev/faith_hint_clear.py').read(),'bharat/dev/faith_hint_clear.py','exec'))
