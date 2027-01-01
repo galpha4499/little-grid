@@ -16,6 +16,7 @@ rep("q.src='base/men.webp'","q.src=bhAsset('base/men.webp')")
 rep("q.src='people'+i+'.webp'","q.src=bhAsset('people'+i+'.webp')")
 rep("q.src='robot'+s+'.webp'","q.src=bhAsset('robot'+s+'.webp')")
 rep("q.src='past/'+PAST[k].f+'.webp'","q.src=bhAsset('past/'+PAST[k].f+'.webp')")
+if "q.src='past/carriage.webp'" in src:rep("q.src='past/carriage.webp'","q.src=bhAsset('past/carriage.webp')")
 for p in ['base/land.webp','base/horizon.webp']:
  src=re.sub(r'url\((["\'])'+re.escape(p)+r'\1\)', 'url("'+assets[p]+'")',src)
 src=src.replace('<link rel="apple-touch-icon" href="192.png"><link rel="manifest" href="manifest.json">','')

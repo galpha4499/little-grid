@@ -122,3 +122,5 @@ exec(compile(open('bharat/dev/final_refinement.py').read(),'bharat/dev/final_ref
 exec(compile(open('bharat/dev/devi_temple.py').read(),'bharat/dev/devi_temple.py','exec'))
 # Reference-inspired clustered period compounds and earthen lanes.
 exec(compile(open('bharat/dev/village_texture.py').read(),'bharat/dev/village_texture.py','exec'))
+# Royal carriage and final independent editorial consistency corrections.
+exec(compile(open('bharat/dev/royal_carriage.py').read(),'bharat/dev/royal_carriage.py','exec'))

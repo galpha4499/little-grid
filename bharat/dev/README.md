@@ -57,3 +57,9 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - The original Devi shrine uses a separate transparent 132×180 WebP and appears in period settlements without changing footprint or mechanics. Source and attribution: `dev/temple/` and `past/TEMPLE-CREDITS.md`. Render source uses the existing Singularity `lf.py` lighting/camera helper; set the helper/output locations in the source before rendering with Blender. The texture packer expects the resulting temple-raw.png beside it.
 - Period farms, timber buildings, old sandstone fortress and timber bridges remain historical until allied modernization. The translator, temple defense and village gratitude provide the story's first trust-building encounter.
 - Reference-inspired village composition adds a cached decorative dirt-and-greenery ground texture, clustered courtyard homes, varied roof silhouettes and narrower earthen paths. No change to navigation, footprint, unit scale or settlement economics.
+
+## Final editorial and carriage pass
+- Original paired-horse covered carriage uses the same 16-bearing atlas conventions with an authentic horse walking gait. It is drawn only when both sisters are alive, near one another and being escorted; individual VIP coordinates, orders, health, selection, rescue rules and save schema remain intact. See `past/CARRIAGE-CREDITS.md`.
+- First contact and translator now precede temple defence dialogue even for slow discovery; rescuers explain the existing royal guards before the wider alliance. Sisters' safety is credited at the expedition fort, and optional unread story recap survives the completion screens.
+- No electrical wires/poles before village modernization; visual gating does not change the underlying grid. Locked engineers give meaningful construction feedback.
+- `royal_carriage.test.cjs` covers pair eligibility and fallback states, dialogue ordering, correct rescue destination, utility wire gating and asset registration.
