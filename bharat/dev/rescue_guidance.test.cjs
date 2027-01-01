@@ -9,6 +9,6 @@ let l=S.u.find(u=>u.k==='surya');p.x=l.x+95;p.y=l.y;story();check(S.sc.met&&!S.s
 for(let u of S.u.filter(u=>VIPS.includes(u.k))){u.x=royalHome().x;u.y=royalHome().y}story();check(S.sc.safe&&goal().at()===cities(1)[0],'Camp target after rescue missing');
 console.log('All five tasks and correct markers; nearby mixed formation contacts only after guard defeat');
 `)();
-assert(h.includes("if(!(S.sc&&S.sc.map!==1&&!S.test&&S.tut==null))choose([o.i]);look(o.x,o.y)"));
+assert(h.includes("if(!(S.sc&&!S.test&&S.tut==null))choose([o.i]);look(o.x,o.y)"));
 assert(h.includes('Tap to locate'));
 console.log('Campaign goal locates without replacing escort selection.');
