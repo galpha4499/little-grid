@@ -108,3 +108,5 @@ exec(compile(open('bharat/dev/villager_render.py').read(),'bharat/dev/villager_r
 exec(compile(open('bharat/dev/royal_encounter.py').read(),'bharat/dev/royal_encounter.py','exec'))
 # Elite game units and engineer release after first village.
 exec(compile(open('bharat/dev/elite_expedition.py').read(),'bharat/dev/elite_expedition.py','exec'))
+# Period village industries and wooden bridge styling using existing assets.
+exec(compile(open('bharat/dev/period_villages.py').read(),'bharat/dev/period_villages.py','exec'))

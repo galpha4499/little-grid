@@ -14,7 +14,7 @@ if 'BHARAT_VILLAGER_RENDER_V1' not in s:
  }
  if(citizen){
   const job=""")
-    rep('War elephant and Sindhi spearmen based on art from','War elephant, Sindhi spearmen and villagers based on art from')
+    rep('War elephant and Sindhi spearmen based on art from','Sindhi army, royal family and villagers based on art from')
     rep('github.com/galpha4499/little-grid/blob/main/bharat/past/CREDITS.md','github.com/galpha4499/little-grid/blob/astra/bharat-demo/bharat/past/CREDITS.md')
     p.write_text(s)
 sw=root/'sw.js';s=sw.read_text();s=re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'16'",s,count=1);sw.write_text(s)

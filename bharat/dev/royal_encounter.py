@@ -26,17 +26,17 @@ function royalEncounter(){
  let L=[...S.u.filter(u=>u.s===1&&u.k==='uspear').slice(0,5),...S.u.filter(u=>u.s===1&&u.k==='ubow').slice(0,3)]
  X.royalGuard=L.map(u=>u.i)
  L.forEach((u,i)=>{move(u,720+i%4*15,1050+D(i/4)*20);u.guard=0})
- narrative('Expedition commander','Our scouts report a royal party surrounded by the invading force. We must reach them.')
+ narrative('Major Meghnadh','Our scouts report a royal party surrounded by the invading force. We must reach them.')
 }
 function royalStory(){
  const X=S.sc,k=king();if(!k)return win(1,'dahir')
  let para=nearest(S.u.filter(u=>u.s===0&&u.k==='para'&&u.hp>0),k.x,k.y)
  if(!X.dahirMet&&para&&para.d<SCEN.follow&&!S.u.some(u=>u.s===1&&u.hp>0&&X.royalGuard.includes(u.i))){
-  X.dahirMet=1;narrative('Muhammad ibn al-Qasim',"Seize Dahir’s daughters. They will be sent as captives to the Caliph.");narrative('Raja Dahir','I am Dahir, king of Sindh. You have my thanks. My daughters Surya Devi and Parimal Devi are trapped at the old fort. They are in grave danger. Please bring them to safety.')
+  X.dahirMet=1;narrative('Muhammad ibn al-Qasim',"Hajjaj expects word of our conquest. Bring Dahir’s daughters before me; they shall be sent as captives to the Caliph.");narrative('Raja Dahir','I am Raja Dahir of Sindh. I would not forsake my kingdom. My daughters, Surya Devi and Parimal Devi, are trapped at the old fort. I beseech you, bring them to safety.')
  }
  if(X.dahirMet&&!X.dahirSafe){
   let h=cities(0).find(expeditionHQ)||cities(0)[0]
-  if(h&&gap(h,k)<SCEN.home){X.dahirSafe=1;narrative('Expedition commander','The king is safe. Now we must find his daughters.')}
+  if(h&&gap(h,k)<SCEN.home){X.dahirSafe=1;narrative('Major Meghnadh','The king is safe. Now we must find his daughters.')}
   else if(para&&para.d>26)give(k,{a:'go',x:para.o.x+12,y:para.o.y+8,atk:false})
  }
 }
@@ -44,7 +44,7 @@ function march(L,t){''')
     rep('if(S.tut!=null){X.tutDelay=(X.tutDelay||0)+1;X.next++;return}', 'if(S.tut!=null){X.tutDelay=(X.tutDelay||0)+1;X.next++;return}\n if(X.royalIntro&&!X.dahirSafe){X.royalDelay=(X.royalDelay||0)+1;X.next++;return}')
     rep('SCEN.column.at+(X.tutDelay||0)','SCEN.column.at+(X.tutDelay||0)+(X.royalDelay||0)')
     rep('if(X.map===1)return arrivalStory();let c=', 'if(X.map===1)return arrivalStory();if(X.royalIntro&&!X.dahirSafe){let lost=chapter().lost?.();if(lost)return win(1,lost);royalStory();if(S.won!=null||!X.dahirSafe)return}let c=')
-    rep("say(0,LINES.safe,c.x,c.y,'lab')}", "say(0,LINES.safe,c.x,c.y,'lab');if(X.royalIntro)narrative('Raja Dahir','Both my daughters are safe. Sindh will stand with the expedition. Together we shall repel the invading army.')}")
+    rep("say(0,LINES.safe,c.x,c.y,'lab')}", "say(0,LINES.safe,c.x,c.y,'lab');if(X.royalIntro){narrative('Raja Dahir','Both my daughters are safe. Sindh will stand with the expedition. Together we shall repel the invading army.');if(!X.united){X.united=1;let i=0;for(let k of ['sspear','sspear','sspear','sspear','sbow','sbow','sbow','eleph'])muster(0,k,c.x+50,c.y+90,i++);rehash();say(0,'Sindh has rallied behind the expedition',c.x,c.y,'lab')}}}")
     rep("const waitingVIP=u=>!!(S.sc&&!S.test&&!S.sc.safe&&!S.sc.met&&VIPS.includes(u?.k))","const waitingVIP=u=>!!(S.sc&&!S.test&&(S.sc.royalIntro&&!S.sc.dahirMet&&u?.k==='dahir'||!S.sc.safe&&!S.sc.met&&VIPS.includes(u?.k)))")
     rep('if(waitingVIP(u)){if(u.o)give(u,null);u.mv=0;return}','if(waitingVIP(u)){if(u.o)give(u,null);if(u.k!==\'dahir\'){u.mv=0;return}}')
     rep("let g=goal(),at=g&&g.at();if(S.sc?.map===1)","let g=goal(),at=g&&g.at();if(S.sc?.royalIntro&&!S.sc.dahirSafe)return g&&at?[g.t,'see:'+at.i]:null;if(S.sc?.map!==1&&S.sc?.safe&&at?.k==='city'&&at.hp<=0)return ['Camp walls down. Send special forces or Sindhi spearmen to occupy it.','see:'+at.i];if(S.sc?.map===1)")
@@ -55,8 +55,10 @@ function tipButton(text){""")
     rep("+(mission?tipButton(mission[0]):'')+(fresh.map","+(mission?tipButton(mission[0]):'')+(started&&!tut?storyHtml():'')+(fresh.map")
     rep("let [v,k,q]=s.split(':'),n=N(0),b=one()","let [v,k,q]=s.split(':'),n=N(0),b=one()\n if(v==='storynext'){S.dialogue?.shift();save();ui(true);return}")
     rep('</style></head>','\n#msg .story{pointer-events:auto;max-width:min(240px,100%);background:#22231cf4;border:1px solid #b6a18366;border-radius:9px;padding:7px 9px;color:#eadcc8;font-size:12px;line-height:1.3}#msg .story strong{color:#f0d18d}#msg .story p{margin:5px 0 6px}#msg .story button{padding:5px 10px;min-height:26px}\n</style></head>')
-    rep('block();rehash();territory();budget=60;rewire();wireUp(99);survey();fog();grid();for(let n of nations())economy(n)\n}\nfunction arrivalStartWorks(){', "block();rehash();territory();budget=60;rewire();wireUp(99);survey();fog();grid();for(let n of nations())economy(n);narrative('Expedition commander','We made a one-way jump into the year 711. Two settlements are under threat. We must protect them.')\n}\nfunction arrivalStartWorks(){")
-    rep("if(j===0)arrivalStartWorks()","if(j===0){arrivalStartWorks();narrative('Village elder','You have our thanks. We have oil and metal deposits nearby. Your engineers may establish a base.')}else narrative('Village elder','Word of your arrival has spread. Raja Dahir needs your help.')")
-    rep("LINES.open.split('\\n\\n').map(q=>'<p>'+q+'</p>').join('')","'<p>Two compact chapters · defend the villages, then rally with Raja Dahir.</p>'")
+    rep('block();rehash();territory();budget=60;rewire();wireUp(99);survey();fog();grid();for(let n of nations())economy(n)\n}\nfunction arrivalStartWorks(){', "block();rehash();territory();budget=60;rewire();wireUp(99);survey();fog();grid();for(let n of nations())economy(n);narrative('Major Meghnadh','Ten years ago, Bhagwati Chamunda came to me in a dream. She placed a rifle in my hands and entrusted me with protecting Bharatvarsh.');narrative('Major Meghnadh','For a decade I trained this elite battalion in secret. When AI discovered a wormhole to the past, we seized our base and crossed. There is no way back.');narrative('Major Meghnadh','The year is 711. Our scouts have found two settlements under threat. We must protect them.')\n}\nfunction arrivalStartWorks(){")
+    rep("if(j===0)arrivalStartWorks()","if(j===0){arrivalStartWorks();narrative('Paras','Jai Bhawani!');narrative('Village elder','You have our thanks. We have oil and metal deposits nearby. Your engineers may establish a base.')}else narrative('Village elder','Word of your arrival has spread. Raja Dahir needs your help.')")
+    rep("LINES.open.split('\\n\\n').map(q=>'<p>'+q+'</p>').join('')","'<p>Two compact chapters · defend the villages, then rally with Raja Dahir.</p><p class=ver>Inspired by historical accounts of Sindh recorded in the Chachnama.</p>'")
+    rep('Both villages are secure and your resource base stands. Raja Dahir has heard of your arrival.', 'Both villages are secure and your resource base stands. Raja Dahir has heard of your arrival. <strong>Paras: Jai Bhawani!</strong>')
+    rep('The Umayyad camp is broken, Raja Dahir lives, and his daughters are home. Sindh did not fall.', 'The Umayyad camp is broken, Raja Dahir lives, and his daughters are home. Sindh did not fall. <strong>Paras: Jai Bhawani!</strong>')
     p.write_text(s)
 sw=root/'sw.js';s=sw.read_text();s=re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'17'",s,count=1);sw.write_text(s)

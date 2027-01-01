@@ -28,3 +28,6 @@ The two picture sheets in this folder (`eleph.webp`, `spear.webp`) are derived f
 
 ## Sindhi villagers
 The two civilian variants `village1.webp` and `village2.webp` are also derived from 0 A.D. and separately licensed CC BY-SA 3.0. See [villager source, modifications, and credits](VILLAGER-CREDITS.md) and [upstream art licence](LICENSE-0AD-ART.txt).
+
+## Remaining allied Sindhi units
+The Sindhi archer (`sarcher.webp`), Raja Dahir (`dahir.webp`), Surya Devi and Parimal Devi (`surya.webp`, `parimal.webp`) derive from 0 A.D. and are separately licensed CC BY-SA 3.0. See [round one source, modifications and credits](ROUND1-CREDITS.md).

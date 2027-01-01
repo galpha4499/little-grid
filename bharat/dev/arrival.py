@@ -31,7 +31,7 @@ const chapter=()=>S.sc?.map===1?ARRIVAL:CHAPTERS[S.sc?.ch||0],goal=''')
   let v=erect(0,'city',cx,cy,1);v.name=name;S.sc.villages.push(v.i);territory()
   for(let [k,x,y] of [['farm',cx-15,cy+92],['farm',cx+45,cy+80],['farm',cx-30,cy+100],['store',cx-20,cy+55],['camp',cx+100,cy+105]]){
    let pos=suggest(0,k,x,y,150);if(!pos)continue
-   let b=erect(0,k,...pos,1);if(k==='farm'||k==='camp'){let u=muster(0,'citizen',pos[0],pos[1]+23,2);u.villager=1;give(u,{a:'work',id:b.i})}
+   let b=erect(0,k,...pos,1);b.traditional=1;if(k==='farm'||k==='camp'){let u=muster(0,'citizen',pos[0],pos[1]+23,2);u.villager=1;give(u,{a:'work',id:b.i})}
   }
   holdBlock=1;for(let i=0;i<6;i++){let x=cx+65,y=cy-10+i*12;if(i===2||i===3)continue;if(!place(0,'wall',x,y))erect(0,'wall',x,y,1)}if(!place(0,'gate',cx+65,cy+20))erect(0,'gate',cx+65,cy+20,1);holdBlock=0;block()
   for(let i=0;i<6;i++)growCity(v,1)
