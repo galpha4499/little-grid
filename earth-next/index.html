@@ -1574,12 +1574,13 @@ const NOTE_=NEXT?'<p style="color:#ffd27a;font-weight:700">Working copy. Friends
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h){this.rect(a,b,w,h)}
 $('#acts').addEventListener('scroll',e=>more(e.target),{passive:true})
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
-const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0,belts:0,town:0,walls:0,works2:0,carts:0,rigcopter:0}
+const DEAD=['dead_worker','dead_woman','dead_clerk','dead_runner','dead_brute','dead_soldier']
+const ART={...Object.fromEntries(DEAD.map(k=>[k,0])),land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0,belts:0,town:0,walls:0,works2:0,carts:0,rigcopter:0}
 // Five more citizens. The first one stands in until they have loaded.
 const PEOPLE=[]
 const MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','data','','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2,CX=2.8,BX=3
 const artReady=Promise.all(Object.keys(ART).map(async k=>{
- try{let q=new Image();q.src=['works','belts','town','walls','works2','carts','rigcopter'].includes(k)?k+'.webp':'base/'+k+'.webp';await q.decode();ART[k]=q}
+ try{let q=new Image();q.src=[...DEAD,'works','belts','town','walls','works2','carts','rigcopter'].includes(k)?k+'.webp':'base/'+k+'.webp';await q.decode();ART[k]=q}
  catch(e){
   if(k!=='artisan'&&k!=='armoured')throw e
   // A cached image can fail to decode during a reload. Retry the squad
@@ -2171,6 +2172,7 @@ function skylight(){
  if(!calm)for(let j=0;j<9;j++){let a=(t*17+j%3*9+D(j/3)*7)%(W+900)-300,b=H*.5+Math.sin(t*.05)*420+(j%3-1)*8*(1+D(j/3))+D(j/3)*5;if(!onscreen(a,b,10))continue;let q=Math.sin(t*8+j*1.7)*2.1;stroke([[a-3.6,b-q],[a,b],[a+3.6,b-q]],'#f7fbff',1);stroke([[a-3.6-14,b-q*.4+22],[a-14,b+22],[a+3.6-14,b-q*.4+22]],'#0a1a10',.8)}
  for(let n of blooms){let e=t-n.t,k=e<.12?1:max(0,1-(e-.12)/1.1);if(k>0){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=k*.92;x.fillStyle='#fffaf0';x.fillRect(0,0,cv.width,cv.height);x.restore()}}
 }
+<<<<<<< HEAD
 // The dead are citizens, drained of colour, baked once from the citizen artwork.
 let ZART=null
 function deadArt(){
@@ -2193,23 +2195,33 @@ function deadSoldier(){
   g.putImageData(d,0,0);ZSOL=c}catch{ZSOL=0}
  return ZSOL
 }
+=======
+>>>>>>> pr58
 // A limping gait: some steps drag, so no two of the dead walk in time.
 const LIMP=[0,1,2,3,3,3,4,5,6,7,7,8,9,10,11,11,11,12,13,14,15,15]
 // Feet and bodies are drawn from an eased position, so pushes and path corners never twitch on screen.
 const eased=new WeakMap()
 function ease_(u,a,b){let now=performance.now(),q=eased.get(u);if(!q||Math.abs(q.x-a)+Math.abs(q.y-b)>40){q={x:a,y:b,t:now,walk:(u.i*.618034)%1,yaw:u.a??0};eased.set(u,q);return q}
  let dt=min(.1,(now-q.t)/1000),k=1-Math.exp(-dt*13),ox=q.x,oy=q.y;q.x+=(a-q.x)*k;q.y+=(b-q.y)*k;q.t=now;q.moved=Math.hypot(q.x-ox,(q.y-oy)*YK);q.yaw=faceStep(q.yaw,u.a??q.yaw,dt*5);return q}
+function deadFrame(g,kind,face,row,a,b,k){
+ g.drawImage(ART[DEAD[kind]],face*72,row*64,72,64,a-18*k,b-24*k,36*k,32*k)
+}
+const deadGroup=[[0,-3],[-5,1],[4,3]]
 function drawDead(u,f){
- let e=ease_(u,u.px+(u.x-u.px)*f,u.py+(u.y-u.py)*f),a=e.x,b=e.y,sol=u.was==='soldier'&&deadSoldier(),img=sol||deadArt(),k=u.k==='brute'?1.7:u.k==='runner'?.92:1,face=Math.round(e.yaw*16/TAU)&15,seed=(u.i*.618034)%1,run=u.k==='runner'
- if(sel.includes(u.i))halo(a,b+1,10*k,'#ff8a74',1.6)
- // One walk cycle per stride length travelled, so feet never slide
- e.walk=(e.walk+e.moved/(run?22:u.k==='brute'?26:15))%1;let walking=e.moved>.004,ph=e.walk,row=walking?4+(run?D(ph*16)%16:LIMP[D(ph*LIMP.length)%LIMP.length]):D((t*.25+seed)*4)%4
- // Sway from side to side, lean into the walk and lurch on each heavy step
- let sway=Math.sin(ph*TAU+seed*7)*(run?.05:.1)*(walking?1:.4)+(walking?0:Math.sin(t*.9+seed*7)*.04),lean=Math.sin(e.yaw)*(run?.16:.08)*(walking?1:0),lurch=walking?Math.abs(Math.sin(ph*TAU*2))*(run?.8:1.3):0
- x.save();x.translate(a,b+1);x.rotate(sway+lean);x.translate(0,lurch*.5-1)
- if(sol)x.drawImage(sol,face*80,row*70,80,70,-20*k,-25*k,40*k,35*k);else if(img)x.drawImage(img,face*72,row*64,72,64,-18*k,-24*k,36*k,32*k);else{disc(0,-8,4*k,8*k,'#56634a');disc(0,-17*k,3*k,3*k,'#7d8a6a')}
- x.restore()
- if(u.k==='brute'||sel.includes(u.i)){let r=u.hp/maxHp(1,u.k);if(r<.995)bar(a,b-30*k,u.k==='brute'?22:14,r,'#ff6a5a')}
+ const e=ease_(u,u.px+(u.x-u.px)*f,u.py+(u.y-u.py)*f)
+ const brute=u.k==='brute',run=u.k==='runner',soldier=u.was==='soldier'
+ const face=Math.round(e.yaw*16/TAU)&15,k=MAN*(brute?1.7:1)
+ if(sel.includes(u.i))halo(e.x,e.y+1,10*k,'#ff8a74',1.6)
+ // One simulation unit. Only civilian walkers use the citizen formation.
+ e.walk=(e.walk+(e.moved||0)/(run?22:brute?26:15))%1
+ const count=brute||run||soldier?1:3
+ for(let j=0;j<count;j++){
+  const kind=brute?4:run?3:soldier?5:(u.i+j)%3
+  const phase=(e.walk+j*.31)%1
+  const row=e.moved>.004?4+(run?D(phase*8):LIMP[D(phase*LIMP.length)]>>1):D((t*.25+phase)*4)%4
+  deadFrame(x,kind,face,row,e.x+(count===1?0:deadGroup[j][0]),e.y+(count===1?0:deadGroup[j][1]),k)
+ }
+ if(brute||sel.includes(u.i)){let r=u.hp/maxHp(1,u.k);if(r<.995)bar(e.x,e.y-30*k,brute?22:14,r,'#ff6a5a')}
 }
 // Walls are drawn as one joined run: each piece reaches halfway to its neighbours, so a line
 // reads as a single palisade or stone wall at any angle. Pieces grow upward while being built.
@@ -2761,7 +2773,7 @@ function paint(el){
   else if(MOTOR.includes(k)||k==='troops'||k==='sf'||k==='citizen'){let q=k==='citizen'?1.25:.88;g.scale(q,q);sprite(k,s,3,18/q,20/q+(k==='citizen'?6:2),g)}else if(SHIPS.includes(k)){let q=k==='boat'||k==='transport'?.68:.44;g.scale(q,q);sprite(k,s,3,18/q,20/q,g)}
   else if(k==='mech'){drawMech(g,18,32,3.53,s,0,0,.5)}
   else if(k==='wall'||k==='gate'){let st=s===1||!!(S&&R(N(0),'stone'));if(k==='gate'){g.scale(.95,.95);drawWall({k:'gate',x:19,y:30,done:1,hp:1,mx:1,s:0,stone:st},g)}else{g.scale(1.15,1.15);let A={x:26,y:17,post:1},B0={x:16,y:22,post:0},C0={x:6,y:27,post:1};for(let [p,nb] of [[A,[B0]],[B0,[C0]],[C0,[]]])drawWall({...p,done:1,hp:1,mx:1,stone:st},g,1,nb)}}
-  else if(zed(k)&&deadArt()){let q=k==='brute'?1.25:1;g.drawImage(ZART,3*72,0,72,64,18-18*q,26-24*q,36*q,32*q)}
+  else if(zed(k))deadFrame(g,k==='brute'?4:k==='runner'?3:0,6,0,18,26,k==='brute'?1.25:1)
   else if(k==='road'){g.scale(.72,.72);g.drawImage(ART.carts,4*96,2*96,96,96,-3,-2,54,54)}
   else if(k==='belt'){g.lineCap='round';for(let [c,w] of [['#0d1a24',13],['#7e909c',10],['#22323f',7]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(6,26);g.lineTo(30,11);g.stroke()}g.fillStyle='#ffcf71';for(let [a,b] of [[11,23],[18,18.6],[25,14.2]]){g.beginPath();g.arc(a,b,2.6,0,7);g.fill()}}
   else if(BUILD.includes(k)||WORKS[k]!=null){let q=['tower','liberty','space'].includes(k)?.36:.52;g.scale(q,q);house(k,s,18/q,(q<.4?31:25)/q,1,g)}
