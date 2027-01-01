@@ -182,3 +182,6 @@ exec(compile(open('bharat/dev/civic_labels.py').read(),'bharat/dev/civic_labels.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'36'",sw.read_text(),count=1))
 # Landscape story panel and separate victory elapsed time for review.
 exec(compile(open('bharat/dev/story_landscape_polish.py').read(),'bharat/dev/story_landscape_polish.py','exec'))
+# Owner playtest: automatic one-shot story focus and explicit camera control.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/cinematic_camera_autofocus.py')['apply_cinematic_camera_autofocus'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'37'",sw.read_text(),count=1))

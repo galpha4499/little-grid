@@ -71,3 +71,8 @@ Creative art studies and optional source refinement are in separate `astra/bhara
 | 2027-01-02 | Dot | Landscape story panel keeps Continue accessible; victory elapsed time separate, selective 44px controls and civic-only report language. Subject to Claude's real browser retest. | Covered story controls, appended battle cry and irrelevant satellite report. |
 
 Verification: all 35 scripted regression suites and smoke passed; actual 390×844 native game canvas shows temple and first fight with four selected Paras; desktop framing unchanged. Chromium executable unavailable in Dot environment, so real browser/phone and landscape CSS verification rest with Claude. This is an unpublished draft.
+
+### Jan 2, 01:30 — owner cinematic camera feedback
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 01:30 | Gaurang | Story scenes automatically frame their visible subject when a new scene appears, without a Focus scene tap. Camera stays there unless the player deliberately moves it or advances to a new scene; no recurring snap, no fog reveal, and no automatic unit orders. | Optional-only Focus scene interaction and automatic return to unrelated map views. |

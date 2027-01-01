@@ -3971,7 +3971,7 @@ let toastT=0,told=new Set()
 function toast(s){let q=$('#toast');q.textContent=s;q.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>q.hidden=true,2600)}
 const fold=v=>document.body.classList.toggle('fold',v)
 function choose(ids,keep){fold(false);sel=ids;if(!keep)mode=null;boxMode=false;menuPage='';ui(true)}
-function look(a,b){cx=a;cy=b+30/z;clampCam()}
+function look(a,b){cancelCine();cx=a;cy=b+30/z;clampCam()}
 function hitTest(wx,wy){
  let r=max(15,24/z),best=null,d=r;for(let u of S.u){if(u.s&&(!vis[tcell(u.x,u.y)]&&!S.reveal||hidden(u,0)))continue;let e=Math.hypot(u.x-wx,(u.y-(u.k==='heli'?17:4))-wy)*(u.s===0&&!civ(u.k)?.85:1)*(u.at?1.5:1);if(e<(naval(u.k)?max(d,26):d)){d=e;best=u}}
  if(!best&&ROYAL_WAGON.i){let p=royalCarriagePair();if(p&&Math.hypot(p.x-wx,(p.y-12-wy)*YK)<18){best=p.a;d=0}}
@@ -4022,7 +4022,7 @@ function tap(sx,sy,dbl,right){
  choose([])
 }
 let pts=new Map(),drag=null,pinch=0,lastTap={t:0,x:0,y:0},hold=0
-cv.onpointerdown=e=>{if(openingLocked())return;cancelCine();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(hold)
+cv.onpointerdown=e=>{if(openingLocked())return;manualStoryCamera();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(hold)
  if(pts.size===1&&powerGod>=0){drag=null;return}if(pts.size===1){drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,box:false,btn:e.button,mouse:e.pointerType==='mouse'};if(boxMode)drag.box=true;else if(!drag.mouse&&!mode)hold=setTimeout(()=>{if(drag&&!drag.moved&&pts.size===1){drag.box=true;navigator.vibrate?.(12);toast('Drag to select units')}},380)}
  else{drag=null;let [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);flash0=1}}
 cv.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let dx=e.clientX-p.x,dy=e.clientY-p.y
@@ -4034,10 +4034,10 @@ cv.onpointerup=cv.onpointercancel=e=>{clearTimeout(hold);pts.delete(e.pointerId)
  if(d.box&&d.moved){let [a,b]=toWorld(min(d.x,d.cx),min(d.y,d.cy)),[c,f]=toWorld(max(d.x,d.cx),max(d.y,d.cy)),L=S.u.filter(u=>u.s===0&&!royalUnit(u)&&u.x>a-4&&u.x<c+4&&u.y>b-4&&u.y<f+8),war=L.filter(u=>!civ(u.k));if(war.length)L=war;else{let q=L.filter(u=>u.k==='citizen');if(q.length)L=q}choose(L.map(u=>u.i));if(!L.length)toast('No units there');return}
  if(d.moved||d.box)return;let now=performance.now(),dbl=now-lastTap.t<300&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<26;lastTap={t:dbl?0:now,x:e.clientX,y:e.clientY};tap(e.clientX,e.clientY,dbl,d.btn===2)}
 cv.oncontextmenu=e=>e.preventDefault()
-cv.onwheel=e=>{e.preventDefault();if(openingLocked())return;cancelCine();let [a,b]=toWorld(e.clientX,e.clientY);z*=Math.exp(-e.deltaY*.0014);clampCam();cx=a-(e.clientX-vw/2)/z;cy=b-(e.clientY-vh/2)/z;clampCam()}
-const jump=e=>{if(openingLocked())return;cancelCine();let r=mini.getBoundingClientRect(),[a,b,c,d]=region();cx=a+(e.clientX-r.x)/r.width*(c-a);cy=b+(e.clientY-r.y)/r.height*(d-b);clampCam()}
+cv.onwheel=e=>{e.preventDefault();if(openingLocked())return;manualStoryCamera();let [a,b]=toWorld(e.clientX,e.clientY);z*=Math.exp(-e.deltaY*.0014);clampCam();cx=a-(e.clientX-vw/2)/z;cy=b-(e.clientY-vh/2)/z;clampCam()}
+const jump=e=>{if(openingLocked())return;manualStoryCamera();let r=mini.getBoundingClientRect(),[a,b,c,d]=region();cx=a+(e.clientX-r.x)/r.width*(c-a);cy=b+(e.clientY-r.y)/r.height*(d-b);clampCam()}
 mini.onpointerdown=e=>{mini.setPointerCapture(e.pointerId);jump(e)};mini.onpointermove=e=>{if(mini.hasPointerCapture(e.pointerId))jump(e)}
-addEventListener('keydown',e=>{if(openingLocked()&&!dlg.open)return;cancelCine();if(dlg.open||e.target.closest?.('button')&&(e.key===' '||e.key==='Enter'))return;let k=e.key,p=60/z;if(k==='ArrowLeft')cx-=p;else if(k==='ArrowRight')cx+=p;else if(k==='ArrowUp')cy-=p;else if(k==='ArrowDown')cy+=p;else if(k===' '){e.preventDefault();act('pause')}else if(k==='Escape'){choose([])}else if(k==='.')act('idle');else if(k==='l')act('library');else if(k==='a')act('army');else return;clampCam()})
+addEventListener('keydown',e=>{if(openingLocked()&&!dlg.open)return;if(!dlg.open)manualStoryCamera();if(dlg.open||e.target.closest?.('button')&&(e.key===' '||e.key==='Enter'))return;let k=e.key,p=60/z;if(k==='ArrowLeft')cx-=p;else if(k==='ArrowRight')cx+=p;else if(k==='ArrowUp')cy-=p;else if(k==='ArrowDown')cy+=p;else if(k===' '){e.preventDefault();act('pause')}else if(k==='Escape'){choose([])}else if(k==='.')act('idle');else if(k==='l')act('library');else if(k==='a')act('army');else return;clampCam()})
 // ================================================================ PANELS
 let menuPage='',lastHead='',lastActs='',lastSide='',lastRes='',lastStat='',lastMsg='',lastConfirm=''
 const costs=(c)=>Object.entries(c).map(([k,v])=>'<i class="'+(N(0).res[k]<v?'no':'')+'">'+svg(RI[k])+v+'</i>').join('')
@@ -4111,7 +4111,12 @@ const mix=L=>{let m={};for(let u of L)m[u.k]=(m[u.k]||0)+1;return Object.entries
 function storyLine(d,safe,tag){let early=d.speaker==='Village elder · Sindhi';let text=early?"𑖝𑖪𑖿𑖮𑖯𑖽 𑖎𑖸𑖨𑖿 𑖁𑖮𑖰𑖧𑖺𑗂 𑖮𑖱 𑖑𑖺𑖚𑖡𑖿 𑖏𑖯𑖽 𑖭𑖪𑖯𑖂 𑖮𑖩𑖽𑖟𑖚𑖿 𑖐𑖯𑖚𑖰𑖧𑖳𑖽 𑖎𑖮𑖚𑖰𑖧𑖳𑖽 𑖁𑖮𑖰𑖡𑖿𑗂":d.text;return '<'+tag+(early?' class="ancient-sindhi" lang="sd-Sidd" dir="ltr"':' dir="auto"')+'>'+safe(text)+'</'+tag+'>'}
 function storyRecap(){const safe=v=>String(v).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));return S.dialogue?.length?'<details class="story-recap"><summary>Remaining story dialogue</summary>'+S.dialogue.map(d=>'<p><strong>'+safe(d.speaker)+'</strong><br>'+storyLine(d,safe,'span')+'</p>').join('')+'</details>':''}
 // BHARAT_CINEMATIC_STORY_V1
-let cineWorld=null,cineOpening=-1,cineMove=null,cineFlash=0;
+// BHARAT_STORY_AUTOFOCUS_V1 — remember the displayed card, not a target to follow.
+let cineWorld=null,cineOpening=-1,cineMove=null,cineFlash=0,cineCard=null;
+function manualStoryCamera(){
+ if(S&&!openingLocked()){if(cineWorld!==S){cineWorld=S;cineOpening=-1}cineCard=S.dialogue?.[0]||null}
+ cancelCine()
+}
 const cineMotion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function cancelCine(){cineMove=null;cineFlash=0}
 function cineGo(p,now=performance.now(),duration=680){
@@ -4145,9 +4150,20 @@ function openingReturn(){
  cineOpening=0;if(cineMotion())cineFlash=performance.now()
 }
 function cineFrame(now){
- if(cineWorld!==S){cineWorld=S;cineOpening=-1;cancelCine()}
+ if(cineWorld!==S){cineWorld=S;cineOpening=-1;cineCard=null;cancelCine()}
  if(document.hidden){cancelCine();cineOpening=-1;return}
  if(started&&openingLocked()&&!dlg.open&&cineOpening!==S.sc.opening){cineOpening=S.sc.opening;cineGo(openingShot(),now)}
+ else if(started&&!openingLocked()&&!dlg.open&&S.won==null&&!S.test&&!S.prac){
+  const d=S.dialogue?.[0]||null;
+  if(d!==cineCard){
+   cineCard=d;cancelCine();
+   // If the player is already dragging, targeting, building or issuing a
+   // command, consume this one shot quietly instead of stealing the camera.
+   if(d&&!drag&&!pts.size&&!mode&&!boxMode&&powerGod<0&&!handGod){
+    const p=storyFocus(d);if(p&&(Math.hypot((p.x-cx)*z,(p.y-cy)*z)>24||Math.abs(p.z-z)>.08))cineGo(p,now,560)
+   }
+  }
+ }
  if(cineMove){let m=cineMove;if(m.world!==S){cancelCine();return}
   const f=clamp((now-m.at)/m.duration,0,1),q=f*f*(3-2*f);
   cx=m.from.x+(m.dest.x-m.from.x)*q;cy=m.from.y+(m.dest.y-m.from.y)*q;z=m.from.z+(m.dest.z-m.from.z)*q;clampCam();if(f===1)cineMove=null
@@ -4162,18 +4178,36 @@ function cineMatte(now){
  x.restore();
 }
 function storyFocus(d){
- if(!d||!S.sc||S.test||openingLocked())return null;let p=null;
+ if(!d||!S.sc||S.test||openingLocked())return null;
+ let p=null,offset=0,wide=false;const live=k=>S.u.find(u=>u.k===k&&u.hp>0&&u.s===0),
+ leader=()=>S.u.find(u=>u.s===0&&u.k==='para'&&u.leader&&u.hp>0)||live('para');
+ const who=d.speaker,what=d.text;
  if(S.sc.map===1){
-  if(/Village|priest|farmer|translator|Paras/.test(d.speaker)||/engineers|farmers|temple/.test(d.text)){
-   let i=/Both villages|second village/.test(d.text)?1:0;if(!S.sc.found?.[i])return null;p=arrivalVillages()[i];
-  }
- }else if(d.speaker==='Sindhi villagers')p=royalHome();else if(/Qasim/.test(d.speaker))p=S.u.find(u=>u.k==='qasim'&&u.hp>0);
- else if(/Surya|Parimal/.test(d.speaker)||/carriage|daughters home/.test(d.text))p=S.u.find(u=>u.k==='surya'&&u.hp>0);
- else if(/Raja Dahir/.test(d.speaker)||/king|royal party/.test(d.text))p=king();
- if(!p||!inRegion(p.x,p.y))return null;
- // Never reveal the position of an unseen enemy or an unexplored scene.
+  // The translator conversation, village victory, thanksgiving and engineers
+  // are all scenes of the same known village, rather than scattered portraits.
+  let i=/East Village|Both villages|second village/i.test(who+' '+what)?1:0;
+  if(/Village|priest|farmer|translator|Paras|engineer/i.test(who)||/translator|translat|engineers|farmers|temple|villages/i.test(what)){
+   if(!S.sc.found?.[i])return null;p=arrivalVillages()[i];wide=true;offset=30
+  }else if(/Meghnadh/.test(who))p=leader();
+ }else{
+  if(/Muhammad ibn al-Qasim|Qasim/.test(who))p=S.u.find(u=>u.k==='qasim'&&u.hp>0&&u.s===1);
+  else if(who==='Surya Devi')p=live('surya');
+  else if(who==='Parimal Devi')p=live('parimal');
+  else if(/Raja Dahir/.test(who))p=king();
+  else if(who==='Sindhi villagers'){p=royalHome();wide=true}
+  else if(/royal party|Bring the king out|Dahir’s scattered guards/.test(what)){p=king();wide=true;offset=35}
+  else if(/king is safe|princesses are across the river/i.test(what)){p=byId.get(S.sc.fort);wide=true}
+  else if(/carriage|Surya Devi|Parimal Devi|daughters home/i.test(what)){p=live('surya')||live('parimal');wide=true}
+  else if(/first stronghold|last invading stronghold|northern camp and eastern outpost/i.test(what)){p=cities(1).find(b=>b.hp>0&&seen[tcell(b.x,b.y)]&&vis[tcell(b.x,b.y)]);wide=true}
+  else if(/oil well|Use Build: Oil well/i.test(what)&&/engineer/i.test(who))p=mine(0,'well').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||mine(0,'mine').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||royalHome();
+  else if(/Paras|Meghnadh/.test(who))p=leader();
+ }
+ if(!p||p.hp<=0||!inRegion(p.x,p.y))return null;
+ // Do not move the camera to uncharted ground or expose a hidden enemy.
+ // Unknown Qasim/royal locations use existing dialogue/vignette only.
  if(!S.reveal&&(!seen[tcell(p.x,p.y)]||p.s===1&&(!vis[tcell(p.x,p.y)]||p.k&&U[p.k]&&hidden(p,0))))return null;
- return {x:p.x,y:p.y+18/z,z:clamp(z,1.4,2.3)}
+ const zz=phoneOpeningScreen()?clamp(wide?Math.max(vw/260,vh/540):Math.max(1.65,z),1.4,2.2):clamp(z,1.4,2.3);
+ return {x:p.x+offset,y:p.y+24/zz,z:zz}
 }
 function storyEyebrow(d){
  if(openingLocked())return 'I · THE LAST EXPEDITION · '+(4-S.sc.opening)+'/3';
@@ -4182,7 +4216,7 @@ function storyEyebrow(d){
 }
 // BHARAT_STORY_CUTAWAYS_V1
 function storyVignette(d){let k=/Muhammad ibn al-Qasim/.test(d.speaker)?'qasim-scene':d.speaker==='Sindhi villagers'?'rally-scene':'';return k?'<canvas class="story-vignette" width="108" height="108" data-p="'+k+'" aria-hidden="true"></canvas>':''}
-function storyHtml(){let d=S.dialogue?.[0];const safe=v=>String(v).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));return d?'<div class="story cinematic-card'+(/Raja Dahir|Surya Devi|Parimal Devi/.test(d.speaker)?' story-royal':'')+'"><small class="scene-tag">'+storyEyebrow(d)+'</small><strong>'+safe(d.speaker)+'</strong>'+storyVignette(d)+storyLine(d,safe,'p')+'<div class="story-actions"><button data-a=storynext>Continue</button>'+(storyFocus(d)?'<button data-a=storyfocus>Focus scene</button>':'')+'</div></div>':''}
+function storyHtml(){let d=S.dialogue?.[0];const safe=v=>String(v).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));return d?'<div class="story cinematic-card'+(/Raja Dahir|Surya Devi|Parimal Devi/.test(d.speaker)?' story-royal':'')+'"><small class="scene-tag">'+storyEyebrow(d)+'</small><strong>'+safe(d.speaker)+'</strong>'+storyVignette(d)+storyLine(d,safe,'p')+'<div class="story-actions"><button data-a=storynext>Continue</button>'+'</div></div>':''}
 function tipButton(text,locate=false){return '<button class=tip data-a=tips>'+svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>')+'<span>'+text+(locate?'<small class=locate-hint>Tap to locate</small>':'')+'</span></button>'}
 function supplyTipHtml(a){
  if(!a)return '';
@@ -4375,8 +4409,9 @@ function act(s){
   v=k;
  }else if((v==='begin'||v==='begin2')&&campaignSaveExists()){confirmCampaignReset(v);return}
  if(v==='storyfocus'){const p=storyFocus(S.dialogue?.[0]);if(p)cineGo(p);return}
- if(v==='storynext'){if(dismissStory()){openingReturn();paused=false;acc=0;last=performance.now()}save();ui(true);return}
+ if(v==='storynext'){cancelCine();if(dismissStory()){openingReturn();paused=false;acc=0;last=performance.now()}save();ui(true);return}
  if(started&&openingLocked()&&!dlg.open)return;
+ if(started&&!dlg.open)manualStoryCamera();
  if(v==='btab'){buildTab=+k||0;ui(true);return}
  if(v==='district'){if(b?.k==='city'&&!b.s)districtPage(b);return}
  if((v==='pray4'||v==='return4')){if(b?.k==='city'&&!b.s&&!b.as&&b.done>=1){assignPrayer(b,v==='pray4',4);districtPage(b,dlg.scrollTop)}return}
