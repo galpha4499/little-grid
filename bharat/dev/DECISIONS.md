@@ -58,3 +58,11 @@ Creative art studies and optional source refinement are in separate `astra/bhara
 | Date (UAE) | Decided by | Current decision | Superseded / closed |
 | --- | --- | --- | --- |
 | 2027-01-02 01:09 | Gaurang | Third team: Grok handles mature-content treatment on its independent branch, while Dot owns creative direction/unit/environment art and Claude handles consistency/testing. Optional mature visual effects; original/licensed work, only bharat/, draft PR and no merge or publication. | Two-team-only production allocation. |
+
+## Mature treatment (Grok team, 2027-01-02)
+Optional mature visual and dialogue layer for gritty battlefield injuries, darker atmosphere, intense dialogue, fear, captivity and human cost of conquest.
+Handled with dignity and non-explicit storytelling for the threatened royal daughters.
+Focused on the invading army and commanders.
+Effects are optional (localStorage toggle), gameplay/unit scale/saves preserved.
+Original code only; no external assets.
+Branch: grok/bharat-mature based on astra/bharat-demo.
