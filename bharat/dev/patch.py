@@ -197,3 +197,6 @@ sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'
 exec(compile(open('bharat/dev/base_health.py').read(),'bharat/dev/base_health.py','exec'))
 exec(compile(open('bharat/dev/second_wave_pause.py').read(),'bharat/dev/second_wave_pause.py','exec'))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'40'",sw.read_text(),count=1))
+# A tap on a guarded stronghold advances on it instead of shooting the tents.
+exec(compile(open('bharat/dev/stronghold_advance.py').read(),'bharat/dev/stronghold_advance.py','exec'))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'41'",sw.read_text(),count=1))
