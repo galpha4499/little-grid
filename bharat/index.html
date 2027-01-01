@@ -3766,6 +3766,14 @@ function setRally(b,x,y){
  mode=null;toast(!b?'Every new army unit will gather here':b.k==='city'?w?'New citizens will work here':'New citizens will gather here':'New units from here will gather here');ui(true)
 }
 function flag(p){let k=clamp(1/z,.7,1.5);x.save();x.translate(p.x,p.y);x.scale(k,k);x.fillStyle='#0006';x.beginPath();x.ellipse(0,1,6,2.6,0,0,7);x.fill();x.strokeStyle='#0b1c28';x.lineWidth=3.4;x.beginPath();x.moveTo(0,0);x.lineTo(0,-24);x.stroke();x.strokeStyle='#e9f3f8';x.lineWidth=1.7;x.stroke();x.fillStyle='#ffcf71';x.strokeStyle='#0b1c28';x.lineWidth=1.2;x.beginPath();x.moveTo(1,-24);x.lineTo(16,-19+Math.sin(t*3));x.lineTo(1,-13);x.closePath();x.fill();x.stroke();x.restore()}
+// BHARAT_ORDER_TO_OBJECTIVE_V1
+function orderGoal(o){
+ if(!S.sc||S.test||S.prac||!o||o.s!==0)return false
+ if(royalUnit(o))return true
+ if(!(o.k==='city'||o.old))return false
+ const g=objectiveTarget()
+ return !!g&&Math.hypot(g.x-o.x,g.y-o.y)<12||S.u.some(u=>u.s===1&&gap(u,o)<170&&vis[tcell(u.x,u.y)]&&!hidden(u,0))
+}
 function tap(sx,sy,dbl,right){
  if(openingLocked())return
  let [wx,wy]=toWorld(sx,sy);if(!inRegion(wx,wy))return
@@ -3778,6 +3786,7 @@ function tap(sx,sy,dbl,right){
  let o=hitTest(wx,wy),mineU=units(),b=one()
  if(mode?.m==='drop'){if(!dropGround(wx,wy))return toast('Choose open ground you have seen');mode.x=wx;mode.y=wy;return ui(true)}
  if(mode?.m==='air'){if(o&&o.s>0){let n=strikeWith(0,mode.b?[byId.get(mode.b)]:S.b.filter(q=>q.s===0&&q.planes),o);toast(n?n+' aircraft on their way':'No ready aircraft within range');if(n){mode=null;ui(true)}}else toast('Tap an enemy target');return}
+ if(o&&!right&&!sel.includes(o.i)&&mineU.some(u=>armed(u.k)&&!civ(u.k)&&!royalUnit(u))&&orderGoal(o)){for(let u of mineU)u.explore=0;send(mineU,o.x,o.y+(o.q?46:14),'attack');view.ord=S.t;return toast('Moving to '+(o.old?'the royal village':o.q?o.name:U[o.k][0]))}
  if(o&&o.s===0&&!right){
   if(dbl&&!o.q){let k=o.k;return choose(S.u.filter(u=>u.s===0&&u.k===k&&onscreen(u.x,u.y,0)).map(u=>u.i))}
   let cit=mineU.filter(u=>u.k==='citizen'&&workerCan(u,o));if(cit.length&&o.q){let n=0,left=slots(o)-workers(o);for(let u of cit){if(o.done<1||o.hp<o.mx-1)give(u,{a:'build',id:o.i}),n++;else if(left-->0)give(u,{a:'work',id:o.i}),n++}if(n){view.ord=S.t;return toast(o.done<1?'Building':o.hp<o.mx-1&&!slots(o)?'Repairing':'Working here')}}
@@ -4115,7 +4124,7 @@ function act(s){
  else if(v==='army'){let L=S.u.filter(u=>u.s===0&&!civ(u.k)&&!naval(u.k)&&u.k!=='scout'&&!royalUnit(u)),all=sel.length===L.length&&L.length&&L.every(u=>sel.includes(u.i));if(all)L=S.u.filter(u=>u.s===0&&naval(u.k)).length?S.u.filter(u=>u.s===0&&naval(u.k)):L;if(!L.length)return toast('No army yet. Build a '+(LITE?'military base':'barracks'));choose(L.map(u=>u.i));let g=L.reduce((a,u)=>[a[0]+u.x/L.length,a[1]+u.y/L.length],[0,0]);let c=nearest(L,...g).o;look(c.x,c.y)}
  else if(v==='idle'){let L=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o);if(!L.length)return toast('Everyone is working');let i=L.findIndex(u=>u.i===sel[0]);let u=L[(i+1)%L.length];choose([u.i]);look(u.x,u.y)}
  else if(v==='library'){if(!researchBase(0))return toast('Build an expedition fort first');libraryPage();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
- else if(v==='see'){if(+k)look(+k,+q)}else if(v==='tips'){let [,a]=advice()||[];if(!a)return;let [w,g]=a.split(':');if(w==='b'){choose([]);doBuild(g)}else if(w==='see'){let o=byId.get(+g);if(o){if(!(S.sc&&S.sc.map!==1&&!S.test&&S.tut==null))choose([o.i]);look(o.x,o.y)}}else{let o=byId.get(+g);if(o)look(o.x,o.y);act(a)}}
+ else if(v==='see'){if(+k)look(+k,+q)}else if(v==='tips'){let [,a]=advice()||[];if(!a)return;let [w,g]=a.split(':');if(w==='b'){choose([]);doBuild(g)}else if(w==='see'){let o=byId.get(+g);if(o){if(!(S.sc&&!S.test&&S.tut==null))choose([o.i]);look(o.x,o.y)}}else{let o=byId.get(+g);if(o)look(o.x,o.y);act(a)}}
  else if(v==='res'){let c=comCap(n);toast(RNAME[k]+' +'+Math.round(n.rate[k])+' every 30s'+(k==='know'?', no limit':n.raw[k]>=c?'. At the commerce limit of '+Math.round(c):'. Limit '+Math.round(c)))}
  else if(v==='build')doBuild(k)
  else if(v==='nope'){mode=null;ui(true)}
