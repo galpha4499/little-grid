@@ -33,9 +33,20 @@ Two industrial nations race to the Singularity, so industry and electricity are 
 - **Nuclear plant**, from the Modern Age: 120 MW with no coal. If it is destroyed, the ground around it burns.
 - **Dark cities:** a city that has had light and loses it for 90 seconds turns restless. Its workers slow by 30%, growth stops and homes empty until the lights return.
 - **Underwater data centre**, from the Modern Age with a dock: takes over from the one on land. It needs 12 MW rather than 20 and no land there, and gets its power through the dock. Ships and aircraft can reach it. Armies cannot.
-- **Needs power:** auto plants, factories, airbases, silos, refineries, workshops, circuit and server factories, the data centre, and city shops, parks and clock towers. Farms, mines, barracks and libraries do not, so nobody can be locked out.
+- **Needs power:** auto plants, factories, airbases, silos, refineries, workshops, circuit and server factories, the data centre, the satellite buildings, the space elevator, and city shops, parks and clock towers. Farms, mines, barracks and libraries do not, so nobody can be locked out.
 - **Chain:** mine, circuit factory, server factory, data centre. One of each keeps the next busy.
 - **AI stages** use 4, 8, 14, 20 and 30 servers, as well as knowledge and power.
+
+### Satellites and the space elevator
+
+Seeing the whole map is the reward of a late programme, in three steps. Figures are in `ORBIT` in `earth-lite/index.html`.
+
+- **Tracking station** (Modern Age) charts all the land, but no enemy movement. The satellites' pictures come down through it, so losing it closes the view.
+- **Launch complex** (Information Age) launches up to three satellites. Each opens the whole map for 15 seconds in every minute.
+- **Control centre** (after the first satellite) links three satellites, and the whole map then stays in view.
+- **Space elevator** (Information Age, at sea within reach of a dock) halves the cost and time of every satellite while it has power. It costs about as much as one satellite, so it pays for itself on the second and third.
+- The rival already sees the whole map, so satellites give it something else: while one is overhead it may aim a cruise missile at a launch site or power station, at most once every 150 seconds, and not on Easy unless attacked first.
+- Colonising other planets is a later phase. Its art is kept in the library.
 
 ### Cities and space
 
