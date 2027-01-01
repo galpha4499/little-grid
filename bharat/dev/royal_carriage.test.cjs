@@ -15,7 +15,7 @@ b.hp=0;check(!royalCarriagePair(),'Carriage masks death');b.hp=120;b.x+=80;check
 console.log('Translator order, cosmetic pair and fallback states pass')
 `)();
 const m=JSON.parse(fs.readFileSync('bharat/past/carriage.json'));assert.equal(m.bearings,16);assert.equal(m.px,2);assert.equal(m.cells.length,16*Object.values(m.rows).reduce((v,r)=>v+r[1],0));assert(fs.statSync('bharat/past/carriage.webp').size>0);
-assert(h.includes('function storyRecap()')&&h.includes("storyRecap()+'<button class=\"btn big go\" data-a=chapter2")&&h.includes("storyRecap()+'<button class=\"btn big go\" data-a=new"));
+assert(h.includes('function storyRecap()')&&h.includes("storyRecap()+'<button class=\"btn big go\" data-a=chapter2")&&h.includes("storyRecap()+(retryEligible()?")&&h.includes("data-a=retry>Try again"));
 assert(h.includes('if(S.sc&&!S.test&&(!lorryAllowed(a)||!lorryAllowed(b)))continue'));
 assert(h.includes('ladies.every(u=>gap(c,u)<SCEN.home)'));
 assert(fs.readFileSync('bharat/sw.js','utf8').includes('./past/carriage.webp'));

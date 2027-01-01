@@ -1,0 +1,4 @@
+const fs=require('fs'),h=fs.readFileSync('bharat/index.html','utf8'),e=h.split('<script id=engine>')[1].split('</script>')[0];
+new Function(e+`
+const ck=(v,m)=>{if(!v)throw Error(m)};newGame(0,1,0,1);while(openingLocked())dismissStory();for(let i=0;i<200;i++)tick(.1);ck(S.sc.wave===0&&!S.sc.found.some(Boolean),'Idle villagers triggered discovery');ck(S.sc.next===35,'Normal scheduled onset differs');for(let i=0;i<170;i++)tick(.1);ck(S.sc.wave===1,'Scheduled wave missing');newGame(0,1,0,1);while(openingLocked())dismissStory();let v=arrivalVillages()[0],p=S.u.find(u=>u.k==='para'&&!u.s);p.x=v.x;p.y=v.y;rehash();arrivalStory();ck(S.sc.found[0]&&!S.sc.found[1],'Genuine military discovery not distinct');host();ck(S.sc.wave===1,'Discovery attack missing');console.log('Idle workers cannot discover villages; actual military contact and deadline still trigger attacks');
+`)();

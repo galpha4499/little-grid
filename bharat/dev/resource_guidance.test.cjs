@@ -1,0 +1,24 @@
+const fs=require('fs'),assert=require('node:assert/strict');
+const h=fs.readFileSync(process.argv[2]||'bharat/index.html','utf8'),e=h.split('<script id=engine>')[1].split('</script>')[0];
+new Function(e+`
+const ok=(v,m)=>{if(!v)throw Error(m)};
+newGame(0,1,0,1);ok(campaignSupplyAdvice()===null,'Opening guidance visible');while(openingLocked())dismissStory();ok(campaignSupplyAdvice()===null,'Early Map1 supply distracts from village defense');
+S.sc.secured[0]=1;arrivalStartWorks();
+let a=campaignSupplyAdvice();ok(a&&a[0].includes('Oil well')&&a[1].startsWith('see:'),'Map1 commissioned well not located');
+let b=mine(0,'well')[0];ok(b&&a[1]==='see:'+b.i,'Map1 advice not on commissioned well');
+ok(!S.sc.resourceTime,'Guidance changed progression');
+let before=pack();campaignSupplyAdvice();campaignSupplyAdvice('oil');ok(pack()===before,'Advice mutates game state');
+newGame(0,1,0,2,true);ok(S.dialogue.some(d=>d.speaker==='Expedition engineer'&&d.text.includes('Oil well')&&d.text.includes('Mine')),'Map2 early instruction missing');
+a=campaignSupplyAdvice();ok(a&&a[1]==='b:well','Map2 oil guidance missing');a=campaignSupplyAdvice('metal');ok(a&&a[1]==='b:mine','Map2 mine guidance missing');
+let n=N(0);n.res.oil=0;n.res.metal=0;ok(campaignSupplyAdvice()?.[0].includes('oil')||campaignSupplyAdvice()?.[0].includes('Oil')||campaignSupplyAdvice()?.[0].includes('metal'),'Shortage guidance missing');
+let pos=suggest(0,'well',385,1185,700);ok(pos,'Missing well placement');b=erect(0,'well',...pos,0);
+a=supplySourceAdvice('oil',true);ok(a&&a[1]==='see:'+b.i&&a[0].includes('unfinished'),'Unstaffed building wrong guidance');
+before=pack();campaignSupplyAdvice();supplySourceAdvice('oil',true);ok(pack()===before,'Advice mutates economy or stage');
+ok(unpack(pack())&&campaignSupplyAdvice('oil'),'Save compatibility');
+testGame(1);ok(campaignSupplyAdvice()===null,'Testing ground guidance exposed');
+console.log('Supply guidance: campaign-only, map1 commissioned works, map2 well/mine instructions, shortage, inspection, nonmutation and save roundtrip PASS');
+`)();
+assert(h.includes('data-a="supply:')&&h.includes("else if(v==='supply'&&campaignActive())"));
+assert(h.includes("supplyTipHtml(campaignSupplyAdvice())")&&h.includes("g?.action===arrivalResourceAdvice"));
+for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Function(m[1]);
+console.log('Supply action/UI and inline JS parse PASS');

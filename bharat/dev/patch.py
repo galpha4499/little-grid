@@ -169,3 +169,16 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/checkpoint_restore
 exec(compile(open('bharat/dev/campaign_scope.py').read(),'bharat/dev/campaign_scope.py','exec'))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'35'",sw.read_text(),count=1))
 exec(compile(open('bharat/dev/qasim_distinct.py').read(),'bharat/dev/qasim_distinct.py','exec'))
+# Claude browser review: objective taps retain soldiers; royals excluded from Army.
+exec(compile(open('bharat/dev/browser_review_controls.py').read(),'bharat/dev/browser_review_controls.py','exec'))
+exec(compile(open('bharat/dev/arrival_discovery.py').read(),'bharat/dev/arrival_discovery.py','exec'))
+# Contextual/onboarding resource guidance, with no economy change.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/resource_guidance.py')['apply_resource_guidance'](p.read_text()))
+# Portrait-phone first battle framing, Normal-only balance, same-map retry.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/phone_opening_battle.py')['apply_phone_opening_battle'](p.read_text()))
+exec(compile(open('bharat/dev/balance_wave.py').read(),'bharat/dev/balance_wave.py','exec'))
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/chapter_retry.py')['apply_chapter_retry'](p.read_text()))
+exec(compile(open('bharat/dev/civic_labels.py').read(),'bharat/dev/civic_labels.py','exec'))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'36'",sw.read_text(),count=1))
+# Landscape story panel and separate victory elapsed time for review.
+exec(compile(open('bharat/dev/story_landscape_polish.py').read(),'bharat/dev/story_landscape_polish.py','exec'))

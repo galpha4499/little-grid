@@ -58,3 +58,16 @@ Creative art studies and optional source refinement are in separate `astra/bhara
 | Date (UAE) | Decided by | Current decision | Superseded / closed |
 | --- | --- | --- | --- |
 | 2027-01-02 01:09 | Gaurang | Third team: Grok handles mature-content treatment on its independent branch, while Dot owns creative direction/unit/environment art and Claude handles consistency/testing. Optional mature visual effects; original/licensed work, only bharat/, draft PR and no merge or publication. | Two-team-only production allocation. |
+
+### Jan 2, 01:13 — owner review priorities (v36)
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 | Gaurang | A tap on either story village, King, Expedition HQ or Old Royal Fort with armed escorts selected sends the escorts there; the Army and marquee commands exclude royal VIPs. Direct selection is still available without a selected army. | Objective taps dropping orders, and Army moving Dahir into combat. |
+| 2027-01-02 | Gaurang | Map 1 only expedition combat units discover villages; the intended attack timers apply unless real contact triggers them. | Farmers triggering both attacks at once. |
+| 2027-01-02 | Gaurang | Introduce oil well and metal mine early; contextual build/worker/connect guidance uses the existing economy and commissioned Map 1 works. | Beginners discovering shortages only after running dry. |
+| 2027-01-02 | Gaurang | Portrait phone opens on River village after three cards with four Paras selected and clear tap guidance. No forced move or auto-discovery. | First battle offscreen and returning to HQ on phone. |
+| 2027-01-02 | Dot (Gaurang delegated balance) | Normal first Map 2 wave comes 75 seconds after Dahir is home, vs 170; existing saved schedules and Easy/Hard unchanged. Economy players win in two new seeded runs; Claude's six average trials won. | Unpressured Normal early rush as preferred path. No pre-king idle timer or capture timer added. |
+| 2027-01-02 | Gaurang | Defeat offers one-tap same-map, same-name/difficulty retry, no repeated opening; safe confirmation if a save exists and completed Map 1 checkpoint remains. | Defeat sends player back to full new campaign only. |
+| 2027-01-02 | Dot | Landscape story panel keeps Continue accessible; victory elapsed time separate, selective 44px controls and civic-only report language. Subject to Claude's real browser retest. | Covered story controls, appended battle cry and irrelevant satellite report. |
+
+Verification: all 35 scripted regression suites and smoke passed; actual 390×844 native game canvas shows temple and first fight with four selected Paras; desktop framing unchanged. Chromium executable unavailable in Dot environment, so real browser/phone and landscape CSS verification rest with Claude. This is an unpublished draft.

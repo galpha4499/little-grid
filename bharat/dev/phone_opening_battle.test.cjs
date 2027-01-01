@@ -1,0 +1,41 @@
+// Verify actual engine camera, three-card gate, selection and no scenario mutation.
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const h=fs.readFileSync(process.argv[2]||'bharat/index.html','utf8');
+const scripts=[...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+scripts.forEach(s=>new Function(s));
+const [engine,ui]=scripts;
+const get=(a,b)=>ui.slice(ui.indexOf(a),ui.indexOf(b,ui.indexOf(a)));
+assert(h.includes('// BHARAT_PHONE_OPENING_BATTLE_V1'));
+assert(h.includes('Tap open ground beside the temple to advance. Tap a red enemy to attack.'));
+assert(h.includes("if(firstPhoneBattle()&&o===arrivalVillages()[0])"));
+assert(h.includes('if(dismissStory()){openingReturn();paused=false;acc=0;last=performance.now()}'));
+const camera=get('function clampCam(){','function draw(f=1){')+get('function look(a,b){','function hitTest(')+get('// BHARAT_PHONE_OPENING_BATTLE_V1','function cineFrame(now){');
+new Function('assert',engine+`
+ let vw=390,vh=844,z=1,cx=230,cy=1000,sel=[],cineOpening=-1,cineFlash=0;
+ const choose=ids=>{sel=ids},cancelCine=()=>{},cineMotion=()=>false;
+ ${camera}
+ const inspect=()=>JSON.stringify([S.t,S.sc.wave,S.sc.found,S.u.map(u=>[u.i,u.x,u.y,u.o]),S.n.map(n=>n.res)]);
+ newGame(0,1,0,1);const before=inspect();
+ assert.equal(openingLocked(),true);assert.equal(S.sc.opening,3);
+ assert.equal(firstPhoneBattle(),false);
+ assert.equal(openingShot().x,byId.get(S.sc.hq).x);
+ tick(.1);assert.equal(inspect(),before);
+ assert.equal(dismissStory(),false);assert.equal(dismissStory(),false);assert.equal(S.sc.opening,1);
+ const v=arrivalVillages()[0];const shot=openingShot();
+ assert.equal(shot.x,v.x+65);assert.equal(sel.length,0);
+ assert.equal(dismissStory(),true);openingReturn();
+ assert.equal(inspect(),before,'Camera and selection do not move units, trigger waves, alter discovery or advance time');
+ assert.equal(sel.length,4);assert(sel.every(i=>byId.get(i).k==='para'&&byId.get(i).s===0&&byId.get(i).hp>0));
+ const px=(v.x-cx)*z+vw/2,py=(v.y-cy)*z+vh/2;
+ assert(px>=40&&px<=vw-40&&py>=220&&py<=vh-250,'Temple in unobstructed map');
+ assert((v.x+130-cx)*z+vw/2<vw,'Eastern village approach visible');
+ assert.equal(cineOpening,0);assert(unpack(pack())&&!openingLocked(),'Completed gate survives save and load');
+ S.sc.secured[0]=1;assert.equal(firstPhoneBattle(),false);
+ newGame(0,1,0,2,true);assert(!firstPhoneBattle(),'Map2 unaffected');
+ vw=960;vh=540;z=1;cx=230;cy=1000;sel=[];
+ newGame(0,1,0,1);const h=byId.get(S.sc.hq);dismissStory();dismissStory();
+ const old=openingShot();assert.equal(old.x,(h.x+arrivalVillages()[0].x)*.5);
+ dismissStory();z=max(1.6,vw/750);look(h.x,h.y);const desktop=[cx,cy,z];
+ openingReturn();assert.deepEqual([cx,cy,z],desktop);assert.deepEqual(sel,[]);
+ console.log('390×844 camera places temple at',Math.round(px),Math.round(py),'and selects four Paras; desktop unchanged; checkpoint gate and state intact.');
+`)(assert);
