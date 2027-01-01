@@ -153,3 +153,4 @@ exec(compile(open('bharat/dev/postproduction_consistency.py').read(),'bharat/dev
 exec(compile(open('bharat/dev/period_mine.py').read(),'bharat/dev/period_mine.py','exec'))
 exec(compile(open('bharat/dev/local_supply_depiction.py').read(),'bharat/dev/local_supply_depiction.py','exec'))
 exec(compile(open('bharat/dev/save_notice.py').read(),'bharat/dev/save_notice.py','exec'))
+exec(compile(open('bharat/dev/plague_art_on_demand.py').read(),'bharat/dev/plague_art_on_demand.py','exec'))

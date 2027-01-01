@@ -2055,7 +2055,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
 $('#acts').addEventListener('scroll',e=>more(e.target),{passive:true})
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
 const DEAD=['dead_worker','dead_woman','dead_clerk','dead_runner','dead_brute','dead_soldier']
-const ART={...Object.fromEntries(DEAD.map(k=>[k,0])),land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0,belts:0,town:0,walls:0,works2:0,carts:0,rigcopter:0,space:0,pastTown:0,temple:0}
+const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0,belts:0,town:0,walls:0,works2:0,carts:0,rigcopter:0,space:0,pastTown:0,temple:0}
 // Five more citizens. The first one stands in until they have loaded.
 const PEOPLE=[]
 const MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','data','','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2,CX=2.8,BX=3
@@ -2689,8 +2689,15 @@ const LIMP=[0,1,2,3,3,3,4,5,6,7,7,8,9,10,11,11,11,12,13,14,15,15]
 const eased=new WeakMap()
 function ease_(u,a,b){let now=performance.now(),q=eased.get(u);if(!q||Math.abs(q.x-a)+Math.abs(q.y-b)>40){q={x:a,y:b,t:now,walk:(u.i*.618034)%1,yaw:u.a??0};eased.set(u,q);return q}
  let dt=min(.1,(now-q.t)/1000),k=1-Math.exp(-dt*13),ox=q.x,oy=q.y;q.x+=(a-q.x)*k;q.y+=(b-q.y)*k;q.t=now;q.moved=Math.hypot(q.x-ox,(q.y-oy)*YK);q.yaw=faceStep(q.yaw,u.a??q.yaw,dt*5);return q}
+// BHARAT_PLAGUE_ON_DEMAND_V1: fetched once, on first use; the service worker still keeps them for offline play.
+const deadArt=[]
+function deadSheet(i){
+ if(deadArt[i]===undefined){deadArt[i]=null;const q=new Image();q.src=DEAD[i]+'.webp';q.decode().then(()=>{deadArt[i]=q}).catch(()=>{})}
+ return deadArt[i]
+}
 function deadFrame(g,kind,face,row,a,b,k){
- g.drawImage(ART[DEAD[kind]],face*72,row*64,72,64,a-18*k,b-24*k,36*k,32*k)
+ const sheet=deadSheet(kind);if(!sheet)return
+ g.drawImage(sheet,face*72,row*64,72,64,a-18*k,b-24*k,36*k,32*k)
 }
 const deadGroup=[[0,-3],[-5,1],[4,3]]
 function drawDead(u,f){
