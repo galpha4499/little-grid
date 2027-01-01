@@ -153,3 +153,4 @@ exec(compile(open('bharat/dev/postproduction_consistency.py').read(),'bharat/dev
 exec(compile(open('bharat/dev/period_mine.py').read(),'bharat/dev/period_mine.py','exec'))
 exec(compile(open('bharat/dev/local_supply_depiction.py').read(),'bharat/dev/local_supply_depiction.py','exec'))
 exec(compile(open('bharat/dev/royal_village_safety.py').read(),'bharat/dev/royal_village_safety.py','exec'))
+exec(compile(open('bharat/dev/army_without_royals.py').read(),'bharat/dev/army_without_royals.py','exec'))
