@@ -4175,7 +4175,8 @@ function act(s){
  else if(v==='new')startPage();else if(v==='help')help();else if(v==='report')report();else if(v==='tipset'){tips=!tips;menu()}else if(v==='autoset'){n.auto=!n.auto;menu()}
 }
 let toastIn=s=>{let q=$('#libnote');if(q)q.textContent=s;toast(s)}
-function page(title,body,k=''){dlg.dataset.k=k;dlg.innerHTML='<div class=row><h2>'+title+'</h2><button class=btn data-a=close aria-label="Close">✕</button></div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+// BHARAT_CLOSE_RESUMES_V1
+function page(title,body,k=''){dlg.dataset.k=k||{'How to play':'help',Report:'report'}[title]||'';dlg.innerHTML='<div class=row><h2>'+title+'</h2><button class=btn data-a=close aria-label="Close">✕</button></div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function libraryPage(){
  let n=N(0),l=researchBase(0);if(!l)return dlg.close();let col={mil:'#e06a55',civ:'#5b9be8',com:'#e4c04a',sci:'#6fbf6a'},A=age(n)
  let body='<div class=row><h2>Expedition research</h2><button class=btn data-a=close aria-label="Close">✕</button></div><p>'+AGES[A]+' Age'+(LITE?'':' · '+techs(n)+' levels')+' · <b>'+D(n.res.know)+'</b> knowledge</p>'
@@ -4251,7 +4252,7 @@ function help(){paused=true;
 ['The plague','Not in this scenario. In the main game, some minutes in, a hive rises in the wilds and the dead march on both nations. More hives follow until all are destroyed. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Bring a hive’s walls down, then send infantry in to end it. The plague can return twice. A nuclear strike or a rogue AI wakes it early.'],
 ['Walls','Walls stop the dead, enemy armies and your own units, and can stand outside your border: tap Build, then Wall, then tap where it starts and where it ends. Enemies must break through. A gate lets your units pass; place one on a wall to swap that stretch. In the Modern Age, select a wall and tap Turn to stone. Every wall and gate becomes more than twice as strong.'],
 ['Winning',LITE?'Bring Dahir’s daughters home, then break the Umayyad camp: bring its defences down and stand soldiers beside it. You lose if Raja Dahir falls, or your last town.':'Take every city, hold '+nameOf(1)+'’s capital for two minutes, hold 70% of the land for two minutes, lead by six wonder points for two and a half minutes, hold the Singularity for two minutes, or keep 9 citizens praying across 3 cities for 90 seconds to ascend.']].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the war':'Back')+'</button>')}
-dlg.addEventListener('cancel',e=>{if(!started||S.won!=null||S.sc?.complete)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if((k==='menu'||k==='renamen')&&S.won==null){paused=false;ui()}else if(k==='district'){paused=!!view.districtPause;ui(true)}else if(k==='rename'){paused=!!view.was;ui(true)}})
+dlg.addEventListener('cancel',e=>{if(!started||S.won!=null||S.sc?.complete)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if(['menu','renamen','help','report','gallery','start'].includes(k)&&S.won==null&&!S.sc?.complete){paused=false;ui()}else if(k==='district'){paused=!!view.districtPause;ui(true)}else if(k==='rename'){paused=!!view.was;ui(true)}})
 // Buttons are redrawn while the war runs, so presses are matched by action rather than by element.
 let press=null
 addEventListener('pointerdown',e=>{let b=e.target.closest?.('[data-a]');press=b&&!b.disabled?{a:b.dataset.a,x:e.clientX,y:e.clientY}:null},true)
