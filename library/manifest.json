@@ -616,6 +616,71 @@
     "refinery/v2-red.png"
    ],
    "note": "Round 1, Astra polish. Current version in the game."
+  },
+  {
+   "id": "citizens",
+   "name": "Citizens (worker groups)",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/people1-5.webp, earth-next/base/artisan.webp",
+   "source": "earth-next/art/render_people.py + pack_people.cjs (hard hat team, jacket navy)",
+   "commit": "claude/astra-deliveries",
+   "files": [
+    "citizens/v1.png"
+   ],
+   "note": "Astra (#71), team colour by Claude. Current version in the game."
+  },
+  {
+   "id": "infantry",
+   "name": "Infantry squad",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/base/armoured.webp",
+   "source": "earth-next/art/render_armour.py + pack_armour.cjs",
+   "commit": "claude/astra-deliveries",
+   "files": [
+    "infantry/v1.png"
+   ],
+   "note": "Astra (#64). Current version in the game."
+  },
+  {
+   "id": "zombies",
+   "name": "Zombies, six types",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/dead_*.webp",
+   "source": "earth-next/art/render_dead.py + pack_dead.py",
+   "commit": "claude/astra-deliveries",
+   "files": [
+    "zombies/v1.png"
+   ],
+   "note": "Astra (#58). Drawn at citizen size (0.6) in groups of three; brute 1.7x. Current version in the game."
+  },
+  {
+   "id": "resource-icons",
+   "name": "Timber and metal icons",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-next/index.html (RI svg)",
+   "source": "inline SVG",
+   "commit": "claude/astra-deliveries",
+   "files": [
+    "resource-icons/v1.png"
+   ],
+   "note": "Astra (#62). Current version in the game."
+  },
+  {
+   "id": "pacific-map",
+   "name": "Pacific theatre map (trimmed copy)",
+   "version": 1,
+   "approved": "2027-01-01",
+   "sheet": "earth-lite/base/land.webp",
+   "source": "earth-lite/art/pacific.py",
+   "commit": "claude/astra-deliveries",
+   "files": [
+    "pacific-map/v1.png"
+   ],
+   "note": "Astra (#59). Current version in the game."
   }
  ]
 }
