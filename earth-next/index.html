@@ -1378,11 +1378,11 @@ function plague(){
  let Z=S.zed
  if(!Z.on){
   if(Z.n>=ZED.rounds)return
-  if(!Z.warned&&Z.start-S.t<=ZED.warn){Z.warned=1;say(-1,(Z.n?'The plague is stirring again':'A sickness is spreading in the wilds')+'. The dead rise in '+max(1,Math.ceil(Z.start-S.t))+'s',0,0,'war')}
+  if(!Z.warned&&Z.start-S.t<=ZED.warn){Z.warned=1;say(-1,(Z.n?'The plague is stirring again. The dead rise in ':'Reports from '+nameOf(1)+': a virus has escaped one of its research labs. The sick are dying, and rising again. The dead come in ')+max(1,Math.ceil(Z.start-S.t))+'s',0,0,'war')}
   if(S.t<Z.start)return
   let b=wildHive();if(!b){Z.start=S.t+30;return}
   Z.on=1;Z.n++;Z.wave=2*(Z.n-1);Z.next=S.t+ZED.first[S.diff];Z.grow=S.t+ZED.hiveGap;Z.warned=0;Z.from=null;Z.made=1
-  say(-1,'Plague! A hive has risen at '+b.name+', to '+compass(b.x,b.y),b.x,b.y,'war');return
+  say(-1,Z.n===1?'Plague! The virus from '+nameOf(1)+'’s lab has made a hive at '+b.name+', to '+compass(b.x,b.y)+'. The dead march on both nations':'Plague! A hive has risen at '+b.name+', to '+compass(b.x,b.y),b.x,b.y,'war');return
  }
  // A hive stirs when enemies come near: it raises the dead quickly until they leave.
  let count=dead()
@@ -2784,7 +2784,7 @@ const LESSONS=[
  {t:()=>one()?.k==='city'&&!one().s?'Tap Citizen to train a new worker.':'More workers bring in more. Tap your city.',at:()=>one()?.k==='city'&&!one().s?'#acts [data-a="q:u:citizen"]':place_(cities(0)[0]),go:()=>{let q=cities(0)[0];lesson_.n=workersOf();if(q)look(q.x,q.y)},done:()=>workersOf()>(lesson_.n??1e9)},
  {t:()=>units().some(u=>armed(u.k)&&!civ(u.k))?(touch?'Now tap ':'Now click ')+(lesson_.p?'the ringed ground':'any open ground')+' to send them there.':$('#side').hidden?'Close this first.':'Tap Army to select your soldiers.',at:()=>units().some(u=>armed(u.k)&&!civ(u.k))?lesson_.p:side_('army'),go:()=>{let c=cities(0)[0];lesson_.p=null;if(!c)return;look(c.x,c.y-20);for(let r of [150,170,190,130])for(let a of [-1.57,-1.2,-1.95,-.8,-2.3,1.57,1.2,1.95]){let q=c.x+Math.cos(a)*r*.8,v=c.y+Math.sin(a)*r;if([[0,0],[-22,0],[22,0],[0,-20],[0,20]].every(([i,j])=>at(q+i,v+j)===0&&!hitTest(q+i,v+j))){lesson_.p={x:q,y:v,r:24};return}}},done:()=>units().some(u=>armed(u.k)&&!civ(u.k)&&u.o?.a==='go')},
  {goal:1,t:()=>'From here, one goal waits at the top. Tap it and it takes you to the next step.',at:()=>'#msg .tip',next:1,done:()=>mode?.m==='build'},
- {t:()=>'The zombies come in about '+max(1,Math.round((S.zed.start-S.t)/60))+' minutes, so build a barracks and a wall by then. To win, reach the Singularity before '+nameOf(1)+', or take every enemy city.',next:1,last:1}]
+ {t:()=>'A virus will escape from '+nameOf(1)+'’s labs in about '+max(1,Math.round((S.zed.start-S.t)/60))+' minutes, and the dead will rise. Build a barracks and a wall by then. To win, reach the Singularity before '+nameOf(1)+', or take every enemy city.',next:1,last:1}]
 const workersOf=()=>S.u.filter(u=>!u.s&&u.k==='citizen').length+S.b.reduce((v,b)=>v+(b.s?0:b.q.filter(q=>q.k==='citizen').length),0)
 function lesson(){
  if(!started||S.tut==null||S.won!=null)return null
