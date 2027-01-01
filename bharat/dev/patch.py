@@ -205,3 +205,15 @@ sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'
 # Claude's guarded-stronghold orders fix, exact source from 114a4bf; final frozen candidate.
 exec(compile(open('bharat/dev/stronghold_advance.py').read(),'bharat/dev/stronghold_advance.py','exec'))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'42'",sw.read_text(),count=1))
+# Continuous branch: player acknowledges the village's rebuilding pledge before modernization.
+exec(compile(open('bharat/dev/arrival_rebuild_gate.py').read(),'bharat/dev/arrival_rebuild_gate.py','exec'))
+# Live supply milestone and shared royal escort: verified actual-game faults.
+exec(compile(open('bharat/dev/arrival_live_supply.py').read(),'bharat/dev/arrival_live_supply.py','exec'))
+exec(compile(open('bharat/dev/shared_royal_escort.py').read(),'bharat/dev/shared_royal_escort.py','exec'))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'43'",sw.read_text(),count=1))
+# Optional Grok-informed presentation, adapted to actual game state; default off.
+exec(compile(open('bharat/dev/mature_preference.py').read(),'bharat/dev/mature_preference.py','exec'))
+exec(compile(open('bharat/dev/mature_visual_adapter.py').read(),'bharat/dev/mature_visual_adapter.py','exec'))
+exec(compile(open('bharat/dev/grok_mature_dialogue.py').read(),'bharat/dev/grok_mature_dialogue.py','exec'))
+# Protect newer saves opened in other tabs, without changing save format.
+exec(compile(open('bharat/dev/multitab_save_guard.py').read(),'bharat/dev/multitab_save_guard.py','exec'))

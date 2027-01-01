@@ -6,7 +6,7 @@ for(const diff of [0,1,2]){
  newGame(0,diff,0,1);while(openingLocked())dismissStory();S.tut=null;
  let X=S.sc,v=arrivalVillages()[0],p=S.u.find(u=>u.k==='para');
  p.x=v.x;p.y=v.y;arrivalStory();ck(X.found[0]&&S.t<X.next,'First discovery fixture wrong');host();ck(X.wave===1,'First contact no longer triggers early wave');
- S.u=S.u.filter(u=>u.s!==1);rehash();arrivalStory();ck(X.secured[0],'First village not secured');
+ S.u=S.u.filter(u=>u.s!==1);rehash();arrivalStory();ck(X.secured[0],'First village not secured');while(arrivalWorksPending())dismissStory();
  S.calm=1;for(let i=0;i<1500&&!arrivalResourcesReady();i++)tick(.1);ck(arrivalResourcesReady(),'Resource work did not complete');S.calm=0;
  let v2=arrivalVillages()[1];p=S.u.find(u=>u.k==='para');p.x=v2.x;p.y=v2.y+40;arrivalStory();ck(X.found[1],'Second village discovery fixture wrong');
  host();let start=S.t,next=X.next;ck(X.wave===1&&X.resourceTime&&Math.abs(next-start-35)<.000001,'Oil briefing did not set full delay');
