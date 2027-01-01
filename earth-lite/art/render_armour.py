@@ -78,16 +78,23 @@ def camo():
  return m
 
 uniform=camo()
+# 52–53 cover, 54–56 lean, 57–62 vault, 63–66 slide.
+# The packer keeps these last 15 poses out of the normal game.
+
 def kit(row):
  # 36–39 standing, 40–43 kneeling, then eight frames of a lateral fall.
  moving=4<=row<36
  running=20<=row<36
- aiming=36<=row<44
- kneel=40<=row<44
- fall=max(0,row-43)/8
+ cover=52<=row<=56
+ vault=57<=row<=62
+ slide=63<=row<=66
+ aiming=36<=row<44 or cover or slide
+ kneel=row in (2,3,66) or 40<=row<44 or cover
+ fall=(row-43)/8 if 44<=row<52 else 0
+ lean=[0,0,.21,.43,.37][row-52] if cover else 0
  drop=fall*fall*(3-2*fall)
- kick=[0,1,.55,.16][row%4] if aiming else 0
- breath=sin(row*pi/2) if row<4 else 0
+ kick=[0,1,.55,.16][row%4] if 36<=row<44 else .8 if row==56 else 0
+ breath=(1 if row%2 else -1) if row<4 or row in (52,53) else 0
  team=solid('ff4829' if china else '1189ff')
  pants=uniform
  plate=fabric('405339' if china else '867349')
@@ -99,7 +106,12 @@ def kit(row):
  stride=cos(p) if moving else 0
  rise=-sin(p) if moving else 0
  hip=8.15+(.69 if running else .38)*rise**2+.115*breath-(1.23 if aiming else .48 if running else 0)
- if kneel:hip=5.04
+ if not fall:
+  hip=(7.77 if running else 8.0)+(.72 if running else .46)*rise**2 if moving else (7.24 if aiming else 7.66)
+  if kneel:hip=4.82 if cover else 5.04
+  if vault:hip=[7.16,8.7,10.3,10.65,8.24,6.53][row-57]
+  if slide:hip=[8.18,6.85,5.68,5.04][row-63]
+  hip+=.105*breath
  hip+=(2.06-hip)*drop
  for s in [-1,1]:
   # Roll from heel to toe with constant ground speed on the planted foot.
@@ -108,11 +120,21 @@ def kit(row):
   lift=max(0,s*rise)*(2.34 if running else 1.36)
   foot=V((s*(1.01+.13*rise)+drop*(-5+s),reach+drop*s*2,1.01+lift))
   if kneel:foot=V((s*1.39,-3.71 if s>0 else 4.05,1.01))
+  if vault:
+   # The planted hand stays low while the legs tuck, clear and extend.
+   lead=[(2,1),(3,2),(3.5,5.5),(4,6.7),(4.4,3),(3,1)]
+   trail=[(-3,1),(-4,2),(-3.3,4),(-1.5,6.2),(-2,4),(-3,1)]
+   y,z=(lead if s<0 else trail)[row-57]
+   foot=V((s*1.42+(z-1)*.43,y,z))
+  if slide and not kneel:
+   foot=V((s*1.42,([2.9,4.65,5.07] if s<0 else [-3.21,-3.84,-4])[row-63],1.01+(.9 if row==63 and s>0 else 0)))
   socket=V((s*.93,0,hip))
   axis=socket-foot
   fwd=axis.cross(V((1,0,0))).normalized()
-  knee=foot+axis*.5+fwd*math.sqrt(max(.1,3.88**2-(axis.length/2)**2))
+  knee=foot+axis*.5+fwd*math.sqrt(max(.1,(3.88 if fall else 4.07)**2-(axis.length/2)**2))
   if kneel and s>0:knee=V((1.43,.34,1.02))
+  if slide and s>0 and not kneel:knee=knee.lerp(V((1.45,.1,1.03)),[0,.36,.8][row-63])
+  if vault:knee.x+=.42*max(0,hip-8)
   if drop:knee=knee.lerp(V((-3+s*.57,s*2+1,1.23)),drop)
   rod(socket,knee,1,pants,.82,1.05,True)
   rod(knee,foot,.748,pants,.74,1.09,True)
@@ -134,10 +156,17 @@ def kit(row):
   g.M=ankle
  # Chest pitched forward, hips counterrotate against the shoulders.
  base=g.M
- g.M=base@Matrix.Translation((.27*stride,0,hip))@Matrix.Rotation(1.54*drop+.035*stride,4,'Y')@Matrix.Rotation(-(.245 if running else .18+.05*kick if aiming else .154),4,'X')@Matrix.Rotation(.18*stride-.14,4,'Z')
+ pitch=.34 if running else .23 if moving else .27+.05*kick if aiming else .19
+ yaw=.135*stride-.14 if moving else -.36 if aiming else -.21
+ if fall:pitch,yaw=.154,-.14
+ if vault:pitch=[.35,.49,.65,.68,.48,.42][row-57]
+ if slide:pitch=[.38,.17,.09,.25][row-63]
+ shoulder=Matrix.Translation((.27*stride+lean*2,0,hip))
+ g.M=base@shoulder@Matrix.Rotation(1.54*drop+.035*stride+lean,4,'Y')@Matrix.Rotation(-pitch,4,'X')@Matrix.Rotation(yaw,4,'Z')
+ if not fall:g.M=g.M@Matrix.Diagonal((.945,.965,.99,1))
  profile((0,0,-.64),2.17,1.45,6.45,uniform,[(0,.71,.69),(.12,.94,.88),(.28,.8,.8),(.64,1,1),(.84,1.08,1),(.93,.91,.94),(1,.51,.65)],.78)
  profile((0,0,1.43),2.11,1.52,3.87,plate,[(0,.93,.9),(.09,.96,.92),(.71,1.03,1),(.94,.92,.95),(1,.79,.82)],.65)
- pack((0,0,.54),4.18,2.87,.69,belt)
+ pack((0,0,.54),4.18 if fall else 3.62,2.87,.69,belt)
  pack((0,1.43,.67),.86,.21,.43,buckle)
  pack((0,1.5,1.96),3.03,.48,2.77,pads)
  for s in [-1,1]:
@@ -160,7 +189,10 @@ def kit(row):
  rod((-1.41,-2.22,4.83),(-1.88,-2.7,8.26),.095,black,.5)
  # Head, ear protection and optics
  pack((0,.07,5.05),2.86,2.35,1.01,belt)
- neck=g.M;g.M=neck@Matrix.Translation((.26,.24,5.36))@Matrix.Rotation(.21,4,'X')@Matrix.Rotation(.16-.055*stride,4,'Z')
+ neck=g.M
+ scan=.16*breath if row<4 else -.09*stride
+ head=(.26,.24,5.36) if fall else (.62,.58,5.05) if aiming else (.26,.28,5.36)
+ g.M=neck@Matrix.Translation(head)@Matrix.Rotation(.21 if fall else pitch+.035,4,'X')@Matrix.Rotation(.16 if fall else -yaw+scan,4,'Z')
  pill((0,0,.21),1.29,1.32,2.91,skin,.82)
  pill((0,.38,.08),1.07,1.06,1.98,skin2,.71)
  pill((0,1.37,.81),.27,.33,.63,skin2)
@@ -183,12 +215,24 @@ def kit(row):
  pack((0,2.14,2.29),.54,.16,.33,steel)
  g.M=neck
  # Carbine held at low ready, along the forearm.
- grip=V((1.19,2.94-.4*kick,5.19)) if aiming else V((1.01,2.72,3.81+.14*rise+.09*breath))
- R=Matrix.Rotation(.14 if aiming else .62+.05*stride,4,'Z')@Matrix.Rotation(.18+.105*kick if aiming else -.36+.04*rise,4,'X')
+ if fall:
+  grip=V((1.01,2.72,3.81));ra,tilt=.62,-.36
+ elif aiming:
+  grip=V((.74,2.87-.46*kick,5.07))
+  ra,tilt=-yaw,pitch+.098*kick
+ else:
+  grip=V((1.02,2.42 if running else 2.72,4.05+.16*rise+.09*breath))
+  ra,tilt=-yaw+(.37 if running or vault else .065),pitch-(.59 if running else .46)+.04*rise
+ R=Matrix.Rotation(ra,4,'Z')@Matrix.Rotation(tilt,4,'X')
  def rifle(y,z=0):return grip+R@V((0,y,z))
  for s in [-1,1]:
-  a=V((2.21*s,.09,4.77));b=grip if s==1 else rifle(2.86,.1)
+  a=V((2.21*s,.09,4.77));b=grip if s==1 else rifle(3.52 if aiming else 2.86,.1)
   elbow=V((s*(2.99 if s>0 else 2.57),1.55 if s>0 else 2.93,(3.50 if aiming else 2.06)-.25*stride*s))
+  if aiming:elbow=V((2.55 if s>0 else -2.18,1.61 if s>0 else 3.15,3.12))
+  if vault and s<0:
+   hand=V((-2.8,[4,2.8,1,-1,-2.7,-3][row-57],6.3))
+   b=neck.inverted()@base@hand
+   elbow=(a+b)*.5+V((-1,0,-.66))
   rod(a,elbow,.93,uniform,.81,1.03,True)
   pill(a-V((0,0,.94)),1.01,1.08,1.82,uniform)
   band(a,elbow,.31,.46,.99,plate)
@@ -225,7 +269,7 @@ def kit(row):
  g.M=base
 
 catcher()
-rows=52
+rows=67
 for row in range(rows):
  g=Mesh()
  kit(row)
