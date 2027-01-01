@@ -558,6 +558,7 @@ const LINES={
  raid:'Camel riders are after your workers',
  qasim:'Muhammad ibn al-Qasim has fallen. His army wavers',
  dahir:'Raja Dahir has fallen',
+ daughters:'Dahir’s daughters could not both be protected. The expedition has failed its mission.',
  panic:'An elephant has panicked',
  dry:'You are out of oil. Tanks and helicopters crawl until you pump more'}
 // A chapter: its goal, where a tap on the goal leads, when it is done, when it is lost, and what follows. The demo has one.
@@ -566,7 +567,7 @@ const CHAPTERS=[
  {id:'demo',title:'The demo',start(){},goals:[
   {t:'Bring Dahir’s daughters home from the old fort',at:()=>VIPS.map(k=>S.u.find(u=>u.k===k)).find(Boolean),done:()=>S.sc.safe},
   {t:'Break the Umayyad camp in the north',at:()=>cities(1)[0],done:()=>!cities(1).length}],
-  lost:()=>S.sc.dahir&&!S.u.some(u=>u.k==='dahir')&&'dahir'}]
+  lost:()=>S.sc.dahir&&!S.u.some(u=>u.k==='dahir'&&u.s===0&&u.hp>0)?'dahir':!VIPS.every(k=>S.u.some(u=>u.k===k&&u.s===0&&u.hp>0))?'daughters':null}]
 const chapter=()=>CHAPTERS[S.sc?.ch||0],goal=()=>S.sc&&chapter()?.goals.find(g=>!g.done())
 // Cover: open ground with a wall, a building, trees or rock beside it.
 function covered(x,y){let c=cell(x,y);for(let d of [1,-1,GW,-GW,GW+1,GW-1,-GW-1,-GW+1]){let q=c+d;if(q>=0&&q<ground.length&&(ground[q]>1||bl[q]||wl[q]))return true}return false}
@@ -602,8 +603,10 @@ function setScene(){
 function march(L,t){for(let u of L)give(u,{a:'go',x:t.x+(u.i%7-3)*9,y:t.y+40+(u.i%3)*9,gx:t.x,gy:t.y+46,atk:true});for(let u of L){let [x,y]=snap(4,u.o.x,u.o.y);u.o.x=x;u.o.y=y;[u.o.gx,u.o.gy]=snap(4,u.o.gx,u.o.gy);u.goal=t.i}}
 function host(){
  let c=cities(1)[0],X=S.sc,d=S.diff??1,V=SCEN.wave;if(!X||!c||c.hp<=0&&c.grab>0)return
+ // BHARAT_CAMPAIGN_GUARD_V1: Tutorial time advances industry but not campaign deadlines.
+ if(S.tut!=null){X.tutDelay=(X.tutDelay||0)+1;X.next++;return}
  let mineU=S.u.filter(u=>u.s===1),room_=V.cap-mineU.length
- if(!X.col&&S.t>=SCEN.column.at){X.col=1;let f=byId.get(X.fort),L=[],i=0;for(let k of ['uspear','ubow','uhorse'])for(let j=SCEN.column[k];j-->0;i++)L.push(muster(1,k,c.x,c.y+95,i));if(f&&f.s===0){march(L,f);say(0,LINES.column,f.x,f.y,'war')}}
+ if(!X.col&&S.t>=SCEN.column.at+(X.tutDelay||0)){X.col=1;let f=byId.get(X.fort),L=[],i=0;for(let k of ['uspear','ubow','uhorse'])for(let j=SCEN.column[k];j-->0;i++)L.push(muster(1,k,c.x,c.y+95,i));if(f&&f.s===0){march(L,f);say(0,LINES.column,f.x,f.y,'war')}}
  if(S.t>=X.next){
   X.next=S.t+V.gap[d];X.wave++;let w=X.wave,n=min(room_,V.most[d],Math.round(V.size[d]+V.grow[d]*w)),L=[],home_=nearest(cities(0),c.x,c.y)?.o
   if(n>2&&home_){let i=0;for(let [k,f] of SCEN.mix)for(let j=Math.round(n*f);j-->0;i++)L.push(muster(1,k,c.x,c.y+95,i));for(let j=min(5,D((w+1)/2));j-->0;i++)L.push(muster(1,'usiege',c.x,c.y+95,i))
@@ -624,7 +627,7 @@ function story(){
  let X=S.sc;if(!X||S.won!=null)return;let c=cities(0)[0],ladies=S.u.filter(u=>VIPS.includes(u.k))
  if(!X.safe&&ladies.length){
   for(let u of ladies){let p=nearest(S.u.filter(v=>v.s===0&&v.k==='para'),u.x,u.y);if(p&&(X.met||p.d<SCEN.follow)){if(!X.met){X.met=1;say(0,LINES.found,u.x,u.y,'lab')}if(p.d>26)give(u,{a:'go',x:p.o.x+(u.k==='surya'?-9:9),y:p.o.y+8,atk:false})}}
-  if(c&&ladies.length===VIPS.length&&VIPS.every(k=>ladies.some(u=>u.k===k))&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home)){X.safe=1;X.rally=S.t+20;say(0,LINES.safe,c.x,c.y,'lab')}
+  if(c&&ladies.length===VIPS.length&&VIPS.every(k=>ladies.some(u=>u.k===k&&u.s===0&&u.hp>0))&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home)){X.safe=1;X.rally=S.t+20;say(0,LINES.safe,c.x,c.y,'lab')}
  }
  if(X.safe&&c&&S.t>=X.rally){X.rally=S.t+SCEN.rally;if(popOf(0)<popCap(N(0))&&!c.as){muster(0,'sspear',c.x+40,c.y+60);say(0,LINES.rally,c.x,c.y)}}
  if(!X.down&&!S.u.some(u=>u.k==='qasim')){X.down=1;say(0,LINES.qasim,0,0,'lab')}
@@ -1208,7 +1211,7 @@ function minds(){
  let g=S.rogue;if(g){if(--g.t<=0){if(g.turn)S.rogue=null,say(-1,'The rogue AI has burnt itself out',0,0);else{g.turn=1;g.foe=g.by;g.t=HIJACK;say(-1,(g.by?'The rogue AI has turned on '+nameOf(1)+'':'The rogue AI has turned on you'),0,0,'war')}}if(S.rogue)sweep()}
 }
 const wonderPts=s=>S.b.reduce((v,b)=>v+(b.s===s&&b.done>=1&&WONDERS[b.k]||0),0)
-function win(s,how){if(S.won!=null||S.test||S.prac)return;S.won=s;S.how=how;view.over=1}
+function win(s,how){if(S.won!=null||S.test||S.prac||S.sc&&s===0&&how!=='sindh')return;S.won=s;S.how=how;view.over=1}
 // ================================================================ INDUSTRY
 // Loose rock rides on belts, oil runs in pipes, and everything else goes by lorry on a road. The rules treat all three alike, as S.belts.
 // Cities, stations and pylons carry electricity.
@@ -3397,7 +3400,7 @@ function unitGallery(){
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
  page(nameOf(0),NOTE_+'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+(S.test?st('Optional plague',S.zed.on?hives().length+' hives':'Inactive'):'')+st('Electricity',energy(0).gen+' of '+energy(0).load+' MW')+st('Current objective',goal()?.t||'Complete')+(S.test?st('Expedition AI',STAGE(n)):'')+'</div><button class="btn big go" data-a=resume>Back to the war</button>'+(S.test?'<h3>Testing ground</h3><div class=sets>'+row('all','Place one of everything','›')+row('gallery','Unit gallery','›')+row('calm',nameOf(1),S.calm?'Asleep':'Awake')+row('outbreak','Start the plague','›')+row('leave','Leave and return to my game','›')+'</div>':'')+'<h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('teach','Expedition tutorial','›')+row('help','How to play','›')+row('report','Report','›')+(S.prac?row('leave','Back to my game','›'):row('new','New game','›'))+'</div><p class=ver>The Singularity: Earth · <span id=offline>'+offline+'</span></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Age',n=>AGES[age(n)])+r('Civilian towns',n=>cities(n.s).filter(c=>!expeditionHQ(c)).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Library levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r(LITE?'Satellites':'Wonder points',n=>LITE?n.sat||0:wonderPts(n.s))+'</table><button class="btn big" data-a=resume>Back to the campaign</button>')}
-function over(){paused=true;let w=S.won,h={ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Your last town has fallen. Sindh is lost, as it was the first time.',sindh:'The Umayyad camp is broken, Raja Dahir lives, and his daughters are home. Sindh did not fall.',dahir:'Raja Dahir has fallen, and Sindh falls with him.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New game</button>','over')}
+function over(){paused=true;let w=S.won,h={ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Your last town has fallen. Sindh is lost, as it was the first time.',sindh:'The Umayyad camp is broken, Raja Dahir lives, and his daughters are home. Sindh did not fall.',dahir:'Raja Dahir has fallen, and Sindh falls with him.',daughters:'The expedition could not protect both of Dahir’s daughters. Begin a new game to try again.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New game</button>','over')}
 function help(){paused=true;page('How to play',[
 ['City districts','Cities grow one home at a time while there is food, and past ten homes they need electricity. Each age lets them reach further: 16, 34, then 56 homes. Homes raise the population limit, and shops, a park and a clock tower come with them. They take real ground. Building there clears them. When a city is full, found another.'],
 ['Controls','Drag to look around and pinch to zoom. Tap a unit or building to select it. Hold, then drag, to select many units. Build, Train, Army and Library sit at the bottom, and tuck away while something is selected. To choose where new units gather, tap Rally point on a city or military building, or Rally army under Train to set one place for all. Cities can be renamed from their own panel, and your nation from the menu. Dragging the map folds an open panel; tap its name to open it again. Double-tap a unit to select all of that kind on screen. With units selected, tap the ground to advance or an enemy to attack. Double-tap the ground to move without stopping to fight. With a mouse, drag to select, right-click to order and scroll to zoom.'],

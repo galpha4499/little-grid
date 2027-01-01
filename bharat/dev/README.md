@@ -21,3 +21,8 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - Testing ground has an unobstructed allied/Indian unit display area and an enlarged roster gallery; test mode remains unsaved.
 - Scenario tutorial, report and menu now refer to Sindh objectives rather than the former plague/Singularity win condition. The optional plague test and modern AI systems remain independently available.
 - `node bharat/dev/demo_polish.test.cjs` verifies the new test lineup, names and scenario UI copy.
+
+## Campaign rules and safeguards
+- Enemy tutorial deadlines are deferred until the tutorial ends; the delay survives saves without requiring a migration.
+- The scenario can only be won after protecting both royal sisters and Dahir and capturing the invaders' camp. A missing royal family member causes a visible defeat rather than an unwinnable mission.
+- `node bharat/dev/campaign_guard.test.cjs` checks three difficulties, tutorial deadlines, save compatibility, victory gating, VIP loss and the normal win path.

@@ -88,3 +88,6 @@ exec(compile(open('bharat/dev/settlements.py').read(),'bharat/dev/settlements.py
 
 # Apply demo UI, roster naming and test-ground display polish.
 exec(compile(open('bharat/dev/demo_polish.py').read(),'bharat/dev/demo_polish.py','exec'))
+
+# Preserve campaign-only victory, rescue loss, and tutorial deadlines.
+exec(compile(open('bharat/dev/campaign_guard.py').read(),'bharat/dev/campaign_guard.py','exec'))
