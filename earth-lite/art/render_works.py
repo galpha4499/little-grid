@@ -1,6 +1,6 @@
 # Power, industry and conveyor art for The Singularity: Earth, built from the parts in ../../little-front-v7/art/render_slate.py.
 #   pip install bpy numpy pillow
-#   python render_works.py works|works2|belts|town|walls OUTDIR SCALE SAMPLES
+#   python render_works.py works|works2|deep|belts|town|walls OUTDIR SCALE SAMPLES
 #   python pack_works.py OUTDIR
 import sys
 from pathlib import Path
@@ -316,7 +316,9 @@ def deep(g,team,go):
     for y in(-4.6,-3.4,3.4,4.6):g.cyl(-10,y,9.4,.4,17,pipe if abs(y)>4 else gun,axis='x',n=10)
     for x in(-12.6,-14.6):beam(g,(x,-3.4,9.2),(x,-7.4,6.2),.45,pipe);beam(g,(x,3.4,9.2),(x,7.4,6.2),.45,pipe)
     g.box(3.4,0,8.6,7.6,7.4,4.4,white);panes(g,3.4,0,9.2,7.6,7.4,3.2,2.4,3.2,1.5,1.7,6);g.box(3.4,0,13,8.2,8,.6,team);cooler(g,3.4,0,13.4,1,4)
-    lattice(g,8.9,2.6,8.6,1.9,21,.4,steel_,5,.18);ball(g,8.9,2.6,30.2,.8,circ,None,12,7,1,0);g.cyl(5.4,2.4,14,1.5,.5,wht,1.9,18)
+    # A short mooring line terminates at the waterline under the buoy.
+    g.cyl(8.9,2.6,8.6,.32,11,steel_)
+    g.cyl(5.4,2.4,14,1.5,.5,wht,1.9,18)
     # Striped rail and the cable that brings power from the dock
     for i in range(20):g.box(-19+i*2,-14.7,10.4,2,.3,.45,yelw if i%2 else white)
     for x in range(-18,20,6):beam(g,(x,-14.5,7.6),(x,-14.7,10.5),.18,yelw)
@@ -499,9 +501,39 @@ if what in('robot0','robot1'):
     for row in range(8):
         for i in range(16):at(g,i*cw+cw/2,row*ch+60,-i*22.5,.98);robot(row)
     g.make('b',.16);camera(8*cw,4*ch,16*cw,8*ch,K,what+'.png',True)
+def marker(g,team):
+    # Mooring float, fender, tapered daymark, reflective stripe and lantern.
+    with local(g,8.9,2.6,19.6):
+        g.cyl(0,0,0,4.3,.65,gun,n=36)
+        g.cyl(0,0,.65,4.2,1.35,slated,3.6,36)
+        g.cyl(0,0,2,3.6,.28,team,n=36)
+        g.cyl(0,0,2.28,2.35,3.8,team,1.5,24)
+        g.cyl(0,0,6.08,1.52,1,edge,n=24)
+        g.cyl(0,0,7.08,1.52,1.4,steel_,n=24)
+        g.cyl(0,0,8.48,1.8,.48,gun,n=24)
+        g.cyl(0,0,8.96,1.06,1.65,amber,n=18)
+        g.cyl(0,0,10.61,1.22,.3,slated,n=18)
+        ball(g,0,-.86,9.9,.68,wht,None,12,7,1,0)
+
+# Separate passes keep the sharp surface marker out of the water filter.
+# No ground plane here. The packer makes a diffuse shadow from the hulls.
+if what in ('deep','works2'):
+    g=Mesh()
+    for t,c in enumerate(('1189ff','ff4829')):
+        team=solid(c,.5)
+        at(g,56,t*112+74,-32,.9)
+        random.seed(1)
+        deep(g,team,None)
+        at(g,168,t*112+74,-32,.9)
+        marker(g,team)
+    parts=g.make('deep',.13)
+    camera(112,112,224,224,K,'deep.png',True)
+    bpy.data.objects.remove(parts,do_unlink=True)
+
 if what=='works2':
     catcher();g=Mesh();cw=112
     for i,(k,z) in enumerate((('atom',.92),('deep',.9),('data',.94))):
+        if k=='deep':continue  # composited from deep.png by pack_works
         for t,c in enumerate(('1189ff','ff4829')):
             at(g,i*cw+cw/2,t*cw+74,-32,z);random.seed(i);globals()[k](g,solid(c,.5),None)
     g.make('b',.13);camera(1.5*cw,cw,3*cw,2*cw,K,'works2.png',True)

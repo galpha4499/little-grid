@@ -2456,6 +2456,23 @@ function drawBuilding(b){
  else if(h)x.drawImage(wounded(face(b)+b.s+h,q,q,h,g=>WORKS[face(b)]!=null?g.drawImage(...plan_(face(b)),b.s*q,q,q,0,0,q,q):g.drawImage(ART.build,i%12*q,(D(i/12)*2+b.s)*q,q,q,0,0,q,q)),b.x-56,b.y-74,112,112);else house(face(b),b.s,b.x,b.y)
  if(!(b.off>0)){if(!b.sea)details(b);if(b.k==='atom')puff(b.x-20,b.y-44-(t*4+b.i)%12,3+((t*4+b.i)%12)*.35,'#eef3f3',.3*(1-((t*4+b.i)%12)/12));if(b.k==='power'&&b.fuel>0){smoke(b.x-1.6,b.y-49,'#8d8a84',.4);smoke(b.x+6.4,b.y-46,'#8d8a84',.34);puff(b.x+20+2*Math.sin(t),b.y-27-(t*5+b.i)%16,6+((t*5+b.i)%16)*.5,'#eef3f3',.3*(1-((t*5+b.i)%16)/16))}else if(b.k==='factory'){smoke(b.x+9.5,b.y-26,'#6a625a',.32);smoke(b.x+13.4,b.y-30,'#6a625a',.26)}else if(b.k==='smelter')smoke(b.x+11.4,b.y-34,'#6a625a',.3);else if(b.k==='plant'&&b.q.length)smoke(b.x+23,b.y-23,'#6a625a',.2)}else arcs(b.x,b.y-10,26)
  if(b.k==='pad')liftOff(b);else if(b.k==='lift')climb(b)
+ if(face(b)==='deep'){
+  // Waterline at the float's mooring. Break the wave crests around its base.
+  x.save()
+  let phase=(calm?0:t*.39)+b.i*.31,ax=b.x+8,ay=b.y-13
+  for(let i=0;i<2;i++){
+   let f=(phase+i*.5)%1,r=4+9*f
+   x.globalAlpha=.68*(1-f);x.strokeStyle='#ddffff';x.lineWidth=.55
+   x.beginPath();x.ellipse(ax,ay,r,r*.45,0,.2,2.9)
+   x.stroke();x.beginPath();x.ellipse(ax,ay,r,r*.45,0,3.5,5.7);x.stroke()
+  }
+  if(!(b.off>0))puff(ax,ay-7.4,2.5,'#ffcb64',.15+.8*max(0,Math.cos(phase*8))**12)
+  for(let i=0;i<6;i++){
+   let f=(phase*.74+i*.37)%1,u=b.x+(i<3?-14:17)+2*Math.sin(5*f+i*3),v=b.y+4-i%3*2-19*f
+   ring(u,v,.49+.38*f,'#c9ffff',.37,.7*Math.sin(f*Math.PI))
+  }
+  x.restore()
+ }
  if(b.k==='rig'&&ART.rigcopter&&!(b.off>0))rigHeli(b)
  if(b.planes)b.planes.slice(0,5).forEach((p,i)=>{if(!p.out)x.drawImage(ART.aviation,(b.s*5+(p.k==='jet'?1:0))*256,0,256,256,b.x-6+i*8,b.y+14-i*9,17,14)})
  if(b.hp<b.mx*.67){smoke(b.x-8,b.y-14);if(b.hp<b.mx*.34){blaze(b.x-8,b.y-10,.95);blaze(b.x+11,b.y-4,.7);smoke(b.x+11,b.y-10)}}
