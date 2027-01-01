@@ -1028,7 +1028,7 @@ function cost(s,type,k){
  if(S.test&&!s)return {}
  let n=N(s),base,f=1
  if(type==='u'){
-  base=U[k][2];let c=cls(k),own=S.u.filter(u=>u.s===s&&u.k===k).length+(air(k)?S.b.reduce((v,b)=>v+(b.s===s?(b.planes||[]).filter(p=>p.k===k).length:0),0):0)
+  base=campaignActive()&&s===0&&k==='scout'?{metal:30,oil:20}:U[k][2];let c=cls(k),own=S.u.filter(u=>u.s===s&&u.k===k).length+(air(k)?S.b.reduce((v,b)=>v+(b.s===s?(b.planes||[]).filter(p=>p.k===k).length:0),0):0)
   f=1+own*(k==='citizen'?.025:k==='van'||k==='merchant'?.12:.035)
   if(['light','armour','arty','aa'].includes(c)&&rare(s,1))f*=.9;if(['arty','aa'].includes(c)&&rare(s,0))f*=.9
   if((c==='inf'||c==='at')&&rare(s,3))f*=.9;if(flies(k)&&rare(s,2))f*=.8;if(flies(k)&&n.power===5)f*=.75;if(naval(k)&&n.power===4)f*=.75
@@ -1050,7 +1050,7 @@ function why(s,type,k,b){
  if(cut(type,k))return campaignActive()?'Not available in the Sindh campaign':'Left out of this version'
  if(LITE&&type==='l')return 'Each new age raises this by itself'
  if(b&&b.as)return 'This city is still being assimilated'
- if(type==='u'){if(S.sc?.map===1&&!S.sc.secured[0]&&!s&&!['para','scout','citizen'].includes(k))return 'Secure the first village to unlock production';let [a,m]=U[k][10]
+ if(type==='u'){if(campaignActive()&&s===0&&k==='heli'&&helicopterCount(s)>=HELICOPTER_CAP)return 'Expedition can field at most 3 helicopters';if(S.sc?.map===1&&!S.sc.secured[0]&&!s&&!['para','scout','citizen'].includes(k))return 'Secure the first village to unlock production';let [a,m]=U[k][10]
   if(k==='tank'&&age(n)>0)return 'Battle tanks have replaced these';if(k==='sf'&&!R(n,'para'))return 'Research Airborne training at a barracks';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(n.lv.mil<m)return 'Needs Military level '+m
   if(popOf(s)+queued(s)>=popCap(n))return campaignActive()?'Population limit. Grow a settlement or expand settlement administration':'Population limit. Grow a city or research Military'
   if(k==='mech'&&S.u.filter(u=>u.s===s&&u.k==='mech').length+S.b.reduce((v,q)=>v+(q.s===s?q.q.filter(z=>z.k==='mech').length:0),0)>=4)return 'Four death robots is the limit'
@@ -1069,6 +1069,8 @@ function why(s,type,k,b){
   if(k!=='age'&&k!=='shield'&&k!=='stone'&&k!=='para'&&l>age(n))return 'Needs the '+AGES[l]+' Age';if(k==='shield'&&age(n)<1)return 'Needs the Modern Age';if(S.b.some(q=>q.s===s&&q.q.some(z=>z.k===k&&z.ty==='t')))return 'In progress'}
  let c=cost(s,type,k);if(!can(n,c))return 'Needs more '+lacks(n,c).join(' and ');return ''
 }
+// BHARAT_HELICOPTER_CAP_V1
+const HELICOPTER_CAP=3,helicopterCount=s=>S.u.filter(u=>u.s===s&&u.k==='heli'&&u.hp>0).length+S.b.reduce((v,b)=>v+(b.s===s&&b.hp>0?b.q.filter(q=>q.ty==='u'&&q.k==='heli').length:0),0)
 const queued=s=>S.b.reduce((v,b)=>v+(b.s===s?b.q.filter(q=>q.ty==='u'||q.ty==='sch').length:0),0)
 const duration=(s,type,k)=>S.test&&!s?.8:type==='u'?U[k][3]*(N(s).power===0&&['light','armour','arty','aa','sup'].includes(cls(k))?.85:1)*(mind(s)>1?.9:1):type==='sch'?7:type==='sat'?ORBIT.time*(working(s,'lift')?ORBIT.lift:1):type==='m'?MISSILE[k][2]:type==='ai'?MIND[k][2]:(mind(s)>2?.85:1)*(type==='l'?14+7*N(s).lv[k]:T[k][3])/(has(s,'collider')?3:1)
 function order(b,type,k){

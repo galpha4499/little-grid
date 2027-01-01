@@ -94,3 +94,10 @@ Verification: all 35 scripted regression suites and smoke passed; actual 390×84
 | 2027-01-02 01:53 | Gaurang | Halve the health of new Map 2 Umayyad strongholds: northern 5,200 → 2,600, eastern 3,400 → 1,700. Both captures and all defenders unchanged; old saves retain their stored HP. | Full-strength siege health that prolonged the finale. |
 | 2027-01-02 01:54 | Gaurang, based on Claude's retest | Normal first wave starts 150 seconds after Dahir is safely home. Easy/Hard unchanged, older saved timers retained. Claude's v36 beginner wins: 1/6 at 75s, 5/6 at 150s. | The 75-second Normal choice explicitly withdrawn. |
 | 2027-01-02 01:54 | Gaurang | Map 1's second wave waits the full 35 seconds after oil becomes operational, even if East village has already been discovered. Genuine military contact can still trigger the first wave. | Second-wave early-discovery shortcut that triggered the oil briefing and attack together. |
+
+### Jan 2, 01:58–59 — expedition production limits
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 01:58 | Gaurang (resource types), Dot (amounts) | New campaign scout cars cost 30 metal and 20 oil before existing production-price scaling. Helicopters keep 60 metal/55 oil base. Initial and rewarded vehicles, fuel usage and old queue refunds unchanged. | Scout cars produced using food and timber. |
+| 2027-01-02 01:59 | Gaurang (physical helicopter cap), Dot (three) | At most three active or queued campaign helicopters across all airbases; replace after loss or cancellation. Scouts have no special cap beyond population/resources. Extra legacy units/orders remain preserved; testing ground unchanged. | Unlimited helicopter mass production in the campaign. |
+| 2027-01-02 01:56 | Dot, on Gaurang's invitation | Gemini may provide a read-only independent first-time-player and cinematic UX review, using supplied evidence if GitHub/browser access is unavailable. No competing branch, code, asset, merge or publication changes. | N/A; bounded fourth-team support. |
