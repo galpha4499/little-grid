@@ -746,7 +746,7 @@ function setScene(royalIntro=false){
  for(let [j,k] of VIPS.entries())muster(0,k,fx_+14+j*8,fy+40)
  muster(0,'sspear',fx_-20,fy+40);muster(0,'sbow',fx_-34,fy+44)
  q.mx=q.hp=SCEN.campHp;i=0;for(let k in SCEN.guard)for(let j=SCEN.guard[k];j-->0;i++){let u=muster(1,k,q.x,q.y+70,i);u.guard=1}
- if(royalIntro){royalEncounter();finalStronghold(q)}
+ if(royalIntro){royalEncounter();regroupCampGuard(S.u.filter(u=>u.s===1&&u.guard),q,f);finalStronghold(q)}
 }
 // The Umayyad side has no industry. Its camp sends columns, and replaces its guard.
 // BHARAT_CINEMATIC_DIALOGUE_V1
@@ -774,9 +774,17 @@ function royalStory(){
  }
 }
 // BHARAT_FINAL_BATTLE_V1
+// BHARAT_ROYAL_VILLAGE_SAFETY_V1
+function regroupCampGuard(L,c,f){
+ let pool=[],placed=[],other=S.u.filter(u=>!L.includes(u)),route=field(4,...snap(4,c.x,c.y+40));
+ for(let y=max(15,c.y-180);y<min(H-15,c.y+125);y+=10)for(let x=max(15,c.x-220);x<min(W-15,c.x+220);x+=10){let p={x,y},idx=cell(x,y),d=gap(c,p);if(ground[idx]!==0||bl[idx]||wl[idx]||d<65||d>245||f&&gap(f,p)<230||route&&route[idx]>=OUT)continue;pool.push(p)}
+ pool.sort((a,b)=>gap(c,a)-gap(c,b)+(a.y-c.y)*.7-(b.y-c.y)*.7);
+ let priority=u=>u.k==='qasim'?100:u.k==='usiege'?80:room(u);
+ for(let u of L.slice().sort((a,b)=>priority(b)-priority(a))){let p=pool.find(p=>!placed.some(v=>gap(v,p)<(room(u)+room(v))/2+2)&&!other.some(v=>gap(v,p)<(room(u)+room(v))/2+2));if(!p)p=pool.find(p=>!placed.some(v=>gap(v,p)<10));if(!p)continue;u.x=u.px=p.x;u.y=u.py=p.y;placed.push(u)}
+}
 function finalStronghold(q){
  const X=S.sc,x=820,y=390,b=erect(1,'city',x,y,1);b.name='Umayyad eastern outpost';b.mx=b.hp=3400;X.finalBases=[q.i,b.i];
- let n=[24,32,40][S.diff??1];for(let i=0;i<n;i++){let u=muster(1,['uspear','ubow','uhorse','ucamel'][i%4],x,y+70,i);u.guard=1}territory();rehash()
+ let n=[24,32,40][S.diff??1],L=[];for(let i=0;i<n;i++){let u=muster(1,['uspear','ubow','uhorse','ucamel'][i%4],x,y+70,i);u.guard=1;L.push(u)}regroupCampGuard(L,b,byId.get(X.fort));territory();rehash()
 }
 function march(L,t){for(let u of L)give(u,{a:'go',x:t.x+(u.i%7-3)*9,y:t.y+40+(u.i%3)*9,gx:t.x,gy:t.y+46,atk:true});for(let u of L){let [x,y]=snap(4,u.o.x,u.o.y);u.o.x=x;u.o.y=y;[u.o.gx,u.o.gy]=snap(4,u.o.gx,u.o.gy);u.goal=t.i}}
 function host(){
@@ -1170,7 +1178,7 @@ const historicalFX=o=>!!o&&(ANCIENT.has(o.k)||o.villager||o.old||o.traditional||
 function hurt(t,v,from,s){if(S.sc?.map===1&&s===1&&t?.s===0&&t.villager)return;
  if(t?.s===0&&S.wards?.some(w=>w.end>S.t&&Math.hypot(w.a-t.x,w.b-t.y)<=80))v*=.3
  if(!t||t.hp<=0)return
- if(t.q){t.hp-=v;t.hit=S.t;if(t.k==='city')t.hp=max(0,t.hp);if(t.s===0&&(!(S.alarm>S.t))){S.alarm=S.t+14;say(0,(t.k==='city'?t.name:B[t.k][0])+' is under attack',t.x,t.y,'war')}}
+ if(t.q){t.hp-=v;t.hit=S.t;if(t.k==='city')t.hp=max(0,t.hp);if(t.s===0&&(!(S.alarm>S.t))){S.alarm=S.t+14;say(0,(t.old?'The royal village':t.k==='city'?t.name:B[t.k][0])+' is under attack',t.x,t.y,'war')}}
  else{
   let n=N(t.s);if(!civ(t.k)&&S.u.some(g=>(g.k==='general'||g.k==='qasim')&&g.s===t.s&&g!==t&&gap(g,t)<130))v*=.75
   if(t.s===1&&S.sc?.down)v*=1.25
