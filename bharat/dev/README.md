@@ -26,3 +26,8 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - Enemy tutorial deadlines are deferred until the tutorial ends; the delay survives saves without requiring a migration.
 - The scenario can only be won after protecting both royal sisters and Dahir and capturing the invaders' camp. A missing royal family member causes a visible defeat rather than an unwinnable mission.
 - `node bharat/dev/campaign_guard.test.cjs` checks three difficulties, tutorial deadlines, save compatibility, victory gating, VIP loss and the normal win path.
+
+## Handover integration
+- The owner-approved Sindhi spearmen and war elephant from 0 A.D. are separate WebP sheets in `past/`; retain `past/CREDITS.md` and the in-game CC BY-SA 3.0 credit. Other historical units still use stand-ins.
+- `past_units.py` and `past_units.test.cjs` recreate and check their integration. `handover_polish.py` names the game correctly, applies bronze dialogue styling, fits gallery portraits and displays a fallback status if offline cache setup stalls.
+- `mission_handover.py` makes the active mission permanently visible, gates escort orders before expedition contact, and disables new underwater centres in this scenario alone while existing saves remain compatible. `mission_handover.test.cjs` verifies each rule.

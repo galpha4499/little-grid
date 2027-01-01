@@ -91,3 +91,10 @@ exec(compile(open('bharat/dev/demo_polish.py').read(),'bharat/dev/demo_polish.py
 
 # Preserve campaign-only victory, rescue loss, and tutorial deadlines.
 exec(compile(open('bharat/dev/campaign_guard.py').read(),'bharat/dev/campaign_guard.py','exec'))
+
+# Draw the elephant and spearmen from their sheets. Must run last, it sets the cache version.
+exec(compile(open('bharat/dev/past_units.py').read(),'bharat/dev/past_units.py','exec'))
+# Fold in the menu label fix and additional UI/offline polish after the sprite layer.
+exec(compile(open('bharat/dev/handover_polish.py').read(),'bharat/dev/handover_polish.py','exec'))
+# Campaign mission remains visible and protected; underwater centre stays in Earth Lite only.
+exec(compile(open('bharat/dev/mission_handover.py').read(),'bharat/dev/mission_handover.py','exec'))

@@ -5,7 +5,7 @@ newGame();win(0,'singularity');check(S.won==null,'Singularity bypass');win(0,'ov
 for(let k of ['surya','parimal','dahir']){newGame();S.u=S.u.filter(u=>u.k!==k);story();check(S.won===1&&S.how===(k==='dahir'?'dahir':'daughters'),'Missing VIP not a defeat: '+k)}
 newGame();S.sc.safe=1;S.u=S.u.filter(u=>u.k!=='surya');story();check(S.won===1&&S.how==='daughters','Post-rescue VIP loss not a defeat');
 newGame();let q=cities(1)[0];capture(q,0);story();check(S.won==null,'Camp capture bypassed rescue');
-newGame();let h=cities(0)[0];for(let u of S.u.filter(u=>VIPS.includes(u.k))){u.x=h.x;u.y=h.y}story();check(S.sc.safe===1,'Valid rescue failed');q=cities(1)[0];capture(q,0);story();check(S.won===0&&S.how==='sindh','Valid mission victory blocked');
+newGame();let lead=S.u.find(u=>u.k==='para'),sis=S.u.find(u=>u.k==='surya');lead.x=sis.x+10;lead.y=sis.y;story();check(S.sc.met,'Contact missing');let h=cities(0)[0];for(let u of S.u.filter(u=>VIPS.includes(u.k))){u.x=h.x;u.y=h.y}story();check(S.sc.safe===1,'Valid rescue failed');q=cities(1)[0];capture(q,0);story();check(S.won===0&&S.how==='sindh','Valid mission victory blocked');
 newGame();delete S.sc.tutDelay;check(unpack(pack()),'Old campaign save incompatible');S.t=45;host();check(S.sc.col===1,'Old save first column failed');
 testGame(1);win(0,'sindh');check(S.won==null,'Testing ground prematurely ended');console.log('All campaign guard regressions passed.');
 `)();
