@@ -2567,7 +2567,7 @@ function drawPeople(u,a,b,f,citizen){
  const idle=now*.39+seed
  if(citizen&&u.villager&&PAST.village1?.i&&PAST.village2?.i){
   // BHARAT_VILLAGER_RENDER_V1. Traditional workers use the same unarmed bodies and frozen ground scale.
-  for(const [ox,oy,n] of workerGroup){let key=(u.i+n)%2?'village1':'village2',act=moving?'walk':'idle',i=moving?D(pose.step*8):D(idle*2+n)%2;pastFrame(x,key,0,act,i,facing,a+ox,b+oy)}
+  for(const [ox,oy,n] of workerGroup){let key=(u.i+n)%2?'village1':'village2',act=moving?'walk':'idle',i=moving?D(pastStep(u,a,b)/10*8+n*3)%8:D(idle*2+n)%2;pastFrame(x,key,0,act,i,facing,a+ox,b+oy)}
   return true
  }
  if(citizen){
@@ -2979,8 +2979,8 @@ function drawPast(u,a,b,f){
   return u.mv?['walk',w]:['idle',D(now*.7+j*.6+u.i*.3)%n('idle')]}
  if(VIPS.includes(k)){let act=u.mv?'walk':'idle',n=q.r[act][1],i=u.mv?D(d/10*n)%n:D(now*.9+u.i)%n;pastFrame(x,k,0,act,i,bearing,a,b)}
  else if(k==='eleph'||k==='dahir'||k==='usiege')pastFrame(x,k,u.s,...pick(0,26,.8),bearing,a,b)
- else if(['uhorse','ucamel','qasim'].includes(k)){for(const p of mountedPositions(a,b,yaw)){pastFrame(x,k,u.s,...pick(p.j,24,.75),bearing,p.x,p.y);if(k==='qasim'&&p.j===1)qasimBanner(p)}}
- else for(const p of squadPositions(u,a,b,yaw))pastFrame(x,k,u.s,...pick(p.j,11,.6),bearing,p.x,p.y)
+ else if(['uhorse','ucamel','qasim'].includes(k)){for(const p of mountedPositions(a,b,yaw)){pastFrame(x,k,u.s,...pick(p.j,k==='ucamel'?48:24,.75),bearing,p.x,p.y);if(k==='qasim'&&p.j===1)qasimBanner(p)}}
+ else for(const p of squadPositions(u,a,b,yaw))pastFrame(x,k,u.s,...pick(p.j,k==='sbow'||k==='ubow'?7.5:11,.6),bearing,p.x,p.y)
 }
 function drawFallenPast(g){
  if(!PAST[g.k].r.fall)return;const e=S.t-g.t,bearing=Math.round((g.a||0)*16/TAU)&15,n=PAST[g.k].r.fall[1];x.globalAlpha=min(1,(46-e)/8)
