@@ -678,9 +678,10 @@
    "source": "earth-lite/art/pacific.py",
    "commit": "claude/astra-deliveries",
    "files": [
-    "pacific-map/v1.png"
+    "pacific-map/v1.png",
+    "pacific-map/land.webp"
    ],
-   "note": "Astra (#59). Current version in the game."
+   "note": "Astra (#59). Taken out of the game on Jan 1 (owner: too plain, needs more work); kept here for a richer version. Map code is in PR #59 and earth-lite/art/pacific.py."
   }
  ]
 }
