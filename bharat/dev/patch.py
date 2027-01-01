@@ -193,3 +193,6 @@ sw=Path('bharat/sw.js');t=sw.read_text().replace("const files=[","const files=['
 # Owner playtest refinement: nimble scout cars without changing mixed-group pacing.
 exec(compile(open('bharat/dev/scout_speed.py').read(),'bharat/dev/scout_speed.py','exec'))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'39'",sw.read_text(),count=1))
+# A tap on a guarded stronghold advances on it instead of shooting the tents.
+exec(compile(open('bharat/dev/stronghold_advance.py').read(),'bharat/dev/stronghold_advance.py','exec'))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'40'",sw.read_text(),count=1))
