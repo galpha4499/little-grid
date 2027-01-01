@@ -728,7 +728,7 @@ function firstVillageContact(plea){narrative('Village elder · Sindhi','𑖝𑖪
 function arrivalStory(){
  if(openingLocked())return
  const X=S.sc,V=arrivalVillages(),lost=ARRIVAL.lost();if(lost)return win(1,lost)
- for(let j=0;j<2;j++)if(!X.found[j]&&S.u.some(u=>u.s===0&&u.hp>0&&!ANCIENT.has(u.k)&&armed(u.k)&&gap(u,V[j])<150)){X.found[j]=1;say(0,'Discovered '+V[j].name,V[j].x,V[j].y,'lab');if(j===0)firstVillageContact(true)}
+ for(let j=0;j<2;j++)if(!X.found[j]&&S.u.some(u=>u.s===0&&u.hp>0&&!ANCIENT.has(u.k)&&armed(u.k)&&u.k!=='citizen'&&gap(u,V[j])<150)){X.found[j]=1;say(0,'Discovered '+V[j].name,V[j].x,V[j].y,'lab');if(j===0)firstVillageContact(true)}
  if(X.wave>0&&!X.secured[X.wave-1]&&!S.u.some(u=>u.s===1&&u.hp>0)){
   let j=X.wave-1;if(j===0&&!X.found[0])firstVillageContact(false);X.secured[j]=1;X.found[j]=1;say(0,V[j].name+' secured',V[j].x,V[j].y,'lab');if(j===0){arrivalStartWorks();narrative('Paras','Jai Bhawani!');narrative('Village priest','You carry weapons we cannot comprehend. Yet you protected the Devi temple as though it were your own. We trust you.');narrative('Village elder','You stood between our families and the mleccha barbarians invading our land. We have oil and metal nearby. Make your base here.');narrative('Major Meghnadh','Engineers, work with the farmers and timber workers. Rebuild the walls. Restore production and bring the workshops to life.');narrative('Sindhi farmer','You have saved our homes and our families. Our hands and our harvest are yours to rely on. We will work alongside your engineers.')}else narrative('Village elder','Both villages are safe. Word has reached Raja Dahir. But the king is surrounded. He needs you now.')
  }
