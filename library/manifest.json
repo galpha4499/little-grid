@@ -687,7 +687,8 @@
    "id": "tracking-station",
    "name": "Ground tracking station",
    "version": 1,
-   "status": "design only, not in game",
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
    "files": [
     "future/tracking-station/v1-blue.png",
     "future/tracking-station/v1-red.png"
@@ -701,7 +702,8 @@
    "id": "launch-complex",
    "name": "Satellite launch complex",
    "version": 1,
-   "status": "design only, not in game",
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
    "files": [
     "future/launch-complex/v1-blue.png",
     "future/launch-complex/v1-red.png"
@@ -715,7 +717,8 @@
    "id": "constellation-control",
    "name": "Constellation control centre",
    "version": 1,
-   "status": "design only, not in game",
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
    "files": [
     "future/constellation-control/v1-blue.png",
     "future/constellation-control/v1-red.png"
@@ -729,7 +732,8 @@
    "id": "rocket-launch",
    "name": "Rocket launch",
    "version": 1,
-   "status": "design only, not in game",
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
    "files": [
     "future/rocket-launch/v1-blue.png",
     "future/rocket-launch/v1-red.png"
@@ -743,7 +747,8 @@
    "id": "satellite",
    "name": "Satellite in orbit",
    "version": 1,
-   "status": "design only, not in game",
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
    "files": [
     "future/satellite/v1-blue.png",
     "future/satellite/v1-red.png"
@@ -757,7 +762,8 @@
    "id": "space-elevator",
    "name": "Space elevator terminal",
    "version": 1,
-   "status": "design only, not in game",
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
    "files": [
     "future/space-elevator/v1-blue.png",
     "future/space-elevator/v1-red.png"
@@ -771,7 +777,8 @@
    "id": "climber",
    "name": "Tether climber",
    "version": 1,
-   "status": "design only, not in game",
+   "status": "in game",
+   "sheet": "earth-lite/space.webp",
    "files": [
     "future/climber/v1-blue.png",
     "future/climber/v1-red.png"
