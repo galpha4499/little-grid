@@ -87,3 +87,10 @@ Verification: all 35 scripted regression suites and smoke passed; actual 390×84
 | Date (UAE) | Decided by | Current decision | Superseded / closed |
 | --- | --- | --- | --- |
 | 2027-01-02 01:46 | Gaurang (faster scouts); Dot (tuning) | Player campaign scout movement speed 42 → 56 (+33%); paired scouts use the faster pace while mixed formations retain their slowest-unit coordination. Existing fuel shortage penalty, combat, unit scale, testing ground and save schema unchanged. | Slow scout movement inherited from ordinary Singularity. |
+
+### Jan 2, 01:53–54 — owner siege and balance feedback
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 01:53 | Gaurang | Halve the health of new Map 2 Umayyad strongholds: northern 5,200 → 2,600, eastern 3,400 → 1,700. Both captures and all defenders unchanged; old saves retain their stored HP. | Full-strength siege health that prolonged the finale. |
+| 2027-01-02 01:54 | Gaurang, based on Claude's retest | Normal first wave starts 150 seconds after Dahir is safely home. Easy/Hard unchanged, older saved timers retained. Claude's v36 beginner wins: 1/6 at 75s, 5/6 at 150s. | The 75-second Normal choice explicitly withdrawn. |
+| 2027-01-02 01:54 | Gaurang | Map 1's second wave waits the full 35 seconds after oil becomes operational, even if East village has already been discovered. Genuine military contact can still trigger the first wave. | Second-wave early-discovery shortcut that triggered the oil briefing and attack together. |

@@ -193,3 +193,7 @@ sw=Path('bharat/sw.js');t=sw.read_text().replace("const files=[","const files=['
 # Owner playtest refinement: nimble scout cars without changing mixed-group pacing.
 exec(compile(open('bharat/dev/scout_speed.py').read(),'bharat/dev/scout_speed.py','exec'))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'39'",sw.read_text(),count=1))
+# Owner's final pacing feedback and Claude's v36 retest: easier siege + full preparation pause.
+exec(compile(open('bharat/dev/base_health.py').read(),'bharat/dev/base_health.py','exec'))
+exec(compile(open('bharat/dev/second_wave_pause.py').read(),'bharat/dev/second_wave_pause.py','exec'))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'40'",sw.read_text(),count=1))

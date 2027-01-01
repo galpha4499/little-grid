@@ -671,7 +671,7 @@ const SCEN={name:'Akhand Bharat · Sindh, 711',side:['The Expedition','The Umayy
  // Oil burnt each second by a vehicle that is moving or firing. With none left it crawls and fires slowly.
  fuel:{armour:.3,arty:.2,aa:.2,light:.15,heli:.7},
  mix:[['uspear',.42],['ubow',.25],['uhorse',.2],['ucamel',.13]],
- wave:{first:[210,75,140],gap:[150,120,100],size:[14,20,28],grow:[3,4,6],most:[48,68,90],cap:170},
+ wave:{first:[210,150,140],gap:[150,120,100],size:[14,20,28],grow:[3,4,6],most:[48,68,90],cap:170},
  column:{at:45,uspear:5,ubow:3,uhorse:2},regrow:9,
  panic:{below:.42,time:8,hurt:22},rally:80,follow:75,home:170}
 // Every spoken line in one place, so that voices could be added later.
@@ -838,7 +838,8 @@ function arrivalHost(){
  if(j===1&&!X.resourceTime){X.resourceTime=1;X.next=S.t+35
   let v=arrivalVillages()[0];muster(0,'scout',v.x-20,v.y+75,1);muster(0,'atgm',v.x+5,v.y+75,2);muster(0,'heli',v.x+25,v.y+70,3);say(0,'The engineers have restored another scout car and the helicopter; a missile team has joined them.',v.x,v.y,'lab');narrative('Expedition engineer','The oil well is operational. The helicopter can fly, another scout car is ready, and the missile team has joined us.')
  }
- let v=arrivalVillages()[j];if(!v||(!X.found[j]&&S.t<X.next))return
+ // BHARAT_SECOND_WAVE_PAUSE_V1: first contact can start wave one early; wave two always waits after oil.
+ let v=arrivalVillages()[j];if(!v||(S.t<X.next&&(j===1||!X.found[j])))return
  /* BHARAT_INVASION_SCALE_V1 */ let n=j?[24,30,36][d]:[18,22,26][d],L=[]
  for(let i=0;i<n;i++)L.push(muster(1,['uspear','ubow','uspear','uhorse'][i%4],j?930:740,j?1050:900,i))
  X.wave++;march(L,v);say(0,'Invading force approaching '+v.name,v.x,v.y,'war')
@@ -864,7 +865,7 @@ function setScene(royalIntro=false){
  if(royalIntro)S.sc.rescueStakes=1;let [fx_,fy]=oldFort(royalIntro),f=erect(0,'fort',fx_,fy,1);f.old=1;S.sc.fort=f.i
  for(let [j,k] of VIPS.entries())muster(0,k,fx_+14+j*8,fy+40)
  muster(0,'sspear',fx_-20,fy+40);muster(0,'sbow',fx_-34,fy+44)
- q.mx=q.hp=SCEN.campHp;i=0;for(let k in SCEN.guard)for(let j=SCEN.guard[k];j-->0;i++){let u=muster(1,k,q.x,q.y+70,i);u.guard=1}
+ q.mx=q.hp=SCEN.campHp*(royalIntro?0.5:1);i=0;for(let k in SCEN.guard)for(let j=SCEN.guard[k];j-->0;i++){let u=muster(1,k,q.x,q.y+70,i);u.guard=1}
  if(royalIntro){establishedMap2Supply();royalEncounter();regroupCampGuard(S.u.filter(u=>u.s===1&&u.guard),q,f);finalStronghold(q)}
 }
 // The Umayyad side has no industry. Its camp sends columns, and replaces its guard.
@@ -914,7 +915,7 @@ function regroupCampGuard(L,c,f){
  for(let u of L.slice().sort((a,b)=>priority(b)-priority(a))){let p=pool.find(p=>!placed.some(v=>gap(v,p)<(room(u)+room(v))/2+2)&&!other.some(v=>gap(v,p)<(room(u)+room(v))/2+2));if(!p)p=pool.find(p=>!placed.some(v=>gap(v,p)<10));if(!p)continue;u.x=u.px=p.x;u.y=u.py=p.y;placed.push(u)}
 }
 function finalStronghold(q){
- const X=S.sc,x=820,y=390,b=erect(1,'city',x,y,1);b.name='Umayyad eastern outpost';b.mx=b.hp=3400;X.finalBases=[q.i,b.i];
+ const X=S.sc,x=820,y=390,b=erect(1,'city',x,y,1);b.name='Umayyad eastern outpost';b.mx=b.hp=1700;X.finalBases=[q.i,b.i];
  let n=[24,32,40][S.diff??1],L=[];for(let i=0;i<n;i++){let u=muster(1,['uspear','ubow','uhorse','ucamel'][i%4],x,y+70,i);u.guard=1;L.push(u)}regroupCampGuard(L,b,byId.get(X.fort));territory();rehash()
 }
 function march(L,t){for(let u of L)give(u,{a:'go',x:t.x+(u.i%7-3)*9,y:t.y+40+(u.i%3)*9,gx:t.x,gy:t.y+46,atk:true});for(let u of L){let [x,y]=snap(4,u.o.x,u.o.y);u.o.x=x;u.o.y=y;[u.o.gx,u.o.gy]=snap(4,u.o.gx,u.o.gy);u.goal=t.i}}
