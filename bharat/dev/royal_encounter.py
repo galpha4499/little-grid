@@ -32,7 +32,7 @@ function royalStory(){
  const X=S.sc,k=king();if(!k)return win(1,'dahir')
  let para=nearest(S.u.filter(u=>u.s===0&&u.k==='para'&&u.hp>0),k.x,k.y)
  if(!X.dahirMet&&para&&para.d<SCEN.follow&&!S.u.some(u=>u.s===1&&u.hp>0&&X.royalGuard.includes(u.i))){
-  X.dahirMet=1;narrative('Raja Dahir','I am Dahir, king of Sindh. You have my thanks. My daughters Surya Devi and Parimal Devi are trapped at the old fort. They are in grave danger. Please bring them to safety.')
+  X.dahirMet=1;narrative('Muhammad ibn al-Qasim',"Seize Dahir’s daughters. They will be sent as captives to the Caliph.");narrative('Raja Dahir','I am Dahir, king of Sindh. You have my thanks. My daughters Surya Devi and Parimal Devi are trapped at the old fort. They are in grave danger. Please bring them to safety.')
  }
  if(X.dahirMet&&!X.dahirSafe){
   let h=cities(0).find(expeditionHQ)||cities(0)[0]
@@ -47,7 +47,7 @@ function march(L,t){''')
     rep("say(0,LINES.safe,c.x,c.y,'lab')}", "say(0,LINES.safe,c.x,c.y,'lab');if(X.royalIntro)narrative('Raja Dahir','Both my daughters are safe. Sindh will stand with the expedition. Together we shall repel the invading army.')}")
     rep("const waitingVIP=u=>!!(S.sc&&!S.test&&!S.sc.safe&&!S.sc.met&&VIPS.includes(u?.k))","const waitingVIP=u=>!!(S.sc&&!S.test&&(S.sc.royalIntro&&!S.sc.dahirMet&&u?.k==='dahir'||!S.sc.safe&&!S.sc.met&&VIPS.includes(u?.k)))")
     rep('if(waitingVIP(u)){if(u.o)give(u,null);u.mv=0;return}','if(waitingVIP(u)){if(u.o)give(u,null);if(u.k!==\'dahir\'){u.mv=0;return}}')
-    rep("let g=goal(),at=g&&g.at();if(S.sc?.map===1)","let g=goal(),at=g&&g.at();if(S.sc?.royalIntro&&!S.sc.dahirSafe)return g&&at?[g.t,'see:'+at.i]:null;if(S.sc?.map===1)")
+    rep("let g=goal(),at=g&&g.at();if(S.sc?.map===1)","let g=goal(),at=g&&g.at();if(S.sc?.royalIntro&&!S.sc.dahirSafe)return g&&at?[g.t,'see:'+at.i]:null;if(S.sc?.map!==1&&S.sc?.safe&&at?.k==='city'&&at.hp<=0)return ['Camp walls down. Send special forces or Sindhi spearmen to occupy it.','see:'+at.i];if(S.sc?.map===1)")
     rep("else if(v==='begin2'){save();newGame(0,setup.diff);","else if(v==='begin2'){save();newGame(0,setup.diff,0,2,true);")
     rep('newGame(0,diff);S.sc.arrivalComplete=1;','newGame(0,diff,0,2,true);S.sc.arrivalComplete=1;')
     rep('function tipButton(text){',"""function storyHtml(){let d=S.dialogue?.[0];const safe=v=>String(v).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));return d?'<div class="story"><strong>'+safe(d.speaker)+'</strong><p>'+safe(d.text)+'</p><button data-a=storynext>Continue</button></div>':''}
