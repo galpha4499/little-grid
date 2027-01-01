@@ -82,3 +82,6 @@ print(len(s))
 
 # Apply scenario-only creative palette and roster restoration.
 exec(compile(open('bharat/dev/theme.py').read(),'bharat/dev/theme.py','exec'))
+
+# Apply the expedition HQ and period settlements.
+exec(compile(open('bharat/dev/settlements.py').read(),'bharat/dev/settlements.py','exec'))
