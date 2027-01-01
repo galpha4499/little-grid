@@ -2584,25 +2584,46 @@ function traffic(){
  if(t<sentAt||t-sentAt>1.1){sentAt=t
   for(let s of [0,1]){
    let A=built(s,'store').filter(spotted),n=lorries.filter(l=>l.s===s).length;if(!A.length||n>=min(ease>1?3:7,A.length*3))continue
-   let a=A[(D(t)*7+n)%A.length],L=served(s).filter(q=>q[0]===a).map(q=>q[1]);if(!L.length)continue
+   let a=A[(D(t)*7+n)%A.length],L=served(s).filter(q=>q[0]===a).map(q=>q[1]);if(!L.length||lorries.filter(l=>l.a===a.i).length>=2)continue
    let sum=L.reduce((v,b)=>v+WANTS[b.k],0),pick_=(t*37.7+n*13.1)%sum,b=L[0];for(let q of L){pick_-=WANTS[q.k];if(pick_<=0){b=q;break}}
-   let q=tripFor(a,b);if(q&&q.len>30)lorries.push({s,q,a:a.i,b:b.i,t0:t,v:21+n%3*2,k:2})
+   let q=tripFor(a,b);if(q&&q.len>30&&!lorries.some(l=>l.x!=null&&Math.hypot(l.x-q.p[0],l.y-q.p[1])<GAPL*1.2))lorries.push({s,q,a:a.i,b:b.i,t0:t,v:21+n%3*2,k:2})
   }}
- // Out with a load, a short stop, then home again.
+ // Out with a load, a short stop, then home again. A lorry that would close up on one in front waits its turn, so none are drawn on top of each other.
+ let dt=min(.2,max(0,t-(traffic.t??t)));traffic.t=t
  lorries=lorries.filter(l=>byId.has(l.a)&&byId.has(l.b)&&byId.get(l.a).s===l.s&&t>=l.t0&&t-l.t0<l.q.len*2/l.v+3)
- let out=lorries.map(l=>rolling(l.q,t-l.t0,l.v,l.s,l.k))
+ let cars=[]
+ for(let l of lorries)cars.push({who:l,key:'l'+l.a+'>'+l.b+'@'+l.t0.toFixed(3),go:()=>rolling(l.q,t-l.t0,l.v,l.s,l.k),stay:()=>rolling(l.q,t-l.t0-dt,l.v,l.s,l.k),hold:()=>{l.t0+=dt}})
  // Every goods road has its own lorry, out loaded and home empty. It waits at the yard while nobody works there.
  for(let q of S.belts)if(q.r&&q.p&&drives.has(q)){
   let a=byId.get(q.a),b=byId.get(q.b);if(!a||!b||!spotted(a)||!onscreen((a.x+b.x)/2,(a.y+b.y)/2,gap(a,b)/2+40))continue
   let l=driveOf(q),v=19+q.a%4,T=l.len*2/v+5,on=q.on&&!(a.k==='chip'||a.k==='server')||(a.k==='chip'||a.k==='server')&&a.on;if(l.len<26)continue
-  let c=carts.get(q)||{e:(q.a*3.7)%T,t};carts.set(q,c);let was=c.e;if(on||c.e>.1)c.e+=min(.2,max(0,t-c.t));c.t=t;if(c.e>=T)c.e=0
-  out.push(rolling(l,c.e,v,q.s,HAUL[a.k]))}
+  let c=carts.get(q)||{e:(q.a*3.7)%T,t};carts.set(q,c);let was=c.e,step_=0;if(on||c.e>.1)step_=min(.2,max(0,t-c.t));c.e+=step_;c.t=t;if(c.e>=T)c.e=0
+  cars.push({who:c,key:'c'+q.a+'>'+q.b,go:()=>rolling(l,c.e,v,q.s,HAUL[a.k]),stay:()=>rolling(l,was,v,q.s,HAUL[a.k]),hold:()=>{c.e=was}})}
+ let out=queue(cars)
  return out.filter(o=>onscreen(o.x,o.y,30)&&(o.s===0||S.reveal||vis[tcell(o.x,o.y)]))
+}
+// Lorries keep a gap. Each one looks a lorry length ahead in its own lane; if another lorry going its way stands there, parked at a bay or waiting at a junction, it holds where it is. A new lorry leaves the yard only when the gate is clear, and a storehouse keeps at most two lorries on the road at once. Lorries coming the other way keep to their own side. At a junction a lorry also waits while another one crossing in front is within a lorry length. When two meet side on, one gives way, and none waits more than a few seconds.
+const GAPL=19*LORRY,LANE=5*LORRY,ROOM=12*LORRY,LEN=8.5*LORRY,WID=4*LORRY,BAYR=16*LORRY
+function queue(cars){
+ for(let c of cars){c.o=c.go();c.p=c.stay();let dx=c.o.x-c.p.x,dy=c.o.y-c.p.y,m=Math.hypot(dx,dy);c.mv=m>.01;c.h=[Math.sin(c.o.yaw),-Math.cos(c.o.yaw)/1.34];let n=Math.hypot(...c.h)||1;c.h=[c.h[0]/n,c.h[1]/n]}
+ let ahead=(a,b)=>{let dx=b.p.x-a.o.x,dy=b.p.y-a.o.y,f=dx*a.h[0]+dy*a.h[1],side=Math.abs(dx*a.h[1]-dy*a.h[0]);if(f<=0)return 0;let same=a.h[0]*b.h[0]+a.h[1]*b.h[1];if(same<=-.5)return 0;return f<=GAPL&&side<=LANE||Math.hypot(dx,dy)<ROOM}
+ for(let a of cars){a.wait=0;if(!a.mv)continue;for(let b of cars)if(b!==a&&ahead(a,b)){if(a.mv&&b.mv&&ahead(b,a)&&a.key<b.key)continue;a.wait=1;break}}
+ for(let a of cars){let w=a.who;a.held=0;if(a.wait&&(w.held||0)<5){w.held=(w.held||0)+min(.2,max(0,t-(w.heldAt??t)));a.hold();a.held=1;a.o=a.p}else if(!a.wait)w.held=0;w.heldAt=t}
+ // Last, no two lorry pictures may cover each other near a storehouse, and only one lorry stands at a bay at a time.
+ // Parked lorries are placed first. A lorry that would cover one already placed holds where it was; if even that
+ // covers one, it is not drawn until there is room. Away from storehouses, lorries passing the other way may brush by.
+ let G=[0,1].flatMap(s=>built(s,'store').filter(b=>b.done>=1).map(b=>[b.x,b.y,...gate_(b)])),near=o=>G.some(g=>Math.hypot(o.x-g[0],o.y-g[1])<70),bay=o=>G.findIndex(g=>Math.hypot(o.x-g[2],o.y-g[3])<BAYR)
+ let body=(o,h)=>({x:o.x,y:o.y-3,h}),hits=(A,B)=>{for(let [ax,ay] of [A.h,[-A.h[1],A.h[0]],B.h,[-B.h[1],B.h[0]]]){let d=Math.abs((B.x-A.x)*ax+(B.y-A.y)*ay),r=q=>LEN*Math.abs(q.h[0]*ax+q.h[1]*ay)+WID*Math.abs(-q.h[1]*ax+q.h[0]*ay);if(d>=r(A)+r(B))return 0}return 1}
+ let placed=[],shown=[],clash=(c,o)=>{let B=body(o,c.h),n=near(o),k=bay(o);return placed.some(p=>(k>=0&&p.bay===k)||(n||p.near||c.h[0]*p.h[0]+c.h[1]*p.h[1]>-.5)&&hits(B,p.B))}
+ for(let c of cars.slice().sort((p,q)=>(p.mv-q.mv)||(p.key<q.key?-1:1))){
+  let o=c.o;if(clash(c,o)){if(c.mv&&!c.held){c.hold();c.held=1;o=c.o=c.p}if(clash(c,o)){let w=c.who;w.x=o.x;w.y=o.y;w.hid=(w.hid||0)+min(.2,max(0,t-(w.hidAt??t)));w.hidAt=t;if(w.hid>6){w.hid=0;if(w.q)w.t0=-1e9;else w.e=0}continue}}
+  placed.push({B:body(o,c.h),h:c.h,near:near(o),bay:bay(o)});c.who.x=o.x;c.who.y=o.y;c.who.hid=0;c.who.hidAt=t;shown.push(o)}
+ return shown
 }
 const HAUL={farm:0,camp:1,chip:3,server:3},carts=new WeakMap()
 function rolling(l,e_,v,s,k){
  let e=e_*v,back=e>l.len+v*3,d=back?max(0,2*l.len+v*3-e):min(e,l.len),[a,b]=along(l,d),[p,q]=along(l,min(l.len,d+6)),[g,h]=along(l,max(0,d-6)),dx=(p-g)*(back?-1:1),dy=(q-h)*(back?-1:1),m=Math.hypot(dx,dy)||1
- return {lorry:1,x:a-dy/m*2.2,y:b+dx/m*2.2,yaw:Math.atan2(dx,-dy*1.34),s,k:back?4:k}
+ return {lorry:1,x:a-dy/m*3.4,y:b+dx/m*3.4,yaw:Math.atan2(dx,-dy*1.34),s,k:back?4:k}
 }
 function drawLorry(o){let q=(((Math.round(o.yaw*16/TAU)%16)+16)%16);x.drawImage(ART.carts,q*96,(o.s*5+o.k)*96,96,96,o.x-15*LORRY,o.y-18.8*LORRY,30*LORRY,30*LORRY)}
 let dark=null
