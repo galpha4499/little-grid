@@ -153,3 +153,10 @@ exec(compile(open('bharat/dev/postproduction_consistency.py').read(),'bharat/dev
 exec(compile(open('bharat/dev/period_mine.py').read(),'bharat/dev/period_mine.py','exec'))
 exec(compile(open('bharat/dev/local_supply_depiction.py').read(),'bharat/dev/local_supply_depiction.py','exec'))
 exec(compile(open('bharat/dev/royal_village_safety.py').read(),'bharat/dev/royal_village_safety.py','exec'))
+# P2: hand-built original Blender finale camp assets.
+exec(compile(open('bharat/dev/grand_camps.py').read(),'bharat/dev/grand_camps.py','exec'))
+# P3/P4: retain shore profiles and add native-light home cast shadows.
+from runpy import run_path
+p=Path('bharat/index.html')
+p.write_text(run_path('bharat/dev/bridge_banks.py')['apply_bridge_banks'](p.read_text()))
+p.write_text(run_path('bharat/dev/home_shadows.py')['apply_home_shadows'](p.read_text()))

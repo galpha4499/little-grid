@@ -1,0 +1,13 @@
+{
+  "px": 3,
+  "width": 552,
+  "height": 322,
+  "anchorX": 279,
+  "anchorY": 161,
+  "groundRadius": {
+    "x": 84,
+    "y": 48.2
+  },
+  "camera": "35-degree native camera, sunlight from right, original game light",
+  "note": "decorative original Blender camp; no gameplay change"
+}

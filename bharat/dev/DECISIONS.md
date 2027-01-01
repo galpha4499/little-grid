@@ -44,3 +44,7 @@ The later owner clarification “only oil well is essential story element” and
 6. Remaining Claude story, art, browser, balance, saves, speed and offline review findings. Fix obsolete build/launch menu immediately as owner clarified. Keep original resource economy.
 
 Creative art studies and optional source refinement are in separate `astra/bharat-grand-art`. Frozen v32 review SHA `bea715235d223bc8734adfc9a9517ce49fea7d0e`; later draft head may advance with scoped fixes. Always read latest decision record and latest PR/issue checkpoint before review. No merge or publish until Gaurang instructs.
+
+### Jan 2 — creative implementation of approved review priorities
+- **Creative call:** the principal Umayyad camp now uses original, east-lit 3D tents and timber fencing; eastern outpost has a smaller distinct visual and the ruined variants retain existing damage effects. Replaces the flat canvas camp rendering, not its gameplay.
+- **Creative call:** bridge banks follow the original local shoreline, and roofs cast subtle directional shadows before depth-sorted homes. Replaces bank-cloning discontinuities and unshadowed houses. No layout or scale change.
