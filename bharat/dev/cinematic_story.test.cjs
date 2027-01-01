@@ -1,0 +1,12 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),h=fs.readFileSync('bharat/index.html','utf8'),e=h.split('<script id=engine>')[1].split('</script>')[0];
+assert(h.includes('BHARAT_CINEMATIC_STORY_V1')&&h.includes('synchronized')===false||h.includes('function cineFrame(now)'));
+assert(h.includes("matchMedia('(prefers-reduced-motion: reduce)')")&&h.includes('if(openingLocked())acc=0;'));
+assert(h.includes("cineFrame(now);draw(paused||openingLocked()?1:min(1,acc/.1));cineMatte(now)"));
+assert(h.includes("data-a=storyfocus")&&h.includes("if(v==='storyfocus')")&&h.includes("!seen[tcell(p.x,p.y)]"));
+assert(h.includes("function openingReturn()")&&h.includes("if(dismissStory()){openingReturn();paused=false"));
+assert(h.includes('BHARAT_DIALOGUE_LAYOUT_V1')&&h.includes('--hud-rail:104px')&&h.includes('#msg>.story button{min-height:44px'));
+assert(h.includes('BHARAT_SIDDHAM_V1')&&h.includes('class="ancient-sindhi" lang="sd-Sidd" dir="ltr"')&&h.includes('data:font/woff;base64,'));
+assert(fs.existsSync('bharat/past/SIDDHAM-FONT-LICENSE.txt'));
+for(const m of h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(m[1]);
+new Function(e+`newGame(0,1,0,1);for(let card=0;card<3;card++)dismissStory();firstVillageContact(true);if(!S.dialogue.some(d=>d.speaker==='Village elder · Sindhi'&&/[\\u{11580}-\\u{115FF}]/u.test(d.text)))throw Error('Ancient script missing');if(!S.dialogue.some(d=>d.speaker==='Expedition translator'&&d.text.includes('vehicles that move without horses')))throw Error('Translation lost');`)();
+console.log('Cinematic transition, focus fog gate, responsive rail, embedded Sindhi script and translation pass.');

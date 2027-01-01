@@ -1,0 +1,2 @@
+# Noto Sans Siddham dialogue subset
+The local source is Noto Sans Siddham Regular (Copyright 2019 Google Inc., SIL Open Font License 1.1, included in `../../past/SIDDHAM-FONT-LICENSE.txt`). The game embeds a WOFF subset of the glyphs in `../sindhi_script.py`'s LINE string. To regenerate, use FontTools subset with all layout features and all name records; preserve the copyright/license metadata. No network requests at runtime.

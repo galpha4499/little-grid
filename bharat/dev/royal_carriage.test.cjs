@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const h=fs.readFileSync('bharat/index.html','utf8'),e=h.split('<script id=engine>')[1].split('</script>')[0],pair=h.match(/function royalCarriagePair\(f=1\)\{[\s\S]*?\n\}/)[0];
 new Function(e+pair+`
 const check=(v,m)=>{if(!v)throw Error(m)};
-newGame(0,1,0,1);S.t=S.sc.next+1;arrivalHost();check(S.sc.wave===1,'Wave did not start');
+newGame(0,1,0,1);for(let card=0;card<3;card++)dismissStory();S.t=S.sc.next+1;arrivalHost();check(S.sc.wave===1,'Wave did not start');
 check(!S.dialogue.some(d=>d.text.includes('Please protect it')),'Premature plea before translator');
 let v=arrivalVillages()[0],p=S.u.find(u=>u.k==='para');p.x=v.x;p.y=v.y;arrivalStory();
 let texts=S.dialogue.map(d=>d.text),translator=texts.findIndex(t=>t.includes('Switch on the translator')),plea=texts.findIndex(t=>t.includes('Please protect it'));

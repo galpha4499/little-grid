@@ -124,3 +124,17 @@ exec(compile(open('bharat/dev/devi_temple.py').read(),'bharat/dev/devi_temple.py
 exec(compile(open('bharat/dev/village_texture.py').read(),'bharat/dev/village_texture.py','exec'))
 # Royal carriage and final independent editorial consistency corrections.
 exec(compile(open('bharat/dev/royal_carriage.py').read(),'bharat/dev/royal_carriage.py','exec'))
+# Live-playtest corrections (held on draft branch pending owner publication).
+exec(compile(open('bharat/dev/opening_gate.py').read(),'bharat/dev/opening_gate.py','exec'))
+exec(compile(open('bharat/dev/sindhi_script.py').read(),'bharat/dev/sindhi_script.py','exec'))
+exec(compile(open('bharat/dev/invasion_scale.py').read(),'bharat/dev/invasion_scale.py','exec'))
+exec(compile(open('bharat/dev/dialogue_layout.py').read(),'bharat/dev/dialogue_layout.py','exec'))
+exec(compile(open('bharat/dev/cinematic_story.py').read(),'bharat/dev/cinematic_story.py','exec'))
+exec(compile(open('bharat/dev/bridge_detail.py').read(),'bharat/dev/bridge_detail.py','exec'))
+exec(compile(open('bharat/dev/para_rope.py').read(),'bharat/dev/para_rope.py','exec'))
+exec(compile(open('bharat/dev/campaign_help.py').read(),'bharat/dev/campaign_help.py','exec'))
+exec(compile(open('bharat/dev/expedition_roster.py').read(),'bharat/dev/expedition_roster.py','exec'))
+# Bump only the scenario cache for this complete unpublished draft.
+from pathlib import Path
+import re
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'29'",sw.read_text(),count=1))

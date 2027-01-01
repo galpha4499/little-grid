@@ -1,0 +1,25 @@
+const fs=require('fs'),assert=require('node:assert/strict'),h=fs.readFileSync('bharat/index.html','utf8');
+const engine=h.split('<script id=engine>')[1].split('</script>')[0];for(const m of h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(m[1]);
+new Function(engine+`
+ const ck=(v,m)=>{if(!v)throw Error(m)};
+ newGame(0,1,0,1);ck(openingLocked()&&S.sc.opening===3&&S.dialogue.length===3,'Opening starts with exactly three cards');
+ const snapshot=()=>JSON.stringify([S.t,S.sec,S.sc.wave,S.n.map(n=>n.res),S.u.map(u=>[u.i,u.x,u.y,u.o])]);
+ const initial=snapshot();for(let i=0;i<450;i++)tick(.1);ck(snapshot()===initial,'Simulation advanced while opening');
+ ck(!dismissStory()&&S.sc.opening===2,'Card 1 not consumed');
+ ck(unpack(pack())&&S.sc.opening===2&&S.dialogue.length===2,'Save/reload lost opening position');
+ for(let i=0;i<10;i++)tick(.1);ck(S.t===0,'Clock started early');
+ ck(!dismissStory()&&S.sc.opening===1,'Card 2 not consumed');
+ ck(dismissStory()&&!openingLocked()&&!S.dialogue.length,'Card 3 did not unlock');
+ tick(.1);ck(S.t>.09,'Simulation failed to start after all three cards');
+ narrative('Village elder','Later ordinary dialogue');tick(.1);ck(S.t>.19,'Ordinary dialogue incorrectly blocks time');
+ ck(unpack(pack())&&!openingLocked(),'Completed opening restarted');
+ newGame(0,1,0,1);let old=JSON.parse(pack());delete old.sc.opening;old.dialogue.shift();ck(unpack(JSON.stringify(old))&&S.sc.opening===2,'Legacy opening at time zero failed to resume remaining cards');
+ old.t=42;old.sec=42;ck(unpack(JSON.stringify(old))&&!openingLocked()&&S.t===42,'Existing campaign progress was gated/restarted');
+ newGame(0,1,0,2,true);ck(!openingLocked(),'Map2 was gated');tick(.1);ck(S.t>.09,'Map2 clock blocked');
+ console.log('Three opening cards freeze time, positions, resources and enemy; save and old save migration pass.');
+`)();
+assert(h.includes("if(started&&openingLocked()&&!dlg.open)return;"));
+assert(h.includes("if(openingLocked())acc=0;"));
+assert(h.includes("if(dismissStory()){openingReturn();paused=false;acc=0;last=performance.now()}save();ui(true);return"));
+assert(h.includes("function tap(sx,sy,dbl,right){\n if(openingLocked())return"));
+console.log('UI action, pointer, frame gate, Continue and resume anchors present.');
