@@ -91,3 +91,6 @@ exec(compile(open('bharat/dev/demo_polish.py').read(),'bharat/dev/demo_polish.py
 
 # Preserve campaign-only victory, rescue loss, and tutorial deadlines.
 exec(compile(open('bharat/dev/campaign_guard.py').read(),'bharat/dev/campaign_guard.py','exec'))
+
+# Draw the elephant and spearmen from their sheets. Must run last, it sets the cache version.
+exec(compile(open('bharat/dev/past_units.py').read(),'bharat/dev/past_units.py','exec'))
