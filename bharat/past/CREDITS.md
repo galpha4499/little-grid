@@ -25,3 +25,12 @@ The two picture sheets in this folder (`eleph.webp`, `spear.webp`) are derived f
 - New shapes of our own: round leather shield, timber howdah, hanging saddle cloth, blue ties on the spears.
 - Panic made from the 0 A.D. run, with the trunk raised and the ears spread.
 - Rendered in Blender with The Singularity's camera, sun and scale as picture sheets in 16 bearings.
+
+## Sindhi villagers
+The two civilian variants `village1.webp` and `village2.webp` are also derived from 0 A.D. and separately licensed CC BY-SA 3.0. See [villager source, modifications, and credits](VILLAGER-CREDITS.md) and [upstream art licence](LICENSE-0AD-ART.txt).
+
+## Remaining allied Sindhi units
+The Sindhi archer (`sarcher.webp`), Raja Dahir (`dahir.webp`), Surya Devi and Parimal Devi (`surya.webp`, `parimal.webp`) derive from 0 A.D. and are separately licensed CC BY-SA 3.0. See [round one source, modifications and credits](ROUND1-CREDITS.md).
+
+## Umayyad army
+The generic spearman, archer, horseman, camel rider and stone-thrower sheets derive from 0 A.D. and Millennium A.D. CC BY-SA 3.0 art. Al-Qasim shares the horseman atlas; his mounted group and banner are game-rendered. See [Umayyad credits](UMAYYAD-CREDITS.md) and [Millennium A.D. art licence](LICENSE-MILLENNIUM-ART.txt).

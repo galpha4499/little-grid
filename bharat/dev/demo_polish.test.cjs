@@ -3,7 +3,7 @@ const h=fs.readFileSync('bharat/index.html','utf8'),engine=h.split('<script id=e
 new Function(engine+`
  testGame(1);showAll();const display=arrangeTestLineup();
  if(!display)throw Error('No usable open test-ground lineup field');
- const kinds=['para','troops','sspear','sbow','eleph','dahir','surya','parimal'];
+ const kinds=['para','scout','sspear','sbow','eleph','dahir','surya','parimal'];
  for(const k of kinds){const u=S.u.find(u=>!u.s&&u.k===k);if(!u||dist(u.x,u.y,display.x,display.y)>180)throw Error('Hidden from exhibit: '+k)}
  if(U.sf[0]===U.para[0]||cut('t','para'))throw Error('Airborne unit naming/unlock broken');
  for(let i=0;i<15;i++)tick(.1);

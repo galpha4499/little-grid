@@ -21,3 +21,45 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - Testing ground has an unobstructed allied/Indian unit display area and an enlarged roster gallery; test mode remains unsaved.
 - Scenario tutorial, report and menu now refer to Sindh objectives rather than the former plague/Singularity win condition. The optional plague test and modern AI systems remain independently available.
 - `node bharat/dev/demo_polish.test.cjs` verifies the new test lineup, names and scenario UI copy.
+
+## Campaign rules and safeguards
+- Enemy tutorial deadlines are deferred until the tutorial ends; the delay survives saves without requiring a migration.
+- The scenario can only be won after protecting both royal sisters and Dahir and capturing the invaders' camp. A missing royal family member causes a visible defeat rather than an unwinnable mission.
+- `node bharat/dev/campaign_guard.test.cjs` checks three difficulties, tutorial deadlines, save compatibility, victory gating, VIP loss and the normal win path.
+
+## Handover integration
+- The owner-approved Sindhi spearmen and war elephant from 0 A.D. are separate WebP sheets in `past/`; retain `past/CREDITS.md` and the in-game CC BY-SA 3.0 credit. Other historical units still use stand-ins.
+- `past_units.py` and `past_units.test.cjs` recreate and check their integration. `handover_polish.py` names the game correctly, applies bronze dialogue styling, fits gallery portraits and displays a fallback status if offline cache setup stalls.
+- `mission_handover.py` makes the active mission permanently visible, gates escort orders before expedition contact, and disables new underwater centres in this scenario alone while existing saves remain compatible. `mission_handover.test.cjs` verifies each rule.
+
+## Two compact maps
+- Map 1 uses a bounded river valley (about one quarter of the original world), a small expedition fort, four para squads and two scouts, and two traditional villages with timber palisades/gates. Engineers remain in the fort until the first village is secured. Mine, oil well and barracks construction follows; the functioning resource base restores a tank and helicopter. The second wave is then available. The saved, explicit chapter transition preserves the completed settlement checkpoint.
+- Map 2 retains the established Sindh terrain and campaign, adds a cornered Raja Dahir encounter before the royal daughters' rescue, and then the alliance and final objective. Older direct-start and saved games remain compatible. Narrative cards, mission state and dialogue queue are saved.
+- Library/university construction is disabled; fort-based research preserves existing upgrade rules and legacy queues. Villagers work farms/timber, engineers use original modern citizen art and work the modern facilities. Stone upgrade uses mined metal directly. Standard infantry is excluded from new scenario armies, but historical units and other existing systems retain their art.
+- Elite special forces gain modest health and speed, can explicitly fortify (same existing dug-in game damage modifier), and leave fortification on movement.
+- Villager atlases are two separate 0 A.D.-derived WebPs with 320 total frames and 845,824 decoded pixels. See `past/VILLAGER-CREDITS.md`.
+- Regression tests: `arrival.test.cjs`, `royal_encounter.test.cjs`, `expedition_economy.test.cjs`, campaign guard/mission handover, past units, settlement, demo polish, smoke. Headless engine tests do not substitute for real phone testing.
+
+## Final historical roster
+- All 13 unique historical atlases (including two unarmed villager variants) use 23,194,464 decoded pixels, under the 32M cap. Al-Qasim aliases the generic horseman sheet and displays three mounted figures with a small banner; no duplicate decode.
+- Meghnadh Squad is named and only its point man's existing blue helmet band is recoloured to muted ochre using a bounded per-frame cache. No leader-specific stats or separate atlas.
+- `final_art.test.cjs` verifies all loaded art tables, cache entries, aliases and credit lines.
+- `python bharat/dev/offline_preview.py OUTPUT.html` creates the self-contained portable build, including all past artwork and embedded source/credit information. It retains the separate preview save namespace.
+
+## Owner post-test corrections
+- Unsecured historical villages do not show modern lorries. Visual traffic resumes at the corresponding secured village or after the Sindh alliance, without changing underlying goods/income.
+- Historical Umayyad units use land-only movement, may still use land bridges, and migrate old boat flags back onto land. Historical combat uses arrow/spear/stone/dust effects without modern explosions.
+- Divine controls are labelled Jai Chamunda and expose only Bolt and Mend; existing saved faith is preserved. The first-village dialogue adds the engineer/farmer collaboration and farmer gratitude.
+- `owner_polish.test.cjs` checks vehicle gating, water restrictions, historical effects, and the revised menu/dialogue.
+
+## Final visual refinement
+- Applied the existing Singularity refinement approach: environment coherence (#21/#24), untouched cell preservation (#45), single objectives/compact controls (#13/#25/#33), objective markers (#69), easing (#15), lorry spacing (#88), and compact atlases (#83). No expansion to larger, visually sparse maps (#77).
+- The original Devi shrine uses a separate transparent 132×180 WebP and appears in period settlements without changing footprint or mechanics. Source and attribution: `dev/temple/` and `past/TEMPLE-CREDITS.md`. Render source uses the existing Singularity `lf.py` lighting/camera helper; set the helper/output locations in the source before rendering with Blender. The texture packer expects the resulting temple-raw.png beside it.
+- Period farms, timber buildings, old sandstone fortress and timber bridges remain historical until allied modernization. The translator, temple defense and village gratitude provide the story's first trust-building encounter.
+- Reference-inspired village composition adds a cached decorative dirt-and-greenery ground texture, clustered courtyard homes, varied roof silhouettes and narrower earthen paths. No change to navigation, footprint, unit scale or settlement economics.
+
+## Final editorial and carriage pass
+- Original paired-horse covered carriage uses the same 16-bearing atlas conventions with an authentic horse walking gait. It is drawn only when both sisters are alive, near one another and being escorted; individual VIP coordinates, orders, health, selection, rescue rules and save schema remain intact. See `past/CARRIAGE-CREDITS.md`.
+- First contact and translator now precede temple defence dialogue even for slow discovery; rescuers explain the existing royal guards before the wider alliance. Sisters' safety is credited at the expedition fort, and optional unread story recap survives the completion screens.
+- No electrical wires/poles before village modernization; visual gating does not change the underlying grid. Locked engineers give meaningful construction feedback.
+- `royal_carriage.test.cjs` covers pair eligibility and fallback states, dialogue ordering, correct rescue destination, utility wire gating and asset registration.

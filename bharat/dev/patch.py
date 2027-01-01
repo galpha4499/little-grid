@@ -88,3 +88,39 @@ exec(compile(open('bharat/dev/settlements.py').read(),'bharat/dev/settlements.py
 
 # Apply demo UI, roster naming and test-ground display polish.
 exec(compile(open('bharat/dev/demo_polish.py').read(),'bharat/dev/demo_polish.py','exec'))
+
+# Preserve campaign-only victory, rescue loss, and tutorial deadlines.
+exec(compile(open('bharat/dev/campaign_guard.py').read(),'bharat/dev/campaign_guard.py','exec'))
+
+# Draw the elephant and spearmen from their sheets. Must run last, it sets the cache version.
+exec(compile(open('bharat/dev/past_units.py').read(),'bharat/dev/past_units.py','exec'))
+# Fold in the menu label fix and additional UI/offline polish after the sprite layer.
+exec(compile(open('bharat/dev/handover_polish.py').read(),'bharat/dev/handover_polish.py','exec'))
+# Campaign mission remains visible and protected; underwater centre stays in Earth Lite only.
+exec(compile(open('bharat/dev/mission_handover.py').read(),'bharat/dev/mission_handover.py','exec'))
+# Two-map campaign opening, compact river village and explicit progression.
+exec(compile(open('bharat/dev/arrival.py').read(),'bharat/dev/arrival.py','exec'))
+# Traditional workers, expedition research and direct metal fortifications.
+exec(compile(open('bharat/dev/expedition_economy.py').read(),'bharat/dev/expedition_economy.py','exec'))
+# Draw the historical civilian worker atlases.
+exec(compile(open('bharat/dev/villager_render.py').read(),'bharat/dev/villager_render.py','exec'))
+# Map 2 protection and rescue, with short in-game dialogue.
+exec(compile(open('bharat/dev/royal_encounter.py').read(),'bharat/dev/royal_encounter.py','exec'))
+# Elite game units and engineer release after first village.
+exec(compile(open('bharat/dev/elite_expedition.py').read(),'bharat/dev/elite_expedition.py','exec'))
+# Period village industries and wooden bridge styling using existing assets.
+exec(compile(open('bharat/dev/period_villages.py').read(),'bharat/dev/period_villages.py','exec'))
+# Completed generic Umayyad unit atlases, shared commander sheet.
+exec(compile(open('bharat/dev/umayyad_render.py').read(),'bharat/dev/umayyad_render.py','exec'))
+# Meghnadh Squad: distinct lead helmet, unchanged sprite scale and stats.
+exec(compile(open('bharat/dev/leaders.py').read(),'bharat/dev/leaders.py','exec'))
+# Owner's post-test historical/faith-menu refinements.
+exec(compile(open('bharat/dev/owner_polish.py').read(),'bharat/dev/owner_polish.py','exec'))
+# Reuse proven series refinements for UI consistency, movement and objectives.
+exec(compile(open('bharat/dev/final_refinement.py').read(),'bharat/dev/final_refinement.py','exec'))
+# Original Devi temple at the heart of each village.
+exec(compile(open('bharat/dev/devi_temple.py').read(),'bharat/dev/devi_temple.py','exec'))
+# Reference-inspired clustered period compounds and earthen lanes.
+exec(compile(open('bharat/dev/village_texture.py').read(),'bharat/dev/village_texture.py','exec'))
+# Royal carriage and final independent editorial consistency corrections.
+exec(compile(open('bharat/dev/royal_carriage.py').read(),'bharat/dev/royal_carriage.py','exec'))
