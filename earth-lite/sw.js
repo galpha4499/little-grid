@@ -1,6 +1,6 @@
 // Every file this game needs is in its own folder.
-// The trimmed test copy keeps its own cache, apart from the working copy and the shared game.
-const prefix='singularity-lite-',version=prefix+'12'
+// The game keeps its own cache, apart from the old full version and the shared game.
+const prefix='singularity-lite-',version=prefix+'13'
 const files=[...['worker','woman','clerk','runner','brute','soldier'].map(k=>'./dead_'+k+'.webp'),'./','./index.html','./manifest.json','./192.png','./512.png','./works.webp','./belts.webp','./town.webp','./walls.webp','./works2.webp','./carts.webp','./robot0.webp','./robot1.webp','./rigcopter.webp',...[1,2,3,4,5].map(i=>'./people'+i+'.webp'),...['land','motor','fleet','build','cities','aviation','icons','horizon','artisan','armoured','men'].map(k=>'./base/'+k+'.webp')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)

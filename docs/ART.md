@@ -19,6 +19,8 @@ Every asset must look as if one person made it. The reference is the existing bu
 
 Ground, forests, cities, units and buildings share this look. New work must match the weakest and the strongest of them alike, so improve a whole family together rather than one piece.
 
+The game is now `earth-lite/`: new sheets and art scripts go there. Paths below that name `earth-next/` describe the old full version, kept as a backup, whose files match.
+
 ## Sheets in `earth-next/`
 
 Sizes, cell order and transparency are fixed, so artwork can be replaced without changing the game.

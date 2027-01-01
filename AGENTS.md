@@ -4,7 +4,7 @@ Astra (GPT) improves the artwork that Claude lays down, and GPT reviews Claude's
 
 ## Reviewing
 
-Look for crashes, broken saves, stuck units, accidental touches, sides being confused in `earth-next/` (0 is the player, 1 the rival, 2 the dead), and changes to games the PR should not touch. Give a way to reproduce each problem.
+Look for crashes, broken saves, stuck units, accidental touches, sides being confused in `earth-lite/` (0 is the player, 1 the rival, 2 the dead), and changes to games the PR should not touch. Give a way to reproduce each problem.
 
 ## Commands from the owner
 
@@ -21,13 +21,13 @@ Keep the PR description current. It should cover what changed, what was tested a
 - iPhone touch and performance come first. Test at 390 × 844.
 - Keep existing mechanics, artwork and save compatibility unless the issue says otherwise.
 - Bump the game's service worker cache whenever its page or cached assets change.
-- In `earth-next/` and `singularity-earth/`, keep the simulation in the `engine` script, free of DOM and clock access, so it runs in Node. Plague values belong in `ZED` and factory values in `rules`.
+- In `earth-lite/` and `singularity-earth/`, keep the simulation in the `engine` script, free of DOM and clock access, so it runs in Node. Plague values belong in `ZED` and factory values in `rules`.
 - Do not change the other games in this repository unless the issue asks.
 
 ## Rules
 
 - Finalised artwork is kept in `library/`. Those versions are settled: reuse them, and do not rework one unless an issue names it.
-- Work on the game and its artwork in `earth-next/`. `earth/` is the copy the owner has shared with friends and is only updated by `earth-next/release.py`, on his word. Report any PR that changes `earth/` another way, or that changes files in `little-front-v7/art/`.
+- Work on the game and its artwork in `earth-lite/` only. `earth-next/` is the old full version, kept as a backup: never change it. `earth/` is the copy the owner has shared with friends and is only updated on his word. Report any PR that changes `earth/` another way, or that changes files in `little-front-v7/art/`.
 - Never merge.
 - Do not change prices, rates or thresholds without an issue or review comment that asks for it. Suggest them in the PR instead.
 - Begin every comment with `GPT:`. Both assistants post from the owner's account.
