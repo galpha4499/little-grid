@@ -202,3 +202,6 @@ exec(compile(open('bharat/dev/scout_resource_cost.py').read(),'bharat/dev/scout_
 # Physical aircraft cap (active + queued); no scout-specific cap.
 exec(compile(open('bharat/dev/helicopter_cap.py').read(),'bharat/dev/helicopter_cap.py','exec'))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'41'",sw.read_text(),count=1))
+# Claude's guarded-stronghold orders fix, exact source from 114a4bf; final frozen candidate.
+exec(compile(open('bharat/dev/stronghold_advance.py').read(),'bharat/dev/stronghold_advance.py','exec'))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'42'",sw.read_text(),count=1))
