@@ -1,0 +1,4 @@
+const fs=require('fs'),h=fs.readFileSync('bharat/index.html','utf8'),e=h.split('<script id=engine>')[1].split('</script>')[0];
+new Function(e+`
+let ck=(v,m)=>{if(!v)throw Error(m)};newGame(0,1,0,1);while(openingLocked())dismissStory();let L=S.u.filter(u=>!u.s&&u.k==='scout'),p=S.u.find(u=>u.k==='para');ck(U.scout[8]===42&&U.scout[4]===78&&moveBase(L[0])===56&&speedOf(L[0])===56,'Scout move stat/health');send(L,435,1100,'move');ck(L.every(u=>u.pace===59&&speedOf(u)===56),'Scout pair limited');send([p,...L],550,875,'move');ck(L.every(u=>u.pace===35&&speedOf(u)===35),'Mixed formation coherence');N(0).dry=1;ck(Math.abs(speedOf(L[0])-16.8)<.01,'Dry fuel penalty bypass');ck(unpack(pack())&&moveBase(S.u.find(u=>!u.s&&u.k==='scout'))===56,'Save');testGame(1);let s=S.u.find(u=>!u.s&&u.k==='scout')||spawn(0,'scout',470,1290);ck(moveBase(s)===42,'Testing ground changed');console.log('Campaign scout, groups, fuel and sandbox PASS')
+`)();

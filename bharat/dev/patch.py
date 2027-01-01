@@ -190,3 +190,6 @@ exec(compile(open('bharat/dev/map2_supply_continuity.py').read(),'bharat/dev/map
 # Smaller local coal and expedition generator, art only.
 exec(compile(open('bharat/dev/compact_infrastructure.py').read(),'bharat/dev/compact_infrastructure.py','exec'))
 sw=Path('bharat/sw.js');t=sw.read_text().replace("const files=[","const files=['./past/period-coal.webp','./past/field-generator.webp',",1);sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'38'",t,count=1))
+# Owner playtest refinement: nimble scout cars without changing mixed-group pacing.
+exec(compile(open('bharat/dev/scout_speed.py').read(),'bharat/dev/scout_speed.py','exec'))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'39'",sw.read_text(),count=1))

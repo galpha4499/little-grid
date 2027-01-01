@@ -1145,7 +1145,9 @@ function breach(u,x,y){
 }
 const heading=(dx,dy)=>((Math.round(Math.atan2(dx,-dy)/(Math.PI/4))%8)+8)%8
 function turn(u,dx,dy){if(abs(dx)+abs(dy)<.01)return;let a=Math.atan2(dx,-dy*1.34);u.a??=a;let d=((a-u.a+Math.PI*3)%TAU)-Math.PI;u.a+=clamp(d,-.5,.5);u.h=((Math.round(u.a/(Math.PI/4))%8)+8)%8}
-function speedOf(u){let v=U[u.k][8];if(u.k==='citizen')v*=.93+u.i*.618%1*.14;if(u.boat)v=26;if(thirsty(u))v*=.3;if(N(u.s).march>0&&!civ(u.k)&&!naval(u.k))v*=1.5;if(u.k==='para')return v*(u.show>2.3?.68:1);return u.pace?min(v,u.pace):v}
+// BHARAT_SCOUT_SPEED_V1
+const moveBase=u=>U[u.k][8]*(campaignActive()&&u.s===0&&u.k==='scout'?4/3:1)
+function speedOf(u){let v=moveBase(u);if(u.k==='citizen')v*=.93+u.i*.618%1*.14;if(u.boat)v=26;if(thirsty(u))v*=.3;if(N(u.s).march>0&&!civ(u.k)&&!naval(u.k))v*=1.5;if(u.k==='para')return v*(u.show>2.3?.68:1);return u.pace?min(v,u.pace):v}
 // ================================================================ PLACES
 function footprint(k,x,y,fn,wide){let [,,,,hx,hy]=B[k],fx=wide?.95:.8,fy=wide?.9:.7;for(let b=y-hy*fy;b<=y+hy*fy;b+=C/2)for(let a=x-hx*fx;a<=x+hx*fx;a+=C/2)fn(a,b)}
 function block(){if(holdBlock)return;bl.fill(0);wl.fill(0);gl.fill(0);let nw=0
@@ -1230,7 +1232,7 @@ function send(list,x,y,mode='attack'){
  let row={eleph:0,foot:0,horse:0,bow:2,siege:3,vip:3,armour:0,light:0,inf:1,at:1,heli:1,aa:2,arty:3,sup:3,gen:2},L=list.filter(u=>u.k!=='van').sort((a,b)=>(row[cls(a.k)]??1)-(row[cls(b.k)]??1));if(!L.length)return
  let mx=0,my=0;for(let u of L){mx+=u.x/L.length;my+=u.y/L.length}
  let dx=x-mx,dy=(y-my)*YK,m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;let wide=Math.ceil(Math.sqrt(L.length*1.8)),gapv=L.some(u=>naval(u.k))?42:L.some(u=>room(u)>30)?33:20
- let slow=L.length>1&&m>160?max(16,min(...L.map(u=>U[u.k][8]))+3):0
+ let slow=L.length>1&&m>160?max(16,min(...L.map(moveBase))+3):0
  let [gx,gy]=flies(L[0].k)?[x,y]:snap(domain(L.find(u=>!flies(u.k))||L[0]),x,y)
  L.forEach((u,i)=>{let r=D(i/wide),n=min(wide,L.length-r*wide),c=i%wide-(n-1)/2,a=x-dy*c*gapv-dx*r*gapv,b=y+(dx*c*gapv-dy*r*gapv)/YK;[a,b]=flies(u.k)?[clamp(a,9,W-9),clamp(b,9,H-9)]:snap(domain(u),a,b);if(!flies(u.k)&&!naval(u.k)&&at(x,y)!==1&&at(a,b)===1)[a,b]=[x,y];if(u.k==='para')[a,b]=cover(a,b);give(u,{a:'go',x:a,y:b,gx,gy,atk:mode==='attack'&&!civ(u.k),pace:slow})})
 }

@@ -82,3 +82,8 @@ Verification: all 35 scripted regression suites and smoke passed; actual 390×84
 | --- | --- | --- | --- |
 | 2027-01-02 01:34 | Gaurang + Dot | Coal becomes a small local pit; electricity comes from a compact expedition field generator. Existing resource/power rates, jobs, links and building footprints stay. Oil well remains the prominent modern industrial story element. | Tall modern coal mine and industrial power station in Sindh. |
 | 2027-01-02 01:35 | Gaurang | Map 2 starts with operational local oil well and period metal mine, staffed and connected by reassigning existing idle engineers; no fresh units or resource gift. The briefing acknowledges established supply lines. Old saves not altered; rebuilding/shortage guidance remains if a supply subsequently fails. | Requiring Map 2 to establish oil and metal from scratch despite Map 1 progression. |
+
+### Jan 2, 01:46 — scout car movement refinement
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 01:46 | Gaurang (faster scouts); Dot (tuning) | Player campaign scout movement speed 42 → 56 (+33%); paired scouts use the faster pace while mixed formations retain their slowest-unit coordination. Existing fuel shortage penalty, combat, unit scale, testing ground and save schema unchanged. | Slow scout movement inherited from ordinary Singularity. |
