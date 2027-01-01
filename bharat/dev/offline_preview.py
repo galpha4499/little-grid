@@ -10,7 +10,7 @@ def rep(a,b):
  assert src.count(a)==1,(a[:120],src.count(a))
  src=src.replace(a,b)
 rep('<script id=engine>','<script>const BH_PREVIEW_ASSETS='+json.dumps(assets,separators=(',',':'))+';const BH_PREVIEW_CREDITS='+json.dumps(credits,ensure_ascii=True,separators=(',',':'))+';const bhAsset=p=>BH_PREVIEW_ASSETS[p]||p;</script>\n<script id=engine>')
-rep("q.src=[...DEAD,'works','belts','town','walls','works2','carts','rigcopter','space','pastTown'].includes(k)?k+'.webp':'base/'+k+'.webp'","q.src=bhAsset([...DEAD,'works','belts','town','walls','works2','carts','rigcopter','space','pastTown'].includes(k)?k+'.webp':'base/'+k+'.webp')")
+rep("q.src=[...DEAD,'works','belts','town','walls','works2','carts','rigcopter','space','pastTown','temple'].includes(k)?k+'.webp':'base/'+k+'.webp'","q.src=bhAsset([...DEAD,'works','belts','town','walls','works2','carts','rigcopter','space','pastTown','temple'].includes(k)?k+'.webp':'base/'+k+'.webp')")
 rep("fetch('base/armoured.webp')","fetch(bhAsset('base/armoured.webp'))")
 rep("q.src='base/men.webp'","q.src=bhAsset('base/men.webp')")
 rep("q.src='people'+i+'.webp'","q.src=bhAsset('people'+i+'.webp')")

@@ -114,3 +114,11 @@ exec(compile(open('bharat/dev/period_villages.py').read(),'bharat/dev/period_vil
 exec(compile(open('bharat/dev/umayyad_render.py').read(),'bharat/dev/umayyad_render.py','exec'))
 # Meghnadh Squad: distinct lead helmet, unchanged sprite scale and stats.
 exec(compile(open('bharat/dev/leaders.py').read(),'bharat/dev/leaders.py','exec'))
+# Owner's post-test historical/faith-menu refinements.
+exec(compile(open('bharat/dev/owner_polish.py').read(),'bharat/dev/owner_polish.py','exec'))
+# Reuse proven series refinements for UI consistency, movement and objectives.
+exec(compile(open('bharat/dev/final_refinement.py').read(),'bharat/dev/final_refinement.py','exec'))
+# Original Devi temple at the heart of each village.
+exec(compile(open('bharat/dev/devi_temple.py').read(),'bharat/dev/devi_temple.py','exec'))
+# Reference-inspired clustered period compounds and earthen lanes.
+exec(compile(open('bharat/dev/village_texture.py').read(),'bharat/dev/village_texture.py','exec'))

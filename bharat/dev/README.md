@@ -45,3 +45,15 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - Meghnadh Squad is named and only its point man's existing blue helmet band is recoloured to muted ochre using a bounded per-frame cache. No leader-specific stats or separate atlas.
 - `final_art.test.cjs` verifies all loaded art tables, cache entries, aliases and credit lines.
 - `python bharat/dev/offline_preview.py OUTPUT.html` creates the self-contained portable build, including all past artwork and embedded source/credit information. It retains the separate preview save namespace.
+
+## Owner post-test corrections
+- Unsecured historical villages do not show modern lorries. Visual traffic resumes at the corresponding secured village or after the Sindh alliance, without changing underlying goods/income.
+- Historical Umayyad units use land-only movement, may still use land bridges, and migrate old boat flags back onto land. Historical combat uses arrow/spear/stone/dust effects without modern explosions.
+- Divine controls are labelled Jai Chamunda and expose only Bolt and Mend; existing saved faith is preserved. The first-village dialogue adds the engineer/farmer collaboration and farmer gratitude.
+- `owner_polish.test.cjs` checks vehicle gating, water restrictions, historical effects, and the revised menu/dialogue.
+
+## Final visual refinement
+- Applied the existing Singularity refinement approach: environment coherence (#21/#24), untouched cell preservation (#45), single objectives/compact controls (#13/#25/#33), objective markers (#69), easing (#15), lorry spacing (#88), and compact atlases (#83). No expansion to larger, visually sparse maps (#77).
+- The original Devi shrine uses a separate transparent 132×180 WebP and appears in period settlements without changing footprint or mechanics. Source and attribution: `dev/temple/` and `past/TEMPLE-CREDITS.md`. Render source uses the existing Singularity `lf.py` lighting/camera helper; set the helper/output locations in the source before rendering with Blender. The texture packer expects the resulting temple-raw.png beside it.
+- Period farms, timber buildings, old sandstone fortress and timber bridges remain historical until allied modernization. The translator, temple defense and village gratitude provide the story's first trust-building encounter.
+- Reference-inspired village composition adds a cached decorative dirt-and-greenery ground texture, clustered courtyard homes, varied roof silhouettes and narrower earthen paths. No change to navigation, footprint, unit scale or settlement economics.

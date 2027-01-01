@@ -381,7 +381,7 @@ button:focus-visible{outline-color:#eecb91}
 /* BHARAT_HANDOVER_POLISH_V1 */
 dialog.wood{background:var(--glass);border-color:var(--glassline);box-shadow:inset 0 1px #ebd5b222,0 6px 20px #100f0b91}dialog[data-k=start] .row:first-child button{background:#2c2b20db;border-color:var(--glassline)}
 
-#msg .story{pointer-events:auto;max-width:min(240px,100%);background:#22231cf4;border:1px solid #b6a18366;border-radius:9px;padding:7px 9px;color:#eadcc8;font-size:12px;line-height:1.3}#msg .story strong{color:#f0d18d}#msg .story p{margin:5px 0 6px}#msg .story button{padding:5px 10px;min-height:26px}
+#msg .story{pointer-events:auto;max-width:min(240px,100%);background:#22231cf4;border:1px solid #b6a18366;border-radius:9px;padding:7px 9px;color:#eadcc8;font-size:12px;line-height:1.3}#msg .story strong{color:#f0d18d}#msg .story p{margin:5px 0 6px;max-height:min(140px,24vh);overflow:auto}#msg .story button{padding:5px 10px;min-height:38px}
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
@@ -392,7 +392,7 @@ dialog.wood{background:var(--glass);border-color:var(--glassline);box-shadow:ins
 <div id=toast class=wood hidden></div>
 <div id=confirm class=wood hidden></div>
 <footer id=panel class=wood><div id=head></div><div id=acts></div></footer>
-<div id=divine hidden><button aria-label="Toggle God Mode"><span id=godOpen>✦ Faith</span><span id=godClose>Done</span><small id=mana>100</small></button><button value="0">Lift<small>12</small></button><button value="1">Mend<small>25</small></button><button value="2">Ward<small>35</small></button><button value="3">Bolt<small>45</small></button><div id=prayers></div></div><button id=volt data-a=volt hidden aria-label="Electricity"></button><dialog id=dlg class=wood></dialog>
+<div id=divine hidden><button aria-label="Toggle Jai Chamunda"><span id=godOpen>Jai Chamunda</span><span id=godClose>Done</span><small id=mana>100</small></button><button value="1">Mend<small>25</small></button><button value="3">Bolt<small>45</small></button><div id=prayers></div></div><button id=volt data-a=volt hidden aria-label="Electricity"></button><dialog id=dlg class=wood></dialog>
 <script id=engine>
 'use strict';
 // The simpler rules. Everything named in CUT is left out of play, and LITE turns off the rules listed beside it.
@@ -589,7 +589,7 @@ const arrivalResourceReady=k=>built(0,k).some(b=>k==='barracks'||ships(b)&&worke
 const arrivalResourcesReady=()=>['well','mine','barracks'].every(arrivalResourceReady)
 const arrivalResourceAdvice=()=>{let k=['well','mine','barracks'].find(k=>!arrivalResourceReady(k));let b=k&&mine(0,k)[0];return b?'see:'+b.i:k?'b:'+k:null}
 const ARRIVAL={id:'arrival',title:'Map 1 · Two villages',goals:[
- {t:'Discover and secure the first river village',at:()=>arrivalVillages()[0],done:()=>S.sc.secured[0]},
+ {t:'Protect the Devi temple and secure the river village',at:()=>arrivalVillages()[0],done:()=>S.sc.secured[0]},
  {t:'Secure oil, metal and production',at:()=>arrivalVillages()[0],done:arrivalResourcesReady,action:arrivalResourceAdvice},
  {t:'Discover and secure the second village',at:()=>arrivalVillages()[1],done:()=>S.sc.secured[1]}],
  lost:()=>!S.b.some(b=>b.i===S.sc.hq&&b.s===0&&b.hp>0)?'base':arrivalVillages().some(v=>!v||v.s!==0||v.hp<=0)?'village':null}
@@ -627,7 +627,7 @@ function arrivalScene(){
  }
  for(let i=0;i<3;i++)muster(0,'citizen',245,1060,i)
  let i=0;for(let k of ['para','para','para','para','scout','scout']){muster(0,k,230,1080,i++)}nameMeghnadh()
- block();rehash();territory();budget=60;rewire();wireUp(99);survey();fog();grid();for(let n of nations())economy(n);narrative('Major Meghnadh','Ten years ago, Bhagwati Chamunda came to me in a dream. She placed a rifle in my hands and entrusted me with protecting Bharatvarsh.');narrative('Major Meghnadh','For a decade I trained this elite battalion in secret. When AI discovered a wormhole to the past, we seized our base and crossed. There is no way back.');narrative('Major Meghnadh','The year is 711. Our scouts have found two settlements under threat. We must protect them.')
+ block();rehash();territory();budget=60;rewire();wireUp(99);survey();fog();grid();for(let n of nations())economy(n);narrative('Major Meghnadh','Ten years ago, Bhagwati Chamunda came to me in a dream. She placed a rifle in my hands and charged me to defend Bharatvarsh.');narrative('Major Meghnadh','I trained this battalion in secret for a decade. When AI opened a wormhole into the past, we seized the prototype and crossed. There is no road home.');narrative('Major Meghnadh','Sindh. The year is 711. Two villages stand in the path of the invading army. This is where history changes.')
 }
 function arrivalStartWorks(){
  const X=S.sc;if(X.worksStarted)return;X.worksStarted=1
@@ -648,13 +648,13 @@ function arrivalHost(){
  let v=arrivalVillages()[j];if(!v||(!X.found[j]&&S.t<X.next))return
  let n=j?[14,17,20][d]:[10,12,14][d],L=[]
  for(let i=0;i<n;i++)L.push(muster(1,['uspear','ubow','uspear','uhorse'][i%4],j?930:740,j?1050:900,i))
- X.wave++;march(L,v);say(0,'Invading force approaching '+v.name,v.x,v.y,'war')
+ X.wave++;march(L,v);say(0,'Invading force approaching '+v.name,v.x,v.y,'war');if(j===0)narrative('Village elder','The invaders are approaching the Devi temple at the heart of our village. Please protect it and our families!')
 }
 function arrivalStory(){
  const X=S.sc,V=arrivalVillages(),lost=ARRIVAL.lost();if(lost)return win(1,lost)
- for(let j=0;j<2;j++)if(!X.found[j]&&S.u.some(u=>u.s===0&&u.hp>0&&!ANCIENT.has(u.k)&&armed(u.k)&&gap(u,V[j])<150)){X.found[j]=1;say(0,'Discovered '+V[j].name,V[j].x,V[j].y,'lab')}
+ for(let j=0;j<2;j++)if(!X.found[j]&&S.u.some(u=>u.s===0&&u.hp>0&&!ANCIENT.has(u.k)&&armed(u.k)&&gap(u,V[j])<150)){X.found[j]=1;say(0,'Discovered '+V[j].name,V[j].x,V[j].y,'lab');if(j===0){narrative('Village elder · Sindhi','توهان ڪير آهيو؟ هي گهوڙن کانسواءِ هلندڙ گاڏيون ڪهڙيون آهن؟');narrative('Major Meghnadh','Switch on the translator.');narrative('Expedition translator','Who are you? What are these vehicles that move without horses?');narrative('Major Meghnadh','Our special AI translators let us speak your language. We are here to protect you and your people.')}}
  if(X.wave>0&&!X.secured[X.wave-1]&&!S.u.some(u=>u.s===1&&u.hp>0)){
-  let j=X.wave-1;X.secured[j]=1;X.found[j]=1;say(0,V[j].name+' secured',V[j].x,V[j].y,'lab');if(j===0){arrivalStartWorks();narrative('Paras','Jai Bhawani!');narrative('Village elder','You have our thanks. We have oil and metal deposits nearby. Your engineers may establish a base.')}else narrative('Village elder','Word of your arrival has spread. Raja Dahir needs your help.')
+  let j=X.wave-1;X.secured[j]=1;X.found[j]=1;say(0,V[j].name+' secured',V[j].x,V[j].y,'lab');if(j===0){arrivalStartWorks();narrative('Paras','Jai Bhawani!');narrative('Village priest','You protected the Devi temple as though it were your own. We feared you at first, but you stood with us when it mattered.');narrative('Village elder','You stood between our families and the mleccha barbarians invading our land. We have oil and metal nearby. Your engineers may establish a base.');narrative('Major Meghnadh','Our engineers will work with your farmers and timber workers. Together we will rebuild the walls, restore production and establish a strong base.');narrative('Sindhi farmer','You have saved our homes and our families. Our harvests, our hands and our courage are with you. We will work alongside your engineers.')}else narrative('Village elder','Both villages are safe. Word has reached Raja Dahir, but the king is surrounded. He needs you now.')
  }
  if(!X.complete&&X.secured.every(Boolean)&&arrivalResourcesReady()){X.complete=1;view.stageReady=1;say(0,'Both villages secured. Raja Dahir awaits.',V[1].x,V[1].y,'lab')}
 }
@@ -682,17 +682,17 @@ function royalEncounter(){
  let L=[...S.u.filter(u=>u.s===1&&u.k==='uspear').slice(0,5),...S.u.filter(u=>u.s===1&&u.k==='ubow').slice(0,3)]
  X.royalGuard=L.map(u=>u.i)
  L.forEach((u,i)=>{move(u,720+i%4*15,1050+D(i/4)*20);u.guard=0})
- narrative('Major Meghnadh','Our scouts report a royal party surrounded by the invading force. We must reach them.')
+ narrative('Major Meghnadh','Our scouts report a royal party surrounded by the invading force. We must get the king out alive.')
 }
 function royalStory(){
  const X=S.sc,k=king();if(!k)return win(1,'dahir')
  let para=nearest(S.u.filter(u=>u.s===0&&u.k==='para'&&u.hp>0),k.x,k.y)
  if(!X.dahirMet&&para&&para.d<SCEN.follow&&!S.u.some(u=>u.s===1&&u.hp>0&&X.royalGuard.includes(u.i))){
-  X.dahirMet=1;narrative('Muhammad ibn al-Qasim',"Hajjaj expects word of our conquest. Bring Dahir’s daughters before me; they shall be sent as captives to the Caliph.");narrative('Raja Dahir','I am Raja Dahir of Sindh. I would not forsake my kingdom. My daughters, Surya Devi and Parimal Devi, are trapped at the old fort. I beseech you, bring them to safety.')
+  X.dahirMet=1;narrative('Muhammad ibn al-Qasim · Umayyad camp',"Hajjaj expects word of our conquest. Bring Dahir’s daughters before me; they shall be sent as captives to the Caliph.");narrative('Raja Dahir','I am Raja Dahir of Sindh. Your strange machines and weapons are unknown to me, yet you have saved my life. I would not abandon my people or my daughters. Surya Devi and Parimal Devi are trapped at the old fort. I beseech you: bring them home.')
  }
  if(X.dahirMet&&!X.dahirSafe){
   let h=cities(0).find(expeditionHQ)||cities(0)[0]
-  if(h&&gap(h,k)<SCEN.home){X.dahirSafe=1;narrative('Major Meghnadh','The king is safe. Now we must find his daughters.')}
+  if(h&&gap(h,k)<SCEN.home){X.dahirSafe=1;narrative('Major Meghnadh','The king is safe. Now we bring his daughters home. Not one of them is to be left behind.')}
   else if(para&&para.d>26)give(k,{a:'go',x:para.o.x+12,y:para.o.y+8,atk:false})
  }
 }
@@ -725,7 +725,7 @@ function story(){
  let X=S.sc;if(!X||S.won!=null)return;if(X.map===1)return arrivalStory();if(X.royalIntro&&!X.dahirSafe){let lost=chapter().lost?.();if(lost)return win(1,lost);royalStory();if(S.won!=null||!X.dahirSafe)return}let c=cities(0)[0],ladies=S.u.filter(u=>VIPS.includes(u.k))
  if(!X.safe&&ladies.length){
   for(let u of ladies){let p=nearest(S.u.filter(v=>v.s===0&&v.k==='para'&&v.hp>0),u.x,u.y);if(p&&(X.met||p.d<SCEN.follow)){if(!X.met){X.met=1;say(0,LINES.found,u.x,u.y,'lab')}if(p.d>26)give(u,{a:'go',x:p.o.x+(u.k==='surya'?-9:9),y:p.o.y+8,atk:false})}}
-  if(c&&X.met&&ladies.length===VIPS.length&&VIPS.every(k=>ladies.some(u=>u.k===k&&u.s===0&&u.hp>0))&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home)){X.safe=1;X.rally=S.t+20;say(0,LINES.safe,c.x,c.y,'lab');if(X.royalIntro){narrative('Raja Dahir','Both my daughters are safe. Sindh will stand with the expedition. Together we shall repel the invading army.');if(!X.united){X.united=1;let i=0;for(let k of ['sspear','sspear','sspear','sspear','sbow','sbow','sbow','eleph'])muster(0,k,c.x+50,c.y+90,i++);rehash();say(0,'Sindh has rallied behind the expedition',c.x,c.y,'lab')}}}
+  if(c&&X.met&&ladies.length===VIPS.length&&VIPS.every(k=>ladies.some(u=>u.k===k&&u.s===0&&u.hp>0))&&ladies.every(u=>nearest(cities(0),u.x,u.y).d<SCEN.home)){X.safe=1;X.rally=S.t+20;say(0,LINES.safe,c.x,c.y,'lab');if(X.royalIntro){narrative('Surya Devi','We feared our father had fallen. You have given us back our family.');narrative('Parimal Devi','We are ready to stand with our people.');narrative('Raja Dahir','My daughters are home. From this day, Sindh will stand with the expedition. Our kingdom is not theirs to take.');if(!X.united){X.united=1;let i=0;for(let k of ['sspear','sspear','sspear','sspear','sbow','sbow','sbow','eleph'])muster(0,k,c.x+50,c.y+90,i++);rehash();say(0,'Sindh has rallied behind the expedition',c.x,c.y,'lab')}}}
  }
  if(X.safe&&c&&S.t>=X.rally){X.rally=S.t+SCEN.rally;if(popOf(0)<popCap(N(0))&&!c.as){muster(0,'sspear',c.x+40,c.y+60);say(0,LINES.rally,c.x,c.y)}}
  if(!X.down&&!S.u.some(u=>u.k==='qasim')){X.down=1;say(0,LINES.qasim,0,0,'lab')}
@@ -787,7 +787,7 @@ const N=s=>S.n[s],nations=()=>S.n.slice(0,2),nameOf=s=>N(s)?.name||names[s],age=
 const mine=(s,k)=>S.b.filter(b=>b.s===s&&(!k||b.k===k)),built=(s,k)=>S.b.filter(b=>b.s===s&&b.k===k&&b.done>=1),cities=s=>built(s,'city')
 const has=(s,k)=>S.b.some(b=>b.s===s&&b.k===k&&b.done>=1&&!b.as)
 // BHARAT_EXPEDITION_ECONOMY_V1; legacy queues are retained if restoring an older save.
-const researchBase=s=>built(s,'library').find(b=>b.q.some(q=>q.ty==='l'||q.ty==='t'&&q.k==='age')&&!b.as)||cities(s).find(b=>expeditionHQ(b)&&!b.as)||built(s,'fort').find(b=>!b.as)||built(s,'library').find(b=>!b.as)
+const researchBase=s=>built(s,'library').find(b=>b.q.some(q=>q.ty==='l'||q.ty==='t'&&q.k==='age')&&!b.as)||cities(s).find(b=>expeditionHQ(b)&&!b.as)||built(s,'fort').find(b=>!b.as&&!b.old)||built(s,'library').find(b=>!b.as)
 const popOf=s=>S.u.reduce((v,u)=>v+((u.hj>0?1-u.s:u.s)===s?1:0),0)+S.b.reduce((v,b)=>v+(b.s===s?(b.sch||0)+(b.planes||[]).length:0),0)
 const popCap=n=>(S.test&&!n.s?500:42)+18*n.lv.mil+cities(n.s).reduce((sum,c)=>sum+(c.as?0:district(c).beds),0),cityCap=n=>2+n.lv.civ+age(n)+(S.test&&!n.s?20:0),comCap=n=>LITE?1e9:(100+45*n.lv.com)*(n.power===1?1.25:1)
 const rare=(s,k)=>S.u.some(u=>u.s===s&&u.k==='merchant'&&u.on!=null&&RAREKIND[u.on]===k)
@@ -872,29 +872,36 @@ function field(dom,x,y){
  f=new Int32Array(GW*GH);for(let r=0;r<GH;r++)f.set(g.subarray((r+1)*FW+1,(r+1)*FW+1+GW),r*GW);f.born=S.t
  fields.delete(key);if(fields.size>110)fields.delete(fields.keys().next().value);fields.set(key,f);return f
 }
-const domain=u=>naval(u.k)?2:zed(u.k)?3:(u.s===1?4:0)+(has(u.s,'dock')?1:0)
+const landOnly=u=>ANCIENT.has(u.k)||!!u.villager
+const domain=u=>naval(u.k)?2:zed(u.k)?3:(u.s===1?4:0)+(!landOnly(u)&&has(u.s,'dock')?1:0)
 function snap(dom,x,y){
  x=clamp(x,6,W-6);y=clamp(y,8,H-6);if(step(dom,cell(x,y)))return [x,y]
  for(let r=8;r<400;r+=8)for(let i=0;i<16;i++){let a=x+Math.cos(i*TAU/16)*r,b=y+Math.sin(i*TAU/16)*r;if(a>5&&b>5&&a<W-5&&b<H-5&&step(dom,cell(a,b)))return [a,b]}
  return [x,y]
 }
-function clearLine(dom,x,y,a,b){let n=Math.ceil(Math.hypot(a-x,b-y)/6),g=at(x,y)===1;for(let i=1;i<=n;i++){let c=cell(x+(a-x)*i/n,y+(b-y)*i/n);if(step(dom,c)!==1||(ground[c]===1)!==g)return false}return true}
+function clearLine(dom,x,y,a,b,fine=false){let n=Math.ceil(Math.hypot(a-x,b-y)/(fine?1:6)),g=at(x,y)===1;for(let i=1;i<=n;i++){let c=cell(x+(a-x)*i/n,y+(b-y)*i/n);if(step(dom,c)!==1||(ground[c]===1)!==g)return false}return true}
+function restoreLandUnit(u){
+ if(!landOnly(u)||(!u.boat&&at(u.x,u.y)!==1))return
+ u.boat=0;u.wait=0;if(at(u.x,u.y)===1){let [a,b]=snap(domain(u),u.x,u.y);if(at(a,b)===1){const c=cities(u.s)[0]||cities(0)[0];if(c)[a,b]=snap(domain(u),c.x,c.y+45)}u.x=u.px=a;u.y=u.py=b;give(u,null)}
+}
 function go(u,x,y,dt,gx=x,gy=y){
+ if(landOnly(u)){restoreLandUnit(u);if(at(x,y)===1)[x,y]=snap(domain(u),x,y);if(at(gx,gy)===1)[gx,gy]=snap(domain(u),gx,gy);if(at(x,y)===1||at(gx,gy)===1)return true}
  // Returns true on arrival.
  let d=dist(u.x,u.y,x,y);if(d<2.5)return true
  let tx=x,ty=y,sp=speedOf(u)
  if(!flies(u.k)){let dom=domain(u)
-  if(!(d<110&&clearLine(dom,u.x,u.y,x,y))){
+  if(!(d<110&&clearLine(dom,u.x,u.y,x,y,landOnly(u)))){
    let c=cell(u.x,u.y),f=field(dom,gx,gy);if(!f)return false
    if((gx!==x||gy!==y)&&f[c]<70&&!(f=field(dom,x,y)))return false
    if(f[c]>=OUT){u.stuck=(u.stuck||0)+dt;let [a,b]=snap(dom,u.x,u.y);if(step(dom,c)||u.stuck>4)return u.stuck=0,true;u.x=a;u.y=b;return false}
    let e=c
-   for(let i=0;i<4;i++){let cx=e%GW,cy=(e/GW)|0,best=e;for(let j=0;j<8;j++){let a=cx+DX[j],b=cy+DY[j];if(a<0||b<0||a>=GW||b>=GH)continue;let q=b*GW+a;if(f[q]<f[best]&&!(j>3&&(!step(dom,cy*GW+a)||!step(dom,b*GW+cx))))best=q}
+   for(let i=0;i<(landOnly(u)?1:4);i++){let cx=e%GW,cy=(e/GW)|0,best=e;for(let j=0;j<8;j++){let a=cx+DX[j],b=cy+DY[j];if(a<0||b<0||a>=GW||b>=GH)continue;let q=b*GW+a;if(f[q]<f[best]&&(!landOnly(u)||ground[q]!==1)&&!(j>3&&(!step(dom,cy*GW+a)||!step(dom,b*GW+cx))))best=q}
     if(best===e)break;let a=best%GW*C+5,b=((best/GW)|0)*C+5;if(i&&!clearLine(dom,u.x,u.y,a,b))break;e=best;tx=a;ty=b}
    if(e===c)return true
   }}
  let vx=tx-u.x,vy=(ty-u.y)*YK,m=Math.hypot(vx,vy)||1,s=min(sp*dt,m);turn(u,vx,vy)
  let a=u.x+vx/m*s,b=u.y+vy/m*s/YK
+ if(landOnly(u)&&at(a,b)===1){let c=cell(u.x,u.y),cx=c%GW*C+5,cy=D(c/GW)*C+5,dx=cx-u.x,dy=(cy-u.y)*YK,m=Math.hypot(dx,dy)||1,ss=min(sp*dt,m);u.x+=dx/m*ss;u.y+=dy/m*ss/YK;u.boat=0;u.mv=1;return false}
  if(!flies(u.k)&&!naval(u.k)){let w=at(a,b)===1;if(w!==!!u.boat){u.wait=N(u.s).power===4?0:1.4;u.boat=w?1:0}}
  if(u.wait>0){u.wait-=dt;u.mv=1;return false}
  if(u.s===1&&!flies(u.k)&&!naval(u.k)&&wl[cell(a,b)]&&!wl[cell(u.x,u.y)])return breach(u,a,b)
@@ -1069,6 +1076,7 @@ function pick(u,r){
  for(let b of S.b)if(b.s!==u.s&&!WALLS.includes(b.k)&&!(b.k==='city'&&b.hp<=0)){let d=gap(u,b)-radius(b);if(d>r||!seesAt(u.s,b.x,b.y))continue;let m=mult(A,'bld');if(!m)continue;let q=m*(b.k==='city'||b.k==='fort'?46:22)-d*.7;if(q>score){score=q;best=b}}
  return best
 }
+const historicalFX=o=>!!o&&(ANCIENT.has(o.k)||o.villager||o.old||o.traditional||o.q&&(o.s===1||o.k==='city'&&!expeditionHQ(o)))
 function hurt(t,v,from,s){if(S.sc?.map===1&&s===1&&t?.s===0&&t.villager)return;
  if(t?.s===0&&S.wards?.some(w=>w.end>S.t&&Math.hypot(w.a-t.x,w.b-t.y)<=80))v*=.3
  if(!t||t.hp<=0)return
@@ -1086,14 +1094,14 @@ function hurt(t,v,from,s){if(S.sc?.map===1&&s===1&&t?.s===0&&t.villager)return;
   if(!t.o&&from&&from.hp>0&&armed(t.k)&&!t.tg)t.tg=from.i
  }
  if(t.hp<=0&&!t.dead&&zed(t.k)){t.dead=1;N(s).kills++;N(t.s).lost++;splats.push({x:t.x,y:t.y,t:S.t,r:t.k==='brute'?1.6:1});if(splats.length>90)splats.shift()}
- if(t.hp<=0&&!t.dead&&t.k!=='city'){t.dead=1;graves.push({q:!!t.q,k:t.k,s:t.s,x:t.x,y:t.y,a:t.a||0,boat:t.boat,t:S.t});if(graves.length>60)graves.shift();N(s).kills++;N(t.s).lost++;let loot=t.q?20:civ(t.k)?25:0;if(loot)N(s).res.wealth+=loot;fx.push({k:t.q?'ruin':'boom',a:t.x,b:t.y,c:t.x,d:t.y,l:t.q?1.6:.7,m:t.q?1.6:.7})}
+ if(t.hp<=0&&!t.dead&&t.k!=='city'){t.dead=1;graves.push({q:!!t.q,k:t.k,s:t.s,x:t.x,y:t.y,a:t.a||0,boat:t.boat,t:S.t});if(graves.length>60)graves.shift();N(s).kills++;N(t.s).lost++;let loot=t.q?20:civ(t.k)?25:0;if(loot)N(s).res.wealth+=loot;if(historicalFX(t)||historicalFX(from)||civ(t.k)){if(t.q)fx.push({k:'dustfall',a:t.x,b:t.y,c:t.x,d:t.y,l:.9,m:.9})}else fx.push({k:t.q?'ruin':'boom',a:t.x,b:t.y,c:t.x,d:t.y,l:t.q?1.6:.7,m:t.q?1.6:.7})}
 }
 function shoot(u,t){
  let k=u.k,area=k==='mlrs'?34:k==='mech'?26:k==='tank'||k==='heavy'?20:k==='gun'?26:k==='usiege'?18:0,v=U[k][5]*boost(u.s,k)*smart(u)*mult(k,t.q?'bld':targetClass(t))*(SINDH.includes(k)&&S.u.some(g=>g.k==='dahir'&&g.s===u.s&&gap(g,u)<150)?1.3:1)
  if(k==='usiege'&&!t.q&&cls(t.k)==='armour'&&Math.random()<.08){t.stun=5;if(!t.s)say(0,'A lucky stone has stopped your tank for a moment',t.x,t.y,'war')}
  turn(u,t.x-u.x,t.y-u.y);u.show=3;hurt(t,v,u,u.s);if(area)around(t.x,t.y,area,w=>{if(w!==t&&w.s!==u.s&&!flies(w.k))hurt(w,v*.6,u,u.s)})
  if(['foot','horse'].includes(cls(k)))return
- fx.push({k:cls(k)==='arty'||cls(k)==='siege'?'shell':cls(k)==='bow'||cls(k)==='eleph'?'arrow':cls(k)==='aa'||cls(k)==='at'?'rocket':cls(k)==='sub'?'torp':cls(k)==='inf'||cls(k)==='light'?'gunfire':'shot',a:u.x,b:u.y-(k==='heli'?20:5),c:t.x,d:t.y-(t.q?6:flies(t.k)?18:3),l:cls(k)==='arty'||cls(k)==='siege'?.8:.36,m:cls(k)==='arty'||cls(k)==='siege'?.8:.36})
+ fx.push({k:k==='usiege'?'stone':cls(k)==='arty'?'shell':cls(k)==='bow'||cls(k)==='eleph'?'arrow':cls(k)==='aa'||cls(k)==='at'?'rocket':cls(k)==='sub'?'torp':cls(k)==='inf'||cls(k)==='light'?'gunfire':'shot',a:u.x,b:u.y-(k==='heli'?20:5),c:t.x,d:t.y-(t.q?6:flies(t.k)?18:3),l:cls(k)==='arty'||cls(k)==='siege'?.8:.36,m:cls(k)==='arty'||cls(k)==='siege'?.8:.36})
 }
 function fight(u,t,dt){
  let d=gap(u,t)-radius(t),r=reach(u)+(U[u.k][7]<30&&ANCIENT.has(u.k)&&!t.q?(room(u)+room(t))/2-9:0);if(naval(u.k)&&d>r&&at(t.x,t.y)!==1&&d>r+260)return false
@@ -1218,7 +1226,7 @@ function structure(b,dt){
  if(b.off>0){b.off-=dt;if(b.off<=0)b.off=0;return b.k==='city'?siege(b,dt):undefined}
  b.cd-=dt;let c=cityOf(b),wild=S.rogue&&S.rogue.foe===b.s
  if(b.as>0){b.as-=dt;if(b.as<=0){b.as=0;S.stale=1;say(b.s,b.name+' now answers to you',b.x,b.y)}}
- if((b.k==='city'||b.k==='fort')&&b.hp>0&&!b.as&&!b.hive&&b.cd<=0){let best=null,d0=b.k==='fort'?185:150;around(b.x,b.y,d0,v=>{if((v.s===b.s)!==!!wild||v.fly||hidden(v,b.s))return;let d=gap(b,v)-(armed(v.k)?40:0);if(!best||d<best.d)best={v,d}});if(best){b.cd=1.1;hurt(best.v,(b.k==='fort'?17:11)*(1+.35*age(N(b.s)))*(cls(best.v.k)==='armour'?b.s?.02:.65:b.s&&flies(best.v.k)?0:1),b,b.s);fx.push({k:b.s||b.old?'arrow':'shot',a:b.x,b:b.y-26,c:best.v.x,d:best.v.y-4,l:.34,m:.34})}else b.cd=.35}
+ if((b.k==='city'||b.k==='fort')&&b.hp>0&&!b.as&&!b.hive&&b.cd<=0){let best=null,d0=b.k==='fort'?185:150;around(b.x,b.y,d0,v=>{if((v.s===b.s)!==!!wild||v.fly||hidden(v,b.s))return;let d=gap(b,v)-(armed(v.k)?40:0);if(!best||d<best.d)best={v,d}});if(best){b.cd=1.1;hurt(best.v,(b.k==='fort'?17:11)*(1+.35*age(N(b.s)))*(cls(best.v.k)==='armour'?b.s?.02:.65:b.s&&flies(best.v.k)?0:1),b,b.s);fx.push({k:b.s||historicalFX(b)?'arrow':'shot',a:b.x,b:b.y-26,c:best.v.x,d:best.v.y-4,l:.34,m:.34})}else b.cd=.35}
  if(S.t-b.hit>9&&b.hp<b.mx&&(b.k==='city'||b.k==='fort'))b.hp=min(b.mx,b.hp+b.mx*.009*dt)
  for(let p of b.planes||[])if(p.rest>0)p.rest-=dt
  if(b.k==='airbase')scramble(b)
@@ -1897,7 +1905,7 @@ function unpack(txt){
  for(let b of q.b)if(b.q?.length)b.q=b.q.filter(z=>{if(!['farmT','woodT','mineT'].includes(z.k))return true;for(let r in z.c)q.n[b.s].res[r]+=z.c[r];return false})
  for(let n of q.n){n.r.workT=max(n.r.workT||0,n.r.farmT||0,n.r.woodT||0,n.r.mineT||0);delete n.r.farmT;delete n.r.woodT;delete n.r.mineT}
  for(let i=0;i<seen.length;i++)seen[i]=+q.seen[i]||0;delete q.seen;S=q;nameMeghnadh();setMapRegion(q.sc?.map===1?1:2);view.stageReady=0;view.over=0;for(const c of S.b)if(expeditionHQ(c)){c.h=[];if(c.name==='New Dawn')c.name='Expedition Fort'}byId.clear();fields.clear();fx=[];news=[];for(let u of S.u){u.px=u.x;u.py=u.y;byId.set(u.i,u)}for(let b of S.b)byId.set(b.i,b);for(let p of S.p){p.px=p.x;p.py=p.y}
- block();rehash();territory();fog()
+ block();for(let u of S.u)restoreLandUnit(u);rehash();territory();fog()
  // Games saved before storehouses: each nation is given one per city, and old belts are laid again.
  let had=S.belts.length;S.belts=S.belts.filter(v=>TAKES[byId.get(v.a)?.k]?.includes(byId.get(v.b)?.k))
  if(S.belts.length<had)for(let s of [0,1])for(let c of cities(s))if(!S.b.some(b=>b.s===s&&b.k==='store'&&gap(b,c)<230)){let p=suggest(s,'store',c.x+75,c.y-40,260);if(p)erect(s,'store',...p,1)}
@@ -1918,12 +1926,12 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
 $('#acts').addEventListener('scroll',e=>more(e.target),{passive:true})
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
 const DEAD=['dead_worker','dead_woman','dead_clerk','dead_runner','dead_brute','dead_soldier']
-const ART={...Object.fromEntries(DEAD.map(k=>[k,0])),land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0,belts:0,town:0,walls:0,works2:0,carts:0,rigcopter:0,space:0,pastTown:0}
+const ART={...Object.fromEntries(DEAD.map(k=>[k,0])),land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0,belts:0,town:0,walls:0,works2:0,carts:0,rigcopter:0,space:0,pastTown:0,temple:0}
 // Five more citizens. The first one stands in until they have loaded.
 const PEOPLE=[]
 const MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','data','','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2,CX=2.8,BX=3
 const artReady=Promise.all(Object.keys(ART).map(async k=>{
- try{let q=new Image();q.src=[...DEAD,'works','belts','town','walls','works2','carts','rigcopter','space','pastTown'].includes(k)?k+'.webp':'base/'+k+'.webp';await q.decode();ART[k]=q}
+ try{let q=new Image();q.src=[...DEAD,'works','belts','town','walls','works2','carts','rigcopter','space','pastTown','temple'].includes(k)?k+'.webp':'base/'+k+'.webp';await q.decode();ART[k]=q}
  catch(e){
   if(k!=='artisan'&&k!=='armoured')throw e
   // A cached image can fail to decode during a reload. Retry the squad
@@ -1997,6 +2005,7 @@ function blast(a,b,n,wait=0,q={}){
 }
 function react(f){
  let {a,b,c,d}=f,m=Math.hypot(c-a,d-b)||1,u=(c-a)/m,v=(d-b)/m,late=f.m*.67,heavy=f.k==='shell'
+ if(f.k==='stone'||f.k==='dustfall'){let T=t+(f.k==='stone'?f.m*.67:0);for(let j=0;j<6;j++)mote('dust',c+spread(4),d+spread(3),{t:T,l:.65+roll()*.35,r:3,e:10,u:spread(22),v:spread(12),w:5,k:.52,d:3});if(f.k==='stone')for(let j=0;j<4;j++)mote('chunk',c,d,{t:T,l:.5,u:spread(18),v:spread(12),w:15+roll()*10,g:100,r:.9,k:.7});return}
  if(f.k==='nuke'){blooms.push({x:c,y:d,t});if(!calm)quake=t+2;return}
  if(f.k==='boom')return blast(c,d,.95*(f.m>1?1.5:1),max(0,f.l>f.m?f.l-f.m:0),{air:0})
  if(f.k==='ruin'){blast(c,d-4,1.7);for(let j=0;j<9;j++)mote('dust',c+spread(20),d+spread(9),{t:t+roll()*.5,l:2.2+roll()*1.6,r:9,e:27,u:spread(9),v:spread(4),w:7+roll()*8,k:.62,d:.8});return}
@@ -2683,15 +2692,15 @@ function drawUnit(u,f){
  if(zed(u.k))return drawDead(u,f)
  const old=ANCIENT.has(u.k)
  if(u.fly)return drawDrop(u,f)
- let a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f;if(u.k==='troops'||u.k==='citizen'||u.k==='atgm'||u.k==='sf'||u.k==='para'){let e=ease_(u,a,b);a=e.x;b=e.y}
- let k=u.boat?'transport':u.k,h=u.h||0,on=sel.includes(u.i),big=naval(u.k)||u.boat
+ let a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f;if(old||u.k==='troops'||u.k==='citizen'||u.k==='atgm'||u.k==='sf'||u.k==='para'){let e=ease_(u,a,b);a=e.x;b=e.y}
+ let k=u.boat&&!landOnly(u)?'transport':u.k,h=u.h||0,on=sel.includes(u.i),big=naval(u.k)||u.boat
  if(on)halo(a,b+1,big||u.k==='mech'?26:civ(u.k)?9:16,'#baff92',1.85)
- const human=k==='citizen'||k==='troops'||k==='sf'||k==='para',yaw=human||old?h*TAU/8:vehicleAngle(u,f)
+ const human=k==='citizen'||k==='troops'||k==='sf'||k==='para',yaw=old?(eased.get(u)?.yaw??vehicleAngle(u,f)):human?h*TAU/8:vehicleAngle(u,f)
  const bearing=Math.round(yaw*16/TAU)&15
  if(u.mv&&u.k!=='heli'){let q=yaw,dx=Math.sin(q),dy=-Math.cos(q)*.62;if(big)wake(a,b,dx,dy,k,u.i);else if(!civ(u.k)&&cls(u.k)!=='inf'&&u.k!=='mech'&&(!old||cls(u.k)==='horse'||u.panic>0)&&at(a,b)!==1)for(let j=0;j<2;j++){let p=(t*.9+j/2+u.i*.13)%1;puff(a-dx*(8+p*12),b-dy*(8+p*12)+3,3+5*p,'#cdb88a',.45*(1-p))}}
  let bob=(u.dig&&u.k==='citizen')?abs(Math.sin(t*5+u.i))*1.6:0,sunk=u.k==='sub'&&!(u.show>0);if(sunk)x.globalAlpha=.55
  let lift=u.k==='heli'?Math.sin(t*2+u.i)*1.2:0
- if(old&&!u.boat)drawAncient(u,a,b,f)
+ if(old&&(!u.boat||landOnly(u)))drawAncient(u,a,b,f)
  else if(k==='mech')drawMech(x,a,b,yaw,u.s,((S.t+(paused?0:f*.1))*.5+u.i*.37)%1*(u.mv?1:0),u.show>2.72)
  else if(!human||!drawPeople(u,a,b,f,k==='citizen'))sprite(k,u.s,h,a,b-bob-lift,x,bearing,VSIZE[k]||1)
  x.globalAlpha=1
@@ -2711,10 +2720,11 @@ function lane_(c){
   let [u,v]=to||[a*50/r,b*46/r];p.moveTo(c.x+a,c.y+b);p.quadraticCurveTo(c.x+(a+u)/2+(b-v)*.12,c.y+(b+v)/2,c.x+u,c.y+v)}
  lanes.set(c,{k,p});return p
 }
+function villageLane(p){for(const [c,w] of [['#76604560',5.1],['#aa906c',3.1],['#bea5798c',1.65]]){x.strokeStyle=c;x.lineWidth=w;x.stroke(p)}}
 function drawStreets(){
  x.save();x.lineCap=x.lineJoin='round'
- for(let c of S.b)if(c.h?.length&&c.done>=1&&!c.hive&&spotted(c)&&onscreen(c.x,c.y,210))pave(lane_(c),3.2,expeditionHQ(c)?age(N(c.s)):0)
- for(let s of [0,1])if(s<2){let p=roads(s);if(p)pave(p,5,age(N(s)))}
+ for(let c of S.b)if(c.h?.length&&c.done>=1&&!c.hive&&spotted(c)&&onscreen(c.x,c.y,210))expeditionHQ(c)?pave(lane_(c),3.2,age(N(c.s))):villageLane(lane_(c))
+ for(let s of [0,1])if(s<2){let p=roads(s);if(p)pave(p,5,S.sc?.map===1&&!S.sc.secured.every(Boolean)?0:age(N(s)))}
  x.restore()
 }
 // ================================================================ STAND-INS
@@ -2799,7 +2809,7 @@ function qasimBanner(p){
  x.fillStyle='#a83c2d';x.beginPath();x.moveTo(p.x+1,p.y-40);x.lineTo(p.x+13,p.y-37);x.lineTo(p.x+1,p.y-31);x.fill();x.restore()
 }
 function drawPast(u,a,b,f){
- const k=u.k,q=PAST[k],yaw=vehicleAngle(u,f),bearing=Math.round(yaw*16/TAU)&15,now=S.t+(paused?0:f*.1),d=pastStep(u,a,b),since=u.show>0?3-u.show+.1*f:9
+ const k=u.k,q=PAST[k],yaw=eased.get(u)?.yaw??vehicleAngle(u,f),bearing=Math.round(yaw*16/TAU)&15,now=S.t+(paused?0:f*.1),d=pastStep(u,a,b),since=u.show>0?3-u.show+.1*f:9
  const pick=(j,stride,hit)=>{const n=act=>q.r[act][1],w=D((d/stride+j*.382)*n('walk'))%n('walk')
   if(u.panic>0&&q.r.panic)return ['panic',D(now*9+u.i)%n('panic')]
   const e=since-j*.07;if(e>=0&&e<hit&&q.r.attack)return ['attack',D(e/hit*n('attack'))]
@@ -2835,21 +2845,44 @@ function drawCamp(b){
  x.restore();if(b.hp<b.mx*.67)for(let [u,v] of [[-30,-10],[28,4]]){smoke(b.x+u,b.y+v-8);blaze(b.x+u,b.y+v,b.hp<=0?1.2:.8)}
 }
 const TOWNX={shops:12,park:13,clock:14}
-function drawHome({a,b,j,kind,floors}){if(ART.pastTown)return pastPiece({shops:3,park:4,clock:5}[kind]??min(2,floors-1),a,b);x.drawImage(ART.town,(TOWNX[kind]??min(3,floors-1)*3+j%3)*132,0,132,180,a-22,b-38,44,60)}
+function drawHome({a,b,j,kind,floors}){if(ART.pastTown){let i={shops:3,park:4,clock:5}[kind]??(floors>2?2:floors===2?(j%4===0?0:1):(j%3===1?1:0));return pastPiece(i,a,b)};x.drawImage(ART.town,(TOWNX[kind]??min(3,floors-1)*3+j%3)*132,0,132,180,a-22,b-38,44,60)}
 
+// BHARAT_DEVI_TEMPLE_V1
+function templePiece(a,b,k=1,g=x){if(ART.temple)g.drawImage(ART.temple,0,0,132,180,a-22*k,b-38*k,44*k,60*k);else pastPiece(2,a,b,k,g)}
 function pastPiece(i,a,b,k=1,g=x){g.drawImage(ART.pastTown,i*132,0,132,180,a-22*k,b-38*k,44*k,60*k)}
 function drawExpeditionFort(b){
  // Existing modern fortress art, reused at its existing native footprint.
  x.save();disc(b.x,b.y+4,52,29,'#655c4080');house('fort',b.s,b.x,b.y,b.done,x);x.restore()
  if(b.hp<b.mx*.55)smoke(b.x-14,b.y-17)
 }
+// BHARAT_VILLAGE_TEXTURE_V1. Decorative compound only: no lots, units, buildings or path cells are added.
+function villageGround(){
+ return decal('village-ground-711',144,94,(g,r,oval,path)=>{
+  oval(0,7,64,40,'#9a805437');
+  // Softly broken earth tracks rather than a rigid paved square.
+  const lanes=[[[-47,-9],[-29,-1],[-12,7],[0,12]],[[44,-8],[31,-1],[15,8],[0,12]],[[0,12],[-5,23],[-4,35]],[[-36,20],[-22,17],[-5,23]],[[34,19],[20,16],[8,23]]];
+  for(const P of lanes){path(P,'#765f4160',5);path(P,'#bea67aaf',2.8)}
+  // Dust, tiny leaves and ground-cover; fixed local seed from decal(), no simulation randomness.
+  for(let n=0;n<58;n++){let a=r()*6.283,q=.45+.55*r(),u=Math.cos(a)*59*q,v=7+Math.sin(a)*35*q;
+   oval(u,v,.7+r()*1.9,.45+r(),['#9e8b5e55','#6d734449','#bdac7b55'][n%3]);
+  }
+  const shrubs=[[-50,-19],[32,-28],[-56,5],[55,5],[-39,27],[43,26],[6,33]];
+  for(const [u,v] of shrubs){oval(u-1,v+1,5,2.25,'#23381944');for(let n=0;n<5;n++){let a=u-3+r()*6,b=v-2+r()*4;oval(a,b,1.4+r()*1.5,1+r()*1.1,['#52683b','#6b7d43','#82924b'][n%3])}}
+ });
+}
+function villageCore(g,a,b,f=.95,tier=0){
+ const p=villageGround();g.drawImage(p,a-72*f,b-47*f,144*f,94*f);
+ // One compact central shrine, with court houses tucked in around it. All at the existing native scale.
+ const pieces=[[0,-39,-23,.94],[1,35,-24,1.04],[2,0,-13,1.55],[0,-47,3,1.02],[1,47,4,1.05],[3,-26,22,1.12],[4,26,24,.94]];
+ if(tier>0)pieces.push([0,-4,29,.68]);
+ pieces.sort((p,q)=>p[2]-q[2]);
+ for(const [i,dx,dy,k] of pieces){let u=a+dx*f,v=b+dy*f,w=k*f;
+  if(i===2&&typeof templePiece==='function')templePiece(u,v,w,g);else pastPiece(i,u,v,w,g)
+ }
+}
 function drawPastCity(b){
  const f=.95+.08*level(b),done=b.done<1;
- x.save();disc(b.x,b.y+7,65*f,42*f,'#9a805465');x.globalAlpha=done?.35+.6*b.done:1;
- const pieces=[[0,-43,-13,1.22],[2,6,-19,1.55],[1,45,-4,1.24],[3,-26,20,1.35],[4,26,22,1.06]];
- if(level(b)>0)pieces.push([5,42,-34,1.25]);
- pieces.sort((a,b)=>a[2]-b[2]);
- for(const [i,dx,dy,k] of pieces)pastPiece(i,b.x+dx*f,b.y+dy*f,k*f);
+ x.save();x.globalAlpha=done?.35+.6*b.done:1;villageCore(x,b.x,b.y,f,level(b));
  x.restore();if(b.off>0)arcs(b.x,b.y-14,44);if(!done&&b.hp<b.mx*.5)smoke(b.x-20,b.y-10)
 }
 function drawCity(b){
@@ -2914,30 +2947,62 @@ function passOver(){
 function traditionalWork(b){
  const c=cityOf(b);return b.s===0&&(b.traditional||c&&!expeditionHQ(c))&&['farm','camp','store'].includes(b.k)&&ART.pastTown&&ART.build
 }
+function traditionalPicture(k){
+ return decal('villager-work-'+k,94,82,(g,r,oval,path)=>{
+  if(k==='farm'){
+   // Existing crop texture at native camera angle, with an irregular earthen border.
+   const P=[[-36,4],[-23,-6],[-8,-15],[7,-23],[22,-13],[38,1],[23,12],[9,20],[-5,29],[-21,18]];
+   path(P,'#88704b');g.save();g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.clip()
+   for(let yy=-26;yy<36;yy+=12)for(let xx=-42;xx<42;xx+=20)g.drawImage(ART.build,126,220,55,32,xx,yy,20,12)
+   g.fillStyle='#8c70412a';g.fillRect(-40,-26,82,60)
+   for(let j=0;j<4;j++)path([[-29+j*8,7+j*6],[-13+j*8,-4+j*5],[6+j*8,-16+j*5]],'#6d542b88',.9)
+   g.restore();path([...P,P[0]],'#886b4088',1.3);pastPiece(0,-22,-4,.52,g);oval(21,13,3,2,'#6d4b2c88')
+  }else if(k==='camp'){
+   pastPiece(1,-12,-5,.92,g)
+   for(let i=0;i<5;i++){let a=4+i*3,v=5+i*2;path([[a,v],[a+22,v+10]],'#553d29',4);path([[a,v-1],[a+22,v+9]],'#bc9561',1.2);oval(a+22,v+10,2.2,1.6,'#c9a77c')}
+  }else{pastPiece(3,-7,1,1.45,g);pastPiece(1,18,4,.68,g)}
+ });
+}
+// BHARAT_REFINEMENT_V1
+function periodPreview(k,a,b){let c=home(0,a,b);return ART.pastTown&&(k==='city'||['farm','camp','store'].includes(k)&&c&&!expeditionHQ(c))}
+function pastTownSilhouette(g,a,b,f=.95){villageCore(g,a,b,f)}
 function drawTraditionalWork(b){
- pad(b);x.save();x.translate(b.x,b.y);x.globalAlpha=b.done<1?.35+.65*b.done:1
- if(b.k==='farm'){
-  // Clip the existing golden crop texture to the field's projected footprint.
-  x.save();x.beginPath();x.moveTo(-36,4);x.lineTo(7,-23);x.lineTo(38,1);x.lineTo(-5,29);x.closePath();x.clip();x.fillStyle='#8b673d';x.fillRect(-40,-26,82,60)
-  // Sample the clean crop rows from the user-owned Singularity farm cell.
-  for(let yy=-26;yy<36;yy+=12)for(let xx=-42;xx<42;xx+=20)x.drawImage(ART.build,126,220,55,32,xx,yy,20,12)
-  x.restore();pastPiece(0,-22,-4,.52);disc(21,13,3,2,'#6d4b2c',.65)
- }else if(b.k==='camp'){
-  pastPiece(1,-12,-5,.92)
-  for(let i=0;i<5;i++){let a=4+i*3,v=5+i*2;stroke([[a,v],[a+22,v+10]],'#553d29',4);stroke([[a,v-1],[a+22,v+9]],'#bc9561',1.2);disc(a+22,v+10,2.2,1.6,'#c9a77c')}
- }else{pastPiece(3,-7,1,1.45);pastPiece(1,18,4,.68)}
- x.restore();if(b.done<1)bar(b.x,b.y+22,30,b.done,'#ffd45e');if(b.hp<b.mx*.55)smoke(b.x-8,b.y-14)
+ pad(b);x.save();x.globalAlpha=b.done<1?.35+.65*b.done:1
+ const picture=traditionalPicture(b.k)
+ x.drawImage(picture,b.x-47,b.y-41,94,82);x.restore();
+ if(b.done<1)bar(b.x,b.y+22,30,b.done,'#ffd45e');if(b.hp<b.mx*.55)smoke(b.x-8,b.y-14)
 }
 function drawAncientBridges(){
- // Preserve the engine's existing bridge locations/passability; weathered timber decks replace the painted highway.
- for(let a of [188,528,858]){x.save();x.translate(a,0);x.fillStyle='#6b5140';x.fillRect(-16,752,32,94);x.fillStyle='#867052';
-  for(let y=752;y<846;y+=4){x.fillStyle=['#897353','#927a56','#766146','#a0875d'][D(y/4)%4];x.fillRect(-16,y,32,3.6);stroke([[-15,y+3.5],[15,y+3.5]],'#3b3025',.55)}
-  stroke([[-16,752],[-16,846]],'#403324',2);stroke([[16,752],[16,846]],'#c1a477',1.5);x.restore()
+ // Conceal the baked modern deck, posts and rails. Cache each original-terrain patch and timber replacement.
+ const px=ART.land.width/W,py=ART.land.height/H;
+ for(let a of [188,528,858]){if(!onscreen(a,798,90))continue;const src=a+(a===858?-58:58);
+  const picture=decal('period-bridge-'+a,72,136,(g,r,oval,path)=>{
+   g.drawImage(ART.land,(src-36)*px,730*py,72*px,136*py,-36,-68,72,136)
+   // Feather only the neighboring terrain patch so the original shoreline blends naturally at the edges.
+   g.save();g.globalCompositeOperation='destination-in';
+   let fade=g.createLinearGradient(-36,0,36,0);fade.addColorStop(0,'#0000');fade.addColorStop(.13,'#000');fade.addColorStop(.87,'#000');fade.addColorStop(1,'#0000');g.fillStyle=fade;g.fillRect(-36,-68,72,136)
+   fade=g.createLinearGradient(0,-68,0,68);fade.addColorStop(0,'#0000');fade.addColorStop(.05,'#000');fade.addColorStop(.95,'#000');fade.addColorStop(1,'#0000');g.fillStyle=fade;g.fillRect(-36,-68,72,136);g.restore()
+   g.fillStyle='#3d3228';g.fillRect(-23,-47,46,97);g.fillStyle='#6b5140';g.fillRect(-19,-46,38,94)
+   for(let y=-46;y<48;y+=3.5){g.fillStyle=['#836c4b','#917a56','#766146','#a0875d','#947b54'][(D((y+46)/3.5))%5];g.fillRect(-19,y,38,3.2);path([[-18,y+3.2],[18,y+3.2]],'#4c3828',.45)}
+   for(let side of [-1,1]){let a=side*21;path([[a,-49],[a,50]],'#4a3725',4);path([[a-1,-49],[a-1,50]],'#b69a6b',1);for(let y=-47;y<52;y+=12){g.fillStyle='#6b4c30';g.fillRect(a-2,y-4,4,8);g.fillStyle='#bea47c';g.fillRect(a-2,y-4,2,2)}}
+  });
+  x.drawImage(picture,a-36,730,72,136)
  }
+}
+function drawPastFort(b){
+ // Period masonry and courtyard buildings at the old royal fort, not the expedition's modern bunker.
+ const picture=decal('old-sindhi-fort',112,128,(g,r,oval,path)=>{
+  oval(0,9,38,24,'#63513f55');
+  if(ART.walls){for(let a of [-24,0,24])wallCell(g,0,1,a,-18);for(let a of [-32,32])for(let b of [-9,10])wallCell(g,12,1,a,b)}
+  pastPiece(5,7,-5,1.15,g);pastPiece(2,-18,8,.8,g)
+  if(ART.walls){wallCell(g,0,1,-22,22);wallCell(g,0,1,22,22);wallCell(g,0,5,0,22);for(let a of [-32,32])wallCell(g,1,6,a,22)}
+ });
+ x.drawImage(picture,b.x-56,b.y-64,112,128);if(b.hp<b.mx*.55)smoke(b.x-12,b.y-14)
 }
 function drawBuilding(b){
  if(b.k==='city'){drawCity(b);if(b.hive)blight(b);return}
  if(WALLS.includes(b.k))return drawWall(b)
+ if(b.old&&ART.pastTown)return drawPastFort(b)
  if(traditionalWork(b))return drawTraditionalWork(b)
  if(!b.sea)pad(b)
  if(b.done<1){if(!b.sea){if(b.k==='pad'){x.save();x.translate(b.x,b.y);x.scale(1.9,1.9);house('site',b.s,0,0);x.restore()}else house('site',b.s,b.x,b.y)}if(b.done>.12)house(face(b),b.s,b.x,b.y,b.done);return bar(b.x,b.y+22,30,b.done,'#ffd45e')}
@@ -3052,30 +3117,53 @@ function roads(s){
   roadPath=roadPath.slice();roadPath[s]=n?p:null}
  return roadPath[s]
 }
+function lorryAllowed(b){
+ if(!b)return false;if(!S.sc||S.test)return true;
+ let c=cityOf(b);if(b.traditional&&(!c||expeditionHQ(c)))c=nearest(cities(b.s).filter(v=>!expeditionHQ(v)),b.x,b.y)?.o;
+ c=c||nearest(cities(b.s),b.x,b.y)?.o;if(!c||expeditionHQ(c))return true;if(c.s!==0)return false;
+ if(S.sc.map===1){const i=S.sc.villages?.indexOf(c.i)??-1;return i<0||!!S.sc.secured?.[i]}
+ return !!S.sc.safe
+}
 function traffic(){
  if(lorryWorld!==S){lorryWorld=S;lorries=[];trips.clear();roadPath=[];sentAt=roadAt=0}
  if(t<sentAt||t-sentAt>1.1){sentAt=t
   for(let s of [0,1]){
-   let A=built(s,'store').filter(spotted),n=lorries.filter(l=>l.s===s).length;if(!A.length||n>=min(ease>1?3:7,A.length*3))continue
-   let a=A[(D(t)*7+n)%A.length],L=served(s).filter(q=>q[0]===a).map(q=>q[1]);if(!L.length)continue
+   let A=built(s,'store').filter(b=>spotted(b)&&lorryAllowed(b)),n=lorries.filter(l=>l.s===s).length;if(!A.length||n>=min(ease>1?3:7,A.length*3))continue
+   let a=A[(D(t)*7+n)%A.length],L=served(s).filter(q=>q[0]===a&&lorryAllowed(q[1])).map(q=>q[1]);if(!L.length||lorries.filter(l=>l.a===a.i).length>=2)continue
    let sum=L.reduce((v,b)=>v+WANTS[b.k],0),pick_=(t*37.7+n*13.1)%sum,b=L[0];for(let q of L){pick_-=WANTS[q.k];if(pick_<=0){b=q;break}}
-   let q=tripFor(a,b);if(q&&q.len>30)lorries.push({s,q,a:a.i,b:b.i,t0:t,v:21+n%3*2,k:2})
+   let q=tripFor(a,b);if(q&&q.len>30&&!lorries.some(l=>l.x!=null&&Math.hypot(l.x-q.p[0],l.y-q.p[1])<GAPL*1.2))lorries.push({s,q,a:a.i,b:b.i,t0:t,v:21+n%3*2,k:2})
   }}
- // Out with a load, a short stop, then home again.
- lorries=lorries.filter(l=>byId.has(l.a)&&byId.has(l.b)&&byId.get(l.a).s===l.s&&t>=l.t0&&t-l.t0<l.q.len*2/l.v+3)
- let out=lorries.map(l=>rolling(l.q,t-l.t0,l.v,l.s,l.k))
+ // Reuse the tested visual-only spacing from Singularity.
+ let dt=min(.2,max(0,t-(traffic.t??t)));traffic.t=t
+ lorries=lorries.filter(l=>byId.has(l.a)&&byId.has(l.b)&&byId.get(l.a).s===l.s&&lorryAllowed(byId.get(l.a))&&lorryAllowed(byId.get(l.b))&&t>=l.t0&&t-l.t0<l.q.len*2/l.v+3)
+ let cars=[];for(let l of lorries)cars.push({who:l,key:'l'+l.a+'>'+l.b+'@'+l.t0.toFixed(3),go:()=>rolling(l.q,t-l.t0,l.v,l.s,l.k),stay:()=>rolling(l.q,t-l.t0-dt,l.v,l.s,l.k),hold:()=>{l.t0+=dt}})
  // Every goods road has its own lorry, out loaded and home empty. It waits at the yard while nobody works there.
  for(let q of S.belts)if(q.r&&q.p&&drives.has(q)){
-  let a=byId.get(q.a),b=byId.get(q.b);if(!a||!b||!spotted(a)||!onscreen((a.x+b.x)/2,(a.y+b.y)/2,gap(a,b)/2+40))continue
+  let a=byId.get(q.a),b=byId.get(q.b);if(!a||!b||!lorryAllowed(a)||!lorryAllowed(b)||!spotted(a)||!onscreen((a.x+b.x)/2,(a.y+b.y)/2,gap(a,b)/2+40))continue
   let l=driveOf(q),v=19+q.a%4,T=l.len*2/v+5,on=q.on&&!(a.k==='chip'||a.k==='server')||(a.k==='chip'||a.k==='server')&&a.on;if(l.len<26)continue
-  let c=carts.get(q)||{e:(q.a*3.7)%T,t};carts.set(q,c);let was=c.e;if(on||c.e>.1)c.e+=min(.2,max(0,t-c.t));c.t=t;if(c.e>=T)c.e=0
-  out.push(rolling(l,c.e,v,q.s,HAUL[a.k]))}
- return out.filter(o=>onscreen(o.x,o.y,30)&&(o.s===0||S.reveal||vis[tcell(o.x,o.y)]))
+  let c=carts.get(q)||{e:(q.a*3.7)%T,t};carts.set(q,c);let was=c.e,step_=0;if(on||c.e>.1)step_=min(.2,max(0,t-c.t));c.e+=step_;c.t=t;if(c.e>=T)c.e=0
+  cars.push({who:c,key:'c'+q.a+'>'+q.b,go:()=>rolling(l,c.e,v,q.s,HAUL[a.k]),stay:()=>rolling(l,was,v,q.s,HAUL[a.k]),hold:()=>{c.e=was}})}
+ let out=queueLorries(cars)
+ return out.filter(o=>onscreen(o.x,o.y,30)&&(o.s===0||S.reveal||vis[tcell(o.x,o.y)])&&!(S.sc?.map===1&&!S.test&&arrivalVillages().some((v,i)=>v&&!S.sc.secured?.[i]&&dist(v.x,v.y,o.x,o.y)<110)))
+}
+const GAPL=19*LORRY,LANE=5*LORRY,ROOM=12*LORRY,LEN=8.5*LORRY,WID=4*LORRY,BAYR=16*LORRY
+function queueLorries(cars){
+ for(let c of cars){c.o=c.go();c.p=c.stay();let dx=c.o.x-c.p.x,dy=c.o.y-c.p.y,m=Math.hypot(dx,dy);c.mv=m>.01;c.h=[Math.sin(c.o.yaw),-Math.cos(c.o.yaw)/1.34];let n=Math.hypot(...c.h)||1;c.h=[c.h[0]/n,c.h[1]/n]}
+ let ahead=(a,b)=>{let dx=b.p.x-a.o.x,dy=b.p.y-a.o.y,f=dx*a.h[0]+dy*a.h[1],side=Math.abs(dx*a.h[1]-dy*a.h[0]);if(f<=0)return 0;let same=a.h[0]*b.h[0]+a.h[1]*b.h[1];if(same<=-.5)return 0;return f<=GAPL&&side<=LANE||Math.hypot(dx,dy)<ROOM}
+ for(let a of cars){a.wait=0;if(!a.mv)continue;for(let b of cars)if(b!==a&&ahead(a,b)){if(a.mv&&b.mv&&ahead(b,a)&&a.key<b.key)continue;a.wait=1;break}}
+ for(let a of cars){let w=a.who;a.held=0;if(a.wait&&(w.held||0)<5){w.held=(w.held||0)+min(.2,max(0,t-(w.heldAt??t)));a.hold();a.held=1;a.o=a.p}else if(!a.wait)w.held=0;w.heldAt=t}
+ let G=[0,1].flatMap(s=>built(s,'store').filter(b=>b.done>=1&&lorryAllowed(b)).map(b=>[b.x,b.y,...gate_(b)])),near=o=>G.some(g=>Math.hypot(o.x-g[0],o.y-g[1])<70),bay=o=>G.findIndex(g=>Math.hypot(o.x-g[2],o.y-g[3])<BAYR)
+ let body=(o,h)=>({x:o.x,y:o.y-3,h}),hits=(A,B)=>{for(let [ax,ay] of [A.h,[-A.h[1],A.h[0]],B.h,[-B.h[1],B.h[0]]]){let d=Math.abs((B.x-A.x)*ax+(B.y-A.y)*ay),r=q=>LEN*Math.abs(q.h[0]*ax+q.h[1]*ay)+WID*Math.abs(-q.h[1]*ax+q.h[0]*ay);if(d>=r(A)+r(B))return 0}return 1}
+ let placed=[],shown=[],clash=(c,o)=>{let B=body(o,c.h),n=near(o),k=bay(o);return placed.some(p=>(k>=0&&p.bay===k)||(n||p.near||c.h[0]*p.h[0]+c.h[1]*p.h[1]>-.5)&&hits(B,p.B))}
+ for(let c of cars.slice().sort((p,q)=>(p.mv-q.mv)||(p.key<q.key?-1:1))){
+  let o=c.o;if(clash(c,o)){if(c.mv&&!c.held){c.hold();c.held=1;o=c.o=c.p}if(clash(c,o)){let w=c.who;w.x=o.x;w.y=o.y;w.hid=(w.hid||0)+min(.2,max(0,t-(w.hidAt??t)));w.hidAt=t;if(w.hid>6){w.hid=0;if(w.q)w.t0=-1e9;else w.e=0}continue}}
+  placed.push({B:body(o,c.h),h:c.h,near:near(o),bay:bay(o)});c.who.x=o.x;c.who.y=o.y;c.who.hid=0;c.who.hidAt=t;shown.push(o)}
+ return shown
 }
 const HAUL={farm:0,camp:1,chip:3,server:3},carts=new WeakMap()
 function rolling(l,e_,v,s,k){
  let e=e_*v,back=e>l.len+v*3,d=back?max(0,2*l.len+v*3-e):min(e,l.len),[a,b]=along(l,d),[p,q]=along(l,min(l.len,d+6)),[g,h]=along(l,max(0,d-6)),dx=(p-g)*(back?-1:1),dy=(q-h)*(back?-1:1),m=Math.hypot(dx,dy)||1
- return {lorry:1,x:a-dy/m*2.2,y:b+dx/m*2.2,yaw:Math.atan2(dx,-dy*1.34),s,k:back?4:k}
+ return {lorry:1,x:a-dy/m*3.4,y:b+dx/m*3.4,yaw:Math.atan2(dx,-dy*1.34),s,k:back?4:k}
 }
 function drawLorry(o){let q=(((Math.round(o.yaw*16/TAU)%16)+16)%16);x.drawImage(ART.carts,q*96,(o.s*5+o.k)*96,96,96,o.x-15*LORRY,o.y-18.8*LORRY,30*LORRY,30*LORRY)}
 let dark=null
@@ -3116,11 +3204,12 @@ function drawMissile(m){
 function mushroom(){}
 // Shots in flight. What happens at either end is handled by react().
 function drawFx(f){
- let p=1-f.l/f.m;if(p<0||p>=.67||['boom','ruin','nuke'].includes(f.k))return
- let q=p*1.5,far=Math.hypot(f.c-f.a,f.d-f.b),lift=f.k==='shell'?min(86,18+far*.32):f.k==='rocket'?far*.07:0,at_=v=>[f.a+(f.c-f.a)*v,f.b+(f.d-f.b)*v-Math.sin(v*Math.PI)*lift],[a,b]=at_(q)
+ let p=1-f.l/f.m;if(p<0||p>=.67||['boom','ruin','nuke','dustfall'].includes(f.k))return
+ let q=p*1.5,far=Math.hypot(f.c-f.a,f.d-f.b),lift=f.k==='shell'||f.k==='stone'?min(86,18+far*.32):f.k==='rocket'?far*.07:0,at_=v=>[f.a+(f.c-f.a)*v,f.b+(f.d-f.b)*v-Math.sin(v*Math.PI)*lift],[a,b]=at_(q)
  if(f.k==='arrow'){for(let j=0;j<5;j++){let e=q*1.15-j*.05;if(e<0||e>1)continue;let o=(j-2)*3,h=Math.sin(e*Math.PI)*16,X=f.a+(f.c-f.a)*e+o,Y=f.b+(f.d-f.b)*e-3-h,e2=min(1,e+.05),h2=Math.sin(e2*Math.PI)*16;stroke([[X,Y],[f.a+(f.c-f.a)*e2+o,f.b+(f.d-f.b)*e2-3-h2]],'#3b2a18',.9)}return}
  if(f.k==='gunfire'){x.globalCompositeOperation='lighter';for(let j=0;j<4;j++){let e=q*1.3-j*.13;if(e<0||e>1)continue;let o=(j%2?1:-1)*(1.4+j*.5);stroke([[f.a+(f.c-f.a)*e+o,f.b+(f.d-f.b)*e-3],[f.a+(f.c-f.a)*min(1,e+.09)+o,f.b+(f.d-f.b)*min(1,e+.09)-3]],'#ffdc8a',1.05)}x.globalCompositeOperation='source-over';return}
  if(f.k==='torp'){for(let j=0;j<7;j++){let [u,v]=at_(max(0,q-j*.05));disc(u,v,1.6+j*.5,.8+j*.25,'#e6fbff',.7-j*.09)}return}
+ if(f.k==='stone'){disc(f.a+(f.c-f.a)*q,f.b+(f.d-f.b)*q,2.5,1.3,'#302b22',.3);disc(a,b,2.8,2.3,'#6d6252');return}
  if(f.k==='shell'){disc(f.a+(f.c-f.a)*q,f.b+(f.d-f.b)*q,2.6,1.4,'#0c0d0a',.3);for(let j=1;j<7;j++){let [u,v]=at_(max(0,q-j*.022));puff(u,v,2.2+j*.35,'#e9e2d2',.34-j*.05)}disc(a,b,1.8,1.8,'#17120d');x.globalCompositeOperation='lighter';puff(a,b,5,'#ff9a3c',.6);x.globalCompositeOperation='source-over';return}
  if(f.k==='rocket'){for(let j=1;j<13;j++){let [u,v]=at_(max(0,q-j*.032));puff(u,v,2+j*.55,'#e8e4da',.55-j*.04)}x.globalCompositeOperation='lighter';puff(a,b,8,'#ffb14f',.95);puff(a,b,3.4,'#fff4cf',1);x.globalCompositeOperation='source-over';return}
  let [c,d]=at_(max(0,q-.12));x.globalCompositeOperation='lighter';stroke([[c,d],[a,b]],'#ff9d3a',2.6);stroke([[(a+c)/2,(b+d)/2],[a,b]],'#fff3c4',1.4);puff(a,b,6,'#ffb65a',.7);x.globalCompositeOperation='source-over'
@@ -3190,12 +3279,13 @@ function draw(f=1){
  for(let m of S.m)drawMissile(m)
  for(let q of fx)if(onscreen(q.c,q.d,160)&&(S.reveal||vis[tcell(q.c,q.d)]))drawFx(q)
  if(!S.reveal){x.imageSmoothingEnabled=true;x.drawImage(fogC,0,0,W,H);let E=600;x.drawImage(fogC,0,TH-1,TW,1,0,H,W,E);x.drawImage(fogC,0,0,TW,1,0,-E,W,E);x.drawImage(fogC,0,0,1,TH,-E,0,E,H);x.drawImage(fogC,TW-1,0,1,TH,W,0,E,H);x.fillStyle='#0c1e2deb';for(let [a,b] of [[-E,-E],[W,-E],[-E,H],[W,H]])x.fillRect(a,b,E,E)}
+ const obj=objectiveTarget();if(obj&&onscreen(obj.x,obj.y,20)&&!sel.includes(obj.i)){let r=clamp((obj.q?34:18)*z,15,30)/z;ring(obj.x,obj.y+2,r,'#1e2018',3.6/z,.52);ring(obj.x,obj.y+2,r,'#c8ad70',1.5/z,.92)}
  skylight()
  paintGod();prayerLight()
  if(N(0).rally)flag(N(0).rally);for(let i of sel){let b=byId.get(i);if(b?.q&&!b.s&&b.rally)flag(b.rally)}
  if(mode?.m==='build'&&mode.k==='wall'){let G=wallPts().map(([a,b,ok])=>({x:a,y:b,ok,k:'wall',done:1,hp:1,mx:1,s:0}));G.forEach((p,i)=>{p.post=!i||i===G.length-1||i%5===0;let nb=[G[i+1]].filter(q=>q&&q.ok&&p.ok);drawWall(p,x,p.ok?.85:.35,nb);if(!p.ok)ring(p.x,p.y+2,10,'#ff6a4a',1.6)});if(!mode.a)ring(mode.x,mode.y+3,14,place(0,'wall',mode.x,mode.y)?'#ff6a4a':'#a8ff7a',2.5)}
  else if(mode?.m==='build'&&mode.k==='gate'){let bad=place(0,'gate',mode.x,mode.y);drawWall({k:'gate',x:mode.x,y:mode.y,done:1,hp:1,mx:1,s:0},x,.85);ring(mode.x,mode.y+3,18,bad?'#ff6a4a':'#a8ff7a',2.5)}
- else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y);x.globalAlpha=.8;if(mode.k==='city')x.drawImage(ART.cities,age(N(0))*170*CX,3*CX,170*CX,125*CX,mode.x-76,mode.y-65,136,100);else house(mode.k,0,mode.x,mode.y);x.globalAlpha=1;let g=mode.k==='city'?60:B[mode.k][4]*1.4;ring(mode.x,mode.y+3,g,bad?'#ff6a4a':'#a8ff7a',3)}
+ else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y);x.globalAlpha=.8;if(mode.k==='city'&&ART.pastTown)pastTownSilhouette(x,mode.x,mode.y,1);else if(periodPreview(mode.k,mode.x,mode.y))x.drawImage(traditionalPicture(mode.k),mode.x-47,mode.y-41,94,82);else if(mode.k==='city')x.drawImage(ART.cities,age(N(0))*170*CX,3*CX,170*CX,125*CX,mode.x-76,mode.y-65,136,100);else house(mode.k,0,mode.x,mode.y);x.globalAlpha=1;let g=mode.k==='city'?60:B[mode.k][4]*1.4;ring(mode.x,mode.y+3,g,bad?'#ff6a4a':'#a8ff7a',3)}
  if(mode?.m==='drop'&&mode.x){ring(mode.x,mode.y,30,'#c9ff9a',2.2);ring(mode.x,mode.y,6,'#c9ff9a',2)}
  if(mode?.m==='strike'&&mode.x)ring(mode.x,mode.y,mode.k==='hijack'?HIJACKR:95,'#8feaff',2.5);if(mode?.m==='launch'&&mode.x){let w=mode.k==='nuke'?140:38;ring(mode.x,mode.y,w,'#ffd23f',2.5);ring(mode.x,mode.y,6,'#ffd23f',2.5)}
  if(drag?.box){let [a,b]=toWorld(drag.x,drag.y),[c,d]=toWorld(drag.cx,drag.cy);x.strokeStyle='#c9ff9a';x.fillStyle='#b9ff8a22';x.lineWidth=1.6/z;x.fillRect(a,b,c-a,d-b);x.strokeRect(a,b,c-a,d-b)}
@@ -3230,6 +3320,7 @@ function threatArrows(){
   x.font='700 12px system-ui,sans-serif';x.textAlign='center';let tx=clamp(ax-Math.cos(a)*30,44,vw-44),ty=clamp(ay-Math.sin(a)*24+4,top-6,bot+10),w=x.measureText(q.k).width+10
   x.globalAlpha=.9;x.fillStyle='#2a0907';x.fillRect(tx-w/2,ty-12,w,17);x.globalAlpha=1;x.fillStyle='#ffd0c8';x.fillText(q.k,tx,ty)}
  x.restore()}
+function objectiveTarget(){if(!started||!S.sc||S.test||S.prac||S.tut!=null||S.won!=null||S.sc.complete||dlg.open||mode||powerGod>=0||boxMode||drag?.box)return null;const g=goal();if(!g)return null;const a=g.action?.();const o=a?(a.startsWith('see:')?byId.get(+a.slice(4)):null):g.at?.();if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||!inRegion(o.x,o.y))return null;const v=vis[tcell(o.x,o.y)];if(o.s!==0&&!S.reveal&&!v&&!(o.q&&o.sn&&seen[tcell(o.x,o.y)]))return null;return o}
 function drawMini(){
  if(!ART.land)return;let g=mini.getContext('2d'),f=192/W,h=220/H;g.drawImage(ART.land,0,0,192,220);g.save();g.globalCompositeOperation='multiply';g.fillStyle='#c4b69c';g.fillRect(0,0,192,220);g.restore()
  for(let i=0;i<owner.length;i++)if(owner[i]>=0&&(owner[i]===0||seen[i])){g.fillStyle=owner[i]?'#ff3a2a3d':'#2a8bff3d';g.fillRect(i%TW*TC*f,D(i/TW)*TC*h,TC*f+.3,TC*h+.3)}
@@ -3240,6 +3331,7 @@ function drawMini(){
  for(let q of threats()){let r=q.hive?4:3;g.fillStyle='#e8322a';g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.arc(q.x*f,q.y*h,r,0,7);g.fill();g.stroke();g.strokeStyle='#ff5a4a';g.lineWidth=2;g.beginPath();g.arc(q.x*f,q.y*h,r+4+3*Math.sin(S.t*4),0,7);g.stroke()}
  g.strokeStyle='#061522';g.lineWidth=5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h);g.strokeStyle='#fff5cd';g.lineWidth=2.5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h)
  if(S.sc?.map===1){let [a,b,c,d]=region();g.drawImage(mini,a*f,b*h,(c-a)*f,(d-b)*h,0,0,192,220);mini.style.height=(mini.clientWidth*(d-b)/(c-a))+'px'}else mini.style.height=''
+ const obj=objectiveTarget();if(obj){let [a,b,c,d]=region(),mx=(obj.x-a)*192/(c-a),my=(obj.y-b)*220/(d-b);g.save();g.strokeStyle='#262719';g.lineWidth=5;g.beginPath();g.arc(mx,my,9,0,TAU);g.stroke();g.strokeStyle='#d2b77a';g.lineWidth=2.8;g.beginPath();g.arc(mx,my,9,0,TAU);g.stroke();g.restore()}
  if(N(0).sat>0){let w=watch(0);g.fillStyle=w?'#0b3a4fe6':'#071621d9';g.fillRect(4,170,w===2?104:112,46);g.globalAlpha=w?1:.55;skyBit(436,548,144,102,0,7,175,1.05,g);g.globalAlpha=1;g.fillStyle=w?'#a9f1ff':'#b9c9d2';g.font='700 30px system-ui,sans-serif';g.textAlign='left';g.fillText(w===2?'All':working(0,'dish')?passLeft(0)+'s':'!',60,204)}
 }
 // ================================================================ CONTROLS
@@ -3318,7 +3410,12 @@ function paint(el){
  let gallery=el===dlg&&dlg.dataset.k==='gallery',scratch=gallery?document.createElement('canvas'):null;
  for(let c of el.querySelectorAll('canvas[data-p]')){let out=c.getContext('2d'),[k,s='0']=c.dataset.p.split(','),n=c.width;s=+s;out.clearRect(0,0,n,n);if(!ART.motor)continue;let g=out;
  if(scratch){scratch.width=scratch.height=n*3;g=scratch.getContext('2d',{willReadFrequently:true})}g.save();if(scratch)g.translate(n,n);g.scale(n/36,n/36)
-  if(k==='city'&&s)g.drawImage(ART.cities,(340+96)*CX,(130+28)*CX,70*CX,74*CX,0,-1,36,38);else if(k==='jet'||k==='bomber'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='jet'?1:0))*256,0,256,256,-19,-19,38,38)}else if(k==='cruise'||k==='nuke'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='nuke'?4:3))*256,0,256,256,-22,-22,44,44)}
+  if(k.startsWith('period-')&&['farm','camp','store'].includes(k.slice(7))&&ART.pastTown&&ART.build)g.drawImage(traditionalPicture(k.slice(7)),1,3,34,30);
+  else if(k==='period-fort'&&ART.pastTown){pastPiece(2,18,26,.64,g);pastPiece(5,20,17,.46,g)}
+  else if(k==='city'&&!s&&ART.pastTown)templePiece(18,25,.7,g);
+  else if(k==='city'&&s){for(let [a,b] of [[9,24],[23,26],[18,16]]){g.fillStyle='#a99b7c';g.beginPath();g.moveTo(a-8,b);g.lineTo(a,b-12);g.lineTo(a+8,b);g.fill();g.fillStyle='#71563d';g.beginPath();g.moveTo(a,b-12);g.lineTo(a+8,b);g.lineTo(a+2,b);g.fill()}}
+  else if(k==='village1'||k==='village2'){if(PAST[k]?.i)pastFrame(g,k,0,'idle',0,5,18,28,1);else sprite('citizen',0,3,18,23,g)}
+  else if(k==='jet'||k==='bomber'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='jet'?1:0))*256,0,256,256,-19,-19,38,38)}else if(k==='cruise'||k==='nuke'){g.translate(18,18);g.rotate(.7);g.drawImage(ART.aviation,(s*5+(k==='nuke'?4:3))*256,0,256,256,-22,-22,44,44)}
   else if(MOTOR.includes(k)||k==='troops'||k==='sf'||k==='para'||ANCIENT.has(k)||k==='citizen'){let q=k==='citizen'?1.25:.88;g.scale(q,q);sprite(k,s,3,18/q,20/q+(k==='citizen'?6:2),g)}else if(SHIPS.includes(k)){let q=k==='boat'||k==='transport'?.68:.44;g.scale(q,q);sprite(k,s,3,18/q,20/q,g)}
   else if(k==='mech'){drawMech(g,18,32,3.53,s,0,0,.5)}
   else if(k==='wall'||k==='gate'){let st=s===1||!!(S&&R(N(0),'stone'));if(k==='gate'){g.scale(.95,.95);drawWall({k:'gate',x:19,y:30,done:1,hp:1,mx:1,s:0,stone:st},g)}else{g.scale(1.15,1.15);let A={x:26,y:17,post:1},B0={x:16,y:22,post:0},C0={x:6,y:27,post:1};for(let [p,nb] of [[A,[B0]],[B0,[C0]],[C0,[]]])drawWall({...p,done:1,hp:1,mx:1,stone:st},g,1,nb)}}
@@ -3358,7 +3455,7 @@ function skyLine(b){
 }
 function buildMenu(){const T=buildTabs(),l=(T.find(([i])=>i===buildTab)||T[0]||[0,[]])[1];return l.map(k=>btn('build:'+k,B[k][0],k,{c:cost(0,'b',k),off:!!why(0,'b',k),n:mine(0,k).length||null})).join('')}
 const mix=L=>{let m={};for(let u of L)m[u.k]=(m[u.k]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
-function storyHtml(){let d=S.dialogue?.[0];const safe=v=>String(v).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));return d?'<div class="story"><strong>'+safe(d.speaker)+'</strong><p>'+safe(d.text)+'</p><button data-a=storynext>Continue</button></div>':''}
+function storyHtml(){let d=S.dialogue?.[0];const safe=v=>String(v).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));return d?'<div class="story"><strong>'+safe(d.speaker)+'</strong><p dir=auto>'+safe(d.text)+'</p><button data-a=storynext>Continue</button></div>':''}
 function tipButton(text){return '<button class=tip data-a=tips>'+svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>')+'<span>'+text+'</span></button>'}
 function ui(force){
  if(!S)return;let n=N(0),cap=comCap(n)
@@ -3372,11 +3469,11 @@ function ui(force){
  let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=researchBase(0)
  put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>',view.hot],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Research',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="'+(hot?'hot':'')+'" data-a="'+a+'" aria-label="'+l+(a==='army'?' '+arm:a==='idle'?' '+idle:'')+'">'+svg(p)+'<span>'+l+'</span>'+(a==='army'&&arm?'<b class=badge>'+arm+'</b>':a==='idle'?'<b class="badge warm">'+idle+'</b>':'')+'</button>').join(''))
  // Messages, or advice when nothing is happening
- let tut=lesson(),mission=started&&(!tut||tut.goal)?campaignAdvice():null,fresh=tut&&!tut.goal?[]:news.filter(q=>S.t-q.t<9&&!tut).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(mission?tipButton(mission[0]):'')+(started&&!tut?storyHtml():'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(!mission&&(tut?tut.goal:tips)&&!mode&&started?((s)=>s&&tipShow(s[0])?tipButton(s[0]):'')(advice()):''))+(tut?tut.html:''))
+ let tut=lesson(),mission=started&&(!tut||tut.goal)?campaignAdvice():null,fresh=(tut&&!tut.goal||started&&S.dialogue?.length)?[]:news.filter(q=>S.t-q.t<9&&!tut).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(mission?tipButton(mission[0]):'')+(started&&!tut?storyHtml():'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(!mission&&(tut?tut.goal:tips)&&!mode&&started?((s)=>s&&tipShow(s[0])?tipButton(s[0]):'')(advice()):''))+(tut?tut.html:''))
  // Selection
  let o=one(),L=units(),h='',a=''
  if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]),c=cost(0,'b','wall'),bill=Object.keys(c).map(r=>c[r]*L.length+' '+r).join(' + ');h=headline('wall','Wall',mode.a?(L.length?'Tap where it ends · '+L.length+' pieces · '+bill:'Tap where it ends, inside your border'):place(0,'wall',mode.x,mode.y)||'Tap where it starts, inside your border');a=''}
- else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y),lose=bad||WALLS.includes(mode.k)?0:homesIn(mode.k,mode.x,mode.y);h=headline(mode.k,B[mode.k][0],bad||(lose?'Clears '+lose+(lose>1?' homes':' home'):B[mode.k][7]));a=''}
+ else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y),lose=bad||WALLS.includes(mode.k)?0:homesIn(mode.k,mode.x,mode.y);h=headline(periodPreview(mode.k,mode.x,mode.y)&&mode.k!=='city'?'period-'+mode.k:mode.k,B[mode.k][0],bad||(lose?'Clears '+lose+(lose>1?' homes':' home'):B[mode.k][7]));a=''}
  else if(mode?.m==='strike')h=headline('ai'+mode.k,STRIKE[mode.k][0],mode.x?(mode.k==='hijack'?prey(0,mode.x,mode.y).length+' vehicles in reach':nearest(cities(1),mode.x,mode.y)?.d<=90?STRIKE[mode.k][3]:'Tap an enemy city'):mode.k==='hijack'?'Tap a group of enemy vehicles':'Tap an enemy city')
  else if(mode?.m==='launch')h=headline(mode.k,MISSILE[mode.k][0],mode.x?(mode.k==='nuke'?S.doom+' left on the doomsday clock'+(S.doom<=1?'. This one ends the world.':''):MISSILE[mode.k][4]):'Tap a target')
  else if(mode?.m==='drop')h=headline('sf','Airdrop',mode.x?mode.ids.length+' special forces will drop here':'Tap any ground you have seen',null,'<button data-a=nope>Back</button>')
@@ -3388,9 +3485,9 @@ function ui(force){
  else if(o&&o.q&&o.s===0){
   let b=o,c=cityOf(b),w=slots(b),r=JOB[b.k],sub=WALLS.includes(b.k)&&b.done>=1?(R(n,'stone')?'Stone':'Timber')+' · '+Math.ceil(b.hp)+' health':b.done<1?'Under construction · '+Math.round(b.done*100)+'%':b.as?'Assimilating · '+Math.ceil(b.as)+'s':w?workers(b)+' of '+w+' worker groups · +'+Math.round(b.k==='coal'?workers(b)*6:workers(b)*perWorker(0,b.k,b))+' '+(r?RNAME[r].toLowerCase():'coal'):b.k==='city'?['Small city','Large city','Major city'][level(b)]+(b.cap0===1?' · Capital':'')+' · '+S.b.filter(q=>q.city===b.i&&q.k==='farm').length+'/5 farms · '+(b.h?.length||0)+' of '+LOTS[min(2,age(n))]+' homes'+(b.rest?' · Restless':b.full?' · Full':b.want==='power'?' · Needs power to grow':b.want==='food'?' · Needs food to grow':''):b.k==='univ'?(b.sch||0)+' of 7 scholars · +'+(6+6*(b.sch||0))+' knowledge':b.planes?b.planes.length+' of 5 aircraft · '+b.planes.filter(p=>!p.out&&p.rest<=0).length+' ready':b.off>0?'No power · '+Math.ceil(b.off)+'s':b.k==='store'?(S.belts.filter(q=>q.b===b.i).length||'No')+' places send goods here':b.k==='power'?(b.fuel>0?MW+' MW · coal for '+Math.round(b.fuel/.4)+'s':'Out of coal. Build a coal mine beside a mountain'):LOAD[b.k]&&!(b.pw>0)?(b.gr?'No electricity. Build a power station':'Off the grid. Build a pylon between it and your city'):LOAD[b.k]&&b.pw<1?'Low power · '+Math.round(b.pw*100)+'% speed':b.k==='chip'?(b.on?'Making 7 circuits every 30s'+(b.sold?' · selling them':''):b.ore<1?'Waiting for metal. Belt a mine to it':'Waiting for room'):b.k==='server'?(b.on?'Making 4 servers every 30s':b.in<.3?'Waiting for circuits':'Waiting for room'):b.miss?b.miss.length+(b.miss.length===1?' missile ready':' missiles ready')+' · Doomsday clock '+max(0,S.doom):b.k==='data'?(n.singT>0?'Singularity held '+n.singT+' of '+HOLD+'s':(n.mind?'Your AI: '+STAGE(n):'No AI yet')+' · '+(n.res.know>=1000?(n.res.know/1000).toFixed(1)+'k':D(n.res.know))+' knowledge · '+D(b.srv||0)+' servers'):ONLY.includes(b.k)?skyLine(b):b.k==='library'?techs(n)+' levels · '+AGES[age(n)]+' Age':B[b.k][7]
   if(expeditionHQ(b))sub='Expedition headquarters · '+Math.ceil(b.hp)+' health · engineers and light vehicles';
-  h=headline(b.k==='pad'?'pad':face(b),b.k==='city'?b.name:nameB(b),sub,b.hp/b.mx,(b.cap0?'':'<button data-a=raze>Raze</button>')+X)
-  if(b.done>=1&&!(b.as)){a=queueHtml(b)
-   if(b.k==='fort')a+=order_('u','citizen',b,'Engineers','citizen');if(b.k==='city')a+=order_('u','citizen',b,expeditionHQ(b)?'Engineers':'Sindhi villagers','citizen')+btn('menu:build','Build','works');if(expeditionHQ(b))for(const k of HQVEH)a+=order_('u',k,b,U[k][0],k)
+  h=headline(b.old?'period-fort':expeditionHQ(b)?'fort':traditionalWork(b)?'period-'+b.k:b.k==='pad'?'pad':face(b),b.k==='city'?b.name:b.old?'Old royal fort':nameB(b),sub,b.hp/b.mx,(b.cap0?'':'<button data-a=raze>Raze</button>')+X)
+  if(b.done>=1&&!(b.as)&&!b.old){a=queueHtml(b)
+   if(b.k==='fort')a+=order_('u','citizen',b,'Engineers','citizen');if(b.k==='city')a+=order_('u','citizen',b,expeditionHQ(b)?'Engineers':'Sindhi villagers',expeditionHQ(b)?'citizen':'village1')+btn('menu:build','Build','works');if(expeditionHQ(b))for(const k of HQVEH)a+=order_('u',k,b,U[k][0],k)
    if(b.k==='city'){let p=prayersAt(b);a+=btn('pray','Pray','citizen',{n:p.length+'/'+prayerLimit(b)})+btn('release','Return','farm')}
    if(WALLS.includes(b.k)&&!R(n,'stone')&&home(0,b.x,b.y)===null&&cities(0)[0]||WALLS.includes(b.k)&&!R(n,'stone')&&cities(0)[0])a+=btn('stone','Turn to stone','wall,1',{c:cost(0,'t','stone'),off:!!why(0,'t','stone',cities(0)[0])})
    if(b.k==='city'&&!expeditionHQ(b))a=btn('district','Districts','city',{n:'+'+district(b).beds})+a
@@ -3410,7 +3507,7 @@ function ui(force){
  }else if(o&&o.s>0){h=headline((o.k)+',1',o.q?(o.k==='city'?o.name:B[o.k][0]):U[o.k][0],(o.hive?'Hive · '+(o.hp<=0?'Walls down. Send infantry to cleanse it.':Math.ceil(max(0,o.hp))+' health'):(nameOf(o.s)+' · ')+(o.k==='city'&&o.hp<=0?'Walls down. Send infantry to take it.':Math.ceil(max(0,o.hp))+' health')),max(0,o.hp)/(o.mx||maxHp(o.s,o.k)),X)}
  else if(L.length){
   let m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>(u.still>4||u.fortified)&&(cls(u.k)==='inf'||cls(u.k)==='at'))
-  h=headline(k,L.length===1&&L[0].leader?L[0].leader:m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0],L.every(waitingEngineer)?'Engineers remain at the fort until the first village is secured.':att?'Losing health in enemy land. Bring a supply truck.':dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':L.every(u=>u.explore)?'Exploring. Tap the ground to take back control.':m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11],hp,X)
+  h=headline(L.every(u=>u.villager)?'village1':k,L.every(u=>u.villager)?(L.length>1?L.length+' × ':'')+'Sindhi villagers':L.length===1&&L[0].leader?L[0].leader:m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0],L.every(waitingEngineer)?'Engineers remain at the fort until the first village is secured.':att?'Losing health in enemy land. Bring a supply truck.':dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':L.every(u=>u.explore)?'Exploring. Tap the ground to take back control.':m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11],hp,X)
   if(L.some(u=>u.k==='citizen'))a+=btn('menu:build','Build','works')
   else{a+=btn('stop','Hold here','fort');if(L.some(elite))a+=btn('fortify',L.filter(elite).every(u=>u.fortified)?'Leave fortification':'Fortify','wall',{on:L.filter(elite).every(u=>u.fortified)});if(L.some(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)))a+=btn('explore',L.every(u=>u.explore)?'Stop exploring':'Explore','scout',{on:L.every(u=>u.explore)});if(L.some(u=>u.k==='sf')){let rd=L.filter(u=>u.k==='sf'&&!(u.dropT>S.t)&&!u.fly).length,wait=L.filter(u=>u.k==='sf'&&u.dropT>S.t).map(u=>u.dropT-S.t);a+=btn('drop','Airdrop'+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+btn('box','Select more','troops')}
   if(L.every(u=>u.k==='citizen'))a=btn('auto','Find work','farm')+a
@@ -3624,7 +3721,7 @@ function unitGallery(){
 function menu(){paused=true;let n=N(0),row=(a,l,v)=>'<button class=set data-a="'+a+'"><span>'+l+'</span><b>'+v+'</b></button>',st=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>'
  page(nameOf(0),NOTE_+'<div class=stats>'+st('Age',AGES[age(n)])+st('Time',D(S.t/60)+':'+String(D(S.t%60)).padStart(2,'0'))+st('Population',popOf(0)+' of '+popCap(n))+st('Land',Math.round(n.land*100)+'%')+st('Praying',S.faith.n)+(S.test?st('Optional plague',S.zed.on?hives().length+' hives':'Inactive'):'')+st('Electricity',energy(0).gen+' of '+energy(0).load+' MW')+st('Chapter',S.sc?.map===1?'Map 1 · Arrival':'Map 2 · Raja Dahir')+st('Current objective',goal()?.t||'Complete')+(S.test?st('Expedition AI',STAGE(n)):'')+'</div><button class="btn big go" data-a=resume>Back to the war</button>'+(S.test?'<h3>Testing ground</h3><div class=sets>'+row('all','Place one of everything','›')+row('gallery','Unit gallery','›')+row('calm',nameOf(1),S.calm?'Asleep':'Awake')+row('outbreak','Start the plague','›')+row('leave','Leave and return to my game','›')+'</div>':'')+'<h3>Settings</h3><div class=sets>'+row('speed','Speed',speed===1?'Normal':'Double')+row('tipset','Advice',tips?'On':'Off')+row('autolv','Automation',AUTO[N(0).autoLv||0][0])+row('autoset','Idle citizens find work',N(0).auto?'On':'Off')+row('rename:0','Rename nation','›')+'</div><h3>More</h3><div class=sets>'+row('teach','Expedition tutorial','›')+row('help','How to play','›')+row('report','Report','›')+(S.prac?row('leave','Back to my game','›'):row('new','New game','›'))+'</div><p class=ver>Akhand Bharat · <span id=offline>'+offline+'</span></p><p class=ver>Historical armies, royal family and villagers based on art from <a href="http://www.wildfiregames.com/" target=_blank rel=noopener>0 A.D. by Wildfire Games</a> and <a href="https://github.com/0ADMods/millenniumad" target=_blank rel=noopener>Millennium A.D.</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/" target=_blank rel=noopener>CC BY-SA 3.0</a>. <a href="https://github.com/galpha4499/little-grid/blob/astra/bharat-demo/bharat/past/CREDITS.md" target=_blank rel=noopener>Files and changes</a></p>','menu');ui()}
 function report(){let r=(a,f)=>'<tr><td>'+a+'</td><td>'+f(N(0))+'</td><td>'+f(N(1))+'</td></tr>';page('Report','<table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+r('Age',n=>AGES[age(n)])+r('Civilian towns',n=>cities(n.s).filter(c=>!expeditionHQ(c)).length)+r('Land',n=>Math.round(n.land*100)+'%')+r('Research levels',techs)+r('Units defeated',n=>n.kills)+r('Cities taken',n=>n.taken)+r(LITE?'Satellites':'Wonder points',n=>LITE?n.sat||0:wonderPts(n.s))+'</table><button class="btn big" data-a=resume>Back to the campaign</button>')}
-function over(){paused=true;let w=S.won,h={village:'A protected village fell. Begin a new game to try again.',base:'The expedition fort fell. Begin a new game to try again.',ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Your last town has fallen. Sindh is lost, as it was the first time.',sindh:'The Umayyad camp is broken, Raja Dahir lives, and his daughters are home. Sindh did not fall. <strong>Paras: Jai Bhawani!</strong>',dahir:'Raja Dahir has fallen, and Sindh falls with him.',daughters:'The expedition could not protect both of Dahir’s daughters. Begin a new game to try again.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New game</button>','over')}
+function over(){paused=true;let w=S.won,h={village:'A protected village fell. Begin a new game to try again.',base:'The expedition fort fell. Begin a new game to try again.',ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Your last town has fallen. Sindh is lost, as it was the first time.',sindh:'Dahir lives. His daughters are free. Sindh stands. <strong>Paras: Jai Bhawani!</strong>',dahir:'Raja Dahir has fallen, and Sindh falls with him.',daughters:'The expedition could not protect both of Dahir’s daughters. Begin a new game to try again.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+' '+D(S.t/60)+' minutes.</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table><button class="btn big go" data-a=new>New game</button>','over')}
 function help(){paused=true;page('How to play',[
 ['City districts','Cities grow one home at a time while there is food, and past ten homes they need electricity. Each age lets them reach further: 16, 34, then 56 homes. Homes raise the population limit, and shops, a park and a clock tower come with them. They take real ground. Building there clears them. When a city is full, found another.'],
 ['Controls','Drag to look around and pinch to zoom. Tap a unit or building to select it. Hold, then drag, to select many units. Build, Train, Army and Research sit at the bottom, and tuck away while something is selected. To choose where new units gather, tap Rally point on a city or military building, or Rally army under Train to set one place for all. Cities can be renamed from their own panel, and your nation from the menu. Dragging the map folds an open panel; tap its name to open it again. Double-tap a unit to select all of that kind on screen. With units selected, tap the ground to advance or an enemy to attack. Double-tap the ground to move without stopping to fight. With a mouse, drag to select, right-click to order and scroll to zoom.'],
@@ -3645,7 +3742,7 @@ function help(){paused=true;page('How to play',[
 ['Satellites','Three steps lead to seeing the whole map, all in the City tab of Build. In the Modern Age a tracking station charts all the land. In the Information Age a launch complex launches satellites, and each one shows you everything, your rival’s army included, for 15 seconds in every minute. With three satellites and a control centre, the whole map stays in view. The small map shows the seconds left. If the tracking station falls or loses power, the pictures stop until you have one again. Your rival can launch satellites too, and uses them to aim missiles.'],
 ['Space elevator','In the Information Age, with a dock and a launch complex, you can build a space elevator at sea. Satellites then ride up it for half the cost and in half the time. Guard it with ships.'],
 ['Doomsday clock','Nuclear launches take one from the clock and a rogue AI takes two. It starts at four, and each missile shield adds two. If it runs out, nobody wins.'],
-['Worship','Select a city and choose Pray for one citizen or Districts for groups of four. Small, large and major cities can host 8, 16 and 24 worshippers. Return releases one. Gold lights mark active worshippers. Each adds 10 to your 60 power capacity and restores 0.5 a second. Tap Faith to use your powers: Lift carries a friendly ground unit, Mend heals, Ward shields an area for 12 seconds and Bolt strikes enemies, the dead included.'],
+['Worship','Select a city and choose Pray for one citizen or Districts for groups of four. Small, large and major cities can host 8, 16 and 24 worshippers. Return releases one. Gold lights mark active worshippers. Each adds 10 to your 60 power capacity and restores 0.5 a second. Tap Jai Chamunda to use Mend, which heals nearby allies, or Bolt, which strikes visible enemy troops.'],
 ['Old weapons and new','Rifles go through mail and shields, and your squad outranges every bow. Arrows do nothing to a tank, but a crowd of spearmen can overrun one left alone, and a catapult stone may stop it for a moment. Tanks and helicopters burn oil whenever they move or fire, so drill a well early. Their strength is numbers, and horsemen who catch soldiers in the open. Special forces fire on the run and settle behind the nearest cover by themselves. A badly hurt elephant panics and tramples both sides.'],
 ['Dahir and his daughters','Keep Raja Dahir alive: if he falls, Sindh is lost. His men strike harder near him. Send special forces to the old fort and Surya Devi and Parimal Devi will follow them. Once they are home, spearmen come in to join them.'],
 ['The plague','Not in this scenario. In the main game, some minutes in, a hive rises in the wilds and the dead march on both nations. More hives follow until all are destroyed. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Bring a hive’s walls down, then send infantry in to end it. The plague can return twice. A nuclear strike or a rogue AI wakes it early.'],
@@ -3668,6 +3765,8 @@ let last=performance.now(),acc=0,lastUi=0,lastFog=-1
 const divine=$('#divine'), toolsGod=['Lift','Mend','Ward','Bolt'], costsGod=[12,25,35,45], huesGod=['#ffdc8c','#78ffbd','#88dcff','#d2aeff']
 let powerGod=-1,handGod=null,flashGod=null
 function godSelect(i){
+ // BHARAT_OWNER_POLISH_V1
+ if(![-1,1,3].includes(i))return;
  handGod=null;powerGod=i;document.body.classList.toggle('divinity',i>=0)
  if(i>=0){choose([]);toast(['Drag a friendly ground unit onto clear land','Touch wounded allies to restore 35% health','Hold to aim a 12-second protective field','Touch visible enemy troops to strike'][i])}
  for(let b of divine.querySelectorAll('button'))b.classList.toggle('lit',Number(b.value)===i)
@@ -3682,7 +3781,7 @@ function godUI(){
  $('#prayers').textContent=powerGod<0?S.faith.n+' praying':S.faith.n+' praying · +'+faithRate().toFixed(1)+'/s · Ascension '+S.faith.hold+'/90s'
  for(let b of divine.querySelectorAll('[value]'))b.style.opacity=(S.grace??100)<costsGod[b.value]?'.55':'1'
 }
-divine.onclick=e=>{let b=e.target.closest('button');if(b)godSelect(b.hasAttribute('value')?+b.value:powerGod<0?0:-1)}
+divine.onclick=e=>{let b=e.target.closest('button');if(b)godSelect(b.hasAttribute('value')?+b.value:powerGod<0?1:-1)}
 function visibleGod(a,b){return a>4&&a<W-4&&b>4&&b<H-4&&(S.reveal||vis[tcell(a,b)])}
 function aimGod(e){
  let [a,b]=toWorld(e.clientX,e.clientY),h=handGod
@@ -3699,6 +3798,7 @@ function aimGod(e){
 }
 function castGod(h){
  let {a,b,i,u,reason}=h
+ if(i!==1&&i!==3)return;
  if(paused||dlg.open||S.won!=null)return
  if(reason)return toast(reason)
  if((S.grace??100)<costsGod[i])return toast('Let divine power recharge')
@@ -3827,7 +3927,7 @@ async function prepare(){
  }catch{clearTimeout(timer);set('Offline setup failed. Reload while online')}
 }
 let resumed=false;try{let q=localStorage.getItem(KEY);if(q!==null){let was=S;try{resumed=unpack(q)}catch{S=was}if(!resumed)spare=q}}catch{}
-const liftPreview=location.search==='?preview=lift'
+const liftPreview=false
 if(liftPreview){newGame(0,1);started=false}
 else{if(!resumed)newGame(0,1,0,1);started=resumed}
 addEventListener('resize',()=>{layout();ui(true)});layout();if(resumed){let c=cities(0)[0];if(c)look(c.x,c.y)}else look(S.sc?.map===1?230:470,S.sc?.map===1?1000:1325);paintFog()
