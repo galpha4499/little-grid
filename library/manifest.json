@@ -682,6 +682,146 @@
     "pacific-map/land.webp"
    ],
    "note": "Astra (#59). Taken out of the game on Jan 1 (owner: too plain, needs more work); kept here for a richer version. Map code is in PR #59 and earth-lite/art/pacific.py."
+  },
+  {
+   "id": "tracking-station",
+   "name": "Ground tracking station",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/tracking-station/v1-blue.png",
+    "future/tracking-station/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "launch-complex",
+   "name": "Satellite launch complex",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/launch-complex/v1-blue.png",
+    "future/launch-complex/v1-red.png"
+   ],
+   "frameSize": 672,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "constellation-control",
+   "name": "Constellation control centre",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/constellation-control/v1-blue.png",
+    "future/constellation-control/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "rocket-launch",
+   "name": "Rocket launch",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/rocket-launch/v1-blue.png",
+    "future/rocket-launch/v1-red.png"
+   ],
+   "frameSize": 672,
+   "frames": 8,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "satellite",
+   "name": "Satellite in orbit",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/satellite/v1-blue.png",
+    "future/satellite/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "space-elevator",
+   "name": "Space elevator terminal",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/space-elevator/v1-blue.png",
+    "future/space-elevator/v1-red.png"
+   ],
+   "frameSize": 672,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "climber",
+   "name": "Tether climber",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/climber/v1-blue.png",
+    "future/climber/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 8,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "heavy-launch",
+   "name": "Heavy reusable launcher",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/heavy-launch/v1-blue.png",
+    "future/heavy-launch/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "habitat",
+   "name": "Lunar habitat",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/habitat/v1-blue.png",
+    "future/habitat/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
+  },
+  {
+   "id": "orbital-shipyard",
+   "name": "Orbital shipyard",
+   "version": 1,
+   "status": "design only, not in game",
+   "files": [
+    "future/orbital-shipyard/v1-blue.png",
+    "future/orbital-shipyard/v1-red.png"
+   ],
+   "frameSize": 336,
+   "frames": 1,
+   "scale": 3,
+   "source": "Issue #70, Blender and packing scripts in the linked pull request description."
   }
  ]
 }
