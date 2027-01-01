@@ -865,12 +865,23 @@ function setScene(royalIntro=false){
  for(let [j,k] of VIPS.entries())muster(0,k,fx_+14+j*8,fy+40)
  muster(0,'sspear',fx_-20,fy+40);muster(0,'sbow',fx_-34,fy+44)
  q.mx=q.hp=SCEN.campHp;i=0;for(let k in SCEN.guard)for(let j=SCEN.guard[k];j-->0;i++){let u=muster(1,k,q.x,q.y+70,i);u.guard=1}
- if(royalIntro){royalEncounter();regroupCampGuard(S.u.filter(u=>u.s===1&&u.guard),q,f);finalStronghold(q)}
+ if(royalIntro){establishedMap2Supply();royalEncounter();regroupCampGuard(S.u.filter(u=>u.s===1&&u.guard),q,f);finalStronghold(q)}
 }
 // The Umayyad side has no industry. Its camp sends columns, and replaces its guard.
 // BHARAT_CINEMATIC_DIALOGUE_V1
 // BHARAT_STORY_CONSISTENCY_V1
 function narrative(speaker,text){S.dialogue??=[];S.dialogue.push({speaker,text})}
+// BHARAT_MAP2_SUPPLY_CONTINUITY_V1
+function establishedMap2Supply(){
+ let h=royalHome(),X=S.sc;if(!h)return;
+ for(let k of ['well','mine']){
+  if(mine(0,k).length)continue;
+  let pos=suggest(0,k,h.x,h.y,500),u=S.u.find(u=>u.s===0&&u.k==='citizen'&&u.hp>0&&!u.o&&!u.villager);if(!pos||!u)continue;
+  let b=erect(0,k,...pos,1);if(k==='mine')b.traditional=1;
+  let [x,y]=workSpot(b,0,u);[x,y]=snap(0,x,y);u.x=u.px=x;u.y=u.py=y;give(u,{a:'work',id:b.i});u.at=1;u.dig=1
+ }
+ X.supplyEstablished=!!(mine(0,'well').length&&mine(0,'mine').length)
+}
 function royalEncounter(){
  const X=S.sc,k=king();if(!k)return;X.royalIntro=1;X.dahirMet=0;X.dahirSafe=0
  let move=(u,x,y)=>{[u.x,u.y]=snap(0,x,y);u.px=u.x;u.py=u.y;give(u,null)}
@@ -879,7 +890,7 @@ function royalEncounter(){
  let L=[...S.u.filter(u=>u.s===1&&u.k==='uspear').slice(0,5),...S.u.filter(u=>u.s===1&&u.k==='ubow').slice(0,3)]
  X.royalGuard=L.map(u=>u.i)
  L.forEach((u,i)=>{move(u,720+i%4*15,1050+D(i/4)*20);u.guard=0})
- narrative('Major Meghnadh','Scouts report a royal party surrounded by the invading force. Dahir’s scattered guards have joined us. Bring the king out alive.');narrative('Expedition engineer','Use Build: Oil well on a dark oil patch; Mine beside rock. Send engineers to the well and workers to the mine; connect both to a storehouse.')
+ narrative('Major Meghnadh','Scouts report a royal party surrounded by the invading force. Dahir’s scattered guards have joined us. Bring the king out alive.');narrative('Expedition engineer',X.supplyEstablished?'Our local ore and oil supplies are operational. The village supply lines are established. Keep the crews working and the lines open.':'The village supply lines are ready. Check our local ore and oil supplies before the next battle.')
 }
 function royalStory(){
  const X=S.sc,k=king();if(!k)return win(1,'dahir')
@@ -989,8 +1000,8 @@ const LANDGOAL=.7,LANDTIME=120,CAPTIME=120,WONDERLEAD=6,WONDERTIME=150,CITYGAP=2
 const DIFF=[['Easy',.7,3],['Normal',1,1.6],['Hard',1.25,1]]
 // The plague, by difficulty: when it breaks out, first horde after that, gap between hordes, size, hive health, guards per hive, seconds per guard.
 const ZED={start:[600,600,480],first:[150,120,100],gap:[170,150,130],size:[.36,.42,.58],hp:[2000,3000,4000],guard:[4,6,8],guardT:[26,20,15],rounds:3,hives:3,hiveGap:300,rest:600,warn:60,horde:60,most:120}
-const campaignBuildingNote=k=>campaignActive()?({barracks:'Trains Paras, missile teams and allied Sindhi troops.',plant:'Builds scout cars.',factory:'Builds supply trucks.',airbase:'Builds helicopters.',fort:'Defends the expedition and trains engineers.'}[k]||B[k][7]):B[k][7]
-const nameB=b=>b.sea&&b.k==='data'?'Underwater data centre':B[b.k][0]
+const campaignBuildingNote=k=>campaignActive()?({barracks:'Trains Paras, missile teams and allied Sindhi troops.',plant:'Builds scout cars.',factory:'Builds supply trucks.',airbase:'Builds helicopters.',fort:'Defends the expedition and trains engineers.',coal:'Local coal pit beside a mountain. Two worker groups supply a field generator.',power:'Compact expedition generator. Burns coal and makes 40 MW; connects to the existing grid.'}[k]||B[k][7]):B[k][7]
+const nameB=b=>b.sea&&b.k==='data'?'Underwater data centre':(b.s===0&&S.sc&&!S.test&&({coal:'Coal pit',power:'Field generator'}[b.k]))||B[b.k][0]
 const zed=k=>U[k]?.[9]==='zed',WALLS=['wall','gate'],STONE=2.4
 // How many of the dead rise from each unit they destroy
 const CREW={troops:2,atgm:2,scout:2,tank:3,heavy:4,mech:2,gun:3,mlrs:3,sam:2,truck:2,general:1,citizen:1,van:1,merchant:1}
@@ -2413,7 +2424,53 @@ const face=b=>expeditionHQ(b)?'fort':b.sea&&b.k==='data'?'deep':b.k==='pad'&&t-(
 const SKY={pad:[0,0,434,350,84,190,672],bare:[0,352,434,350,84,190,672],lift:[436,0,500,536,14,10,672],dish:[936,0,208,142,58,138,336],orbit:[936,144,208,160,58,122,336]}
 function sky(k,s,a,b,f,g){let [sx,sy,w,h,ox,oy,q]=SKY[k],top=clamp(q*(1-f)*.86-oy,0,h-3);g.drawImage(ART.space,sx,sy+(s?704:0)+top,w,h-top,a+ox/3-q/6,b+(oy+top)/3-q*37/168,w/3,(h-top)/3)}
 const skyBit=(u,v,w,h,s,a,b,k=1,g=x)=>g.drawImage(ART.space,u,v+(s?704:0),w,h,a,b,w/3*k,h/3*k)
-function house(k,s,a,b,f=1,g=x){if(SKY[k])return sky(k,s,a,b,f,g);if(WORKS[k]!=null)return works(k,s,a,b,f,g);let i=BUILD.indexOf(k),q=BX,sx=i%12*112*q,sy=(D(i/12)*2+s)*112*q,top=112*(1-f)*.86;g.drawImage(ART.build,sx,sy+top*q,112*q,(112-top)*q,a-56,b-74+top,112,112-top)}
+// BHARAT_COMPACT_INFRASTRUCTURE_V1: historical coal pit and low expedition field unit.
+const COMPACT_INFRA={
+ coal:{file:'period-coal',label:'Coal pit',crop:[76,82,127,67],fallbackCrop:[72,61,146,102]},
+ power:{file:'field-generator',label:'Field generator',crop:[91,84,100,63],fallbackCrop:[90,76,120,87]}
+};
+for(const q of Object.values(COMPACT_INFRA))artReady.then(async()=>{
+ const i=new Image();i.src='past/'+q.file+'.webp';
+ try{await i.decode()}catch{if(!i.naturalWidth)return}
+ if(i.naturalWidth===282&&i.naturalHeight===246)q.i=i
+},()=>{});
+function compactInfraScenario(k,s=0){return s===0&&!!S?.sc&&!S.test&&!!COMPACT_INFRA[k]}
+function compactInfraLabel(k){return compactInfraScenario(k)?COMPACT_INFRA[k].label:B[k][0]}
+function compactInfraPicture(k){
+ const q=COMPACT_INFRA[k];if(q.i)return q.i;
+ // Compact native fallback during decode or offline failure; never flash the giant old tower.
+ return decal('compact-infra-fallback-'+k,94,82,(g,r,oval,path)=>{
+  if(k==='coal'){
+   oval(-5,3,19,10,'#74634c80');path([[-20,0],[-13,-8],[3,-8],[10,1],[1,10],[-15,6]],'#958772');
+   path([[-14,0],[-9,-5],[1,-5],[5,1],[-1,5],[-9,4]],'#353638');
+   for(let n=0;n<20;n++)oval(-13+r()*17,4+r()*4,1+r()*1.2,.5+r()*.6,['#393936','#4b4b48','#60605e'][n%3]);
+   path([[6,-1],[6,-14],[18,-9],[18,4]],'#6f5538',1.1);
+   path([[3,-13],[10,-18],[23,-12],[16,-7]],'#a78b62');
+  }else{
+   oval(-1,2,16,7,'#403c3055');
+   path([[-13,-4],[2,-11],[13,-4],[-2,3]],'#8c9378');
+   path([[-13,-4],[-2,3],[-2,9],[-13,2]],'#535c4a');
+   path([[-2,3],[13,-4],[13,2],[-2,9]],'#747d64');
+   for(let j=0;j<4;j++)path([[-12,-2+j],[-6,1+j]],'#353e35',.55);
+   path([[3,3],[10,0]],'#657e90',.7);
+   for(let j=0;j<3;j++)oval(13+j*2,5-j*.6,1.4,1.2,'#93886b');
+  }
+ });
+}
+function compactInfraFrame(g,k,a,b,f=1){g.save();g.globalAlpha*=clamp(.35+.65*f,.35,1);g.drawImage(compactInfraPicture(k),a-47,b-41,94,82);g.restore()}
+function compactInfraIcon(g,k){
+ const q=COMPACT_INFRA[k],i=compactInfraPicture(k),[sx,sy,w,h]=q.i?q.crop:q.fallbackCrop,f=min(32/w,30/h);
+ g.drawImage(i,sx,sy,w,h,18-w*f/2,18-h*f/2,w*f,h*f)
+}
+function drawCompactInfrastructure(b){
+ pad(b);compactInfraFrame(x,b.k,b.x,b.y,b.done)
+ if(b.done<1)return bar(b.x,b.y+22,30,b.done,'#ffd45e')
+ if(b.k==='power'&&b.fuel>0&&!(b.off>0)){
+  const p=(t*.48+b.i*.13)%1;puff(b.x+5-1.6*p,b.y-7-5*p,1.4+2.0*p,'#b4afa0',.17*(1-p))
+ }
+ if(b.hp<b.mx*.55){smoke(b.x-4,b.y-5,'#4c463f',.26);if(b.hp<b.mx*.28)blaze(b.x+4,b.y-2,.5)}
+}
+function house(k,s,a,b,f=1,g=x){if(compactInfraScenario(k,s))return compactInfraFrame(g,k,a,b,f);if(SKY[k])return sky(k,s,a,b,f,g);if(WORKS[k]!=null)return works(k,s,a,b,f,g);let i=BUILD.indexOf(k),q=BX,sx=i%12*112*q,sy=(D(i/12)*2+s)*112*q,top=112*(1-f)*.86;g.drawImage(ART.build,sx,sy+top*q,112*q,(112-top)*q,a-56,b-74+top,112,112-top)}
 // Battle damage and blackouts are baked from the same artwork the first time they are needed.
 const wounds=new Map()
 function wounded(key,w,h,lvl,paint_){
@@ -2712,7 +2769,7 @@ function drawPeople(u,a,b,f,citizen){
   // The three workers can use different sheets. The fallback has twice
   // as many walking and working frames as the five compact variants.
   for(const [ox,oy,n] of workerGroup){
-   if(n>0&&S.sc&&!S.test&&!u.s&&site&&u.o?.a==='work'&&['mine','farm','camp'].includes(site.k)&&PAST.village1?.i&&PAST.village2?.i){
+   if(n>0&&S.sc&&!S.test&&!u.s&&site&&u.o?.a==='work'&&['mine','farm','camp','coal'].includes(site.k)&&PAST.village1?.i&&PAST.village2?.i){
     let key=(u.i+n)%2?'village1':'village2';pastFrame(x,key,0,'idle',D(idle*2+n)%2,facing,a+ox,b+oy);continue
    }
    const sheet=PEOPLE[(variant+n)%6]||who||img,compact=sheet!==img
@@ -3629,6 +3686,7 @@ function drawBuilding(b){
  if(b.k==='city'){drawCity(b);if(b.hive)blight(b);return}
  if(WALLS.includes(b.k))return drawWall(b)
  if(b.old&&ART.pastTown)return drawPastFort(b)
+ if(compactInfraScenario(b.k,b.s))return drawCompactInfrastructure(b)
  if(traditionalWork(b))return drawTraditionalWork(b)
  if(!b.sea)pad(b)
  if(b.done<1){if(!b.sea){if(b.k==='pad'){x.save();x.translate(b.x,b.y);x.scale(1.9,1.9);house('site',b.s,0,0);x.restore()}else house('site',b.s,b.x,b.y)}if(b.done>.12)house(face(b),b.s,b.x,b.y,b.done);return bar(b.x,b.y+22,30,b.done,'#ffd45e')}
@@ -3660,7 +3718,7 @@ function pieces(l){
  return l.q=q.sort((a,b)=>a[1]-b[1])
 }
 // Each belt runs into a hatch on the side it meets.
-function hatches(b,list){let L=PORTS[b.k];if(!L||b.sea)return;for(let q of S.belts)if(q.b===b.i&&q.p&&L[q.d]&&!(S.sc&&!S.test&&byId.get(q.a)?.s===0&&byId.get(q.a)?.k==='mine')){let v=L[q.d],a=b.x+v.p[0],c=b.y+v.p[1];list.push([v.p[1]<0?b.y+1:max(b.y+5,c),4,[a,c,v.side]])}}
+function hatches(b,list){let L=PORTS[b.k];if(!L||b.sea)return;for(let q of S.belts)if(q.b===b.i&&q.p&&L[q.d]&&!(S.sc&&!S.test&&byId.get(q.a)?.s===0&&['mine','coal'].includes(byId.get(q.a)?.k))){let v=L[q.d],a=b.x+v.p[0],c=b.y+v.p[1];list.push([v.p[1]<0?b.y+1:max(b.y+5,c),4,[a,c,v.side]])}}
 const hatch=(a,b,side)=>x.drawImage(ART.belts,(8+side)*112,224,112,112,a-16,b-18,32,32)
 const spotted=b=>b.s===0||b.sn||S.reveal
 function drawBelts(){
@@ -3671,7 +3729,7 @@ function drawBelts(){
   if(q.r)continue
   let l=lane(q),pipe=a.k==='well'
   // BHARAT_LOCAL_SUPPLY_V1: ore is visually hauled on earthen tracks; transfer still uses the existing link.
-  if(S.sc&&!S.test&&a.s===0&&a.k==='mine'&&!b.sea){villageLane(l.path);continue}
+  if(S.sc&&!S.test&&a.s===0&&['mine','coal'].includes(a.k)&&!b.sea){villageLane(l.path);continue}
   if(b.sea){
    // A cable: laid in a trench on land, and seen through the water beyond the shore
    x.strokeStyle='#0a1f2d80';x.lineWidth=4.5;x.stroke(l.path);x.strokeStyle='#8fa6b0';x.lineWidth=1.5;x.stroke(l.path)
@@ -4076,6 +4134,7 @@ function paint(el){
   else if(k==='belt'){g.lineCap='round';for(let [c,w] of [['#0d1a24',13],['#7e909c',10],['#22323f',7]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(6,26);g.lineTo(30,11);g.stroke()}g.fillStyle='#ffcf71';for(let [a,b] of [[11,23],[18,18.6],[25,14.2]]){g.beginPath();g.arc(a,b,2.6,0,7);g.fill()}}
   else if(k==='sat')skyBit(436,548,144,102,s,0,6,.75,g)
   else if(k==='pad'||k==='lift'){let q=k==='pad'?.28:.33;g.scale(q,q);house(k,s,18/q,(k==='pad'?25:22)/q,1,g)}
+  else if(compactInfraScenario(k,s))compactInfraIcon(g,k);
   else if(BUILD.includes(k)||WORKS[k]!=null||SKY[k]){let q=['tower','liberty','space'].includes(k)?.36:.52;g.scale(q,q);house(k,s,18/q,(q<.4?31:25)/q,1,g)}
   else if(k.startsWith('ai')){let q=k.slice(2);g.lineJoin=g.lineCap='round';g.fillStyle=q==='rogue'?'#7a1d12':'#123a52';g.strokeStyle=q==='rogue'?'#ff8f73':'#7fe3ff';g.lineWidth=1.6;g.beginPath();g.arc(18,18,14.5,0,7);g.fill();g.stroke();g.lineWidth=2.3;g.strokeStyle='#f3fcff';let P={blackout:'M20 7l-8 12h6l-2 10 8-13h-6z',hijack:'M9 21h18l-3-6H12zM12 25a2 2 0 1 0 .1 0M24 25a2 2 0 1 0 .1 0M18 15V8m-4 3l4-4 4 4',rogue:'M8 18q10-12 20 0-10 12-20 0zM18 14.5a3.5 3.5 0 1 0 .1 0'}[q];g.stroke(new Path2D(P))}
   else{let i=['city','lab','works','tanks','radar','shield','cyber','drone','cruise','nuke','truck','market'].indexOf(k);if(i>=0)g.drawImage(ART.icons,(i*60+5)*2.6,3*2.6,53*2.6,55*2.6,0,0,35,36)}
@@ -4105,7 +4164,7 @@ function skyLine(b){
  let n=N(0),w=watch(0),up=n.sat||0
  return (b.k==='lift'?'Satellites at half cost and time · ':b.k==='dish'?'All land charted · ':'')+(!up?'No satellites yet':up+' of '+ORBIT.n+' satellites'+(w===2?' · the whole map stays in view':!working(0,'dish')?' · needs a working tracking station':w?' · overhead for '+passLeft(0)+'s':' · next pass in '+passLeft(0)+'s'))
 }
-function buildMenu(){const T=buildTabs(),l=(T.find(([i])=>i===buildTab)||T[0]||[0,[]])[1];return l.map(k=>btn('build:'+k,B[k][0],S.sc&&!S.test&&['mine','farm','camp'].includes(k)?'period-'+k:k,{c:cost(0,'b',k),off:!!why(0,'b',k),n:mine(0,k).length||null})).join('')}
+function buildMenu(){const T=buildTabs(),l=(T.find(([i])=>i===buildTab)||T[0]||[0,[]])[1];return l.map(k=>btn('build:'+k,compactInfraLabel(k),S.sc&&!S.test&&['mine','farm','camp'].includes(k)?'period-'+k:k,{c:cost(0,'b',k),off:!!why(0,'b',k),n:mine(0,k).length||null})).join('')}
 const mix=L=>{let m={};for(let u of L)m[u.k]=(m[u.k]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 // BHARAT_SIDDHAM_V1
 function storyLine(d,safe,tag){let early=d.speaker==='Village elder · Sindhi';let text=early?"𑖝𑖪𑖿𑖮𑖯𑖽 𑖎𑖸𑖨𑖿 𑖁𑖮𑖰𑖧𑖺𑗂 𑖮𑖱 𑖑𑖺𑖚𑖡𑖿 𑖏𑖯𑖽 𑖭𑖪𑖯𑖂 𑖮𑖩𑖽𑖟𑖚𑖿 𑖐𑖯𑖚𑖰𑖧𑖳𑖽 𑖎𑖮𑖚𑖰𑖧𑖳𑖽 𑖁𑖮𑖰𑖡𑖿𑗂":d.text;return '<'+tag+(early?' class="ancient-sindhi" lang="sd-Sidd" dir="ltr"':' dir="auto"')+'>'+safe(text)+'</'+tag+'>'}
@@ -4199,7 +4258,7 @@ function storyFocus(d){
   else if(/king is safe|princesses are across the river/i.test(what)){p=byId.get(S.sc.fort);wide=true}
   else if(/carriage|Surya Devi|Parimal Devi|daughters home/i.test(what)){p=live('surya')||live('parimal');wide=true}
   else if(/first stronghold|last invading stronghold|northern camp and eastern outpost/i.test(what)){p=cities(1).find(b=>b.hp>0&&seen[tcell(b.x,b.y)]&&vis[tcell(b.x,b.y)]);wide=true}
-  else if(/oil well|Use Build: Oil well/i.test(what)&&/engineer/i.test(who))p=mine(0,'well').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||mine(0,'mine').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||royalHome();
+  else if(/oil well|local ore and oil supplies|local ore and oil/i.test(what)&&/engineer/i.test(who))p=mine(0,'well').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||mine(0,'mine').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||royalHome();
   else if(/Paras|Meghnadh/.test(who))p=leader();
  }
  if(!p||p.hp<=0||!inRegion(p.x,p.y))return null;
@@ -4238,7 +4297,7 @@ function ui(force){
  // Selection
  let o=one(),L=units(),h='',a=''
  if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]),c=cost(0,'b','wall'),bill=Object.keys(c).map(r=>c[r]*L.length+' '+r).join(' + ');h=headline('wall','Wall',mode.a?(L.length?'Tap where it ends · '+L.length+' pieces · '+bill:'Tap where it ends, inside your border'):place(0,'wall',mode.x,mode.y)||'Tap where it starts, inside your border');a=''}
- else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y),lose=bad||WALLS.includes(mode.k)?0:homesIn(mode.k,mode.x,mode.y);h=headline(periodPreview(mode.k,mode.x,mode.y)&&mode.k!=='city'?'period-'+mode.k:mode.k,B[mode.k][0],bad||(lose?'Clears '+lose+(lose>1?' homes':' home'):campaignBuildingNote(mode.k)));a=''}
+ else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y),lose=bad||WALLS.includes(mode.k)?0:homesIn(mode.k,mode.x,mode.y);h=headline(periodPreview(mode.k,mode.x,mode.y)&&mode.k!=='city'?'period-'+mode.k:mode.k,compactInfraLabel(mode.k),bad||(lose?'Clears '+lose+(lose>1?' homes':' home'):campaignBuildingNote(mode.k)));a=''}
  else if(mode?.m==='strike')h=headline('ai'+mode.k,STRIKE[mode.k][0],mode.x?(mode.k==='hijack'?prey(0,mode.x,mode.y).length+' vehicles in reach':nearest(cities(1),mode.x,mode.y)?.d<=90?STRIKE[mode.k][3]:'Tap an enemy city'):mode.k==='hijack'?'Tap a group of enemy vehicles':'Tap an enemy city')
  else if(mode?.m==='launch')h=headline(mode.k,MISSILE[mode.k][0],mode.x?(mode.k==='nuke'?S.doom+' left on the doomsday clock'+(S.doom<=1?'. This one ends the world.':''):MISSILE[mode.k][4]):'Tap a target')
  else if(mode?.m==='drop')h=headline(mode.rope?'heli':'sf',mode.rope?'Helicopter deployment':'Airdrop',mode.x?mode.ids.length+' special forces will drop here':'Tap any ground you have seen',null,'<button data-a=nope>Back</button>')

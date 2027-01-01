@@ -76,3 +76,9 @@ Verification: all 35 scripted regression suites and smoke passed; actual 390×84
 | Date (UAE) | Decided by | Current decision | Superseded / closed |
 | --- | --- | --- | --- |
 | 2027-01-02 01:30 | Gaurang | Story scenes automatically frame their visible subject when a new scene appears, without a Focus scene tap. Camera stays there unless the player deliberately moves it or advances to a new scene; no recurring snap, no fog reveal, and no automatic unit orders. | Optional-only Focus scene interaction and automatic return to unrelated map views. |
+
+### Jan 2, 01:34–35 — owner playtest continuity and infrastructure
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 01:34 | Gaurang + Dot | Coal becomes a small local pit; electricity comes from a compact expedition field generator. Existing resource/power rates, jobs, links and building footprints stay. Oil well remains the prominent modern industrial story element. | Tall modern coal mine and industrial power station in Sindh. |
+| 2027-01-02 01:35 | Gaurang | Map 2 starts with operational local oil well and period metal mine, staffed and connected by reassigning existing idle engineers; no fresh units or resource gift. The briefing acknowledges established supply lines. Old saves not altered; rebuilding/shortage guidance remains if a supply subsequently fails. | Requiring Map 2 to establish oil and metal from scratch despite Map 1 progression. |

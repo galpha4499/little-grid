@@ -1,0 +1,12 @@
+from pathlib import Path
+s=Path('/workspace/scratch/470693875136/bharat-work/bharat/index.html').read_text()
+get=lambda q,k:q[q.index('function '+k+'('):q.index('\n}',q.index('function '+k+'('))+2]
+line=lambda k:s[s.index(k):s.index('\n',s.index(k))]
+print("""const fs=require('fs'),{createCanvas,loadImage}=require('@napi-rs/canvas');let x;const W=1400,H=1600,TAU=Math.PI*2,paintCache=new Map(),document={createElement:()=>createCanvas(1,1)},ART={},B={coal:[,,220,,20,13],power:[,,560,,24,17]},SKY={},BUILD=[],BX=3,D=Math.floor;""")
+print(get(s,'decal'));print(get(s,'pad'));print(line('const WORKS='));print(line('function works('));print(line('function house('))
+print("""(async()=>{let base='/workspace/scratch/470693875136/bharat-work/bharat/';let land=await loadImage(base+'base/land.webp');ART.works=await loadImage(base+'works.webp');let A={coal:await loadImage('period-coal.webp'),power:await loadImage('field-generator.webp')};
+function panel(kind,after,w=370,h=370,z=2.9){let q=createCanvas(w,h),cx=kind==='coal'?425:390,cy=kind==='coal'?890:1230;x=q.getContext('2d');x.scale(z,z);x.translate(-(cx-w/(2*z)),-(cy-h/(2*z)));x.drawImage(land,0,0,W,H);let b={k:kind,s:0,x:cx,y:cy,hp:220,mx:220,done:1};pad(b);if(after)x.drawImage(A[kind],cx-47,cy-41,94,82);else house(kind,0,cx,cy);return q}
+for(let [k,a,b] of [['coal','Previous industrial coal tower','Compact local coal pit'],['power','Previous large power station','Low expedition field generator']]){let out=createCanvas(390,844),g=out.getContext('2d');g.fillStyle='#171b1b';g.fillRect(0,0,390,844);g.fillStyle='#ead5a5';g.font='bold 16px Georgia';g.fillText(a,10,25);g.drawImage(panel(k,false),10,35);g.fillText(b,10,430);g.drawImage(panel(k,true),10,440);g.font='11px Georgia';g.fillText('Same terrain, world anchor and scale · visual-only',10,830);fs.writeFileSync(k+'-before-after-390x844.png',out.toBuffer('image/png'))}
+let out=createCanvas(390,844),g=out.getContext('2d');g.fillStyle='#171b1b';g.fillRect(0,0,390,844);g.fillStyle='#ead5a5';g.font='bold 16px Georgia';g.fillText('Compact coal supply',10,25);g.drawImage(panel('coal',true),10,35);g.fillText('Expedition field generator',10,430);g.drawImage(panel('power',true),10,440);g.font='11px Georgia';g.fillText('Coal and electricity mechanics unchanged',10,830);fs.writeFileSync('compact-resource-pair-390x844.png',out.toBuffer('image/png'));
+console.log('PASS actual engine before/after and compact resource pair');
+})().catch(e=>{console.error(e);process.exitCode=1});""")

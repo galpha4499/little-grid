@@ -77,7 +77,7 @@ function manualStoryCamera(){
   else if(/king is safe|princesses are across the river/i.test(what)){p=byId.get(S.sc.fort);wide=true}
   else if(/carriage|Surya Devi|Parimal Devi|daughters home/i.test(what)){p=live('surya')||live('parimal');wide=true}
   else if(/first stronghold|last invading stronghold|northern camp and eastern outpost/i.test(what)){p=cities(1).find(b=>b.hp>0&&seen[tcell(b.x,b.y)]&&vis[tcell(b.x,b.y)]);wide=true}
-  else if(/oil well|Use Build: Oil well/i.test(what)&&/engineer/i.test(who))p=mine(0,'well').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||mine(0,'mine').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||royalHome();
+  else if(/oil well|local ore and oil supplies|local ore and oil/i.test(what)&&/engineer/i.test(who))p=mine(0,'well').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||mine(0,'mine').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||royalHome();
   else if(/Paras|Meghnadh/.test(who))p=leader();
  }
  if(!p||p.hp<=0||!inRegion(p.x,p.y))return null;

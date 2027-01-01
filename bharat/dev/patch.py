@@ -185,3 +185,8 @@ exec(compile(open('bharat/dev/story_landscape_polish.py').read(),'bharat/dev/sto
 # Owner playtest: automatic one-shot story focus and explicit camera control.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/cinematic_camera_autofocus.py')['apply_cinematic_camera_autofocus'](p.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'37'",sw.read_text(),count=1))
+# Map2 begins with the already-established Map1 expedition supply capability.
+exec(compile(open('bharat/dev/map2_supply_continuity.py').read(),'bharat/dev/map2_supply_continuity.py','exec'))
+# Smaller local coal and expedition generator, art only.
+exec(compile(open('bharat/dev/compact_infrastructure.py').read(),'bharat/dev/compact_infrastructure.py','exec'))
+sw=Path('bharat/sw.js');t=sw.read_text().replace("const files=[","const files=['./past/period-coal.webp','./past/field-generator.webp',",1);sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'38'",t,count=1))

@@ -17,6 +17,7 @@ rep("q.src='people'+i+'.webp'","q.src=bhAsset('people'+i+'.webp')")
 rep("q.src='robot'+s+'.webp'","q.src=bhAsset('robot'+s+'.webp')")
 rep("q.src='past/'+PAST[k].f+'.webp'","q.src=bhAsset('past/'+PAST[k].f+'.webp')")
 if "q.src='past/carriage.webp'" in src:rep("q.src='past/carriage.webp'","q.src=bhAsset('past/carriage.webp')")
+if "i.src='past/'+q.file+'.webp'" in src:rep("i.src='past/'+q.file+'.webp'","i.src=bhAsset('past/'+q.file+'.webp')")
 if "q.src=DEAD[i]+'.webp'" in src:rep("q.src=DEAD[i]+'.webp'","q.src=bhAsset(DEAD[i]+'.webp')")
 for p in ['base/land.webp','base/horizon.webp']:
  src=re.sub(r'url\((["\'])'+re.escape(p)+r'\1\)', 'url("'+assets[p]+'")',src)
