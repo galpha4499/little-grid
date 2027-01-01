@@ -2172,31 +2172,6 @@ function skylight(){
  if(!calm)for(let j=0;j<9;j++){let a=(t*17+j%3*9+D(j/3)*7)%(W+900)-300,b=H*.5+Math.sin(t*.05)*420+(j%3-1)*8*(1+D(j/3))+D(j/3)*5;if(!onscreen(a,b,10))continue;let q=Math.sin(t*8+j*1.7)*2.1;stroke([[a-3.6,b-q],[a,b],[a+3.6,b-q]],'#f7fbff',1);stroke([[a-3.6-14,b-q*.4+22],[a-14,b+22],[a+3.6-14,b-q*.4+22]],'#0a1a10',.8)}
  for(let n of blooms){let e=t-n.t,k=e<.12?1:max(0,1-(e-.12)/1.1);if(k>0){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=k*.92;x.fillStyle='#fffaf0';x.fillRect(0,0,cv.width,cv.height);x.restore()}}
 }
-<<<<<<< HEAD
-// The dead are citizens, drained of colour, baked once from the citizen artwork.
-let ZART=null
-function deadArt(){
- if(ZART!==null)return ZART;if(!ART.artisan)return 0;ZART=0
- try{let c=document.createElement('canvas');c.width=16*72;c.height=20*64;let g=c.getContext('2d',{willReadFrequently:true});let w=ART.artisan.width/2;g.drawImage(ART.artisan,w,0,w,20*(w/18),0,0,c.width,c.height)
-  let d=g.getImageData(0,0,c.width,c.height),p=d.data
-  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let r=p[i],gg=p[i+1],b=p[i+2],l=.3*r+.59*gg+.11*b,skin=r>gg&&gg>b&&r-b>38
-   if(skin){p[i]=l*.7;p[i+1]=l*.92+8;p[i+2]=l*.58}else{p[i]=(r*.25+l*.75)*.62;p[i+1]=(gg*.25+l*.75)*.68;p[i+2]=(b*.25+l*.75)*.6}}
-  g.putImageData(d,0,0);ZART=c}catch{ZART=0}
- return ZART
-}
-// Soldiers who turn keep their uniform: one rifleman from the infantry artwork, drained the same way.
-let ZSOL=null
-function deadSoldier(){
- if(ZSOL!==null)return ZSOL;ZSOL=0;if(!ART.armoured)return 0
- try{let c=document.createElement('canvas');c.width=16*80;c.height=20*70;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(ART.armoured,0,0,16*80,20*70,0,0,16*80,20*70)
-  let d=g.getImageData(0,0,c.width,c.height),p=d.data
-  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let r=p[i],gg=p[i+1],b=p[i+2],l=.3*r+.59*gg+.11*b,skin=r>gg&&gg>b&&r-b>38
-   if(skin){p[i]=l*.7;p[i+1]=l*.92+8;p[i+2]=l*.58}else{p[i]=(r*.35+l*.65)*.66;p[i+1]=(gg*.35+l*.65)*.72;p[i+2]=(b*.35+l*.65)*.62}}
-  g.putImageData(d,0,0);ZSOL=c}catch{ZSOL=0}
- return ZSOL
-}
-=======
->>>>>>> pr58
 // A limping gait: some steps drag, so no two of the dead walk in time.
 const LIMP=[0,1,2,3,3,3,4,5,6,7,7,8,9,10,11,11,11,12,13,14,15,15]
 // Feet and bodies are drawn from an eased position, so pushes and path corners never twitch on screen.
