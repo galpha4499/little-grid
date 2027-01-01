@@ -85,3 +85,6 @@ exec(compile(open('bharat/dev/theme.py').read(),'bharat/dev/theme.py','exec'))
 
 # Apply the expedition HQ and period settlements.
 exec(compile(open('bharat/dev/settlements.py').read(),'bharat/dev/settlements.py','exec'))
+
+# Apply demo UI, roster naming and test-ground display polish.
+exec(compile(open('bharat/dev/demo_polish.py').read(),'bharat/dev/demo_polish.py','exec'))

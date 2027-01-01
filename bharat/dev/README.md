@@ -15,3 +15,9 @@ A separate copy of `earth-lite/` (from commit 9a8d65b, before the lighter worker
 - The expedition capital is now displayed as a modern fortified HQ rather than a city. Its internal capital node remains intact for territory, power, industry and compatibility; it no longer grows residential lots. Train engineers, scout cars and supply trucks here; heavier equipment stays at its normal production buildings.
 - Separate civilian towns use original period-style artwork: mud-brick/reed dwellings, courtyard homes, merchant houses, bazaar, well/tree and a civic tower. The 792×180 alpha atlas adds only ~27 KB to runtime. All modern unit sprites and industrial assets remain unchanged.
 - `python bharat/dev/pack_past_town.py` reproduces the artwork atlas from the saved original generated reference. `node bharat/dev/settlements.test.cjs` checks HQ production, civilian growth, old-save migration and drawing/cache setup.
+
+## Independent demo polish
+- Distinguishes Expedition special forces and Airborne special forces and re-enables the previously hidden airborne training unlock.
+- Testing ground has an unobstructed allied/Indian unit display area and an enlarged roster gallery; test mode remains unsaved.
+- Scenario tutorial, report and menu now refer to Sindh objectives rather than the former plague/Singularity win condition. The optional plague test and modern AI systems remain independently available.
+- `node bharat/dev/demo_polish.test.cjs` verifies the new test lineup, names and scenario UI copy.
