@@ -211,9 +211,21 @@ exec(compile(open('bharat/dev/arrival_rebuild_gate.py').read(),'bharat/dev/arriv
 exec(compile(open('bharat/dev/arrival_live_supply.py').read(),'bharat/dev/arrival_live_supply.py','exec'))
 exec(compile(open('bharat/dev/shared_royal_escort.py').read(),'bharat/dev/shared_royal_escort.py','exec'))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'43'",sw.read_text(),count=1))
-# Optional Grok-informed presentation, adapted to actual game state; default off.
-exec(compile(open('bharat/dev/mature_preference.py').read(),'bharat/dev/mature_preference.py','exec'))
-exec(compile(open('bharat/dev/mature_visual_adapter.py').read(),'bharat/dev/mature_visual_adapter.py','exec'))
-exec(compile(open('bharat/dev/grok_mature_dialogue.py').read(),'bharat/dev/grok_mature_dialogue.py','exec'))
 # Protect newer saves opened in other tabs, without changing save format.
 exec(compile(open('bharat/dev/multitab_save_guard.py').read(),'bharat/dev/multitab_save_guard.py','exec'))
+# Keep ground-domain units dry across all legal bridge routes.
+exec(compile(open('bharat/dev/dry_bridge_routes.py').read(),'bharat/dev/dry_bridge_routes.py','exec'))
+# Reduce avoidable crossing among Para slots while retaining the same formation.
+exec(compile(open('bharat/dev/para_formation_slots.py').read(),'bharat/dev/para_formation_slots.py','exec'))
+# Guide offscreen Paras, preserve locator-only action, and track actual royal guards.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/continuous_onboarding.py')['apply_continuous_onboarding'](p.read_text()))
+# Calibrate visual Para footfall, directional animation and fortification.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_locomotion.py')['apply_para_locomotion'](p.read_text()))
+# Local Sindhi metal labor and committed wave timing; regular-wave cap without changing scripted pursuit.
+exec(compile(open('bharat/dev/local_mine_workers.py').read(),'bharat/dev/local_mine_workers.py','exec'))
+exec(compile(open('bharat/dev/arrival_wave_commitment.py').read(),'bharat/dev/arrival_wave_commitment.py','exec'))
+exec(compile(open('bharat/dev/regular_wave_capacity.py').read(),'bharat/dev/regular_wave_capacity.py','exec'))
+# Original monumental civic assets and period worker movement; render only.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_living_city.py')['apply_sindh_living_city'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/sindh_living_city.py')['apply_sindh_living_city_sw'](sw.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'44'",sw.read_text(),count=1))
