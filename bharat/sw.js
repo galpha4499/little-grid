@@ -1,6 +1,6 @@
 // Every file this game needs is in its own folder.
 // The game keeps its own cache, apart from the old full version and the shared game.
-const prefix='akhand-bharat-',version=prefix+'60'
+const prefix='akhand-bharat-',version=prefix+'61'
 const files=['./deviTemple.webp','./royalResidence.webp','./pastTownLife.webp','./grandTemple.webp','./grandGateway.webp','./past/period-coal.webp','./past/field-generator.webp','./past/uqasim.webp','./umayyadCamp.webp','./umayyadOutpost.webp','./umayyadBurned.webp','./past/carriage.webp','./temple.webp','./past/uspear.webp','./past/uarcher.webp','./past/uhorse.webp','./past/ucamel.webp','./past/usiege.webp','./past/sarcher.webp','./past/dahir.webp','./past/surya.webp','./past/parimal.webp','./past/village1.webp','./past/village2.webp','./past/eleph.webp','./past/spear.webp',...['worker','woman','clerk','runner','brute','soldier'].map(k=>'./dead_'+k+'.webp'),'./','./index.html','./manifest.json','./192.png','./512.png','./pastTown.webp','./works.webp','./belts.webp','./town.webp','./walls.webp','./works2.webp','./carts.webp','./robot0.webp','./robot1.webp','./rigcopter.webp','./space.webp',...[1,2,3,4,5].map(i=>'./people'+i+'.webp'),...['land','motor','fleet','build','cities','aviation','icons','horizon','artisan','armoured','men'].map(k=>'./base/'+k+'.webp')]
 // BHARAT_OFFLINE_ASSET_RESPONSE_V1 — a host may return a successful HTML
 // login/not-found page in place of media or script. HTTP 200 alone is not readiness.
