@@ -461,3 +461,8 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/umayyad_camp_cloth
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/invader_mounted_dust.py')['apply_invader_mounted_dust'](p.read_text()))
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'59'",sw.read_text(),count=1))
+
+# Narrow-portrait action button breathing room for better mobile UX.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_action_spacing.py')['apply_mobile_action_spacing'](p.read_text()))
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'60'",sw.read_text(),count=1))
