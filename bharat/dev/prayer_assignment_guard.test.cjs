@@ -4,7 +4,7 @@ const root=process.argv[2]||'.',KEY='akhandBharat711.world.v1';
 ;(async()=>{
  const p=page(root,{w:390,h:844,touch:true});await p.settle();const E=p.E;
  E("let prayerTestSeed=1337;Math.random=()=>{prayerTestSeed=(prayerTestSeed+0x6D2B79F5)|0;let t=Math.imul(prayerTestSeed^prayerTestSeed>>>15,1|prayerTestSeed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}");
- E("act('begin');while(openingLocked())act('storynext');choose([S.sc.hq])");
+ E("act('begin');act('historycontinue');while(openingLocked())act('storynext');choose([S.sc.hq])");
  assert(p.q('#acts').innerHTML.includes('data-a="pray"'),'single Pray action visible');
  const before=E("JSON.stringify(S.u.map(u=>[u.i,u.o]))");
  E("act('pray')");

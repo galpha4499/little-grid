@@ -8,7 +8,7 @@ function exact(before,after,c,m){for(const k in before)assert(Math.abs(after[k]-
 (async()=>{
 for(const [w,h] of [[390,844],[844,390],[1366,768]]){
  const a=page(root,{w,h,touch:w<960});await a.settle();
- a.E("act('begin');while(openingLocked())dismissStory();S.sc.secured[0]=1;S.sc.worksStarted=1;S.sc.worksPending=0;const b=erect(0,'barracks',royalHome().x+100,royalHome().y+80,1);choose([b.i])");assert(!batch(a,'sspear'));
+ a.E("act('begin');act('historycontinue');while(openingLocked())dismissStory();S.sc.secured[0]=1;S.sc.worksStarted=1;S.sc.worksPending=0;const b=erect(0,'barracks',royalHome().x+100,royalHome().y+80,1);choose([b.i])");assert(!batch(a,'sspear'));
  const m1=a.E('pack()');act(a.E,'train-stack:sspear:'+a.E('b.i')+':3');assert.equal(a.E('pack()'),m1);
  const p=page(root,{w,h,touch:w<960}),E=p.E;await p.settle();E("act('begin2');S.dialogue=[];started=true;paused=false;choose([built(0,'barracks')[0].i])");const bid=E("built(0,'barracks')[0].i");assert(!batch(p,'sspear'));
  if(w===390){

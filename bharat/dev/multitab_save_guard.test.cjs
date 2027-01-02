@@ -4,7 +4,7 @@ const KEY='akhandBharat711.world.v1',CP='akhandBharat711.arrival.complete';
 ;(async()=>{
  const root=process.argv[2]||'.',store=new Map();
  const a=page(root,{store,w:390,h:844,touch:true});await a.settle();
- a.E("act('begin');act('storynext');act('storynext');act('storynext')");
+ a.E("act('begin');act('historycontinue');act('storynext');act('storynext');act('storynext')");
  const first=store.get(KEY);assert(first);
  // A second independent page intentionally starts Map 2.
  const b=page(root,{store,w:390,h:844,touch:true});await b.settle();

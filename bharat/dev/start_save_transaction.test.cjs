@@ -13,7 +13,7 @@ async function make(store=new Map()){const p=page(root,{w:390,h:844,touch:true,s
  assert.match(p.q('#toast').textContent,/could not be saved|not saved/i);
  p.g.localStorage.setItem=put;E('save()');assert(JSON.parse(p.st.store.get(KEY)).sc.royalIntro);
  // Explicit reset doesn't overwrite another tab's active save with stale world first.
- const original=await make();original.E("setup.name='Other tab';act('begin');while(openingLocked())act('storynext');save()");
+ const original=await make();original.E("setup.name='Other tab';act('begin');act('historycontinue');while(openingLocked())act('storynext');save()");
  const raw=original.st.store.get(KEY),q=await make(new Map([[KEY,raw]]));const F=q.E;
  F("N(0).name='Stale tab';menu();act('new');act('begin2')");
  assert.equal(q.q('#dlg').dataset.k,'replace-campaign');

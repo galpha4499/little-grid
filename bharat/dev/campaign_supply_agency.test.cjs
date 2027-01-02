@@ -6,7 +6,7 @@ const round=n=>Math.round(n);
 (async()=>{
  for(const [w,h] of [[390,844],[844,390],[1366,768]])for(const map of [1,2]){
   const p=page(root,{w,h,touch:w<960}),E=p.E;await p.settle();
-  E("act('"+(map===1?'begin':'begin2')+"');while(openingLocked())dismissStory();started=true;paused=false;S.dialogue=[];S.calm=1;N(0).auto=0");
+  E("act('"+(map===1?'begin':'begin2')+"');act('historycontinue');while(openingLocked())dismissStory();started=true;paused=false;S.dialogue=[];S.calm=1;N(0).auto=0");
   E("const sample=S.u.filter(u=>!u.s&&u.k==='scout').slice(0,2);for(const u of sample){const [x,y]=snap(4,u.x+80,u.y-30);send([u],x,y,'move')}");
   for(let i=0;i<30&&!E("sample.some(u=>u.mv)");i++)E('tick(.1)');
   assert(E("sample.some(u=>u.mv)"),'At least one existing scout actually moves');
@@ -43,7 +43,7 @@ const round=n=>Math.round(n);
 
  // Actual complete initial defence at seed 1337, existing rebuilding sequence.
  const p=page(root,{w:390,h:844,touch:true}),E=p.E;await p.settle();
- E("act('begin');while(openingLocked())dismissStory();let seed=1337;Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};newGame(0,1,0,1);while(openingLocked())dismissStory();const testV63=arrivalVillages()[0],testA63=S.u.filter(u=>u.s===0&&!ANCIENT.has(u.k)&&!civ(u.k)&&armed(u.k)&&u.hp>0);send(testA63,testV63.x+20,testV63.y+45,'attack')");
+ E("act('begin');act('historycontinue');while(openingLocked())dismissStory();let seed=1337;Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};newGame(0,1,0,1);while(openingLocked())dismissStory();const testV63=arrivalVillages()[0],testA63=S.u.filter(u=>u.s===0&&!ANCIENT.has(u.k)&&!civ(u.k)&&armed(u.k)&&u.hp>0);send(testA63,testV63.x+20,testV63.y+45,'attack')");
  E("for(let i=0;i<1400&&!S.sc.secured[0];i++)tick(.1)");
  assert(E('S.sc.secured[0]'),'Actual first defence completed');
  const secured=E('S.t');

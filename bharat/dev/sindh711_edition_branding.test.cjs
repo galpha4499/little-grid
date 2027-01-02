@@ -22,7 +22,7 @@ const newTitle=q=>{
   const p=page(root,{w,h:ht,touch:w<960}),E=p.E,dlg=p.q('#dlg');await p.settle();
   assert(E('pageReady&&paused&&dlg.open&&!started'));newTitle(dlg);
   assert(!p.st.store.has(KEY));assert(dlg.innerHTML.includes('Play Map 1'));assert(dlg.innerHTML.includes('Map 2 · Sindh demo'));
-  E("act('begin')");assert(E('started&&openingLocked()&&!dlg.open'));
+  E("act('begin');act('historycontinue')");assert(E('started&&openingLocked()&&!dlg.open'));
   assert(p.q('#msg').innerHTML.includes('I · THE LAST EXPEDITION · 1/3'));
   const t=E('S.t');for(let i=0;i<3;i++){E("act('storynext')");assert.equal(E('S.t'),t)}
   assert(E('!openingLocked()&&!paused'));E('save()');

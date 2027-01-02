@@ -6,7 +6,7 @@ const fresh=async(store=new Map())=>{const p=page(root,{w:390,h:844,touch:true,s
 ;(async()=>{
  for(const action of ['test','teach']){
   const p=await fresh(),E=p.E,dlg=()=>p.q('#dlg');
-  E("setup.name='Preserve practice';setup.diff=2;act('begin');while(openingLocked())act('storynext');save()");
+  E("setup.name='Preserve practice';setup.diff=2;act('begin');act('historycontinue');while(openingLocked())act('storynext');save()");
   const original=p.st.store.get(KEY);
   E("send(S.u.filter(u=>u.k==='para'),550,905,'attack');for(let i=0;i<100;i++)tick(.1)");
   const live=E('pack()'),t=E('S.t');assert(t>9&&JSON.parse(original).t===0);
@@ -34,7 +34,7 @@ const fresh=async(store=new Map())=>{const p=page(root,{w:390,h:844,touch:true,s
  // Newer active slot appearing after the excursion menu opened is not consent.
  for(const action of ['test','teach']){
   const tab=await fresh(),E=tab.E;
-  E("act('begin');while(openingLocked())act('storynext');save();for(let i=0;i<20;i++)tick(.1);menu()");
+  E("act('begin');act('historycontinue');while(openingLocked())act('storynext');save();for(let i=0;i<20;i++)tick(.1);menu()");
   if(action==='test')E("act('new')");
   const current=E('pack()'),raw=tab.st.store.get(KEY),other=JSON.parse(raw);other.n[0].name='Other tab';
   const newer=JSON.stringify(other);tab.st.store.set(KEY,newer);
@@ -43,7 +43,7 @@ const fresh=async(store=new Map())=>{const p=page(root,{w:390,h:844,touch:true,s
   assert(E('slotConflict&&!storageOK&&paused'));assert(tab.q('#toast').textContent.includes('Another tab changed'));
  }
  // An existing sandbox/practice excursion remains unsaved and may open tutorial.
- const base=await fresh();base.E("act('begin');while(openingLocked())act('storynext');save();menu();act('new');act('test')");
+ const base=await fresh();base.E("act('begin');act('historycontinue');while(openingLocked())act('storynext');save();menu();act('new');act('test')");
  const durable=base.st.store.get(KEY);
  base.g.localStorage.setItem=()=>{throw Error('No practice writes allowed')};
  base.E("menu();act('teach')");assert(base.E('S.prac&&S.tut===0'));assert.equal(base.st.store.get(KEY),durable);
@@ -52,7 +52,7 @@ const fresh=async(store=new Map())=>{const p=page(root,{w:390,h:844,touch:true,s
  p.E("act('test')");assert(p.E('S.test'));assert(!p.st.store.has(KEY));
  // A lost first save (no durable campaign yet) must not be discarded for tutorial.
  const q=await fresh();q.g.localStorage.setItem=()=>{throw Error('Unavailable')};
- q.E("act('begin');while(openingLocked())act('storynext');for(let i=0;i<20;i++)tick(.1);menu()");
+ q.E("act('begin');act('historycontinue');while(openingLocked())act('storynext');for(let i=0;i<20;i++)tick(.1);menu()");
  const before=q.E('pack()');q.E("act('teach')");assert.equal(q.E('pack()'),before);assert(!q.st.store.has(KEY));
  assert(q.q('#toast').textContent.includes('Current campaign could not be saved'));
  console.log('Testing/tutorial excursions: actual active progress, quota failure, safe retry/return, fresh sandbox, absent save and late conflict protection PASS');

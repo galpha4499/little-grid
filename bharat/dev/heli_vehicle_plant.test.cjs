@@ -5,7 +5,7 @@ const page=require('./page_stub.cjs'),assert=require('node:assert/strict'),root=
  for(const [w,h] of [[390,844],[844,390],[1366,768]])for(const map of [1,2]){
   const p=page(root,{w,h,touch:w<960}),E=p.E;
   await p.settle();
-  E("act('"+(map===1?'begin':'begin2')+"');while(openingLocked())dismissStory();S.dialogue=[];started=true;paused=false;N(0).auto=0;");
+  E("act('"+(map===1?'begin':'begin2')+"');act('historycontinue');while(openingLocked())dismissStory();S.dialogue=[];started=true;paused=false;N(0).auto=0;");
   assert.equal(E("campaignUnitProducer(0,'heli')"),'plant');
   assert.equal(E("U.heli[1]"),'airbase','Legacy producer definition retained');
   assert(E("cut('b','airbase')&&!cut('b','plant')"));

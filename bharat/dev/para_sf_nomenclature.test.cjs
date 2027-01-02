@@ -11,7 +11,7 @@ const KEY='akhandBharat711.world.v1';
    const p=page(root,{w,h,touch:w<960}),E=p.E,dlg=p.q('#dlg');
    await p.settle();
    assert(dlg.innerHTML.includes(initial),'New campaign introduction uses full designation');
-   E("act('"+(map===1?'begin':'begin2')+"')");
+   E("act('"+(map===1?'begin':'begin2')+"');act('historycontinue')");
    E("while(openingLocked())dismissStory();");
    E("S.dialogue=[];paused=false;ui(true)");
    assert.equal(E('U.para[0]'),'Paras','Canonical simulation name/ID stays unchanged');

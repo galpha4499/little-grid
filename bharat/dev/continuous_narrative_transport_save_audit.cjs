@@ -21,7 +21,7 @@ for(const [w,h,diff] of [[390,844,1],[844,390,2],[1366,768,1]]){
  const result=run(storage,w,h,diff,`
  assert(!resumed&&!sindhMatureEnabled);act('sindhmature');assert(sindhMatureEnabled&&localStorage.getItem(KEY_PREF)==='1');
  // User-facing Start action and three Continue cards. Engine movement to known objective.
- act('diff:'+diff);act('begin');assert(started&&S.sc.map===1&&!dlg.open);
+ act('diff:'+diff);act('begin');assert(dlg.open&&dlg.dataset.k==='history-opening'&&paused);act('historycontinue');assert(started&&S.sc.map===1&&!dlg.open);
  for(let i=0;i<3;i++)act('storynext');assert(!openingLocked());
  const V=arrivalVillages(),army=S.u.filter(u=>u.s===0&&!ANCIENT.has(u.k)&&!civ(u.k)&&armed(u.k)&&u.hp>0);
  send(army,V[0].x+20,V[0].y+45,'attack');
@@ -76,7 +76,9 @@ for(const [w,h,diff] of [[390,844,1],[844,390,2],[1366,768,1]]){
   const mem=memory();
   const data=run(mem,w,h,diff,`
    assert(!resumed&&!sindhMatureEnabled);act('sindhmature');act('diff:'+diff);act(map===1?'begin':'begin2');
-   assert(started&&(S.sc.map===1?1:2)===map);while(openingLocked())act('storynext');
+   if(map===1){assert(dlg.open&&dlg.dataset.k==='history-opening');act('historycontinue')}
+   assert(started&&!dlg.open&&(S.sc.map===1?1:2)===map);
+   for(let n=0;n<3&&openingLocked();n++)act('storynext');assert(!openingLocked());
    const pair=S.u.filter(u=>u.s===0&&u.k==='para').map(u=>scoutBoardIntent([u])).find(v=>v?.ready);assert(pair);
    const {para:p,scout:s}=pair,id=p.i,cid=s.i;
    const ids=S.u.map(u=>u.i),hp=p.hp,pop=popOf(0),canonical=JSON.stringify(S.dialogue);

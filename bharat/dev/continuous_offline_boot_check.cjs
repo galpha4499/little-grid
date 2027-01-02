@@ -33,7 +33,7 @@ return (async()=>{
  assert(ART.deviTemple&&ART.grandTemple&&ART.royalResidence&&ART.umayyadCamp&&ART.umayyadOutpost);
  assert(Object.values(PAST).every(q=>q.i),'All historical sprites decoded');
  assert.equal(HOME_,'akhandBharat711OfflinePreview');
- act('begin');assert(started&&openingLocked()&&!dlg.open);
+ act('begin');assert(dlg.open&&dlg.dataset.k==='history-opening'&&paused);act('historycontinue');assert(started&&openingLocked()&&!dlg.open);
  for(let i=0;i<3;i++)act('storynext');
  assert(!openingLocked()&&!paused);
  frame(last+120);assert(S.t>0,'Actual first map frame ticked');save();

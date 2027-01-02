@@ -45,7 +45,7 @@ const root=path.resolve(__dirname,'../..');
  for(const [w,h] of [[350,780],[375,812],[390,844],[1366,768]]){
   const p=require('./page_stub.cjs')(root,{w,h,touch:w<600,dpr:1});
   await p.settle();const E=p.E;
-  E('act("begin")');
+  E('act("begin");act("historycontinue")');
   assert(E('openingLocked()'));
   const res=p.q('#res'),stat=p.q('#stat');
   assert.equal((res.innerHTML.match(/data-a="res:/g)||[]).length,5);

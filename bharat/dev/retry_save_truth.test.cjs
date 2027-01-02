@@ -2,7 +2,7 @@ const page=require('./page_stub.cjs'),assert=require('node:assert/strict');
 const KEY='akhandBharat711.world.v1',CP='akhandBharat711.arrival.complete',root=process.argv[2]||'.';
 async function defeat(stage){
  const p=page(root,{w:390,h:844,touch:true});await p.settle();const E=p.E;
- E("setup.diff=2;setup.name='Retry test';act("+JSON.stringify(stage===1?'begin':'begin2')+");while(openingLocked())act('storynext');win(1,'village')");p.frame(300);
+ E("setup.diff=2;setup.name='Retry test';act("+JSON.stringify(stage===1?'begin':'begin2')+");act('historycontinue');while(openingLocked())act('storynext');win(1,'village')");p.frame(300);
  assert.equal(E('S.won'),1);assert(!p.st.store.has(KEY));assert.equal(p.q('#dlg').dataset.k,'over');
  return p;
 }

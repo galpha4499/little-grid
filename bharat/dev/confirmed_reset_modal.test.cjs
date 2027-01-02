@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'../..'),KEY='akhandBharat711.world.v1';
    d.close=function(){if(this.open){this.open=false;queued.push(()=>this.fire('close'))}};
    const flush=()=>{while(queued.length)queued.shift()()};
    // Actual menu sequence from Map1 Normal, initial narration dismissed.
-   E("act('diff:1');act('begin')");flush();
+   E("act('diff:1');act('begin');act('historycontinue')");flush();
    E("while(openingLocked())act('storynext');act('army');act('menu');act('new');act('diff:2')");
    E("act('"+destination+"')");
    assert.equal(d.dataset.k,'replace-campaign');assert(d.open);assert(E('paused'));

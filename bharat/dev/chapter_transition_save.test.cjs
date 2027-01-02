@@ -4,7 +4,7 @@ const KEY='akhandBharat711.world.v1',CP='akhandBharat711.arrival.complete';
 ;(async()=>{
  const p=page(process.argv[2]||'.',{w:390,h:844,touch:true});await p.settle();const E=p.E,dlg=()=>p.q('#dlg');
  E("let chapterTestSeed=1337;Math.random=()=>{chapterTestSeed=(chapterTestSeed+0x6D2B79F5)|0;let t=Math.imul(chapterTestSeed^chapterTestSeed>>>15,1|chapterTestSeed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}");
- E("setup.diff=1;setup.name='Checkpoint Test';act('begin');while(openingLocked())act('storynext')");
+ E("setup.diff=1;setup.name='Checkpoint Test';act('begin');act('historycontinue');while(openingLocked())act('storynext')");
  E(`for(let i=0,last=-100,phase=-1;i<10000&&S.won==null&&!S.sc.complete;i++){
    const a=S.u.filter(u=>u.s===0&&u.hp>0&&armed(u.k)&&!royalUnit(u)&&u.k!=='citizen'),v=arrivalVillages(),f=S.u.filter(u=>u.s===1&&u.hp>0),ph=S.sc.secured[0]?S.sc.resourceTime?2:1:0;
    while(S.dialogue?.length)dismissStory();

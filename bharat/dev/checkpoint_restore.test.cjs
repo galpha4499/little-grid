@@ -3,7 +3,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
 const h=fs.readFileSync(process.argv[2]||'bharat/index.html','utf8');
 const e=h.split('<script id=engine>')[1].split('</script>')[0];
 const text=(a,b)=>h.slice(h.indexOf(a),h.indexOf(b,h.indexOf(a)));
-const actions=text('function act(s){','\nlet toastIn=');
+const actions=text('function showSindhHistory(){','\nlet toastIn=');
 const helpers=text('let checkpointReview=false','\nfunction unitGallery(){');
 const saves=text('const slotKey=()=>KEY','\nlet last=performance.now()');
 new Function('assert',e+`
@@ -35,6 +35,6 @@ localStorage.setItem(HOME_+'.arrival.complete',JSON.stringify({v:1,sc:{map:1,com
 act('checkpoint');assert(!checkpointReview);assert.equal(S.t,42);assert.equal(localStorage.getItem(KEY),active);
 localStorage.setItem(HOME_+'.arrival.complete',cp);
 act('begin2');assert.equal(dlg.dataset.k,'replace-campaign');act('confirmbegin:begin2');assert.equal(S.t,0);assert.equal(S.sc.royalIntro,1);assert.equal(localStorage.getItem(HOME_+'.arrival.complete'),cp);
-newGame(0,1,0,1);started=false;mem.delete(KEY);slotSeen=null;slotConflict=false;dlg.dataset.k='start';assert(!campaignSaveExists());act('begin');assert(started);assert.equal(S.sc.map,1);assert.equal(JSON.parse(localStorage.getItem(KEY)).sc.map,1);
+newGame(0,1,0,1);started=false;mem.delete(KEY);slotSeen=null;slotConflict=false;dlg.dataset.k='start';assert(!campaignSaveExists());act('begin');assert(dlg.open&&dlg.dataset.k==='history-opening'&&paused);assert(started);assert.equal(S.sc.map,1);assert.equal(JSON.parse(localStorage.getItem(KEY)).sc.map,1);
 console.log('Checkpoint review, save failure and rollback, return, campaign reset confirm/cancel, fresh start PASS');
 `)(assert);
