@@ -510,6 +510,21 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
 }
 /* BHARAT_ADDITIVE_SELECTION_V1 */
 #head>button[data-a=boxcancel]{flex:none;min-height:44px;min-width:44px;height:44px;white-space:nowrap}
+/* BHARAT_MOBILE_TOPBAR_V1: portrait touch phone resources, Pause and Menu are easy to tap. */
+@media (max-width:600px) and (orientation:portrait) and (pointer:coarse){
+ :root{--hud-msg-top:56px}
+ #top #res{min-width:0}
+ #top #res button{box-sizing:border-box;min-width:44px;min-height:44px;height:44px;touch-action:manipulation}
+ #top #stat button:is(*){box-sizing:border-box;width:44px;min-width:44px;min-height:44px;height:44px;flex:none;touch-action:manipulation}
+}
+@media (max-width:349px) and (orientation:portrait) and (pointer:coarse){
+ :root{--hud-msg-top:104px}
+ #top{flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+ #top #res{flex:1 0 100%}
+ #top.opening-stock{row-gap:0}
+ :root:has(#top.opening-stock){--hud-msg-top:56px}
+}
+/* END BHARAT_MOBILE_TOPBAR_V1 */
 /* BHARAT_MOBILE_BUILD_TABS_V1: portrait phone Build categories are easy to tap. */
 @media (max-width:600px) and (orientation:portrait){
  #head .n>span:has(>.btab){display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}

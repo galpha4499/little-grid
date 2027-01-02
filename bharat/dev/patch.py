@@ -491,3 +491,7 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_worship_w
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/speaker_camera_focus.py')['apply_speaker_camera_focus'](p.read_text()))
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'61'",sw.read_text(),count=1))
+# Full-size top-bar touch targets on portrait touch phones.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_topbar.py')['apply_mobile_topbar'](p.read_text()))
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'62'",sw.read_text(),count=1))
