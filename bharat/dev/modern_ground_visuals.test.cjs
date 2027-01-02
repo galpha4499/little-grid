@@ -32,7 +32,8 @@ function run(src,cv,im,drawings,kind,capture=()=>{}){
  stage(.4,202,350,Math.PI/2,0);
  stage(.5,202,350,0,1);
  stage(1.3,202,350,0,1);
- stage(1.4,380,400,0,1);
+ stage(1.4,202,350,0,1);
+ stage(1.5,380,400,0,1);
  if(Object.keys(u).sort().join()!==Object.keys(JSON.parse(snap)).sort().join())throw Error('render saved fields');
  `)(cv,im,drawings,kind,capture);
 }
@@ -46,10 +47,11 @@ async function main(){
    assert.equal(d[0].dust.length,0);assert.equal(d[1].dust.length,0);assert.equal(d[1].body[0],d[0].body[0],'threshold jitter');
    assert.equal(d[2].body[0],d[0].body[0]);assert(d[4].dust.length>0,'actual travel despite transient flag');
    const old=d[4].dust.at(-1);assert(d[5].dust.some(p=>Math.abs((p[0]+p[2]/2)-(old[0]+old[2]/2))<1.1),'existing dust stays on world ground during turn');
-   assert.equal(d[6].dust.length,0,'stopped trail settled');assert.equal(d[7].dust.length,0,'teleport no phantom trail');assert(d.every(q=>q.dust.length<=6),'bounded trail');
+   assert.equal(d[6].dust.length,0,'stopped trail settled');assert.notEqual(d[6].body[5],d[5].body[5],'moving body has subtle suspension motion');assert.equal(d[7].dust.length,0,'teleport no phantom trail');assert(d.every(q=>q.dust.length<=6),'bounded trail');
    assert(cv.getContext('2d').getImageData(0,0,390,844).data.some((v,i)=>i%4===3&&v>0),'native sprite painted');
  }
  assert(html.includes("S?.sc&&!S.test&&u.s===0&&!u.boat&&ROAD_VISUAL_KEYS.has(k)"));
+ assert(html.includes('function modernGroundBob')&&html.includes('function drawModernGroundShadow'));
  console.log('Approved modern ground visual coverage: actual decoded native support/caravan/merchant motor sprites, one draw each, stable yaw, real distance dust despite flag, bounded/faded world points, no saved fields PASS');
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exit(1)});

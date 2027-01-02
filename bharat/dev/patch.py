@@ -557,3 +557,6 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/title_source.py')[
 
 sw=Path('bharat/sw.js');sw.write_text(sw.read_text().replace("version=prefix+'63'","version=prefix+'64'"))
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_rally_cinema.py')['apply_sindh_rally_cinema'](p.read_text()))
+
+# v65: restrained render-only suspension and grounded contact shadows for existing modern ground vehicles.
+sw=Path('bharat/sw.js');sw.write_text(sw.read_text().replace("version=prefix+'64'","version=prefix+'65'"))
