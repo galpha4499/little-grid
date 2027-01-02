@@ -499,6 +499,9 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
 #panel #acts .queue-name{font-size:11px;line-height:1.12;font-weight:700;overflow-wrap:anywhere;display:block}
 #panel #acts .queue-status{font-size:10px;line-height:1.1;color:var(--soft);margin-top:auto;white-space:nowrap}
 @media(max-height:520px){#panel #acts .act.q.q-label{min-height:68px}#panel #acts .act.q.q-label canvas{width:23px;height:23px}}
+/* BHARAT_CAMPAIGN_UI_GUARDRAILS_V1: locked narration has an informational HUD. */
+.opening-stock #res button[disabled]{opacity:1;cursor:default;pointer-events:none}
+#mini.opening-map{pointer-events:none}
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
@@ -1168,16 +1171,18 @@ function restoreLandUnit(u){
 }
 function go(u,x,y,dt,gx=x,gy=y){
  // BHARAT_CORNER_ROUTE_RECOVERY_V1: a failed corner gets a one-cell route until the unit leaves that cell.
- const dry=dryLandUnit(u);
+ const dry=dryLandUnit(u),routeOrder=campaignActive()&&u.s===0&&u.o?.a==='go'&&(gx!==x||gy!==y)&&u.o.x===x&&u.o.y===y&&u.o.gx===gx&&u.o.gy===gy?u.o:null;
  if(dry){restoreLandUnit(u);if(at(x,y)===1)[x,y]=snap(domain(u),x,y);if(at(gx,gy)===1)[gx,gy]=snap(domain(u),gx,gy);if(at(x,y)===1||at(gx,gy)===1)return true}
  // Returns true on arrival.
  let d=dist(u.x,u.y,x,y);if(d<2.5)return true
  let tx=x,ty=y,sp=speedOf(u)
  if(!flies(u.k)){let dom=domain(u),here=cell(u.x,u.y),corner=dry&&u.dryCorner===here;
   if(u.dryCorner!=null&&!corner)delete u.dryCorner;
-  if(!(d<110&&clearLine(dom,u.x,u.y,x,y,landOnly(u)||corner))){
-   let c=cell(u.x,u.y),f=field(dom,gx,gy);if(!f)return false
-   if((gx!==x||gy!==y)&&f[c]<70&&!(f=field(dom,x,y)))return false
+  if(!(d<110&&(clearLine(dom,u.x,u.y,x,y,landOnly(u)||corner)||routeOrder?.routeFinal&&here===cell(x,y)&&step(dom,here)))){
+   // BHARAT_FORMATION_FINAL_ROUTE_V1: do not oscillate back to the shared field after entering the individual slot route.
+   let c=cell(u.x,u.y),grouped=gx!==x||gy!==y,order=grouped?routeOrder:null;
+   let f=order?.routeFinal?field(dom,x,y):field(dom,gx,gy);if(!f)return false
+   if(grouped&&!order?.routeFinal&&f[c]<70){if(order)order.routeFinal=1;if(!(f=field(dom,x,y)))return false}
    if(f[c]>=OUT){u.stuck=(u.stuck||0)+dt;let [a,b]=snap(dom,u.x,u.y);if(step(dom,c)||u.stuck>4)return u.stuck=0,true;u.x=a;u.y=b;return false}
    let e=c
    for(let i=0;i<(landOnly(u)||corner?1:4);i++){let cx=e%GW,cy=(e/GW)|0,best=e;for(let j=0;j<8;j++){let a=cx+DX[j],b=cy+DY[j];if(a<0||b<0||a>=GW||b>=GH)continue;let q=b*GW+a;if(f[q]<f[best]&&(!landOnly(u)||ground[q]!==1)&&!(j>3&&(!step(dom,cy*GW+a)||!step(dom,b*GW+cx))))best=q}
@@ -1186,7 +1191,7 @@ function go(u,x,y,dt,gx=x,gy=y){
   }}
  let vx=tx-u.x,vy=(ty-u.y)*YK,m=Math.hypot(vx,vy)||1,s=min(sp*dt,m);turn(u,vx,vy)
  let a=u.x+vx/m*s,b=u.y+vy/m*s/YK
- if(dry&&at(a,b)===1){let c=cell(u.x,u.y),cx=c%GW*C+5,cy=D(c/GW)*C+5,dx=cx-u.x,dy=(cy-u.y)*YK,m=Math.hypot(dx,dy)||1,ss=min(sp*dt,m);u.dryCorner=c;u.x+=dx/m*ss;u.y+=dy/m*ss/YK;u.boat=0;u.mv=1;return false}
+ if(dry&&(at(a,b)===1||routeOrder?.routeFinal&&!step(domain(u),cell(a,b)))){let c=cell(u.x,u.y),cx=c%GW*C+5,cy=D(c/GW)*C+5,dx=cx-u.x,dy=(cy-u.y)*YK,m=Math.hypot(dx,dy)||1,ss=min(sp*dt,m);u.dryCorner=c;u.x+=dx/m*ss;u.y+=dy/m*ss/YK;u.boat=0;u.mv=1;return false}
  if(!flies(u.k)&&!naval(u.k)){let w=at(a,b)===1;if(w!==!!u.boat){u.wait=N(u.s).power===4?0:1.4;u.boat=w?1:0}}
  if(u.wait>0){u.wait-=dt;u.mv=1;return false}
  if(u.s===1&&!flies(u.k)&&!naval(u.k)&&wl[cell(a,b)]&&!wl[cell(u.x,u.y)])return breach(u,a,b)
@@ -1305,6 +1310,16 @@ function send(list,x,y,mode='attack'){
 }
 // ================================================================ ECONOMY
 const workers=b=>S.u.reduce((v,u)=>v+(u.o?.a==='work'&&u.o.id===b.i?1:0),0)
+// BHARAT_RESOURCE_SITE_STATUS_V1 — local contribution on the same basis as economy().
+function campaignResourceSiteStatus(b){
+ if(!campaignActive()||b?.s!==0||b.done<1||!JOB[b.k]||!campaignAllowed('b',b.k))return null;
+ const assigned=S.u.filter(u=>u.s===b.s&&u.hp>0&&u.o?.a==='work'&&u.o.id===b.i),
+ capacity=slots(b),arrived=min(capacity,assigned.filter(u=>u.at).length),
+ onRoad=assigned.filter(u=>!u.at).length,
+ paused=b.off>0?'Site offline':cityOf(b)?.as?'Town assimilating':!ships(b)?'No storehouse link':'',
+ working=paused?0:arrived,value=Math.round(working*perWorker(b.s,b.k,b)),resource=RNAME[JOB[b.k]].toLowerCase();
+ return arrived+'/'+capacity+' on site'+(onRoad?' · '+onRoad+' en route':'')+' · '+(value?'+':'')+value+' '+resource+'/30s'+(paused?' · '+paused:!assigned.length?' · No workers':'');
+}
 function perWorker(s,k,b){return yieldOf(s,k,b)*(mind(s)>0?1.06:1)*(cityOf(b)?.rest?.7:1)}
 function yieldOf(s,k,b){
  let n=N(s),city=b.city,q=['farm','camp','mine'].includes(k)
@@ -1533,7 +1548,11 @@ function claim(u){let free=RARE.map(([x,y],r)=>({x,y,r})).filter(q=>!S.u.some(v=
 function route(u){let c=cities(u.s),best=null,d=0;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){if(S.u.some(v=>v.k==='van'&&v.o?.a==='trade'&&(v.o.p===c[i].i&&v.o.q===c[j].i||v.o.q===c[i].i&&v.o.p===c[j].i)))continue;if(!has(u.s,'dock')&&(c[i].x>1050)!==(c[j].x>1050))continue;let g=gap(c[i],c[j]);if(g>d){d=g;best=[c[i].i,c[j].i]}}if(best)give(u,{a:'trade',p:best[0],q:best[1]});else u.idle=-8}
 function finished(b){
  b.done=1;b.hp=b.mx;view.dirty=true;if(b.k==='city'||b.k==='fort')S.stale=1;if(b.sea&&b.k==='data')submerge(b);block()
- if(b.k==='farm'||b.k==='well'||b.k==='rig'||b.k==='camp'||b.k==='mine'||b.k==='coal'){for(let u of S.u)if(u.o?.a==='build'&&u.o.id===b.i&&workers(b)<slots(b))give(u,{a:'work',id:b.i})}
+ // BHARAT_LOCAL_COMPLETION_STAFFING_V1: the nearby completing crew should staff the resource first, not a distant earlier ID.
+ if(b.k==='farm'||b.k==='well'||b.k==='rig'||b.k==='camp'||b.k==='mine'||b.k==='coal'){
+  let crew=campaignActive()&&b.s===0?S.u.filter(u=>u.s===b.s&&u.hp>0&&u.o?.a==='build'&&u.o.id===b.i&&workerCan(u,b)).sort((a,c)=>gap(a,b)-gap(c,b)||a.i-c.i):S.u;
+  for(let u of crew)if(u.o?.a==='build'&&u.o.id===b.i&&workers(b)<slots(b))give(u,{a:'work',id:b.i})
+ }
  if(b.s===0)say(0,(b.k==='city'?b.name+' founded':nameB(b)+' ready'),b.x,b.y);else if(WONDERS[b.k])say(-1,''+nameOf(1)+' has built the '+B[b.k][0],b.x,b.y,'war')
 }
 function complete(b,q){
@@ -2293,14 +2312,14 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
 $('#acts').addEventListener('scroll',e=>more(e.target),{passive:true})
 let x=cv.getContext('2d'),t=0,z=1,cx=470,cy=1290,vw=1,vh=1,dpr=1,paused=true,speed=1,sel=[],mode=null,storageOK=true,started=false,tips=true,boxMode=false,flash0=0
 const DEAD=['dead_worker','dead_woman','dead_clerk','dead_runner','dead_brute','dead_soldier']
-const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0,belts:0,town:0,walls:0,works2:0,carts:0,rigcopter:0,space:0,pastTown:0,pastTownLife:0,temple:0,grandTemple:0,grandGateway:0,umayyadCamp:0,umayyadOutpost:0,umayyadBurned:0}
+const ART={land:0,motor:0,fleet:0,build:0,cities:0,aviation:0,icons:0,artisan:0,armoured:0,works:0,belts:0,town:0,walls:0,works2:0,carts:0,rigcopter:0,space:0,pastTown:0,pastTownLife:0,temple:0,royalResidence:0,grandTemple:0,grandGateway:0,umayyadCamp:0,umayyadOutpost:0,umayyadBurned:0}
 // Five more citizens. The first one stands in until they have loaded.
 const PEOPLE=[]
 const MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],SHIPS=['transport','boat','destroyer','sub','carrier'],BUILD=['farm','camp','mine','well','rig','univ','library','market','barracks','plant','factory','dock','airbase','silo','fort','data','','smelter','refinery','tower','collider','liberty','space','site'],PX=2.2,CX=2.8,BX=3
 const artReady=Promise.all(Object.keys(ART).map(async k=>{
- try{let q=new Image();q.src=[...DEAD,'works','belts','town','walls','works2','carts','rigcopter','space','pastTown','pastTownLife','temple','grandTemple','grandGateway','umayyadCamp','umayyadOutpost','umayyadBurned'].includes(k)?k+'.webp':'base/'+k+'.webp';await q.decode();ART[k]=q}
+ try{let q=new Image();q.src=[...DEAD,'works','belts','town','walls','works2','carts','rigcopter','space','pastTown','pastTownLife','temple','royalResidence','grandTemple','grandGateway','umayyadCamp','umayyadOutpost','umayyadBurned'].includes(k)?k+'.webp':'base/'+k+'.webp';await q.decode();ART[k]=q}
  catch(e){
-  if(k==='grandTemple'||k==='grandGateway'||k==='pastTownLife')return;
+  if(k==='grandTemple'||k==='grandGateway'||k==='pastTownLife'||k==='royalResidence')return;
   if(k!=='artisan'&&k!=='armoured')throw e
   // A cached image can fail to decode during a reload. Retry the squad
   // sheet once from a complete response before using the legacy sprites.
@@ -2912,11 +2931,50 @@ function drawPeriodIdle(g,u,key,a,b,facing,now,n){
  g.save();g.translate(a,b);g.transform(1,0,Math.sin(phase*TAU)*.025,.99+.01*Math.cos(phase*TAU),0,0);
  pastFrame(g,key,0,'idle',D(now*.64+n)%2,(facing+turn+16)&15,0,0);g.restore()
 }
+// BHARAT_ENGINEER_MOTION_V1
+// Expedition engineer animation: preserve the original model atlas and
+// group offsets. render_people.py planted-foot reach=3.45, model scale=1.16;
+// one complete alternating gait traverses four reaches in model space.
+const engineerPoses=new WeakMap();
+const ENGINEER_CYCLE=4*3.45*1.16;
+function engineerGait(u,a,b,now,k){
+ let p=engineerPoses.get(u);
+ if(!p||now<p.time||now-p.time>.4){
+  p={x:a,y:b,time:now,phase:(u.i*.618034)%1,moving:false};engineerPoses.set(u,p);return p
+ }
+ const dt=now-p.time;
+ if(dt<=0)return p;
+ const d=Math.hypot(a-p.x,(b-p.y)/.574);
+ p.x=a;p.y=b;p.time=now;
+ // Do not march while idle, paused, off-screen, or after a teleport.
+ p.moving=d>.018&&d<40&&d<=dt*95+3;
+ if(p.moving)p.phase=(p.phase+d/(ENGINEER_CYCLE*k))%1;
+ return p
+}
+function engineerWalkRow(p,n,compact){
+ const cycle=(p.phase+n*.173)%1;
+ return 4+Math.floor(cycle*(compact?8:16))
+}
+function engineerWorkPhase(now,job,seed,n){
+ // Preserve the approved tool action's tempo. Different bodies no longer
+ // swing, hammer or turn a wheel in perfect lockstep.
+ const rate=[1.05,.91,.77,1.34,.78][job];
+ return Math.floor(((now*rate+seed+n*.173)%1)*10)
+}
+function engineerFacing(p){
+ const step=TAU/16,nearest=Math.round(p.yaw/step)&15;
+ if(p.engineerBearing==null)return p.engineerBearing=nearest;
+ const d=p.yaw-p.engineerBearing*step;
+ if(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>step*.6)p.engineerBearing=nearest;
+ return p.engineerBearing
+}
+
 function drawPeople(u,a,b,f,citizen){
  const img=citizen?ART.artisan:ART.armoured
  if(!img)return false
  const paraArt=u.k==='para'&&!!S.sc&&!S.test;
- const now=S.t+(paraArt&&paused?0:.1*f),seed=(u.i*.618034)%1
+ const engineerArt=!!(citizen&&!u.s&&!u.villager&&S.sc&&!S.test);
+ const now=S.t+((paraArt||engineerArt)&&paused?0:.1*f),seed=(u.i*.618034)%1
  const moving=u.mv&&Math.abs(u.x-u.px)+Math.abs(u.y-u.py)>.005
  const fast=!citizen&&moving&&speedOf(u)>U.troops[8]+.1
  const site=citizen&&u.dig&&u.o&&byId.get(u.o.id)
@@ -2936,7 +2994,7 @@ function drawPeople(u,a,b,f,citizen){
  }
  pose.yaw=faceStep(pose.yaw,site?pose.jobAngle:heading,dt*(paraArt?9:6.4))
  pose.x=a;pose.y=b;pose.time=now
- const facing=paraArt?paraFacing(pose):Math.round(pose.yaw*16/TAU)&15
+ const facing=paraArt?paraFacing(pose):engineerArt?engineerFacing(pose):Math.round(pose.yaw*16/TAU)&15
  const idle=now*.39+seed
  if(citizen&&u.villager&&PAST.village1?.i&&PAST.village2?.i){
   // BHARAT_VILLAGER_RENDER_V1. Traditional workers use the same unarmed bodies and frozen ground scale.
@@ -2946,7 +3004,8 @@ function drawPeople(u,a,b,f,citizen){
  if(citizen){
   const job=!site?-1:u.o.a==='build'?3:site.k==='well'||site.k==='rig'?4:site.k==='farm'?2:site.k==='camp'?1:0
   const phase=site?D((now*[1.05,.91,.77,1.34,.78][job]+seed)*10)%10:0
-  const variant=(u.i*7+D(u.i/6))%6,who=PEOPLE[variant],k=(.95+u.i*.37%1*.12)*MAN
+  const variant=(u.i*7+D(u.i/6))%6,who=PEOPLE[variant],k=(.95+u.i*.37%1*.12)*MAN;
+  const engineerMove=engineerArt?engineerGait(u,a,b,now,k):null
   // The three workers can use different sheets. The fallback has twice
   // as many walking and working frames as the five compact variants.
   for(const [ox,oy,n] of workerGroup){
@@ -2954,13 +3013,14 @@ function drawPeople(u,a,b,f,citizen){
     let key=(u.i+n)%2?'village1':'village2';if(!moving&&u.at&&site.done>=1&&site.hp>0)drawPeriodWorker(x,u,key,a+ox,b+oy,facing,now,n,site.k);else pastFrame(x,key,0,'idle',D(idle*2+n)%2,facing,a+ox,b+oy);continue
    }
    const sheet=PEOPLE[(variant+n)%6]||who||img,compact=sheet!==img
-   let col=facing,row=D(idle*4)%4
-   if(site){
+   let col=facing,row=D(idle*4+(engineerArt?n*.53:0))%4
+   if(site&&!(engineerArt&&engineerMove.moving)){
     const action=job===4&&sheet.height/sheet.width<.65?3:job
-    const poseIndex=compact?action*5+(phase>>1):action*10+phase
+    const memberPhase=engineerArt?engineerWorkPhase(now,job,seed,n):phase;
+    const poseIndex=compact?action*5+(memberPhase>>1):action*10+memberPhase
     row=(compact?12:20)+(poseIndex>>1)
     col=(poseIndex&1)*8+(Math.round(pose.yaw*8/TAU)&7)
-   }else if(moving)row=4+D(pose.step*(compact?8:16))
+   }else if(engineerArt?engineerMove.moving:moving)row=engineerArt?engineerWalkRow(engineerMove,n,compact):4+D(pose.step*(compact?8:16))
    workerFrame(x,sheet,u.s*16+col,row,a+ox,b+oy,k)
   }
   return true
@@ -4076,30 +4136,66 @@ function royalSandstoneCell(col,row){
  });
 }
 function clampMath(v){return Math.max(0,Math.min(255,v))}
+// BHARAT_SINDH_ROYAL_COURT_V1 — original compact royal residence + layered paved interior.
+function royalResidencePiece(a,b,k,g){
+ if(ART.royalResidence)g.drawImage(ART.royalResidence,0,0,132,180,a-22*k,b-38*k,44*k,60*k);
+ else pastPiece(1,a,b,k,g)
+}
 function drawPastFort(b){
- const picture=decal('old-sindhi-fort-sandstone',112,128,(g,r,oval,path)=>{
-  // Weathered ochre courtyard, compact stone-paved forecourt and a worn entrance track.
+ const picture=decal('old-sindhi-fort-royal-court-v1',112,128,(g,r,oval,path)=>{
+  // Existing walled court becomes a lived-in royal household: worn sandstone
+  // side terraces and a clear central approach. No new lot/obstacle or gate.
   oval(-3,9,38,24,'#66543b56');oval(0,10,34,23,'#b4a07d6c');
-  path([[-29,-13],[29,-13],[29,21],[18,30],[-18,30],[-29,21]],'#ac92716e');
-  for(let row=0;row<7;row++)for(let col=0;col<9;col++){
-   let a=-26+col*6+(row%2)*2.4,v=-11+row*4.8;
-   let c=['#baa48080','#a89272a0','#c3ae8a80','#95826788'][Math.floor(r()*4)];
-   path([[a,v],[a+5.5,v],[a+5.5,v+4.4],[a,v+4.4]],c);
-   path([[a,v+.2],[a+5.3,v+.2]],'#d8c39a77',.35);
+  const court=[[-29,-13],[29,-13],[29,21],[18,30],[-18,30],[-29,21]];
+  path(court,'#aa9473b0');
+  g.save();g.beginPath();court.forEach(([u,v],i)=>i?g.lineTo(u,v):g.moveTo(u,v));g.closePath();g.clip();
+  // Fine weathered flagstones, deliberately broken up by the side platforms.
+  for(let row=0;row<10;row++)for(let col=0;col<13;col++){
+   let a=-30+col*4.8+(row%2)*1.8,v=-12+row*4.4;
+   path([[a,v],[a+4.52,v],[a+4.52,v+4.05],[a,v+4.05]],['#baa58295','#aa92709b','#c4ae8b90','#94806478'][Math.floor(r()*4)]);
+   path([[a+.25,v+.30],[a+4.28,v+.30]],'#e0c8a272',.35);
+   if((row+col)%5===0)path([[a+2.1,v+.7],[a+1.4,v+2.2],[a+2.6,v+3.3]],'#7e694a48',.28);
   }
-  // Approach is entirely inside the original gate footprint, not a new path.
-  path([[-8,11],[8,11],[10,34],[-10,34]],'#b89e7288');
-  path([[0,14],[0,35]],'#d4bc8d66',1.2);
-  for(let n=0;n<26;n++){let a=(r()-.5)*55,v=15+r()*15;oval(a,v,.45+r()*.75,.23+r()*.42,['#70674b75','#cbbb9190','#88765077'][n%3])}
+  for(let n=0;n<50;n++){let a=-28+r()*56,v=-11+r()*39;oval(a,v,.25+r()*.66,.15+r()*.36,['#7b694a55','#cbb7905b','#a98d615a'][n%3])}
+  // Low sandstone terrace edges in the original house-side courtyards.
+  function terrace(P){
+   path(P.map(([u,v])=>[u-1.1,v+1.65]),'#65523d68');
+   path(P.map(([u,v])=>[u,v+.95]),'#937a58');
+   path(P,'#c4ae89ad');
+   const A=P[P.length-1],B=P[P.length-2];
+   path([A,B,[B[0],B[1]+.95],[A[0],A[1]+.95]],'#927657');
+   path([A,B],'#dcc49a',.65);
+  }
+  terrace([[-27,-13],[-13,-13],[-10,8],[-26,12]]);
+  terrace([[13,-13],[27,-13],[26,12],[10,8]]);
+  // Clear ceremonial approach from the existing south gate, warm compacted stone.
+  path([[-7.5,8],[7.5,8],[10,34],[-10,34]],'#c0aa8098');
+  for(let v=10;v<34;v+=4.6)path([[-7.1-(v-10)*.085,v],[7.1+(v-10)*.085,v]],'#9d866565',.56);
+  for(let v=11;v<34;v+=5.1){let w=7.4+(v-11)*.09;
+   path([[-w,v],[-w+2.4,v],[-w+2.4,v+1.55],[-w,v+1.55]],'#c8b28b');
+   path([[w-2.4,v],[w,v],[w,v+1.55],[w-2.4,v+1.55]],'#c8b28b');
+  }g.restore();
+  // Tiny stone planter/greenery groups beside, not on, the main gate passage.
+  for(const [u,v] of [[-14,7],[14,7]]){
+   oval(u-.8,v+.8,3.4,1.8,'#31402965');
+   path([[u-2.9,v-1.3],[u+2.9,v-1.3],[u+2.3,v+1.4],[u-2.3,v+1.4]],'#ad946a');
+   oval(u,v-1.35,2.9,1.45,'#d0b88b');oval(u,v-1.35,2.3,1.0,'#817d4a');
+   for(let n=0;n<7;n++)oval(u-1.7+r()*3.4,v-2.0-r()*1.8,.62+r()*.67,.42+r()*.62,['#53673b','#7b8849','#99a15f'][n%3]);
+  }
+  // Small woven textile beside the royal residence; kept off the central path.
+  path([[16,-1],[23,-1],[24,3],[16,3]],'#847d64');
+  path([[16.3,-.65],[22.65,-.65],[23.4,2.7],[16.3,2.7]],'#667e80');
+  for(let n=0;n<4;n++)path([[16.8+n*1.6,-.35],[17.2+n*1.6,2.45]],'#c7aa78',.39);
+  path([[16.2,-1],[23,-1]],'#d1b48b',.45);path([[16.2,3],[24,3]],'#d1b48b',.45);
   // A low defensive enclosure, not an empty keep. Preserve the original wall feet.
   const lowWall=(c,row,a,b,h=.90)=>{g.save();g.translate(a,b);g.scale(1,h);g.drawImage(royalSandstoneCell(c,row),-24,-44,48,56);g.restore()};
   if(ART.walls){for(let a of [-24,-12,0,12,24])lowWall(0,1,a,-18);for(let a of [-32,32])for(let v of [-9,0,10])lowWall(12,1,a,v)}
   // Several existing period homes in natural native proportions around a modest shrine.
-  const homes=[[0,-23,-13,.87],[1,22,-15,.91],[2,1,-6,.80],[3,-21,10,.82],[0,22,10,.85]];
+  const homes=[[1,-23,-13,.87],[7,22,-15,.91],[2,1,-6,.80],[3,-21,10,.82],[0,22,10,.85]];
   homes.sort((p,q)=>p[2]-q[2]);
-  for(const [kind,a,b,k] of homes)if(kind!==2)pastShadow(kind,a,b,k,g);
+  for(const [kind,a,b,k] of homes)if(kind!==2&&kind!==7)pastShadow(kind,a,b,k,g);
   for(const [kind,a,b,k] of homes){
-   if(kind===2&&typeof templePiece==='function')templePiece(a,b,k,g);else pastPiece(kind,a,b,k,g,false)
+   if(kind===2&&typeof templePiece==='function')templePiece(a,b,k,g);else if(kind===7)royalResidencePiece(a,b,k,g);else pastPiece(kind,a,b,k,g,false)
   }
   g.drawImage(householdDetails(true),-72,-47,144,94);
   // Open gate: the worn centre track is visible between the low stone wings.
@@ -4806,19 +4902,38 @@ function supplyTipHtml(a){
  if(!a)return '';
  return tipButton('Supply · '+a[0]).replace('data-a=tips','data-a="supply:'+a[1]+'"')
 }
+// BHARAT_CAMPAIGN_UI_GUARDRAILS_V1 — protect only the stated mission objects.
+function razeProblem(b){
+ if(!b||!b.q||b.s!==0)return 'Only your own structures can be razed';
+ if(campaignActive()){
+  const X=S.sc;
+  if(expeditionHQ(b)||X.hq===b.i)return 'The Expedition Fort is a required campaign objective';
+  if(X.villages?.includes(b.i))return 'Protect the required village; it cannot be razed';
+  if(X.fort===b.i)return 'The fortified royal village is a required campaign objective';
+  if(X.finalBases?.includes(b.i))return 'This stronghold counts towards the campaign objective';
+ }
+ if(b.cap0)return 'A capital cannot be razed';
+ if(b.k==='city'&&cities(0).length<2)return 'You cannot raze your last city';
+ return ''
+}
 function ui(force){
- if(!S)return;let n=N(0),cap=comCap(n)
+ if(!S)return;let n=N(0),cap=comCap(n),openingHud=started&&openingLocked()&&!dlg.open;
+ // Narration locks action input. Leave the resource readouts and minimap
+ // visible for orientation, but do not advertise disabled commands.
+ $('#top').classList.toggle('opening-stock',openingHud);
+ $('#mini').classList.toggle('opening-map',openingHud);
+ $('#stat').hidden=openingHud
  sel=sel.filter(i=>{let o=byId.get(i);return o&&(o.s===0||o.q||vis[tcell(o.x,o.y)])})
  // The bar carries stocks only. Income, population, land and time live in the menu.
  let short=v=>v>=10000?D(v/1000)+'k':v>=1000?(D(v/100)/10).toFixed(1)+'k':D(v),oil=age(n)||mine(0,'well').length||mine(0,LITE?'barracks':'plant').length
- put($('#res'),RES.filter(r=>r!=='know'&&(r!=='oil'||oil)).map(r=>'<button data-a="res:'+r+'" class="'+(n.raw[r]>=cap?'cap':'')+'" aria-label="'+RNAME[r]+'">'+svg(RI[r])+'<span>'+short(n.res[r])+'</span></button>').join(''))
+ put($('#res'),RES.filter(r=>r!=='know'&&(r!=='oil'||oil)).map(r=>'<button data-a="res:'+r+'"'+(openingHud?' disabled':'')+' class="'+(n.raw[r]>=cap?'cap':'')+'" aria-label="'+RNAME[r]+'">'+svg(RI[r])+'<span>'+short(n.res[r])+'</span></button>').join(''))
  put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>'+(n.autoLv?'<button data-a=autolv class=auto aria-label="Automation '+AUTO[n.autoLv][0]+'">Auto</button>':''))
  let Z=S.zed,alert=Z.on&&Z.next-S.t<=45&&!(Z.side&&cities(1).length)?'Horde in '+clock(Z.next-S.t):!Z.on&&Z.warned?'Plague in '+clock(max(0,Z.start-S.t)):!LITE&&n.capT?'Capital held '+n.capT+'/'+CAPTIME:!LITE&&n.landT?'70% land '+n.landT+'/'+LANDTIME:!LITE&&n.wonT?'Wonders '+n.wonT+'/'+WONDERTIME:!LITE&&N(1).capT?'Retake your capital! '+(CAPTIME-N(1).capT):!LITE&&N(1).landT?''+nameOf(1)+' 70% land '+N(1).landT+'/'+LANDTIME:!LITE&&N(1).wonT?''+nameOf(1)+' wonders '+N(1).wonT+'/'+WONDERTIME:n.singT?'Singularity '+n.singT+'/'+HOLD:N(1).singT?''+nameOf(1)+'’s Singularity '+N(1).singT+'/'+HOLD+'. Destroy its data centre':''
  let bomb=S.m.filter(m=>m.k==='nuke'&&m.s===1).sort((a,b)=>a.T-a.t-b.T+b.t)[0],foeC=N(1).singT&&centre(1)
  let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout'&&!royalUnit(u)).length,lib=researchBase(0)
  put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>',view.hot],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Research',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="'+(hot?'hot':'')+'" data-a="'+a+'" aria-label="'+l+(a==='army'?' '+arm:a==='idle'?' '+idle:'')+'">'+svg(p)+'<span>'+l+'</span>'+(a==='army'&&arm?'<b class=badge>'+arm+'</b>':a==='idle'?'<b class="badge warm">'+idle+'</b>':'')+'</button>').join(''))
  // Messages, or advice when nothing is happening
- let tut=lesson(),mission=started&&(!tut||tut.goal)?campaignAdvice():null,fresh=(tut&&!tut.goal||started&&S.dialogue?.length)?[]:news.filter(q=>S.t-q.t<9&&!tut).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(mission?tipButton(mission[0],(S.sc?.map!==1||firstArrivalBattle())&&mission[1]?.startsWith('see:')):'')+(started&&!tut?storyHtml():'')+(mission&&started&&!tut&&!mode&&!dlg.open&&!S.dialogue?.length&&!alert&&!bomb?royalEscortTip():'')+(mission&&started&&tips&&!tut&&!mode&&!dlg.open&&!S.dialogue?.length&&!fresh.length&&!alert&&!bomb&&!royalEscortTip()&&!(S.sc?.map===1&&!arrivalResourcesReady())?supplyTipHtml(campaignSupplyAdvice()):'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(!mission&&(tut?tut.goal:tips)&&!mode&&started?((s)=>s&&tipShow(s[0])?tipButton(s[0]):'')(advice()):''))+(tut?tut.html:''))
+ let tut=lesson(),mission=started&&!openingHud&&(!tut||tut.goal)?campaignAdvice():null,fresh=(tut&&!tut.goal||started&&S.dialogue?.length)?[]:news.filter(q=>S.t-q.t<9&&!tut).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(mission?tipButton(mission[0],(S.sc?.map!==1||firstArrivalBattle())&&mission[1]?.startsWith('see:')):'')+(started&&!tut?storyHtml():'')+(mission&&started&&!tut&&!mode&&!dlg.open&&!S.dialogue?.length&&!alert&&!bomb?royalEscortTip():'')+(mission&&started&&tips&&!tut&&!mode&&!dlg.open&&!S.dialogue?.length&&!fresh.length&&!alert&&!bomb&&!royalEscortTip()&&!(S.sc?.map===1&&!arrivalResourcesReady())?supplyTipHtml(campaignSupplyAdvice()):'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||(!mission&&!openingHud&&(tut?tut.goal:tips)&&!mode&&started?((s)=>s&&tipShow(s[0])?tipButton(s[0]):'')(advice()):''))+(tut?tut.html:''))
  // Selection
  let o=one(),L=units(),h='',a=''
  if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]),c=cost(0,'b','wall'),bill=Object.keys(c).map(r=>c[r]*L.length+' '+r).join(' + ');h=headline('wall','Wall',mode.a?(L.length?'Tap where it ends · '+L.length+' pieces · '+bill:'Tap where it ends, inside your border'):place(0,'wall',mode.x,mode.y)||'Tap where it starts, inside your border');a=''}
@@ -4835,8 +4950,8 @@ function ui(force){
   let b=o,c=cityOf(b),w=slots(b),r=JOB[b.k],sub=WALLS.includes(b.k)&&b.done>=1?(R(n,'stone')?'Stone':'Timber')+' · '+Math.ceil(b.hp)+' health':b.done<1?'Under construction · '+Math.round(b.done*100)+'%':b.as?'Assimilating · '+Math.ceil(b.as)+'s':w?workers(b)+' of '+w+' worker groups · +'+Math.round(b.k==='coal'?workers(b)*6:workers(b)*perWorker(0,b.k,b))+' '+(r?RNAME[r].toLowerCase():'coal'):b.k==='city'?['Small city','Large city','Major city'][level(b)]+(b.cap0===1?' · Capital':'')+' · '+S.b.filter(q=>q.city===b.i&&q.k==='farm').length+'/5 farms · '+(b.h?.length||0)+' of '+LOTS[min(2,age(n))]+' homes'+(b.rest?' · Restless':b.full?' · Full':b.want==='power'?' · Needs power to grow':b.want==='food'?' · Needs food to grow':''):b.k==='univ'?(b.sch||0)+' of 7 scholars · +'+(6+6*(b.sch||0))+' knowledge':b.planes?b.planes.length+' of 5 aircraft · '+b.planes.filter(p=>!p.out&&p.rest<=0).length+' ready':b.off>0?'No power · '+Math.ceil(b.off)+'s':b.k==='store'?(S.belts.filter(q=>q.b===b.i).length||'No')+' places send goods here':b.k==='power'?(b.fuel>0?MW+' MW · coal for '+Math.round(b.fuel/.4)+'s':'Out of coal. Build a coal mine beside a mountain'):LOAD[b.k]&&!(b.pw>0)?(b.gr?'No electricity. Build a power station':'Off the grid. Build a pylon between it and your city'):LOAD[b.k]&&b.pw<1?'Low power · '+Math.round(b.pw*100)+'% speed':b.k==='chip'?(b.on?'Making 7 circuits every 30s'+(b.sold?' · selling them':''):b.ore<1?'Waiting for metal. Belt a mine to it':'Waiting for room'):b.k==='server'?(b.on?'Making 4 servers every 30s':b.in<.3?'Waiting for circuits':'Waiting for room'):b.miss?b.miss.length+(b.miss.length===1?' missile ready':' missiles ready')+' · Doomsday clock '+max(0,S.doom):b.k==='data'?(n.singT>0?'Singularity held '+n.singT+' of '+HOLD+'s':(n.mind?'Your AI: '+STAGE(n):'No AI yet')+' · '+(n.res.know>=1000?(n.res.know/1000).toFixed(1)+'k':D(n.res.know))+' knowledge · '+D(b.srv||0)+' servers'):ONLY.includes(b.k)?skyLine(b):b.k==='library'?techs(n)+' levels · '+AGES[age(n)]+' Age':campaignBuildingNote(b.k)
   if(campaignActive()&&!campaignAllowed('b',b.k))sub='Legacy structure · strategic actions unavailable';
   if(expeditionHQ(b))sub='Expedition headquarters · '+Math.ceil(b.hp)+' health · engineers and light vehicles';
-  sub=campaignQueueStatus(b)||sub;
-  h=headline(b.old?'period-fort':expeditionHQ(b)?'fort':traditionalWork(b)?'period-'+b.k:b.k==='pad'?'pad':face(b),b.k==='city'?b.name:b.old?'Fortified royal village':nameB(b),sub,b.hp/b.mx,(b.cap0?'':'<button data-a=raze>Raze</button>')+X)
+  sub=campaignQueueStatus(b)||campaignResourceSiteStatus(b)||sub;
+  h=headline(b.old?'period-fort':expeditionHQ(b)?'fort':traditionalWork(b)?'period-'+b.k:b.k==='pad'?'pad':face(b),b.k==='city'?b.name:b.old?'Fortified royal village':nameB(b),sub,b.hp/b.mx,(razeProblem(b)?'':'<button data-a=raze>Raze</button>')+X)
   if(b.done>=1&&!(b.as)&&!b.old){a=queueHtml(b)
    if(b.k==='fort')a+=order_('u','citizen',b,'Engineers','citizen');if(b.k==='city')a+=order_('u','citizen',b,expeditionHQ(b)?'Engineers':'Sindhi villagers',expeditionHQ(b)?'citizen':'village1')+btn('menu:build','Build','works');if(expeditionHQ(b))for(const k of HQVEH)a+=order_('u',k,b,U[k][0],k)
    if(b.k==='city'){let p=prayersAt(b);a+=btn('pray','Pray','citizen',{n:p.length+'/'+prayerLimit(b)})+btn('release','Return','farm')}
@@ -4863,7 +4978,7 @@ function ui(force){
   else{a+=btn('stop','Hold here','fort');if(L.some(elite))a+=btn('fortify',L.filter(elite).every(u=>u.fortified)?'Leave fortification':'Fortify','wall',{on:L.filter(elite).every(u=>u.fortified)});if(L.some(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)))a+=btn('explore',L.every(u=>u.explore)?'Stop exploring':'Explore','scout',{on:L.every(u=>u.explore)});if(L.some(u=>u.k==='sf'||u.k==='para'&&ropeNear(u))){let rd=dropUnits(L).length,wait=L.filter(u=>elite(u)&&u.dropT>S.t).map(u=>u.dropT-S.t),name=L.some(u=>u.k==='para')?'Helicopter deploy':'Airdrop';a+=btn('drop',name+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),name==='Helicopter deploy'?'heli':'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+btn('box','Select more','troops')}
   if(L.every(u=>u.k==='citizen'))a=btn('auto','Find work','farm')+a
  }
- put($('#head'),h);let ac=$('#acts');put(ac,a);ac.hidden=!a;$('#panel').hidden=!h;$('#side').hidden=!!h
+ put($('#head'),h);let ac=$('#acts');put(ac,a);ac.hidden=!a;$('#panel').hidden=openingHud||!h;$('#side').hidden=openingHud||!!h
  let cf=$('#confirm'),c='';if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]).length,bad=mode.a?!L:!!place(0,'wall',mode.x,mode.y);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>'+(mode.a?'Build wall':'Start here')+'</button>'}else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y)||why(0,'b',mode.k);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>Build here</button>'}else if(mode?.m==='drop'){c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(mode.x?'':' disabled')+'>'+(mode.rope?'Deploy here':'Drop here')+'</button>'}else if(mode?.m==='launch'||mode?.m==='strike'){let ok=mode.x&&(mode.m!=='strike'||(mode.k==='hijack'?prey(0,mode.x,mode.y).length:nearest(cities(1),mode.x,mode.y)?.d<=90));c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ok?'':' disabled')+'>'+(mode.m==='strike'?'Strike':'Launch')+'</button>'}
  put(cf,c);cf.hidden=!c;document.body.style.setProperty('--ph',($('#panel').offsetHeight||$('#side').offsetHeight)+'px')
  if(dlg.open&&dlg.dataset.k==='library')libraryPage()
@@ -5080,9 +5195,17 @@ function act(s){
  else if(v==='drop'){let L=dropUnits(units());if(!L.length)return toast('No special forces are ready to drop');mode={m:'drop',rope:L.some(u=>u.k==='para'),ids:L.map(u=>u.i),x:0,y:0};ui(true)}else if(v==='march'){if(n.res.food>=60&&n.march<=0){n.res.food-=60;n.march=20;toast('The whole army moves faster for 20s')}else toast(n.march>0?'Already marching':'Needs 60 food')}
  else if(v==='only')choose(units().filter(u=>u.k===k).map(u=>u.i));else if(v==='home'){let L=units(),c=nearest(cities(0),L[0].x,L[0].y)?.o;if(c)send(L,c.x,c.y+50,'move')}
  else if(v==='auto'){for(let u of units()){give(u,null);employ(u)}choose([])}
- else if(v==='raze'){page('Raze this building?','<p>'+(b.k==='city'?b.name:B[b.k][0])+' will be removed. Nothing is refunded.</p><div class=row><button class="btn big" data-a=close>Keep it</button><button class="btn big" data-a="razeyes:'+b.i+'">Raze</button></div>')}
- else if(v==='razeyes'){let c=byId.get(+k);if(c){if(c.k==='city'&&cities(0).length<2){dlg.close();return toast('You cannot raze your last city')}byId.delete(c.i);S.b=S.b.filter(q=>q!==c);block();S.stale=1;sel=[]}dlg.close();ui(true)}
- else if(v==='close'){if(!(S.sc?.map===1&&S.sc.complete))dlg.close()}else if(v==='track'){let l=researchBase(0),w=l?why(0,'l',k,l):'No research centre';if(w)toastIn(w);else if(l.q.length>=6)toastIn('The queue is full');else order(l,'l',k);ui()}
+ else if(v==='raze'){const problem=razeProblem(b);if(problem)return toast(problem);
+  page('Raze this building?','<p>'+productionHtmlSafe(b.k==='city'?b.name:B[b.k][0])+' will be removed. Nothing is refunded.</p><div class=row><button class="btn big" data-a=close>Keep it</button><button class="btn big" data-a="razeyes:'+b.i+'">Raze</button></div>','raze-confirm');dlg.dataset.razeTarget=String(b.i)
+ }
+ else if(v==='razeyes'){
+  // A stale/doubled button or changed ownership may not destroy the wrong
+  // object. The user must have explicitly opened this exact confirmation.
+  if(!dlg.open||dlg.dataset.k!=='raze-confirm'||dlg.dataset.razeTarget!==String(k))return;
+  const c=byId.get(+k),problem=razeProblem(c);if(problem){dlg.close();return toast(problem)}
+  byId.delete(c.i);S.b=S.b.filter(q=>q!==c);block();S.stale=1;sel=[];dlg.close();ui(true)
+ }
+ else if(v==='close'){if(dlg.dataset.k==='start'&&(!started||S.won!=null))return;if(!(S.sc?.map===1&&S.sc.complete))dlg.close()}else if(v==='track'){let l=researchBase(0),w=l?why(0,'l',k,l):'No research centre';if(w)toastIn(w);else if(l.q.length>=6)toastIn('The queue is full');else order(l,'l',k);ui()}
  else if(v==='nextage'){let l=researchBase(0),w=l?why(0,'t','age',l):'No research centre';if(w)toastIn(w);else order(l,'t','age');ui()}
  else if(v==='lcancel'){cancel(researchBase(0),+k);ui()}
  else if(v==='diff'){setup.diff=+k;startPage()}
@@ -5090,7 +5213,20 @@ function act(s){
  else if(v==='leave'){location.reload()}else if(v==='all'){let q=showAll(),line=arrangeTestLineup();dlg.close();paused=false;if(line){z=clamp(vw/330,.78,1.8);look(line.x,line.y)}toast(q?q+' added. Use Unit gallery to inspect every type.':'Everything is here. Use Unit gallery.');ui(true)}else if(v==='gallery'){if(S.test)unitGallery()}else if(v==='calm'){S.calm=S.calm?0:1;menu()}else if(v==='outbreak'){S.zed.start=S.t+2;S.zed.n=0;S.zed.warned=1;S.calm=0;dlg.close();paused=false;ui(true)}
  else if(v==='begin'){save();newGame(0,setup.diff,0,1);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(1.6,vw/750);look(230,1000);started=true;paused=false;dlg.close();save();ui(true)}
  else if(v==='begin2'){save();newGame(0,setup.diff,0,2,true);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);if(!learnt)teach();started=true;paused=false;dlg.close();save();ui(true)}
- else if(v==='chapter2'){if(S.sc?.map!==1||!S.sc.complete)return;if(slotChanged()){reportSlotConflict();return}let name=N(0).name,diff=S.diff;try{localStorage.setItem(HOME_+'.arrival.complete',pack())}catch{return toast('Could not save the completed settlements. Free browser storage before continuing.')}newGame(0,diff,0,2,true);S.sc.arrivalComplete=1;N(0).name=name;godSelect(-1);flashGod=null;sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();cineWorld=S;cancelCine();if(cineMotion())cineFlash=performance.now();paintFog();save();ui(true)}
+ else if(v==='chapter2'){
+  if(S.sc?.map!==1||!S.sc.complete)return;
+  if(slotChanged()){reportSlotConflict();return}
+  const name=N(0).name,diff=S.diff,completed=pendingChapterSnapshot?.world===S?pendingChapterSnapshot.raw:pack();
+  try{localStorage.setItem(HOME_+'.arrival.complete',completed)}catch{return toast('Could not save the completed settlements. Free browser storage before continuing.')}
+  // BHARAT_CHAPTER_TRANSITION_SAVE_V1: do not expose a playable Map 2 until its active save is durable.
+  newGame(0,diff,0,2,true);S.sc.arrivalComplete=1;N(0).name=name;save();
+  if(!storageOK){
+   // The completed world is our own validated checkpoint, not an untrusted import.
+   unpack(completed);pendingChapterSnapshot={world:S,raw:completed};view.stageReady=0;view.over=0;sel=[];mode=null;menuPage='';paused=true;paintFog();ui(true);
+   return toast(slotConflict?'Another tab changed the campaign save. Reload it before continuing.':'Map 1 is saved. Map 2 could not be saved; free browser storage, then tap Continue again.');
+  }
+  pendingChapterSnapshot=null;godSelect(-1);flashGod=null;sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();cineWorld=S;cancelCine();if(cineMotion())cineFlash=performance.now();paintFog();ui(true)
+ }
  else if(v==='teach'){if(started)save();let real=false;try{real=localStorage.getItem(slotKey())!==null}catch{}newGame(0,setup.diff);if(real)S.prac=1;teach();godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
  else if(v==='tutnext'){S.tut++;choose([])}else if(v==='tutend'){finishLesson();ui(true)}
  else if(v==='resume'){dlg.close();started=true;paused=false;ui(true)}
@@ -5098,7 +5234,9 @@ function act(s){
 }
 let toastIn=s=>{let q=$('#libnote');if(q)q.textContent=s;toast(s)}
 // BHARAT_CLOSE_RESUMES_V1
-function page(title,body,k=''){dlg.dataset.k=k||{'How to play':'help',Report:'report'}[title]||'';dlg.innerHTML='<div class=row><h2>'+title+'</h2><button class=btn data-a=close aria-label="Close">✕</button></div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function page(title,body,k=''){dlg.dataset.k=k||{'How to play':'help',Report:'report'}[title]||'';
+ const closeOK=k!=='start'||!!(started&&S&&S.won==null&&!S.sc?.complete);
+ dlg.innerHTML='<div class=row><h2>'+title+'</h2>'+(closeOK?'<button class=btn data-a=close aria-label="Close">✕</button>':'')+'</div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function libraryPage(){
  let n=N(0),l=researchBase(0);if(!l)return dlg.close();let col={mil:'#e06a55',civ:'#5b9be8',com:'#e4c04a',sci:'#6fbf6a'},A=age(n)
  let body='<div class=row><h2>Expedition research</h2><button class=btn data-a=close aria-label="Close">✕</button></div><p>'+(campaignActive()?'Settlement capacity '+(A+1):AGES[A]+' Age')+(LITE?'':' · '+techs(n)+' levels')+' · <b>'+D(n.res.know)+'</b> knowledge</p>'
@@ -5121,7 +5259,7 @@ function renamePage(i){
 dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.value)})
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
 function arrivalCompletePage(){paused=true;save();page('<span class=film-heading><span class=film-eyebrow>I · Campaign checkpoint</span> <span class=film-title>Two villages secured</span></span>','<p class="chapter-cut">II · THE KING OF SINDH</p><p>Both villages are secure and your resource base stands. Raja Dahir has heard of your arrival. <strong>Paras: Jai Bhawani!</strong></p><p>Map 2 starts a prepared new deployment. The completed settlements are saved as a checkpoint; your name and difficulty carry forward.</p>'+storyRecap()+'<button class="btn big go" data-a=chapter2>Continue to Map 2 · Raja Dahir</button>','chapter');let close=dlg.querySelector('[data-a=close]');if(close)close.hidden=true}
-let checkpointReview=false
+let checkpointReview=false, pendingChapterSnapshot=null
 function arrivalCheckpoint(){
  try{const raw=localStorage.getItem(HOME_+'.arrival.complete'),q=JSON.parse(raw);
   return q&&q.v===1&&q.sc?.map===1&&q.sc.complete&&q.won==null&&!q.test&&!q.prac&&Array.isArray(q.u)&&Array.isArray(q.b)?raw:null
@@ -5190,9 +5328,9 @@ function over(){paused=true;let w=S.won,h={village:'A protected village fell.',b
 function help(){paused=true;
  if(S.sc&&!S.test){const entries=[
  ['The mission','First, defend both villages and establish the expedition base. Then protect Raja Dahir and lead him back. Select Paras and approach the princesses across the river; move the Paras to the Expedition Fort, and the royals follow. Capture both invading strongholds last.'],
- ['Controls','Drag the map and pinch or scroll to zoom. Select a unit, then tap open ground to move or an enemy to attack. Hold or drag to select a group.'],
+ ['Controls','Touch: drag the map, pinch to zoom, tap a unit then ground or an enemy. Hold and drag to box-select. Mouse: right-drag the map, scroll to zoom, left-drag a selection box, and right-click to order selected units.'],
  ['The Paras','Small, mobile and exceptionally capable. Select Fortify when defending a position; moving releases it. Scout cars help reveal terrain.'],
- ['Fuel and engineers','Engineers stay in the fort until the first village is safe. Local crews supply food, timber and metal. Engineers get the oil well operational, then bring vehicles and the helicopter into service. Keep the oil flowing; vehicles slow when fuel runs out.'],
+ ['Fuel and engineers','Engineers stay in the fort until the first village is safe and the rebuilding dialogue is complete. Local crews supply food, timber and metal. Engineers get the oil well operational, then bring vehicles and the helicopter into service. Keep the oil flowing; vehicles slow when fuel runs out.'],
  ['The helicopter','After the first village and resource base, a nearby available helicopter can deploy selected Paras to dry ground already seen.'],
  ['The villages','Sindhi farmers, timber workers and miners provide supplies. Protect the Devi temple, build gates and strengthen the village palisades with mined metal.'],
  ['Take the strongholds','Wear down enemy forces and both stronghold defences, then send Paras or allied spearmen to occupy them. Keep all three royals alive.'],

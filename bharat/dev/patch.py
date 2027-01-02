@@ -256,3 +256,19 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/production_menu_cl
 # Live oil/metal unlock precedes new helicopter training, and milestone reward respects global cap.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/arrival_helicopter_milestone.py')['apply_arrival_helicopter_milestone'](p.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'46'",sw.read_text(),count=1))
+# Keep final individual-slot routing stable for an actual active group go order.
+exec(compile(open('bharat/dev/formation_final_route.py').read(),'bharat/dev/formation_final_route.py','exec'))
+# Make selected resource site output/status truthful to the current economy.
+exec(compile(open('bharat/dev/resource_site_status.py').read(),'bharat/dev/resource_site_status.py','exec'))
+# Expedition engineer gait and tool contact use rendered ground motion and individual phases.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/engineer_motion.py')['apply_engineer_motion'](p.read_text()))
+# Do not advance the checkpoint modal to an unsaved Map 2 on storage failure.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/chapter_transition_save.py')['apply_chapter_transition_save'](p.read_text()))
+# Protect required story sites, make locked opening and title controls explicit.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_ui_guardrails.py')['apply_campaign_ui_guardrails'](p.read_text()))
+# Period royal residence and courtyard depth at the exact existing sites; draw-only.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_royal_court.py')['apply_sindh_royal_court'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/sindh_royal_court.py')['apply_sindh_royal_court_sw'](sw.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'47'",sw.read_text(),count=1))
+# On resource site completion prefer the nearest eligible already-assigned builder.
+exec(compile(open('bharat/dev/local_completion_staffing.py').read(),'bharat/dev/local_completion_staffing.py','exec'))
