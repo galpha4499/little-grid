@@ -1227,7 +1227,8 @@ function go(u,x,y,dt,gx=x,gy=y){
  // BHARAT_FORT_GATE_CORNER_V1: coarse lookahead near a gate may clip an adjacent wall; use the existing local corner recovery.
  // BHARAT_WORKER_CORNER_ROUTES_V1: builders and workers also recover from blocked wall/terrain corners.
  // BHARAT_FORMATION_TERRAIN_CORNER_V1: explicit non-attacking formation orders use the same recovery for mountain/forest cuts before final-slot routing.
- if(dry&&(at(a,b)===1||(routeOrder?.routeFinal||routeOrder&&!routeOrder.atk&&ground[cell(a,b)]>1||campaignActive()&&u.s===0&&(u.o?.a==='go'&&wl[cell(a,b)]||u.k==='citizen'&&['build','work'].includes(u.o?.a)))&&!step(domain(u),cell(a,b)))){let c=cell(u.x,u.y),cx=c%GW*C+5,cy=D(c/GW)*C+5,dx=cx-u.x,dy=(cy-u.y)*YK,m=Math.hypot(dx,dy)||1,ss=min(sp*dt,m);u.dryCorner=c;u.x+=dx/m*ss;u.y+=dy/m*ss/YK;u.boat=0;u.mv=1;return false}
+ // BHARAT_SOLO_SCOUT_TERRAIN_V1: the single scout move uses existing local dry-corner recovery instead of clipping forest/mountain.
+ if(dry&&(at(a,b)===1||(routeOrder?.routeFinal||routeOrder&&!routeOrder.atk&&ground[cell(a,b)]>1||campaignActive()&&u.s===0&&u.k==='scout'&&u.o?.a==='go'&&!u.o.atk&&u.o.x===u.o.gx&&u.o.y===u.o.gy&&ground[cell(a,b)]>1||campaignActive()&&u.s===0&&(u.o?.a==='go'&&wl[cell(a,b)]||u.k==='citizen'&&['build','work'].includes(u.o?.a)))&&!step(domain(u),cell(a,b)))){let c=cell(u.x,u.y),cx=c%GW*C+5,cy=D(c/GW)*C+5,dx=cx-u.x,dy=(cy-u.y)*YK,m=Math.hypot(dx,dy)||1,ss=min(sp*dt,m);u.dryCorner=c;u.x+=dx/m*ss;u.y+=dy/m*ss/YK;u.boat=0;u.mv=1;return false}
  if(!flies(u.k)&&!naval(u.k)){let w=at(a,b)===1;if(w!==!!u.boat){u.wait=N(u.s).power===4?0:1.4;u.boat=w?1:0}}
  if(u.wait>0){u.wait-=dt;u.mv=1;return false}
  if(u.s===1&&!flies(u.k)&&!naval(u.k)&&wl[cell(a,b)]&&!wl[cell(u.x,u.y)])return breach(u,a,b)
@@ -4280,7 +4281,7 @@ function traditionalWork(b){
 // BHARAT_SINDH_GRAIN_FIELDS_V1 — native camera, varied hand-planted grain furrows.
 function periodFarmVariant(b){return Math.abs(b.i||0)%3}
 function traditionalPicture(k,variant=0){
- return decal('villager-work-'+k+(k==='farm'?'-grain-'+variant:''),94,82,(g,r,oval,path)=>{
+ return decal('villager-work-'+k+(k==='farm'?'-grain-'+variant:k==='camp'?'-timber-v1':''),94,82,(g,r,oval,path)=>{
   // BHARAT_PERIOD_MINE_V1: shallow ore quarry, hand-sorted stone, timber shelter; same anchor and footprint.
   if(k==='mine'){
    // The visual ground footprint stays within the existing 40×26 mine lot.
@@ -4381,8 +4382,35 @@ function traditionalPicture(k,variant=0){
     path([[u-1.2,y-1.45],[u+1.05,y-1.58]],'#86613f',.48)
    }
   }else if(k==='camp'){
+   // BHARAT_SINDH_TIMBER_YARD_V1 — cut timber within the old existing yard.
+   // Old shed, five logs, and narrow stack area retained. No raised collision or lot change.
    pastPiece(1,-12,-5,.92,g)
-   for(let i=0;i<5;i++){let a=4+i*3,v=5+i*2;path([[a,v],[a+22,v+10]],'#553d29',4);path([[a,v-1],[a+22,v+9]],'#bc9561',1.2);oval(a+22,v+10,2.2,1.6,'#c9a77c')}
+   // Packed earth and chips stay within the old narrow stack footprint.
+   path([[2,5],[6,2.8],[40,20.8],[38,24.5],[32,24],[3,9]],'#81664950');
+   for(let n=0;n<27;n++){const q=r(),u=4+32*q,v=5+16*q+(r()-.5)*3.2;
+    path([[u-.5,v],[u+.7,v+.3]],['#c7a47190','#79593884','#d6b88d72'][n%3],.42);
+   }
+   // Stagger the actual five logs just enough to read individually on a phone.
+   for(const i of [3,2,1,0,4]){
+    const slots=[[4,5,15],[21,12.7,16],[9,5.3,15],[26,13,11],[9,10,24]];
+    const [a,b,l]=slots[i],c=a+l,d=b+l*10/22;
+    const wood=['#856344','#7a573b','#916c48','#79593c','#a17a4e'][i];
+    path([[a-.4,b+.8],[c-.4,d+.8]],'#342c224f',4.1);
+    path([[a,b],[c,d]],'#4e392a',3.7);
+    path([[a,b-.37],[c,d-.37]],wood,2.65);
+    // Fine bark ridges catch light from the upper right, below the original outline.
+    for(let j=0;j<5;j++){
+     const t=.07+j*.18,span=.10+r()*.035,u=a+l*t,v=b+(d-b)*t;
+     path([[u,v-.77],[u+l*span,v+(d-b)*span-.77]],j%2?'#baa077a0':'#6f4c37c0',.40);
+    }
+    path([[a+.4,b-1],[c-.45,d-.9]],'#d3b17b9c',.54);
+    oval(c,d,2.10,1.52,'#4e392b');
+    oval(c+.10,d-.08,1.80,1.27,'#c8a475');
+    oval(c+.15,d-.08,1.28,.89,'#96744d');
+    oval(c+.18,d-.09,.86,.58,'#d6b787');
+    oval(c+.18,d-.09,.27,.25,'#765435');
+    path([[c+.25,d],[c+1.1,d-.55]],'#876441b7',.32);
+   }
   }else{pastPiece(3,-7,1,1.45,g);pastPiece(1,18,4,.68,g)}
  });
 }
@@ -5246,6 +5274,12 @@ function skyLine(b){
  return (b.k==='lift'?'Satellites at half cost and time · ':b.k==='dish'?'All land charted · ':'')+(!up?'No satellites yet':up+' of '+ORBIT.n+' satellites'+(w===2?' · the whole map stays in view':!working(0,'dish')?' · needs a working tracking station':w?' · overhead for '+passLeft(0)+'s':' · next pass in '+passLeft(0)+'s'))
 }
 // BHARAT_ROLE_TRAINING_QUEUE_V1 — the global role button chooses a genuinely usable, earliest FIFO.
+// BHARAT_PRODUCTION_SHORTCUT_READY_V1 — focus a usable queue before an idle but blocked one.
+function campaignProductionShortcut(k){
+ const all=built(0,k).filter(b=>b.hp>0),ready=all.filter(b=>!b.as&&!(b.off>0)&&b.q.length<6&&(!LOAD[b.k]||b.pw>0)&&(!cityOf(b)?.as||WAR.includes(b.k))&&!b.q.some(q=>!campaignAllowed(q.ty,q.k)));
+ const remaining=b=>b.q.reduce((total,q)=>total+max(0,q.T-q.t),0)/((openTown(cityOf(b))&&district(cityOf(b)).clock?1.2:1)*(LOAD[b.k]?b.pw:1));
+ return ready.sort((a,b)=>remaining(a)-remaining(b)||a.i-b.i)[0]||all.sort((a,b)=>a.q.length-b.q.length||a.i-b.i)[0]||null
+}
 function roleTrainingQueueReason(c){
  if(c.off>0)return 'This settlement is temporarily offline';
  if(c.q.length>=6)return 'The queue is full';
@@ -5751,7 +5785,7 @@ function act(s){
  else if(v==='train-role'){trainCampaignRole(k)}
  else if(v==='train'){let c=cities(0).filter(c=>!c.as&&c.done>=1&&c.hp>0).sort((a,b)=>a.q.length-b.q.length)[0],w=c?why(0,'u','citizen',c):'No city is ready';if(w)return toast(w);if(c.q.length>=6)return toast('The queue is full');if(!order(c,'u','citizen'))return toast('Production unavailable');toast('Training a citizen in '+c.name);ui(true)}
  else if(v==='open'&&k==='hq'){let c=cities(0).find(expeditionHQ);if(c){choose([c.i]);look(c.x,c.y)}}
- else if(v==='open'){let L=built(0,k),i=L.findIndex(q=>q.i===sel[0]),c=L.sort((a,b)=>a.q.length-b.q.length)[0];choose([c.i]);if(!onscreen(c.x,c.y,-30))look(c.x,c.y)}
+ else if(v==='open'){let c=campaignActive()?campaignProductionShortcut(k):built(0,k).sort((a,b)=>a.q.length-b.q.length)[0];if(!c)return toast('No completed '+(B[k]?.[0]||'production building')+' is ready');choose([c.i]);if(!onscreen(c.x,c.y,-30))look(c.x,c.y)}
  else if(v==='cap'){let c=cities(0).find(c=>c.cap0===1)||cities(0)[0];if(c){choose([c.i]);look(c.x,c.y)}}
  else if(v==='buy'||v==='sell'){if(!trade(0,k,v==='buy'))toast(n.embargo>0?'Trade embargo for '+Math.ceil(n.embargo)+'s':v==='buy'?'Not enough wealth':'You need 100 to sell');ui()}
  else if(v==='strike'){let w=whyStrike(0,k);if(w)return toast(w);if(k==='rogue')return page('Unleash your AI?','<p>For 30 seconds every enemy vehicle and gun obeys you. Then, for 30 seconds, yours turn on you.</p><p>Your data centre burns out, your AI falls back to General AI, and the doomsday clock drops by two'+(S.doom<=2?'. <b>That ends the world, and nobody wins.</b>':' to '+(S.doom-2)+'.')+'</p><div class=row><button class="btn big" data-a=close>Hold it</button><button class="btn big" data-a=unleash>Unleash</button></div>');mode={m:'strike',k,x:0,y:0};ui(true)}
@@ -5904,6 +5938,8 @@ function retryChapter(){
  z=stage===1?max(1.6,vw/750):max(.95,vw/1000);look(stage===1?230:470,stage===1?1000:1325);
  started=true;paused=false;dlg.close();acc=0;last=performance.now();lastFog=-1;
  cineWorld=S;cineOpening=0;if(stage===1)openingReturn();else cancelCine();paintFog();save();ui(true);
+ // BHARAT_RETRY_SAVE_TRUTH_V1: save() may have reported quota or a conflict; do not overwrite its warning with success.
+ if(!storageOK)return toast(slotConflict?'Another tab changed the campaign. This retry is not saved. Reload to continue the saved campaign.':'Map '+stage+' restarted, but not saved. Free browser storage and keep this page open.');
  toast('Map '+stage+' restarted · '+DIFF[diff][0]);
 }
 function over(){paused=true;let w=S.won,h={village:'A protected village fell.',base:'The expedition fort fell.',ascension:'Your people sustained prayer across three cities. You have ascended.',conquest:'Your last town has fallen. Sindh is lost, as it was the first time.',sindh:'Dahir lives. His daughters are safe. The invading strongholds have fallen. Sindh stands.<br><em>Meghnadh: We have saved Sindh. Bharatvarsh awaits.</em><br><strong>Paras: Jai Bhawani!</strong>',dahir:'Raja Dahir has fallen, and Sindh falls with him.',daughters:'The expedition could not protect both of Dahir’s daughters.',overrun:w===0?'The dead overran '+nameOf(1)+', and you burnt out the last of them.':'The dead have overrun your last city.',capital:'The capital was held for two minutes.',territory:'70% of the land was held for two minutes.',wonders:'The wonders of the world decided it.',singularity:'A machine mind was held for two minutes. The world is its maker’s.',armageddon:'The doomsday clock ran out. Nobody wins.'}[S.how];page(w===0&&S.how==='sindh'?'<span class=film-heading><span class=film-eyebrow>Victory · Campaign complete</span> <span class=film-title>Sindh stands</span></span>':w===0?'Victory':w===1?'Defeat':'Armageddon','<p>'+h+'</p><p class="victory-time">Elapsed time · '+D(S.t/60)+' min</p><table><tr><td></td><td>'+nameOf(0)+'</td><td>'+nameOf(1)+'</td></tr>'+[['Units defeated','kills'],['Units lost','lost'],['Cities taken','taken']].map(([a,k])=>'<tr><td>'+a+'</td><td>'+N(0)[k]+'</td><td>'+N(1)[k]+'</td></tr>').join('')+'</table>'+storyRecap()+(retryEligible()?'<button class="btn big go" data-a=retry>Try again · Map '+retryStage()+'</button><button class="btn big" data-a=new>Back to title</button>':'<button class="btn big go" data-a=new>New game</button>'),'over')}
@@ -5946,12 +5982,26 @@ function help(){paused=true;
 ['Walls','Walls stop the dead, enemy armies and your own units, and can stand outside your border: tap Build, then Wall, then tap where it starts and where it ends. Enemies must break through. A gate lets your units pass; place one on a wall to swap that stretch. In the Modern Age, select a wall and tap Turn to stone. Every wall and gate becomes more than twice as strong.'],
 ['Winning',LITE?'Bring Dahir’s daughters home, then break the Umayyad camp: bring its defences down and stand soldiers beside it. You lose if Raja Dahir falls, or your last town.':'Take every city, hold '+nameOf(1)+'’s capital for two minutes, hold 70% of the land for two minutes, lead by six wonder points for two and a half minutes, hold the Singularity for two minutes, or keep 9 citizens praying across 3 cities for 90 seconds to ascend.']].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the war':'Back')+'</button>')}
 dlg.addEventListener('cancel',e=>{if(dlg.dataset.k==='retry-confirm'){e.preventDefault();over();return}if(dlg.dataset.k==='replace-campaign'){e.preventDefault();startPage();return}if(!started||S.won!=null||S.sc?.complete)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if(['menu','renamen','help','report','gallery','start'].includes(k)&&S.won==null&&!S.sc?.complete&&!checkpointReview){paused=false;ui()}else if(k==='district'){paused=!!view.districtPause;ui(true)}else if(k==='rename'){paused=!!view.was;ui(true)}})
-// Buttons are redrawn while the war runs, so presses are matched by action rather than by element.
+// BHARAT_ACTION_PRESS_INTEGRITY_V1 — allow redraws, but only a complete tap on the same action.
 let press=null
-addEventListener('pointerdown',e=>{if(!pageReady)return;let b=e.target.closest?.('[data-a]');press=b&&!b.disabled?{a:b.dataset.a,x:e.clientX,y:e.clientY}:null},true)
-addEventListener('pointerup',e=>{let p=press;press=null;if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<12){view.pressed=performance.now();act(p.a)}},true)
-addEventListener('pointercancel',()=>press=null,true)
-addEventListener('click',e=>{let b=e.target.closest?.('[data-a]');if(b&&performance.now()-(view.pressed||-999)>450&&!b.disabled)act(b.dataset.a)})
+const pressDistance=(e,p)=>Math.hypot(e.clientX-p.x,e.clientY-p.y)
+addEventListener('pointerdown',e=>{
+ if(!pageReady)return;
+ if(press&&press.id!==e.pointerId){press.cancelled=true;view.pressed=performance.now();return}
+ let b=e.target.closest?.('[data-a]');
+ press=e.button===0&&e.isPrimary!==false&&b&&!b.disabled?{a:b.dataset.a,x:e.clientX,y:e.clientY,id:e.pointerId,cancelled:false}:null
+},true)
+addEventListener('pointermove',e=>{if(press?.id===e.pointerId&&pressDistance(e,press)>=12)press.cancelled=true},true)
+addEventListener('pointerup',e=>{
+ let p=press;if(!p||p.id!==e.pointerId)return;
+ press=null;view.pressed=performance.now();
+ // A touch may have implicit capture and the original button may have been redrawn.
+ // The current visible action at release is the authority, not the old DOM node.
+ let b=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-a]');
+ if(!p.cancelled&&pressDistance(e,p)<12&&b&&!b.disabled&&b.dataset.a===p.a)act(p.a)
+},true)
+addEventListener('pointercancel',e=>{if(press?.id===e.pointerId){press=null;view.pressed=performance.now()}},true)
+addEventListener('click',e=>{let b=e.target.closest?.('[data-a]');if(b&&!b.disabled&&(e.detail===0||performance.now()-(view.pressed||-999)>450))act(b.dataset.a)})
 // ================================================================ RUNNING
 function layout(){vw=innerWidth;vh=innerHeight;dpr=min(2.5,devicePixelRatio||1,Math.sqrt(4200000/(vw*vh)));cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);clampCam()}
 const slotKey=()=>KEY,BACKUP=HOME_+'.world.backup'

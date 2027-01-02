@@ -340,3 +340,21 @@ exec(compile(open('bharat/dev/formation_terrain_corner.py').read(),'bharat/dev/f
 
 # Cache the final continuous candidate including the carriage material derivative.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'52'",sw.read_text(),count=1))
+
+# Production shortcuts open genuinely ready existing queues.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/production_shortcut_ready.py')['apply_production_shortcut_ready'](p.read_text()))
+
+# Tap identity and release target remain valid across action dock redraws.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/action_press_integrity.py')['apply_action_press_integrity'](p.read_text()))
+
+# Original period timber yard detail at the existing stack footprint.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_timber_yard.py')['apply_sindh_timber_yard'](p.read_text()))
+
+# Existing dry-corner recovery for explicit non-attacking solo scout terrain.
+exec(compile(open('bharat/dev/solo_scout_terrain.py').read(),'bharat/dev/solo_scout_terrain.py','exec'))
+
+# Failed storage on retry remains visible, instead of false success.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/retry_save_truth.py')['apply_retry_save_truth'](p.read_text()))
+
+# Cache the next independently tested refinement.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'53'",sw.read_text(),count=1))
