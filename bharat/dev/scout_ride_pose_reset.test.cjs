@@ -5,7 +5,7 @@ const cut=(s,a,b)=>{let i=s.indexOf(a),j=s.indexOf(b,i+1);assert(i>=0&&j>i,a);re
  const image=new Image();image.src=fs.readFileSync(path.join(root,'base/armoured.webp'));await image.decode();assert.equal(image.width,2560);assert.equal(image.height,3640);
  function make(s){
   const c=createCanvas(180,96),x=c.getContext('2d'),calls=[];
-  const draw=x.drawImage.bind(x);x.drawImage=(im,...args)=>{if(im===image)calls.push({row:args[1]/70,x:args[4],y:args[5],w:args[6],h:args[7]});return draw(im,...args)};
+  const draw=x.drawImage.bind(x);x.drawImage=(im,...args)=>{if(im===image||im.paraAtlasRow!=null)calls.push({row:im.paraAtlasRow??args[1]/70,x:args[4],y:args[5],w:args[6],h:args[7]});return draw(im,...args)};
   const loop=s.match(/^ for\(let u of S\.u\)\{if\(carriedPara\(u\).*list\.push.*$/m)[0];assert(loop.includes('list.push'));
   const src=`const ART={armoured:image},TAU=Math.PI*2,D=Math.floor,min=Math.min,max=Math.max,clamp=(v,a,b)=>min(b,max(a,v)),YK=1/.574,MAN=.6,SOLDIER=.65;
   const U={troops:Array(9).fill(10)},speedOf=()=>10,fx=[],S={t:0,sc:{},test:false,u:[],reveal:true},paused=false,byId=new Map(),blackOps=()=>false,document={createElement:()=>createCanvas(80,70)};

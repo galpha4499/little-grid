@@ -491,3 +491,23 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_worship_w
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/speaker_camera_focus.py')['apply_speaker_camera_focus'](p.read_text()))
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'61'",sw.read_text(),count=1))
+
+# Owner's natural elder/Major/engineer fuel conversation, preserving the existing rebuilding gate.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/arrival_fuel_conversation.py')['apply_arrival_fuel_conversation'](p.read_text()))
+# Grok-reviewed original focused fixes; preserve exact source and tests.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/scout_transport_help.py')['apply_scout_transport_help'](p.read_text()))
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_district_settlement_wording.py')['apply_campaign_district_settlement_wording'](p.read_text()))
+# Actual Indian Army nomenclature in player-facing campaign labels, no saved identity change.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_sf_nomenclature.py')['apply_para_sf_nomenclature'](p.read_text()))
+# Actual carried groups cannot supply an escort or capture hint; precise sanctuary/fuel captions.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/transport_objective_accuracy.py')['apply_transport_objective_accuracy'](p.read_text()))
+# Existing local cinematic focus for the new conversation, no remotely cut-away commander.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/arrival_fuel_camera.py')['apply_arrival_fuel_camera'](p.read_text()))
+# Grok's separately authored and sourced optional, default-off non-explicit narrative layer.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh711_mature_narrative.py')['apply_sindh711_mature_narrative'](p.read_text()))
+# Original hand-crafted stone and textile details in existing Sindhi settlement art.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_architectural_craft.py')['apply_sindh_architectural_craft'](p.read_text()))
+# Campaign Para (SF) original material/pose-cell presentation, retaining original anchors.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_sf_materials.py')['apply_para_sf_materials'](p.read_text()))
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'62'",sw.read_text(),count=1))

@@ -15,7 +15,7 @@ let pageReady=true,started=true,paused=false,storageOK=true,sel=[],mode=null,men
 let notices=[],lastPage='';
 function page(title,body,k){lastPage=body;dlg.dataset.k=k;dlg.open=true}
 function toast(s){notices.push(s)}function ui(){}function look(){}function godSelect(){}function paintFog(){}function cancelCine(){}function teach(){}function arrivalCompletePage(){lastPage='complete'}function nameBox(){return ''}
-`+saves+"\n"+helpers+"\n"+actions+`
+`+saves+"\n"+text('// BHARAT_SINDH711_MATURE_NARRATIVE_V1','function storyLine(d,safe,tag){')+"\n"+helpers+"\n"+actions+`
 newGame(0,1,0,1);S.sc.complete=1;S.sc.opening=0;S.sc.secured=[1,1];const cp=pack();localStorage.setItem(HOME_+'.arrival.complete',cp);
 newGame(0,1,0,2,true);S.t=42;save();let active=localStorage.getItem(KEY);
 assert.equal(JSON.parse(active).sc.map??2,2);assert(campaignSaveExists());assert.equal(arrivalCheckpoint(),cp);
