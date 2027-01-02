@@ -12,13 +12,15 @@ const page=require('./page_stub.cjs');
     assert(p.q('#dlg').open);
     assert.equal(html.split('<h3>Scout transport</h3>').length-1,1,'Help explains scout transport once');
     for(const label of ['Board scout','Board nearby Paras','Disembark'])assert(html.includes(label),label);
-    assert(html.includes('Each scout carries one Para group across connected dry ground.'));
+    assert(html.includes('Up to two Para groups per ground transport.'));
+    assert(html.includes('when the ride saves time and the route is clear'));
+    assert(html.includes('near visible enemy troops'));
     assert(html.includes('Paras must disembark before meeting the king or the princesses.'));
     assert(html.includes('Select Fortify when defending a position; moving releases it. Scout cars help reveal terrain.'));
     assert(html.includes('Back to the campaign'));
     assert(E('paused'));
     const a=JSON.parse(E("(()=>{for(const p of S.u.filter(u=>u.s===0&&u.k==='para'&&!carriedPara(u))){const d=scoutBoardIntent([p]);if(d?.ready)return JSON.stringify([d.para.i,d.scout.i,scoutTransportDock([p]).label,scoutTransportDock([d.scout]).label])}return 'null'})()"));
-    if(a){assert.equal(a[2],'Board scout');assert.equal(a[3],'Board nearby Paras');}
+    if(a){assert(['Board scout','Board missile vehicle'].includes(a[2]));assert.equal(a[3],'Board nearby Paras');}
     return a;
    };
    const before=E('JSON.stringify(S)');

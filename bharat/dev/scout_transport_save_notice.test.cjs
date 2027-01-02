@@ -20,7 +20,7 @@ const checks=`
   const {para:p,scout:s}=d,ids=[p.i,s.i],hp=p.hp,stock=JSON.stringify(N(0).res),population=popOf(0);save();let prior=localStorage.getItem(slotKey());assert(prior&&!JSON.parse(prior).u.find(u=>u.i===p.i).ride);
   choose([p.i]);const board=action('board-scout');assert(board);
   localStorage.fail=true;act(board);assert(carriedPara(p)&&scoutPassenger(s)===p&&!storageOK&&!slotConflict);assert.deepEqual(sel,[s.i]);assert.equal(localStorage.getItem(slotKey()),prior);
-  assert($('#toast').textContent.includes(expected?'not saved':'scout selected'));if(expected)assert($('#toast').textContent.includes('Free browser storage'));
+  assert($('#toast').textContent.includes(expected?'not saved':'transport selected'));if(expected)assert($('#toast').textContent.includes('Free browser storage'));
   // Play remains valid and a later successful write persists the same existing group.
   localStorage.fail=false;save();assert(storageOK&&!slotConflict);let saved=localStorage.getItem(slotKey());assert.equal(JSON.parse(saved).u.find(u=>u.i===p.i).ride,s.i);
   const leave=action('disembark-scout');assert(leave);const newer=JSON.parse(saved);newer.t+=1;const newerRaw=JSON.stringify(newer);localStorage.data.set(slotKey(),newerRaw);

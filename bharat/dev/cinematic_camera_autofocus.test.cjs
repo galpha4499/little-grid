@@ -9,7 +9,7 @@ assert(h.includes("if(openingLocked())return;manualStoryCamera();cv.setPointerCa
 assert(h.includes("if(openingLocked())return;manualStoryCamera();let r=mini.getBoundingClientRect()"));
 // Only extract look() itself to remain resilient to adjacent helper changes.
 const look='function look(a,b){cancelCine();cx=a;cy=b+30/z;clampCam()}';
-const cams=get('function clampCam(){','function draw(f=1){')+look+get('// BHARAT_STORY_AUTOFOCUS_V1','function cineMatte(')+get('function storyFocus(d){','function storyEyebrow(');
+const cams=get('function clampCam(){','function draw(f=1){')+look+get('// BHARAT_STORY_AUTOFOCUS_V1','function cineMatte(')+get('// BHARAT_SINDH_RALLY_CINEMA_V1','function storyEyebrow(');
 new Function('assert',engine+`
  let vw=390,vh=844,z=1,cx=230,cy=1000,sel=[],started=true,drag=null,pts=new Map(),mode=null,boxMode=false,powerGod=-1,handGod=null;
  let doc={hidden:false},document=doc,dlg={open:false},reduced=false;

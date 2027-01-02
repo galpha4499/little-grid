@@ -8,7 +8,7 @@ const page=require('./page_stub.cjs'),assert=require('node:assert/strict'),fs=re
  E("newGame(0,1,0,2,true);started=true;S.reveal=1;layout()");
  assert(E(`(()=>{const f=byId.get(S.sc.fort),before=pack(),count=S.b.length;drawPastFort(f);
   const c=paintCache.get('north-multan-sun-court-v1'),q=multanSunTempleArt(ART.temple),n=paintCache.size;
-  drawPastFort(f);return c.width===336&&c.height===384&&q.width===132&&q.height===180&&q===multanSunTempleArt(ART.temple)&&n===paintCache.size&&count===S.b.length&&pack()===before&&hitTest(f.x+1,f.y-14)===f
+  drawPastFort(f);return c.width===444&&c.height===384&&q.width===132&&q.height===180&&q===multanSunTempleArt(ART.temple)&&n===paintCache.size&&count===S.b.length&&pack()===before&&hitTest(f.x+1,f.y-14)===f
  })()`),'Same court and shrine dimensions, stable cache, same hit testing and pack');
  E("newGame(0,1,0,2,false);started=true;S.reveal=1;layout()");
  assert(E(`(()=>{const f=byId.get(S.sc.fort),generic=paintCache.get('old-sindhi-fort-royal-court-v1'),north=paintCache.get('north-multan-sun-court-v1'),before=pack();drawPastFort(f);return generic!==north&&generic===paintCache.get('old-sindhi-fort-royal-court-v1')&&north===paintCache.get('north-multan-sun-court-v1')&&before===pack()})()`),'Return to generic court reuses separate original cache');

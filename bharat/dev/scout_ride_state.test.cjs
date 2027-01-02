@@ -31,15 +31,18 @@ for(const map of [1,2]){
  setup(map);({para,scout}=pair());ids=[para.i,scout.i];hp=para.hp;mount(para,scout);let atCar=[scout.x,scout.y];scout.hp=0;tick(.1);
  para=byId.get(ids[0]);assert(para&&para.hp===hp&&!carriedPara(para)&&!byId.has(ids[1]));dry(para);assert(dist(para.x,para.y,...atCar)<48);assert.equal(S.u.filter(u=>u.i===ids[0]).length,1);
  assert(unpack(pack()));assert(byId.get(ids[0])&&!carriedPara(byId.get(ids[0])));
- // Corrupt/legacy optional relationship validation: a duplicate carrier cannot retain two groups; orphan and malformed refs recover.
- setup(map);({para,scout}=pair());mount(para,scout);let other=S.u.find(u=>u.s===0&&u.k==='para'&&u!==para),raw=JSON.parse(pack());raw.u.find(u=>u.i===other.i).ride=scout.i;
- assert(unpack(JSON.stringify(raw)));scout=byId.get(scout.i);const keep=S.u.filter(u=>carriedPara(u)&&u.ride===scout.i);assert.equal(keep.length,1);assert(scoutPassenger(scout)===keep[0]);assert(S.u.find(u=>u.i===other.i).hp>0);
+ // Two groups are legal; a corrupt third reference must eject without duplicate or lost groups.
+ setup(map);({para,scout}=pair());mount(para,scout);const [other,third]=S.u.filter(u=>u.s===0&&u.k==='para'&&u!==para);assert(other&&third);let raw=JSON.parse(pack());raw.u.find(u=>u.i===other.i).ride=scout.i;
+ assert(unpack(JSON.stringify(raw)));scout=byId.get(scout.i);assert.equal(groundPassengers(scout).length,2);assert(groundPassengers(scout).every(u=>[para.i,other.i].includes(u.i)));
+ raw=JSON.parse(pack());raw.u.find(u=>u.i===third.i).ride=scout.i;assert(unpack(JSON.stringify(raw)));scout=byId.get(scout.i);
+ const keep=S.u.filter(u=>carriedPara(u)&&u.ride===scout.i);assert.equal(keep.length,2);assert(scoutPassenger(scout)===keep[0]);
+ const candidates=[para.i,other.i,third.i],ejected=candidates.map(id=>byId.get(id)).find(u=>!carriedPara(u));assert(ejected&&ejected.hp>0);dry(ejected);assert(candidates.every(id=>S.u.filter(u=>u.i===id).length===1));
  raw=JSON.parse(pack());const q=raw.u.find(u=>u.i===keep[0].i);q.ride=9999999;assert(unpack(JSON.stringify(raw)));let orphan=byId.get(q.i);assert(!carriedPara(orphan));dry(orphan);assert.equal(orphan.hp,q.hp);
  raw=JSON.parse(pack());raw.u.find(u=>u.i===orphan.i).ride='invalid';assert(unpack(JSON.stringify(raw)));assert(!carriedPara(byId.get(orphan.i)));
  // Load of a valid relationship with stale impossible ground/airborne display fields cleans these, not HP or ID.
  setup(map);({para,scout}=pair());mount(para,scout);raw=JSON.parse(pack());let stale=raw.u.find(u=>u.i===para.i);Object.assign(stale,{att:1,boat:1,rope:{invalid:true},o:{a:'go',x:600,y:805}});assert(unpack(JSON.stringify(raw)));para=byId.get(para.i);assert(carriedPara(para)&&!para.att&&!para.boat&&!para.rope&&!para.o&&para.hp===stale.hp);
  raw=JSON.parse(pack());for(let u of raw.u)delete u.ride;assert(unpack(JSON.stringify(raw)));assert(S.u.every(u=>!carriedPara(u)));
- console.log('Map'+map+': carrier removal, duplicate/orphan/malformed relationship, and legacy no-field save restore without clone');
+ console.log('Map'+map+': carrier removal, two retained, third rejected, orphan/malformed relationship, and legacy no-field save restore without clone');
 }
 // Isolate existing royal contact gates after cleared guards: a carrier alone cannot satisfy Para contact or escort.
 setup(2);let {para,scout}=pair(),k=king();S.sc.royalGuard=[];

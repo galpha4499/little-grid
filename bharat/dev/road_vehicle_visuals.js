@@ -14,6 +14,13 @@ function roadBearing(p,yaw){
  if(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))>step*.60)p.bearing=nearest;
  return p.bearing
 }
+// Timber crossings are walkable land in the navigation grid. Test the
+// actual rear contact only when emitting a sample, not every frame.
+// Deck x ±24, y 751..848; include the largest stamp and outward drift.
+function roadDustGround(a,b){
+ if(at(a,b)!==0)return false;
+ return b<741||b>859||(Math.abs(a-188)>34&&Math.abs(a-528)>34&&Math.abs(a-858)>34)
+}
 function roadVehiclePose(u,a,b,yaw,now){
  let p=roadVisualPoses.get(u);
  if(!p||now<p.time||now-p.time>.42){
@@ -35,7 +42,7 @@ function roadVehiclePose(u,a,b,yaw,now){
     const f=q/d,n=p.ordinal++,side=n%2?1:-1;
     const sx=p.x+dx*f-tx*rear+ty*side*1.4;
     const sy=p.y+dy*.574*f-ty*.574*rear-tx*.574*side*1.4+3;
-    if(at(sx,sy)!==1){
+    if(roadDustGround(sx,sy)){
      p.points.push({x:sx,y:sy,time:p.time+dt*f,side,n});
      if(p.points.length>ROAD_DUST_CAP)p.points.shift()
     }

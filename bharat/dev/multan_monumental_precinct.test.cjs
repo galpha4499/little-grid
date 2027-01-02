@@ -49,7 +49,7 @@ const {createCanvas,Image}=require('@napi-rs/canvas');
   assert(E(`(()=>{const fort=byId.get(S.sc.fort),before=pack(),terrain=Array.from(ground),count=S.b.length;
     drawPastFort(fort);const court=paintCache.get('north-multan-sun-court-v1'),cache=sunTempleCache.canvas,n=paintCache.size;
     drawPastFort(fort);
-    const exact=court.width===336&&court.height===384&&sunTempleCache.monumental&&cache===sunTempleCache.canvas&&n===paintCache.size&&hitTest(fort.x+1,fort.y-14)===fort;
+    const exact=court.width===444&&court.height===384&&sunTempleCache.monumental&&cache===sunTempleCache.canvas&&n===paintCache.size&&hitTest(fort.x+1,fort.y-14)===fort;
     let calls=[],old=x.drawImage;x.drawImage=function(src,...a){if(src===cache)calls.push(a);return old.call(x,src,...a)};
     try{templePiece(1,-6,.8,x,true)}finally{x.drawImage=old}
     const u=.8*1.58,v=.8*1.80,w=[0,0,132,180,1-22*u,-6-38*v,44*u,60*v];

@@ -32,7 +32,7 @@ const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
    act('board-scout:'+p.i+':'+s.i);assert.equal(pack(),old);while(openingLocked())dismissStory();
   }
   let {para:p,scout:s}=nearestPair();const pId=p.i,sId=s.i,other=S.u.find(u=>u.s===0&&u.k==='para'&&u!==p),otherScout=S.u.find(u=>u.s===0&&u.k==='scout'&&u!==s);
-  look(s.x,s.y);choose([pId]);const action=boardBtn();assert.equal(action,'board-scout:'+pId+':'+sId);assert(ctrl().includes('Board scout'));assert(!leaveBtn());
+  look(s.x,s.y);choose([pId]);const action=boardBtn();assert.equal(action,'board-scout:'+pId+':'+sId);assert(ctrl().includes(s.k==='scout'?'Board scout':'Board missile vehicle'));assert(!leaveBtn());
   // Ordinary friendly tap selects the scout; no implicit embarkation.
   tap(...screen(s.x,s.y-4),false,false);assert.deepEqual(sel,[sId]);assert(!carriedPara(p));const candidate=boardBtn();assert(candidate&&ctrl().includes('Board nearby Paras'));
   // A press prepared in a different selection must not dispatch.
@@ -60,8 +60,8 @@ const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
   // A carried Para is not independently eligible for the existing rope UI.
   assert.equal(ropeDockIntent([p]),null);
   // An injured passenger is not a ground spell target; repairing the car still works.
-  vis.fill(1);seen.fill(1);p.hp=Math.max(1,p.hp-30);const injured=p.hp;S.grace=60;s.hp=maxHp(0,'scout')-10;
-  castGod({a:s.x,b:s.y,i:1,reason:''});assert.equal(p.hp,injured);assert(s.hp>maxHp(0,'scout')-10);assert.equal(S.grace,35);
+  vis.fill(1);seen.fill(1);p.hp=Math.max(1,p.hp-30);const injured=p.hp;S.grace=60;s.hp=maxHp(0,s.k)-10;
+  castGod({a:s.x,b:s.y,i:1,reason:''});assert.equal(p.hp,injured);assert(s.hp>maxHp(0,s.k)-10);assert.equal(S.grace,35);
   // Reload exactly the existing same-ID passenger link and contextual controls.
   assert(unpack(pack()));p=byId.get(pId);s=byId.get(sId);assert(carriedPara(p)&&scoutPassenger(s)===p);
   choose([sId]);assert.equal(leaveBtn(),leave);
@@ -71,9 +71,47 @@ const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
   const far=byId.get(otherScout.i);let distant=null;
   for(let x=90;x<W-90&&!distant;x+=35)for(let y=90;y<H-90&&!distant;y+=35)if(inRegion(x,y)&&at(x,y)===0&&step(0,cell(x,y))&&S.u.every(u=>u.k!=='para'||gap(u,{x,y})>100))distant=[x,y];
   assert(distant);far.x=far.px=distant[0];far.y=far.py=distant[1];rehash();choose([far.i]);
-  assert(!boardBtn()&&!leaveBtn());assert($('#head').innerHTML.includes('bring a Para group nearby to board'),'No far-away button or extra menu; concise scout hint');
+  assert(!boardBtn()&&!leaveBtn());assert($('#head').innerHTML.includes('space for two nearby Para groups'),'No far-away button or extra menu; concise scout hint');
 
   console.log(w+'×'+h+' Map'+map+': actual contextual actions, ordinary tap, stale exact IDs, occupancy badge/dot, Army/box/double-select, rope/Mend exclusion, same ID reload and unload PASS');
  }
+ // Two available places are an actual UI capacity, not just a badge.
+ for(const [w,h] of [[390,844],[844,390],[960,540]]){
+  let seed=1337;Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  localStorage.data.clear();slotSeen=null;newGame(0,1,0,2,true);while(S.dialogue?.length)dismissStory();started=true;paused=false;sel=[];mode=null;boxMode=false;menuPage='';vw=w;vh=h;z=1.7;dlg.open=false;S.calm=1;N(0).autoLv=0;
+  const c=byId.get(56),a=byId.get(55),b=byId.get(54);
+  const before={n:S.u.length,pop:popOf(N(0)),res:JSON.stringify(N(0).res)};
+  choose([a.i]);assert.equal(boardBtn(),'board-scout:'+a.i+':'+c.i);act(boardBtn());assert.deepEqual(groundPassengers(c).map(v=>v.i),[a.i]);
+  // Move the second group a short genuine ground route near the same carrier,
+  // rather than auto-selecting the closer missile vehicle at the starting line.
+  let dest=null;
+  for(let rad of [18,24,30])for(let j=0;j<16;j++){
+   const x=c.x+Math.cos(j*Math.PI/8)*rad,y=c.y+Math.sin(j*Math.PI/8)*rad/YK;
+   if(!rideDry(x,y)||!clearLine(0,b.x,b.y,x,y,true)||hitTest(x,y))continue;
+   if(S.u.some(v=>groundCarrier(v)&&v!==c&&v.s===0&&gap(v,{x,y})<=gap(c,{x,y})+6))continue;
+   dest={x,y};break
+  }
+  assert(dest);choose([b.i]);look(dest.x,dest.y);tap(...screen(dest.x,dest.y),true,false);
+  for(let j=0;j<100&&scoutBoardIntent([b])?.scout!==c;j++){tick(.1);while(S.dialogue?.length)dismissStory()}
+  choose([b.i]);assert.equal(boardBtn(),'board-scout:'+b.i+':'+c.i);act(boardBtn());
+  assert.equal(groundPassengers(c).length,2);assert.deepEqual(new Set(groundPassengers(c).map(v=>v.i)),new Set([a.i,b.i]));
+  assert.equal(S.u.length,before.n);assert.equal(popOf(N(0)),before.pop);
+  assert(!boardBtn());assert($('#head').innerHTML.includes('2 Para groups aboard'));
+  const marker=new CanvasRenderingContext2D();drawScoutRideMark(c,.5,marker);assert.equal(marker.ops.filter(q=>q[0]==='text'&&q[1]==='2').length,1);
+  const third=S.u.find(u=>u.s===0&&u.k==='para'&&u!==a&&u!==b);
+  assert(scoutBoardReason(third,c).includes('two Para groups'));
+  const ids=[a.i,b.i];assert(unpack(pack()));const craft=byId.get(c.i),P=ids.map(id=>byId.get(id));assert.equal(groundPassengers(craft).length,2);
+  // Isolated fog fixture: the visibility bit changes, not the enemy location.
+  // This tests automatic release without accidentally depending on AI timing.
+  const enemy=S.u.find(v=>v.s===1&&v.hp>0&&armed(v.k)&&!civ(v.k)&&!royalUnit(v));
+  enemy.x=craft.x+48;enemy.y=craft.y;S.reveal=0;vis.fill(0);
+  advanceAutoRides();assert.equal(groundPassengers(craft).length,2);
+  vis[tcell(enemy.x,enemy.y)]=1;advanceAutoRides();assert.equal(groundPassengers(craft).length,0);
+  assert(P.every(v=>!carriedPara(v)&&at(v.x,v.y)!==1&&step(0,cell(v.x,v.y))));
+  assert(gap(P[0],P[1])>0,'distinct landing positions');
+  assert.equal(S.u.length,before.n);assert.equal(popOf(N(0)),before.pop);
+  console.log(w+'×'+h+' Map2: two real UI Board actions, two-place badge, capacity, save link, hidden contact no effect, visible automatic dual disembark PASS');
+ }
+
 `;
 new Function(...Object.keys(args),body)(...Object.values(args));

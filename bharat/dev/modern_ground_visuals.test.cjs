@@ -5,7 +5,7 @@ const im=new Image();im.src=fs.readFileSync('bharat/base/motor.webp');
 function run(src,cv,im,drawings,kind,capture=()=>{}){
  const road=src.slice(src.indexOf('// BHARAT_ROAD_VEHICLE_VISUALS_V1'),src.indexOf('function drawUnit(u,f)'));
  const draw=src.slice(src.indexOf('function drawUnit(u,f)'),src.indexOf('// Lanes join each home'));
- const sprite=src.slice(src.indexOf('function sprite(k,s,h,a,b,'),src.indexOf('const WORKS='));
+ const sprite='const expeditionPaint=null;'+src.slice(src.indexOf('function expeditionMotorPicture('),src.indexOf('const WORKS='));
  const stamp=src.slice(src.indexOf('function stamp(c)'),src.indexOf('\n',src.indexOf('function puff(')));
  new Function('cv','im','drawings','kind','capture',`
  const TAU=Math.PI*2,YK=1.3,min=Math.min,max=Math.max,abs=Math.abs,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

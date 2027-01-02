@@ -26,7 +26,7 @@ const page=require('./page_stub.cjs'),assert=require('node:assert/strict'),fs=re
  assert(title&&badge&&state.pack);assert.deepEqual(title[1],[state.fort[0],state.fort[1]-69]);
  assert(state.cart[1]>state.fort[1]+30&&state.cart[1]-title[1][1]>90,'Actual royal carriage now far from title');
  assert(Math.abs(title[1][1]-badge[1][1])>80,'Independent badge clear of temple title');
- assert.deepEqual(state.court,[336,384]);assert.deepEqual(state.spire,[132,180]);
+ assert.deepEqual(state.court,[444,384]);assert.deepEqual(state.spire,[132,180]);
  E('newGame(0,1,0,2,false);started=true;S.reveal=1;layout()');
  assert(E(`(()=>{const f=byId.get(S.sc.fort),before=pack(),old=x.translate,p=[];x.translate=function(a,b){p.push([a,b]);return old.call(x,a,b)};try{plate(f)}finally{x.translate=old};return p.some(([a,b])=>a===f.x&&b===f.y+48)&&pack()===before})()`),'Legacy southern court original title');
  const r=page(root,{w:390,h:844,touch:true,fail:/grandTemple|deviTemple/});await r.settle();

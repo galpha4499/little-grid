@@ -560,3 +560,17 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_rally_cinema
 
 # v65: restrained render-only suspension and grounded contact shadows for existing modern ground vehicles.
 sw=Path('bharat/sw.js');sw.write_text(sw.read_text().replace("version=prefix+'64'","version=prefix+'65'"))
+
+# Offline material and cached campaign graphics refinements.
+for visual in ('para_travel_facing', 'expedition_vehicle_materials', 'multan_torana_gateway'):
+    transform = run_path(f'bharat/dev/{visual}.py')['apply_' + visual]
+    p.write_text(transform(p.read_text()))
+sw.write_text(sw.read_text().replace("version=prefix+'65'","version=prefix+'66'"))
+
+# Expand the existing Multan walls around the original shrine.
+p=Path('bharat/index.html')
+p.write_text(run_path('bharat/dev/multan_wide.py')['apply_multan_wide'](p.read_text()))
+
+# Render-only turn simplification, sanctuary framing and campaign transport.
+for layer in ('para_turn_cost','multan_camera_fit','heli_pickup_cinema','auto_ground_transport','rope_committed_orders','rope_six_descent','drone_scan','historical_archer_cadence'):
+    p.write_text(run_path('bharat/dev/'+layer+'.py')['apply_'+layer](p.read_text()))
