@@ -461,3 +461,18 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/umayyad_camp_cloth
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/invader_mounted_dust.py')['apply_invader_mounted_dust'](p.read_text()))
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'59'",sw.read_text(),count=1))
+
+# Grok's independently reviewed original fictional campaign tracer rendering.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_crisp_tracers.py')['apply_campaign_crisp_tracers'](p.read_text()))
+# Scout ground transport: actual optional passenger identity and dry carrier route.
+exec(compile(open('bharat/dev/scout_ride_state.py').read(),'bharat/dev/scout_ride_state.py','exec'))
+# Explicit one-group Board and Disembark actions, no new training or costs.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/scout_transport_actions.py')['apply_scout_transport_actions'](p.read_text()))
+# Lived-in standing camp courtyards, original footprints and inherited silhouette.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/umayyad_camp_court.py')['apply_umayyad_camp_court'](p.read_text()))
+# Small contextual Board/Disembark UI and hide carried records from map selection.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/scout_transport_ui.py')['apply_scout_transport_ui'](p.read_text()))
+# Use rendered per-member gait rather than a transient movement flag for existing pose art.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_stance_continuity.py')['apply_para_stance_continuity'](p.read_text()))
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'60'",sw.read_text(),count=1))
