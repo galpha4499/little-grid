@@ -510,6 +510,16 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
 }
 /* BHARAT_ADDITIVE_SELECTION_V1 */
 #head>button[data-a=boxcancel]{flex:none;min-height:44px;min-width:44px;height:44px;white-space:nowrap}
+/* BHARAT_MOBILE_BUILD_TABS_V1: portrait phone Build categories are easy to tap. */
+@media (max-width:600px) and (orientation:portrait){
+ #head .n>span:has(>.btab){display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+ #head .n .btab{display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto;min-width:44px;min-height:44px;margin:0;padding:4px 7px;font-size:13px;line-height:1.2;touch-action:manipulation}
+}
+@media (max-width:350px) and (orientation:portrait){
+ #head .n>span:has(>.btab){gap:3px}
+ #head:has(>.n .btab){gap:5px}
+ #head .n .btab{padding:4px 3px;font-size:12.5px}
+}
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
@@ -5915,10 +5925,11 @@ let toastIn=s=>{let q=$('#libnote');if(q)q.textContent=s;toast(s)}
 function page(title,body,k=''){dlg.dataset.k=k||{'How to play':'help',Report:'report'}[title]||'';
  const closeOK=k!=='start'||!!(started&&S&&S.won==null&&!S.sc?.complete);
  dlg.innerHTML='<div class=row><h2>'+title+'</h2>'+(closeOK?'<button class=btn data-a=close aria-label="Close">✕</button>':'')+'</div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+// BHARAT_RESEARCH_WORKER_LABEL_V1 — match the producing building's worker label.
 function libraryPage(){
  let n=N(0),l=researchBase(0);if(!l)return dlg.close();let col={mil:'#e06a55',civ:'#5b9be8',com:'#e4c04a',sci:'#6fbf6a'},A=age(n)
  let body='<div class=row><h2>Expedition research</h2><button class=btn data-a=close aria-label="Close">✕</button></div><p>'+(campaignActive()?'Settlement capacity '+(A+1):AGES[A]+' Age')+(LITE?'':' · '+techs(n)+' levels')+' · <b>'+D(n.res.know)+'</b> knowledge</p>'
- body+=l.q.map((q,i)=>'<div class=row><div style="flex:1">'+(q.ty==='l'?TRACK[q.k][3][n.lv[q.k]]||TRACK[q.k][0]:q.ty==='u'?U[q.k][0]:q.ty==='sch'?'Research engineer':q.ty==='t'?campaignActive()&&q.k==='age'?'Settlement administration':T[q.k][0]:q.k||q.ty)+'<div class=prog><i style="width:'+(i?0:q.t/q.T*100).toFixed(0)+'%"></i></div></div><button class=btn data-a="lcancel:'+i+':'+queueActionId(q)+'">Cancel</button></div>').join('')
+ body+=l.q.map((q,i)=>'<div class=row><div style="flex:1">'+(q.ty==='l'?TRACK[q.k][3][n.lv[q.k]]||TRACK[q.k][0]:q.ty==='u'?(campaignActive()&&q.k==='citizen'?campaignQueueName(l,q):U[q.k][0]):q.ty==='sch'?'Research engineer':q.ty==='t'?campaignActive()&&q.k==='age'?'Settlement administration':T[q.k][0]:q.k||q.ty)+'<div class=prog><i style="width:'+(i?0:q.t/q.T*100).toFixed(0)+'%"></i></div></div><button class=btn data-a="lcancel:'+i+':'+queueActionId(q)+'">Cancel</button></div>').join('')
  body+='<div class=lib>'
  if(A<2){let w=why(0,'t','age',l)||(campaignActive()?campaignResearchQueueReason(l):'');body+='<button style="--k:#f2cf7a" data-a=nextage class="'+(w?'off':'')+'"><strong>'+(campaignActive()?'Expand settlement administration':'Advance to the '+AGES[A+1]+' Age')+'</strong><span class=pips>'+(LITE?'':min(techs(n),AGENEED[A])+'/'+AGENEED[A])+'</span><span>'+(w||(campaignActive()?'Raises population and city capacity. No new strategic technology.':T.age[5]))+'</span><span></span><span class=c>'+costs(cost(0,'t','age'))+'</span></button>'}
  if(campaignActive())body+='<p>Improve settlement administration to expand population and city capacity. Train research engineers at the fort and use mined metal to upgrade walls. New strategic technologies remain unavailable.</p>';else if(LITE)body+='<p>Each new age raises your population limit, lets you found more cities, widens your border and opens new units.</p>';else for(let k in TRACK){let v=n.lv[k],w=why(0,'l',k,l);body+='<button style="--k:'+col[k]+'" data-a="track:'+k+'" class="'+(w?'off':'')+'"><strong>'+TRACK[k][0]+(v<6?' · '+TRACK[k][3][v]:'')+'</strong><span class=pips>'+'●'.repeat(v)+'○'.repeat(6-v)+'</span><span>'+(w&&w!=='In progress'?w:TRACK[k][2])+(w==='In progress'?' · In progress':'')+'</span><span></span>'+(v<6?'<span class=c>'+costs(cost(0,'l',k))+'</span>':'')+'</button>'}

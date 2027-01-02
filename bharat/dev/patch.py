@@ -377,3 +377,10 @@ exec(compile(open('bharat/dev/grounded_collision_rope.py').read(),'bharat/dev/gr
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/start_save_transaction.py')['apply_start_save_transaction'](p.read_text()))
 # Cache the next independently tested refinement.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'54'",sw.read_text(),count=1))
+
+# Campaign research dialog uses the same worker names as its producing building.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/research_worker_label.py')['apply_research_worker_label'](p.read_text()))
+# Portrait phone Build category touch targets.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_build_tabs.py')['apply_mobile_build_tabs'](p.read_text()))
+# Cache the next independently tested refinement.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'55'",sw.read_text(),count=1))
