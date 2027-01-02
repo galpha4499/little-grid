@@ -243,3 +243,16 @@ exec(compile(open('bharat/dev/campaign_automation.py').read(),'bharat/dev/campai
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_market_life.py')['apply_sindh_market_life'](p.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/sindh_market_life.py')['apply_sindh_market_life_sw'](sw.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'45'",sw.read_text(),count=1))
+# Render-only historical foot gait calibrated to actual travel; planted ranks during turns.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/historical_foot_motion.py')['apply_historical_foot_motion'](p.read_text()))
+# Recover one-cell lookahead only when a ground convoy encounters an actual wet corner.
+exec(compile(open('bharat/dev/corner_route_recovery.py').read(),'bharat/dev/corner_route_recovery.py','exec'))
+# Keep founding new settlements a deliberate player choice in the royal chapter.
+exec(compile(open('bharat/dev/royal_manual_expansion.py').read(),'bharat/dev/royal_manual_expansion.py','exec'))
+# Period grain field furrows, varied maturation and small sheaves are draw-only.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_grain_fields.py')['apply_sindh_grain_fields'](p.read_text()))
+# Make existing worker recruitment roles and queue feedback explicit; no rules changes.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/production_menu_clarity.py')['apply_production_menu_clarity'](p.read_text()))
+# Live oil/metal unlock precedes new helicopter training, and milestone reward respects global cap.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/arrival_helicopter_milestone.py')['apply_arrival_helicopter_milestone'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'46'",sw.read_text(),count=1))
