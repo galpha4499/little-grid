@@ -415,3 +415,20 @@ exec(compile(open('bharat/dev/canvas_tap_series.py').read(),'bharat/dev/canvas_t
 
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'56'",sw.read_text(),count=1))
+
+# Grok's independently reviewed exact original research worker label.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/research_worker_label.py')['apply_research_worker_label'](p.read_text()))
+# Grok's independently reviewed portrait Build category touch targets.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_build_tabs.py')['apply_mobile_build_tabs'](p.read_text()))
+
+# Consistent mixed local/expedition worker appearance through resource assignment.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mixed_crew_continuity.py')['apply_mixed_crew_continuity'](p.read_text()))
+# Gesture of existing royal cloth, with original mounts and masonry.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_royal_banners.py')['apply_sindh_royal_banners'](p.read_text()))
+# Lightweight moving existing story thumbnails without changing story.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/story_vignette_motion.py')['apply_story_vignette_motion'](p.read_text()))
+# Reject false successful HTML fallbacks for non-HTML offline assets.
+sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/offline_asset_response.py')['apply_offline_asset_response'](sw.read_text()))
+
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'57'",sw.read_text(),count=1))

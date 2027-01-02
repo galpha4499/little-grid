@@ -510,6 +510,16 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
 }
 /* BHARAT_ADDITIVE_SELECTION_V1 */
 #head>button[data-a=boxcancel]{flex:none;min-height:44px;min-width:44px;height:44px;white-space:nowrap}
+/* BHARAT_MOBILE_BUILD_TABS_V1: portrait phone Build categories are easy to tap. */
+@media (max-width:600px) and (orientation:portrait){
+ #head .n>span:has(>.btab){display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+ #head .n .btab{display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto;min-width:44px;min-height:44px;margin:0;padding:4px 7px;font-size:13px;line-height:1.2;touch-action:manipulation}
+}
+@media (max-width:350px) and (orientation:portrait){
+ #head .n>span:has(>.btab){gap:3px}
+ #head:has(>.n .btab){gap:5px}
+ #head .n .btab{padding:4px 3px;font-size:12.5px}
+}
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
@@ -3146,11 +3156,22 @@ function drawPeople(u,a,b,f,citizen){
   const phase=site?D((now*[1.05,.91,.77,1.34,.78][job]+seed)*10)%10:0
   const variant=(u.i*7+D(u.i/6))%6,who=PEOPLE[variant],k=(.95+u.i*.37%1*.12)*MAN;
   const engineerMove=engineerArt?engineerGait(u,a,b,now,k):null
+  // BHARAT_MIXED_CREW_CONTINUITY_V1. The approved local assistants
+  // accompany the expedition engineer on the existing resource assignment.
+  // Draw them walking en route and working only on actual rendered arrival,
+  // rather than changing two uniforms whenever the transient dig bit flips.
+  const assignedSite=engineerArt&&u.o?.a==='work'?byId.get(u.o.id):null;
+  const localAssist=assignedSite&&assignedSite.s===u.s&&assignedSite.done>=1&&assignedSite.hp>0&&['mine','farm','camp','coal'].includes(assignedSite.k)&&PAST.village1?.i&&PAST.village2?.i;
   // The three workers can use different sheets. The fallback has twice
   // as many walking and working frames as the five compact variants.
   for(const [ox,oy,n] of workerGroup){
-   if(n>0&&S.sc&&!S.test&&!u.s&&site&&u.o?.a==='work'&&['mine','farm','camp','coal'].includes(site.k)&&PAST.village1?.i&&PAST.village2?.i){
-    let key=(u.i+n)%2?'village1':'village2';if(!moving&&u.at&&site.done>=1&&site.hp>0)drawPeriodWorker(x,u,key,a+ox,b+oy,facing,now,n,site.k);else pastFrame(x,key,0,'idle',D(idle*2+n)%2,facing,a+ox,b+oy);continue
+   if(n>0&&localAssist){
+    const key=(u.i+n)%2?'village1':'village2',ax=a+ox,ay=b+oy;
+    if(engineerMove.moving){
+     pastFrame(x,key,0,'walk',D((engineerMove.phase+n*.173)%1*8),facing,ax,ay);
+    }else if(site&&u.at&&site.done>=1&&site.hp>0)drawPeriodWorker(x,u,key,ax,ay,facing,now,n,site.k);
+    else drawPeriodIdle(x,u,key,ax,ay,facing,now,n);
+    continue
    }
    const sheet=PEOPLE[(variant+n)%6]||who||img,compact=sheet!==img
    let col=facing,row=D(idle*4+(engineerArt?n*.53:0))%4
@@ -4786,6 +4807,48 @@ function royalResidencePiece(a,b,k,g){
  if(ART.royalResidence)g.drawImage(ART.royalResidence,0,0,132,180,a-22*k,b-38*k,44*k,60*k);
  else pastPiece(1,a,b,k,g)
 }
+// BHARAT_SINDH_ROYAL_BANNERS_V1 — animate only the three existing cloths.
+// Anchored gold stitchwork follows the same gentle visual phase as the cloth.
+// No cache variants, state changes, extra objects, or historical claim.
+function royalBannerPose(time,id){
+ const p=time*2.3+(id||0)*.21,w=Math.sin(p),soft=Math.sin(p*.67+.85);
+ return {fly:1.35*w+.25*soft,fold:.65*Math.sin(p+.8),width:.85+.15*(.5+.5*soft),
+   hang:[.78*Math.sin(p+.3),.78*Math.sin(p+1.7)],hem:[.38*Math.sin(p*.9+.6),.38*Math.sin(p*.9+1.4)]}
+}
+function drawRoyalBannerLife(b){
+ const F=royalBannerPose(S.t,b.i),g=x;
+ g.save();g.translate(b.x,b.y);g.lineJoin='round';g.lineCap='round';
+ const path=(P,c,w=0)=>{
+  g.beginPath();P.forEach(([u,v],i)=>i?g.lineTo(u,v):g.moveTo(u,v));
+  if(w){g.strokeStyle=c;g.lineWidth=w;g.stroke()}else{g.closePath();g.fillStyle=c;g.fill()}
+ };
+ // Small hanging gate cloths, exactly the existing two mounts and fabric.
+ if(ART.walls)for(const [i,u] of [-19,19].entries()){
+  const warped=P=>P.map(([a,b])=>{const q=clamp((b-13.2)/6.7,0,1);return [a+F.hang[i]*q,b+F.hem[i]*q]});
+  const W=(P,c,w=0)=>path(warped(P),c,w);
+  W([[u-3.0,13.6],[u+2.7,13.6],[u+2.7,20.5],[u+.15,19.3],[u-2.4,20.5]],'#52433570');
+  W([[u-2.7,13.2],[u+2.6,13.2],[u+2.2,19.9],[u-.2,18.8],[u-2.5,19.9]],'#466781');
+  W([[u-2.5,13.45],[u+2.3,13.45]],'#bea175',.62);
+  W([[u-2.5,13.8],[u-2.3,19.35],[u-.2,18.32],[u+2,19.35],[u+2.3,13.8]],'#bda16b',.37);
+  W([[u-.75,14.1],[u-.60,18.6]],'#89a1a6a0',.50);
+  W([[u+1.1,14.1],[u+1.0,18.6]],'#2c4d64b0',.48);
+  path([[u-3.05,13.1],[u+2.92,13.1]],'#9f8054',.58);
+ }
+ // The existing royal pennant keeps the hoist still while the trailing
+ // hem rises/falls a few screen pixels. Its original colours/size remain.
+ const warped=P=>P.map(([a,b])=>{
+  const q=clamp((a-9)/12,0,1);
+  return [9+(a-9)*F.width,b+q*F.fly+Math.sin(Math.PI*q)*F.fold]
+ });
+ const W=(P,c,w=0)=>path(warped(P),c,w);
+ W([[9,-1],[15,1],[21,0],[18,4],[21,7],[15,6],[9,5]],'#496d88');
+ W([[9,-1],[15,1],[15.5,6],[9,5]],'#66899b');
+ W([[15,1],[18,4],[15.5,6]],'#365a70');
+ W([[9,-1],[15,1],[21,0]],'#d4b174',.73);
+ W([[9,5],[15,6],[21,7]],'#c09a58',.65);
+ W([[9.65,.2],[14.25,1.65],[20.0,.88]],'#e1c38b99',.35);
+ g.fillStyle='#c9ad6e';g.beginPath();g.ellipse(9,-1,.8,.8,0,0,TAU);g.fill();g.restore()
+}
 function drawPastFort(b){
  const picture=decal('old-sindhi-fort-royal-court-v1',112,128,(g,r,oval,path)=>{
   // Existing walled court becomes a lived-in royal household: worn sandstone
@@ -4845,17 +4908,8 @@ function drawPastFort(b){
   g.drawImage(householdDetails(true),-72,-47,144,94);
   // Open gate: the worn centre track is visible between the low stone wings.
   if(ART.walls){lowWall(0,1,-22,22);lowWall(0,1,22,22);for(let a of [-32,32])lowWall(1,6,a,22,.9)}
-  // Existing gate wings: two very small woven court cloths sit on the masonry
-  // facade rather than the lane. No new wall/arch or opening obstruction.
-  if(ART.walls)for(const u of [-19,19]){
-   path([[u-3.0,13.6],[u+2.7,13.6],[u+2.7,20.5],[u+.15,19.3],[u-2.4,20.5]],'#52433570');
-   path([[u-2.7,13.2],[u+2.6,13.2],[u+2.2,19.9],[u-.2,18.8],[u-2.5,19.9]],'#466781');
-   path([[u-2.5,13.45],[u+2.3,13.45]],'#bea175',.62);
-   path([[u-2.5,13.8],[u-2.3,19.35],[u-.2,18.32],[u+2,19.35],[u+2.3,13.8]],'#bda16b',.37);
-   path([[u-.75,14.1],[u-.60,18.6]],'#89a1a6a0',.50);
-   path([[u+1.1,14.1],[u+1.0,18.6]],'#2c4d64b0',.48);
-   path([[u-3.05,13.1],[u+2.92,13.1]],'#9f8054',.58);
-  }
+  // Existing woven gate cloths are now drawn as a small live overlay after
+  // this fixed court picture; masonry, mounts and cached footprint unchanged.
   // Original gatepost positions: carved sandstone feet and wood/bronze joints,
   // same width, height and open route as the earlier drawing.
   for(let a of [-9,9]){
@@ -4865,17 +4919,10 @@ function drawPastFort(b){
    path([[a-1.4,13],[a+1.4,13],[a+1.4,14.15],[a-1.4,14.15]],'#c1a16b');
    path([[a-1.25,16.15],[a+1.25,16.15]],'#bd9855',.68)
   }
-  // Same royal pennant outline; folds and ochre stitchwork catch eastern light.
+  // Fixed royal pole remains exactly at its established ground anchor.
   path([[9,14],[9,-1]],'#4e4334',1.15);path([[9.4,14],[9.4,-1]],'#c1ab78',.4);
-  path([[9,-1],[15,1],[21,0],[18,4],[21,7],[15,6],[9,5]],'#496d88');
-  path([[9,-1],[15,1],[15.5,6],[9,5]],'#66899b');
-  path([[15,1],[18,4],[15.5,6]],'#365a70');
-  path([[9,-1],[15,1],[21,0]],'#d4b174',.73);
-  path([[9,5],[15,6],[21,7]],'#c09a58',.65);
-  path([[9.65,.2],[14.25,1.65],[20.0,.88]],'#e1c38b99',.35);
-  oval(9,-1,.8,.8,'#c9ad6e');
  });
- x.drawImage(picture,b.x-56,b.y-64,112,128);if(b.hp<b.mx*.55)smoke(b.x-12,b.y-14)
+ x.drawImage(picture,b.x-56,b.y-64,112,128);drawRoyalBannerLife(b);if(b.hp<b.mx*.55)smoke(b.x-12,b.y-14)
 }
 function drawBuilding(b){
  if(b.k==='city'){drawCity(b);if(b.hive)blight(b);return}
@@ -5352,18 +5399,46 @@ function fitGalleryPortrait(out,g,n){
  if(x1<x0)return;const sw=x1-x0+1,sh=y1-y0+1,m=min((n-8)/sw,(n-8)/sh,1.5),dw=sw*m,dh=sh*m;
  out.drawImage(g.canvas,x0,y0,sw,sh,(n-dw)/2,(n-dh)/2,dw,dh)
 }
+// BHARAT_STORY_VIGNETTE_MOTION_V1 — decorative existing story art, never simulation.
+function drawStoryCutaway(g,k,seconds=0){
+ const q=k==='qasim-scene',lamp=Math.sin(seconds*1.8)*.65;
+ g.fillStyle='#26291e';g.fillRect(0,0,36,36);
+ const glow=g.createRadialGradient(20+lamp,23,2,18,20,21);
+ glow.addColorStop(0,q?'#88734475':'#88784975');glow.addColorStop(1,'#24261c00');g.fillStyle=glow;g.fillRect(0,0,36,36);
+ g.fillStyle='#13160f55';g.beginPath();g.ellipse(18,30,16,3,0,0,TAU);g.fill();
+ if(q&&PAST.uhorse?.i){
+  // Keep the historical leader distinguishable even in the little dialogue illustration.
+  pastFrame(g,'uhorse',1,'idle',0,5,7,23,.43);
+  pastFrame(g,'uhorse',1,'idle',0,5,29,23,.43);
+  pastFrame(g,PAST.qasim?.i?'qasim':'uhorse',1,'idle',0,5,18,29,.57);
+  const ripple=Math.sin(seconds*2.7)*.85;
+  g.strokeStyle='#876b46';g.lineWidth=.65;g.beginPath();g.moveTo(28,24);g.lineTo(28,8);g.stroke();
+  g.fillStyle='#9e4032';g.beginPath();g.moveTo(28,8);g.quadraticCurveTo(31,8.6+ripple,35,10-ripple*.35);
+  g.lineTo(34.4,13+ripple*.2);g.quadraticCurveTo(31,12.2+ripple*.5,28,13);g.closePath();g.fill();
+  g.strokeStyle='#c29b6088';g.lineWidth=.36;g.beginPath();g.moveTo(28.3,8.6);g.quadraticCurveTo(31,9.2+ripple,34.6,10.5-ripple*.35);g.stroke();
+ }else if(!q&&PAST.sspear?.i&&PAST.sbow?.i){
+  pastFrame(g,'sbow',0,'idle',0,6,8,25,.9);pastFrame(g,'sspear',0,'idle',0,6,24,25,.9);pastFrame(g,'sspear',0,'idle',0,5,16,32,.95)
+ }else sprite(q?'qasim':'sspear',q?1:0,3,18,26,g)
+}
+// One tiny canvas only, at most eight times per second. Preserve the
+// connected reading card and its controls; skip hidden/modal/reduced motion.
+let cutawayAt=-Infinity;
+function cutawayFrame(now){
+ if(!started||document.hidden||dlg.open||!ART.motor||now-cutawayAt<125)return;
+ cutawayAt=now;if(!cineMotion())return;
+ const c=$('#msg').querySelector('.story-vignette');
+ if(!c)return;
+ if(c.hidden||!['qasim-scene','rally-scene'].includes(c.dataset.p))return;
+ const g=c.getContext('2d'),n=c.width;
+ g.clearRect(0,0,n,n);g.save();g.scale(n/36,n/36);
+ drawStoryCutaway(g,c.dataset.p,now/1000);g.restore()
+}
 function paint(el){
  let gallery=el===dlg&&dlg.dataset.k==='gallery',scratch=gallery?document.createElement('canvas'):null;
  for(let c of el.querySelectorAll('canvas[data-p]')){let out=c.getContext('2d'),[k,s='0']=c.dataset.p.split(','),n=c.width;s=+s;out.clearRect(0,0,n,n);if(!ART.motor)continue;let g=out;
  if(scratch){scratch.width=scratch.height=n*3;g=scratch.getContext('2d',{willReadFrequently:true})}g.save();if(scratch)g.translate(n,n);g.scale(n/36,n/36)
   if(k==='qasim-scene'||k==='rally-scene'){
-   // Reuse the existing exact 16-bearing art in a purely illustrative cutaway, not a real map view.
-   const q=k==='qasim-scene';g.fillStyle='#26291e';g.fillRect(0,0,36,36);
-   let glow=g.createRadialGradient(20,23,2,18,20,21);glow.addColorStop(0,q?'#88734475':'#88784975');glow.addColorStop(1,'#24261c00');g.fillStyle=glow;g.fillRect(0,0,36,36);
-   g.fillStyle='#13160f55';g.beginPath();g.ellipse(18,30,16,3,0,0,TAU);g.fill();
-   if(q&&PAST.uhorse?.i){for(const [a,b,z] of [[7,23,.43],[29,23,.43],[18,29,.57]])pastFrame(g,'uhorse',1,'idle',0,5,a,b,z);g.strokeStyle='#876b46';g.lineWidth=.65;g.beginPath();g.moveTo(28,24);g.lineTo(28,8);g.stroke();g.fillStyle='#9e4032';g.beginPath();g.moveTo(28,8);g.lineTo(35,10);g.lineTo(28,13);g.fill()}
-   else if(!q&&PAST.sspear?.i&&PAST.sbow?.i){pastFrame(g,'sbow',0,'idle',0,6,8,25,.9);pastFrame(g,'sspear',0,'idle',0,6,24,25,.9);pastFrame(g,'sspear',0,'idle',0,5,16,32,.95)}
-   else sprite(q?'qasim':'sspear',q?1:0,3,18,26,g)
+   drawStoryCutaway(g,k,cineMotion()?performance.now()/1000:0);
   }else if((S?.sc&&!S.test&&['mine','farm','camp'].includes(k)||k.startsWith('period-')&&['mine','farm','camp','store'].includes(k.slice(7)))&&ART.pastTown&&ART.build)g.drawImage(traditionalPicture(k.startsWith('period-')?k.slice(7):k),1,3,34,30);
   else if(k==='period-fort'&&ART.pastTown){pastPiece(2,18,26,.64,g);pastPiece(5,20,17,.46,g)}
   else if(k==='city'&&!s&&ART.pastTown)templePiece(18,25,.7,g);
@@ -6093,10 +6168,11 @@ let toastIn=s=>{let q=$('#libnote');if(q)q.textContent=s;toast(s)}
 function page(title,body,k=''){dlg.dataset.k=k||{'How to play':'help',Report:'report'}[title]||'';
  const closeOK=k!=='start'||!!(started&&S&&S.won==null&&!S.sc?.complete);
  dlg.innerHTML='<div class=row><h2>'+title+'</h2>'+(closeOK?'<button class=btn data-a=close aria-label="Close">✕</button>':'')+'</div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+// BHARAT_RESEARCH_WORKER_LABEL_V1 — match the producing building's worker label.
 function libraryPage(){
  let n=N(0),l=researchBase(0);if(!l)return dlg.close();let col={mil:'#e06a55',civ:'#5b9be8',com:'#e4c04a',sci:'#6fbf6a'},A=age(n)
  let body='<div class=row><h2>Expedition research</h2><button class=btn data-a=close aria-label="Close">✕</button></div><p>'+(campaignActive()?'Settlement capacity '+(A+1):AGES[A]+' Age')+(LITE?'':' · '+techs(n)+' levels')+' · <b>'+D(n.res.know)+'</b> knowledge</p>'
- body+=l.q.map((q,i)=>'<div class=row><div style="flex:1">'+(q.ty==='l'?TRACK[q.k][3][n.lv[q.k]]||TRACK[q.k][0]:q.ty==='u'?U[q.k][0]:q.ty==='sch'?'Research engineer':q.ty==='t'?campaignActive()&&q.k==='age'?'Settlement administration':T[q.k][0]:q.k||q.ty)+'<div class=prog><i style="width:'+(i?0:q.t/q.T*100).toFixed(0)+'%"></i></div></div><button class=btn data-a="lcancel:'+i+':'+queueActionId(q)+'">Cancel</button></div>').join('')
+ body+=l.q.map((q,i)=>'<div class=row><div style="flex:1">'+(q.ty==='l'?TRACK[q.k][3][n.lv[q.k]]||TRACK[q.k][0]:q.ty==='u'?(campaignActive()&&q.k==='citizen'?campaignQueueName(l,q):U[q.k][0]):q.ty==='sch'?'Research engineer':q.ty==='t'?campaignActive()&&q.k==='age'?'Settlement administration':T[q.k][0]:q.k||q.ty)+'<div class=prog><i style="width:'+(i?0:q.t/q.T*100).toFixed(0)+'%"></i></div></div><button class=btn data-a="lcancel:'+i+':'+queueActionId(q)+'">Cancel</button></div>').join('')
  body+='<div class=lib>'
  if(A<2){let w=why(0,'t','age',l)||(campaignActive()?campaignResearchQueueReason(l):'');body+='<button style="--k:#f2cf7a" data-a=nextage class="'+(w?'off':'')+'"><strong>'+(campaignActive()?'Expand settlement administration':'Advance to the '+AGES[A+1]+' Age')+'</strong><span class=pips>'+(LITE?'':min(techs(n),AGENEED[A])+'/'+AGENEED[A])+'</span><span>'+(w||(campaignActive()?'Raises population and city capacity. No new strategic technology.':T.age[5]))+'</span><span></span><span class=c>'+costs(cost(0,'t','age'))+'</span></button>'}
  if(campaignActive())body+='<p>Improve settlement administration to expand population and city capacity. Train research engineers at the fort and use mined metal to upgrade walls. New strategic technologies remain unavailable.</p>';else if(LITE)body+='<p>Each new age raises your population limit, lets you found more cities, widens your border and opens new units.</p>';else for(let k in TRACK){let v=n.lv[k],w=why(0,'l',k,l);body+='<button style="--k:'+col[k]+'" data-a="track:'+k+'" class="'+(w?'off':'')+'"><strong>'+TRACK[k][0]+(v<6?' · '+TRACK[k][3][v]:'')+'</strong><span class=pips>'+'●'.repeat(v)+'○'.repeat(6-v)+'</span><span>'+(w&&w!=='In progress'?w:TRACK[k][2])+(w==='In progress'?' · In progress':'')+'</span><span></span>'+(v<6?'<span class=c>'+costs(cost(0,'l',k))+'</span>':'')+'</button>'}
@@ -6428,7 +6504,7 @@ function frame(now){
  else if(!paused&&!document.hidden&&S&&S.won==null){acc+=handGod?d*.15:d;let n=0;while(acc>=.1&&n++<3){tick(.1);acc-=.1}if(acc>.1)acc=0}
  if(S.sec!==lastFog){lastFog=S.sec;unveil();paintFog();drawMini()}
  if(now-lastUi>220){lastUi=now;ui();godUI();drawMini();if(view.stageReady){view.stageReady=0;arrivalCompletePage()}if(view.over){view.over=0;if(!S.prac)removeDefeatedSave();over()}}
- cineFrame(now);draw(paused||openingLocked()?1:min(1,acc/.1));cineMatte(now);pointAt();requestAnimationFrame(frame)
+ cineFrame(now);draw(paused||openingLocked()?1:min(1,acc/.1));cineMatte(now);pointAt();cutawayFrame(now);requestAnimationFrame(frame)
 }
 let offline='Preparing offline play…'
 async function prepare(){
