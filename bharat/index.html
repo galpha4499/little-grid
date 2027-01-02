@@ -4048,7 +4048,7 @@ function drawDead(u,f){
  const e=ease_(u,u.px+(u.x-u.px)*f,u.py+(u.y-u.py)*f)
  const brute=u.k==='brute',run=u.k==='runner',soldier=u.was==='soldier'
  const face=Math.round(e.yaw*16/TAU)&15,k=MAN*(brute?1.7:1)
- if(sel.includes(u.i))halo(e.x,e.y+1,10*k,'#ff8a74',1.6)
+ if(sel.includes(u.i)){let p=1+.08*Math.sin(t*6);halo(e.x,e.y+1,10*k*p,'#ff8a74',1.6)}
  // One simulation unit. Only civilian walkers use the citizen formation.
  e.walk=(e.walk+(e.moved||0)/(run?22:brute?26:15))%1
  const count=brute||run||soldier?1:3

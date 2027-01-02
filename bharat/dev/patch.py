@@ -605,3 +605,7 @@ for layer in ('worker_rally_edge','rope_selected_craft'):
 # v72: keep the first playable frame on the correct side of Continue.
 p.write_text(run_path('bharat/dev/monotonic_frame_clock.py')['apply_monotonic_frame_clock'](p.read_text()))
 sw.write_text(sw.read_text().replace("version=prefix+'71'","version=prefix+'72'"))
+
+# v73: subtle selection pulse for mobile feedback.
+p.write_text(run_path('bharat/dev/selection_pulse.py')['apply_selection_pulse'](p.read_text()))
+sw.write_text(sw.read_text().replace("version=prefix+'72'","version=prefix+'73'"))
