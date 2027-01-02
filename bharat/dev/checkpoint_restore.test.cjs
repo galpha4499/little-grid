@@ -11,7 +11,7 @@ const HOME_='akhandBharat711',KEY=HOME_+'.world.v1';
 const mem=new Map();let writes=0,fail=false,reloads=0;
 const localStorage={getItem(k){return mem.has(k)?mem.get(k):null},setItem(k,v){if(fail)throw Error('full');writes++;mem.set(k,v)}};
 const location={reload(){reloads++}},dlg={dataset:{k:''},scrollTop:0,open:true,close(){this.open=false}},one=()=>null;
-let started=true,paused=false,storageOK=true,sel=[],mode=null,menuPage='',z=1,vw=390,flashGod=null,learnt=true,setup={diff:1,name:'Test'},NOTE_='';
+let pageReady=true,started=true,paused=false,storageOK=true,sel=[],mode=null,menuPage='',z=1,vw=390,flashGod=null,learnt=true,setup={diff:1,name:'Test'},NOTE_='';
 let notices=[],lastPage='';
 function page(title,body,k){lastPage=body;dlg.dataset.k=k;dlg.open=true}
 function toast(s){notices.push(s)}function ui(){}function look(){}function godSelect(){}function paintFog(){}function cancelCine(){}function teach(){}function arrivalCompletePage(){lastPage='complete'}function nameBox(){return ''}

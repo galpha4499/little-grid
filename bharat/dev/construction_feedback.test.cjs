@@ -14,6 +14,8 @@ const nodes=new Map(),document={querySelector(q){if(!nodes.has(q))nodes.set(q,no
 const localStorage={data:new Map(),getItem(k){return this.data.get(k)??null},setItem(k,v){this.data.set(k,v)},removeItem(k){this.data.delete(k)}};
 const args={document,Image,CanvasRenderingContext2D:Ctx,Path2D:class{},window:{},localStorage,matchMedia:()=>({matches:true}),addEventListener(){},requestAnimationFrame(){},setTimeout(f,ms){if(!ms)f();return 0},clearTimeout(){},assert};
 const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
+ // This extracted controller fixture represents the post-startup state.
+ pageReady=true;
  for(const [w,h] of [[390,844],[844,390],[960,540]]){
   newGame(0,1,0,1);started=true;paused=false;sel=[];mode=null;vw=w;vh=h;z=1.55;dlg.open=false;
   while(openingLocked())dismissStory();

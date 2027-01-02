@@ -299,3 +299,16 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/prayer_assignment_
 # Existing scout and convoy vehicle sprites follow travel with grounded, stable dust and bearing.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/road_vehicle_visuals.py')['apply_road_vehicle_visuals'](p.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'49'",sw.read_text(),count=1))
+# Both royal carriage slots share their escort route around walls instead of splitting flow fields.
+exec(compile(open('bharat/dev/royal_shared_route.py').read(),'bharat/dev/royal_shared_route.py','exec'))
+# Actual additive army selection with persistent cancel rather than clearing existing group.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/additive_selection.py')['apply_additive_selection'](p.read_text()))
+# Ground the Para impact/rise animation, then reconnect standing gait to its exact rank.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_recovery.py')['apply_para_recovery'](p.read_text()))
+# Original period timbercraft detail within the existing bridge decals.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/bridge_timber_craft.py')['apply_bridge_timber_craft'](p.read_text()))
+# Implicit building crews preserve a last live oil or metal producer when alternatives exist.
+exec(compile(open('bharat/dev/keep_supply_crew.py').read(),'bharat/dev/keep_supply_crew.py','exec'))
+# Defer action input until genuine startup readiness and allow intended optional camp fallback.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/startup_input_gate.py')['apply_startup_input_gate'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'50'",sw.read_text(),count=1))

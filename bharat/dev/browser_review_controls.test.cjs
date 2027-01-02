@@ -3,7 +3,7 @@ for(const m of h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(m[1
 new Function(e+`{
 `+tap+`
 const ck=(v,m)=>{if(!v)throw Error(m)};
-let sel=[],mode=null,target=null,objective=null,msg='',v='army';
+let sel=[],mode=null,boxMode=false,target=null,objective=null,msg='',v='army';
 const units=()=>sel.map(i=>byId.get(i)).filter(o=>o&&!o.q&&o.s===0),one=()=>sel.length===1?byId.get(sel[0]):null,choose=ids=>{sel=ids},hitTest=()=>target,toWorld=(a,b)=>[a,b],objectiveTarget=()=>objective,toast=s=>{msg=s},look=()=>{},ui=()=>{},onscreen=()=>true;
 // Extracted actual control functions run against actual engine with deterministic pointer/selection stubs.
 newGame(0,1,0,1);while(openingLocked())dismissStory();let p=S.u.find(u=>u.k==='para'),vill=arrivalVillages()[0];

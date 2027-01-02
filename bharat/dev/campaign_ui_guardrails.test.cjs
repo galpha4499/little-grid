@@ -14,6 +14,8 @@ const nodes=new Map(),document={querySelector(q){if(!nodes.has(q))nodes.set(q,no
 const localStorage={data:new Map(),getItem(k){return this.data.get(k)??null},setItem(k,v){this.data.set(k,v)},removeItem(k){this.data.delete(k)}};
 const args={document,Image,CanvasRenderingContext2D:Ctx,Path2D:class{},window:{},localStorage,matchMedia:()=>({matches:true}),addEventListener(){},requestAnimationFrame(){},setTimeout(f,ms){if(!ms)f();return 0},clearTimeout(){},assert};
 const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
+ // This extracted controller fixture represents the post-startup state.
+ pageReady=true;
  const state=()=>JSON.stringify([S.t,S.sc,S.won,S.b.map(b=>[b.i,b.s,b.hp,b.done]),S.u.map(u=>[u.i,u.x,u.y,u.o]),S.n.map(n=>n.res)]);
  // Verify actual title handler: impossible Close removed, active resume
  // title still has a genuine close action.

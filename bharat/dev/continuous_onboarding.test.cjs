@@ -13,6 +13,8 @@ const nodes=new Map(),document={querySelector(q){if(!nodes.has(q))nodes.set(q,no
 const localStorage={data:new Map(),getItem(k){return this.data.get(k)??null},setItem(k,v){this.data.set(k,v)},removeItem(k){this.data.delete(k)}};
 const args={document,Image,CanvasRenderingContext2D:Ctx,Path2D:class{},window:{},localStorage,matchMedia:()=>({matches:true}),addEventListener(){},requestAnimationFrame(){},setTimeout(){return 0},clearTimeout(){},assert};
 const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
+ // This extracted controller fixture represents the post-startup state.
+ pageReady=true;
  const state=()=>JSON.stringify([S.t,S.sc.wave,S.sc.secured,S.sc.worksPending,S.sc.worksStarted,S.sc.found,S.u.map(u=>[u.i,u.x,u.y,u.hp,u.o]),S.n.map(n=>n.res)]);
  const coords=o=>[(o.x-cx)*z+vw/2,(o.y-cy)*z+vh/2];
  const current=()=>JSON.stringify(sel);

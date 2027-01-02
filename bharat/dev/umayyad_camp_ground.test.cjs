@@ -11,6 +11,7 @@ const page=require('./page_stub.cjs'),assert=require('node:assert/strict'),fs=re
  })()`),'Four bounded cached texture variants and standing/burned drawing leaves save unchanged');
  assert(E("(()=>{let a=campGround(false,false);return a.width===504&&a.height===288})()"));
  const q=page(root,{fail:/umayyad(?:Camp|Outpost|Burned)\.webp/});await q.settle();
+ assert(q.st.booted&&q.st.raf&&q.E('pageReady&&dlg.open'));assert(q.q('#dlg').innerHTML.includes('Play Map 1'),'missing optional camp textures must not block actual title');
  q.E("newGame(0,1,0,2,true);started=true;S.reveal=1;layout();finalStronghold(cities(1)[0])");
  assert(q.E(`(()=>{let a=cities(1)[0],b=byId.get(S.sc.finalBases[1]),before=pack();drawCamp(a);drawCamp(b);return before===pack()&&!ART.umayyadCamp&&!ART.umayyadOutpost&&![...paintCache.keys()].some(k=>k.startsWith('umayyad-earthen-court-'))})()`),'Existing no-art fallback remains active and does not create new ground texture');
  const h=fs.readFileSync(root+'/bharat/index.html','utf8');

@@ -34,6 +34,8 @@ Object.defineProperty(msg,'innerHTML',{get(){return children.map(c=>c.markup).jo
 }});
 msg.querySelector=q=>q==='.story'?children.find(c=>c.markup.startsWith('<div class="story cinematic-card'))||null:null;
 const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
+ // This extracted controller fixture represents the post-startup state.
+ pageReady=true;
  for(const [w,h] of [[390,844],[844,390],[960,540]]){
   newGame(0,1,0,2,true);started=true;paused=false;sel=[];mode=null;vw=w;vh=h;z=1.55;dlg.open=false;ui(true);
   const box=$('#msg'),first=box.querySelector('.story'),d=S.dialogue[0],world=S;
