@@ -432,3 +432,18 @@ sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/offline_asset_respons
 
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'57'",sw.read_text(),count=1))
+
+# Lost pointer capture cancels a tracked map touch; normal release remains unchanged.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/canvas_capture_recovery.py')['apply_canvas_capture_recovery'](p.read_text()))
+# Grok's independently reviewed exact campaign worker preference label.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_idle_workers_label.py')['apply_campaign_idle_workers_label'](p.read_text()))
+# Explain impossible dry land routes without changing legal movement or access.
+exec(compile(open('bharat/dev/unreachable_move_notice.py').read(),'bharat/dev/unreachable_move_notice.py','exec'))
+# Preserve essential supply crews when existing prayer alternatives are available.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/prayer_supply_continuity.py')['apply_prayer_supply_continuity'](p.read_text()))
+# Grok's independently reviewed exact single modern expedition route improvement.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/solo_modern_terrain.py')['apply_solo_modern_terrain'](p.read_text()))
+# Restrained cosmetic curve motion using existing helicopter visual layers.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/helicopter_turn_visual.py')['apply_helicopter_turn_visual'](p.read_text()))
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'58'",sw.read_text(),count=1))
