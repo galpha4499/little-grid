@@ -6967,6 +6967,9 @@ const gathers=b=>b.q&&b.s===0&&b.done>=1&&!b.as&&(b.k==='city'||WAR.includes(b.k
 function setRally(b,x,y){
  let to={x,y},w=b?.k==='city'&&S.b.find(q=>q.s===0&&slots(q)&&gap(q,to)<30);if(w)to.id=w.i
  if(campaignActive()&&b?.s===0&&b.k==='city'){
+  // BHARAT_WORKER_RALLY_WATER_V1: a city rally is a land-worker command.
+  // Never erase the player's existing work/rally assignment on river taps.
+  if(at(x,y)===1&&!has(0,'dock'))return toast('Workers cross at bridges · choose a land rally point');
   const engineer=expeditionHQ(b),role=engineer?'Engineers':'Sindhi villagers';
   if(w&&!workerCan({s:0,k:'citizen',villager:!engineer},w))return toast(engineer?'Engineers remain at the fort until rebuilding begins':'Sindhi villagers cannot operate this site');
   b.rally=to;mode=null;toast(w?role+' will work here when places are available':role+' will gather here');ui(true);return
@@ -7685,22 +7688,27 @@ function ropeModeState(m){
  ready=!!plan&&plan.h.i===m.craft&&plan.P.length===m.ids.length;
  return {groups:ready?plan.P:[],ready,reason:!ready?'Deployment changed · cancel and select Paras again':!m.x?'Tap open ground you have seen'+(m.extra?' · 4 aboard, '+m.extra+' stay on ground':''):!dropGround(m.x,m.y)?'Choose open ground you have seen':plan.P.length+' Para group'+(plan.P.length===1?'':'s')+' will deploy here'}
 }
-function scoutTransportDock(L){
- if(!campaignActive()||L.length!==1)return null;
- const disembark=scoutDisembarkIntent(L);
- if(disembark?.para&&disembark.scout)return {kind:'leave',intent:disembark,action:'disembark-scout:'+disembark.scout.i+':'+disembark.para.i,label:'Disembark',pic:'para',note:disembark.ready?groundPassengers(disembark.scout).length+' Para group'+(groundPassengers(disembark.scout).length===1?'':'s')+' aboard · disembark onto open ground':disembark.reason};
+// BHARAT_GROUND_TRANSPORT_SECOND_SEAT_V1 — keep the old primary dock action,
+// but list both currently executable intents for a half-filled selected carrier.
+function scoutTransportChoices(L){
+ if(!campaignActive()||L.length!==1)return [];
+ const choices=[],disembark=scoutDisembarkIntent(L);
+ if(disembark?.para&&disembark.scout)choices.push({kind:'leave',intent:disembark,action:'disembark-scout:'+disembark.scout.i+':'+disembark.para.i,label:'Disembark',pic:'para',note:disembark.ready?groundPassengers(disembark.scout).length+' Para group'+(groundPassengers(disembark.scout).length===1?'':'s')+' aboard · disembark onto open ground':disembark.reason});
  const board=scoutBoardIntent(L);
- if(!board?.para||!board.scout)return null;
- const driver=groundCarrier(L[0]);
- return {kind:'board',intent:board,action:'board-scout:'+board.para.i+':'+board.scout.i,label:driver?'Board nearby Paras':board.scout.k==='scout'?'Board scout':'Board missile vehicle',pic:driver?'para':board.scout.k,note:board.ready?(driver?'Nearby Para group':'Nearby ground transport')+' · '+(2-groundPassengers(board.scout).length)+' place(s) available':board.reason}
+ if(board?.para&&board.scout&&(!disembark||board.ready)){
+  const driver=groundCarrier(L[0]);
+  choices.push({kind:'board',intent:board,action:'board-scout:'+board.para.i+':'+board.scout.i,label:driver?'Board nearby Paras':board.scout.k==='scout'?'Board scout':'Board missile vehicle',pic:driver?'para':board.scout.k,note:board.ready?(driver?'Nearby Para group':'Nearby ground transport')+' · '+(2-groundPassengers(board.scout).length)+' place(s) available':board.reason})
+ }
+ return choices
 }
+function scoutTransportDock(L){return scoutTransportChoices(L)[0]||null}
 function scoutTransportHint(L){
  return L.length===1&&groundCarrier(L[0])&&scoutTransportOpen()&&!scoutPassenger(L[0])?'Ground transport · space for two nearby Para groups.':''
 }
 function scoutTransportAction(v,a,b){
  if(!campaignActive()||!started||openingLocked()||dlg.open||S.won!=null||mode||boxMode||menuPage||powerGod>=0)return toast('Select a scout or nearby Para group first');
- const L=units(),d=scoutTransportDock(L);
- if(!d||d.action!==v+':'+a+':'+b){
+ const L=units(),d=scoutTransportChoices(L).find(q=>q.action===v+':'+a+':'+b);
+ if(!d){
   const i=v==='board-scout'?scoutBoardIntent(L):scoutDisembarkIntent(L);
   return toast(i?.reason||'Transport selection changed · select the unit again')
  }
@@ -7783,10 +7791,10 @@ function ui(force){
    if(b.miss&&!campaignActive()){a+=order_('m','cruise',b,'Cruise missile','cruise')+order_('m','nuke',b,'Nuclear missile','nuke');for(let k of ['nuke','cruise']){let m=b.miss.filter(q=>q===k).length;if(m)a=btn('launch:'+k,'Launch',k,{n:m,on:1})+a}}}
  }else if(o&&o.s>0){h=headline((o.k)+',1',o.q?(o.k==='city'?o.name:B[o.k][0]):U[o.k][0],(o.hive?'Hive · '+(o.hp<=0?'Walls down. Send infantry to cleanse it.':Math.ceil(max(0,o.hp))+' health'):(nameOf(o.s)+' · ')+(o.k==='city'&&o.hp<=0?'Walls down. Send Paras or Sindhi spearmen to occupy it.':Math.ceil(max(0,o.hp))+' health')),max(0,o.hp)/(o.mx||maxHp(o.s,o.k)),X)}
  else if(L.length){
-  let ex=L.filter(groundExplorer),ft=L.filter(groundFortifier),ropeUI=ropeDockIntent(L),transportUI=scoutTransportDock(L),m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>(u.still>4||u.fortified)&&(cls(u.k)==='inf'||cls(u.k)==='at'))
+  let ex=L.filter(groundExplorer),ft=L.filter(groundFortifier),ropeUI=ropeDockIntent(L),transportChoices=scoutTransportChoices(L),transportUI=transportChoices[0],m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>(u.still>4||u.fortified)&&(cls(u.k)==='inf'||cls(u.k)==='at'))
   h=headline(L.every(u=>u.villager)?'village1':k,workerDockLabel(L)||(L.every(u=>u.villager)?(L.length>1?L.length+' × ':'')+'Sindhi villagers':L.length===1&&L[0].leader?L[0].leader:m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+campaignUnitLabel(k)),transportUI?.kind==='leave'?transportUI.note:L.every(u=>u.fly?.rope)?'Rope deployment · selected groups ready to command after landing':L.every(waitingEngineer)?engineersHoldNote():att?'Losing health in enemy land. Bring a supply truck.':openingParasHint(L)?openingParasHint(L):royalEscortHint(L)?royalEscortHint(L):dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':allExploring(ex)?(ex.length<L.length?'Ground units exploring. Tap the ground to take back control.':'Exploring. Tap the ground to take back control.'):firstPhoneBattle()&&L.every(u=>u.k==='para')?'Tap open ground beside the temple to advance. Tap a red enemy to attack.':firstArrivalBattle()&&L.every(u=>u.k==='para')?'Tap the temple or nearby ground to advance. Tap a red enemy to attack.':workerDockNote(L)||transportUI?.note||scoutTransportHint(L)||(m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11]),hp,(offscreenOpeningParas(L)?'<button data-a=locateparas aria-label="Locate selected Paras">Locate</button>':'')+X)
   if(L.some(u=>u.k==='citizen')){if(L.some(availableWorker))a+=btn('menu:build','Build','works')}
-  else if(!L.every(u=>u.fly?.rope)){if(riversideIntent(L))a+=btn('secure-riverside','Secure village','city');const east=eastIntent(L);if(east)a+=btn(east==='secure'?'secure-east':'investigate-east',east==='secure'?'Free East village':'Investigate East village','city');if(transportUI)a+=btn(transportUI.action,transportUI.label,transportUI.pic,{off:!transportUI.intent.ready,n:transportUI.kind==='leave'?groundPassengers(transportUI.intent.scout).length:null});if(ropeUI)a+=btn('rope-deploy','Rope deploy','heli',{n:ropeUI.P.length||null,off:!ropeUI.P.length});a+=btn('stop','Hold here','fort');if(ft.length)a+=btn('fortify',allFortified(ft)?'Leave fortification':'Fortify','wall',{on:allFortified(ft)});if(ex.length)a+=btn('explore',allExploring(ex)?'Stop exploring':'Explore','scout',{on:allExploring(ex)});if(L.some(u=>u.k==='sf')||!ropeUI&&L.some(u=>u.k==='para'&&ropeNear(u))){let rd=dropUnits(L).length,wait=L.filter(u=>elite(u)&&u.dropT>S.t).map(u=>u.dropT-S.t),name=L.some(u=>u.k==='para')?'Helicopter deploy':'Airdrop';a+=btn('drop',name+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),name==='Helicopter deploy'?'heli':'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,campaignUnitLabel(q),q,{n:c});a+=btn('home','Fall back','city')+(L.some(selectableArmy)?btn('box','Select more','troops'):'')}
+  else if(!L.every(u=>u.fly?.rope)){if(riversideIntent(L))a+=btn('secure-riverside','Secure village','city');const east=eastIntent(L);if(east)a+=btn(east==='secure'?'secure-east':'investigate-east',east==='secure'?'Free East village':'Investigate East village','city');for(const item of transportChoices)a+=btn(item.action,item.label,item.pic,{off:!item.intent.ready,n:item.kind==='leave'?groundPassengers(item.intent.scout).length:null});if(ropeUI)a+=btn('rope-deploy','Rope deploy','heli',{n:ropeUI.P.length||null,off:!ropeUI.P.length});a+=btn('stop','Hold here','fort');if(ft.length)a+=btn('fortify',allFortified(ft)?'Leave fortification':'Fortify','wall',{on:allFortified(ft)});if(ex.length)a+=btn('explore',allExploring(ex)?'Stop exploring':'Explore','scout',{on:allExploring(ex)});if(L.some(u=>u.k==='sf')||!ropeUI&&L.some(u=>u.k==='para'&&ropeNear(u))){let rd=dropUnits(L).length,wait=L.filter(u=>elite(u)&&u.dropT>S.t).map(u=>u.dropT-S.t),name=L.some(u=>u.k==='para')?'Helicopter deploy':'Airdrop';a+=btn('drop',name+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),name==='Helicopter deploy'?'heli':'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,campaignUnitLabel(q),q,{n:c});a+=btn('home','Fall back','city')+(L.some(selectableArmy)?btn('box','Select more','troops'):'')}
   if(L.every(u=>u.k==='citizen')&&L.some(availableWorker))a=btn('auto','Find work','farm')+a
  }
  put($('#head'),h);let ac=$('#acts');putDock(ac,a);ac.hidden=!a;$('#panel').hidden=openingHud||!h;$('#side').hidden=openingHud||!!h

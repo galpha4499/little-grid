@@ -40,7 +40,9 @@ const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
   choose([pId]);assert.equal(boardBtn(),action);
   const unitsBefore=S.u.length,pop=popOf(N(0)),stock=JSON.stringify(N(0).res),hp=p.hp;
   act(action);assert(carriedPara(p)&&scoutPassenger(s)===p);assert.deepEqual(sel,[sId]);assert.equal(S.u.length,unitsBefore);assert.equal(popOf(N(0)),pop);assert.equal(JSON.stringify(N(0).res),stock);assert.equal(p.hp,hp);
-  assert(!boardBtn());const leave=leaveBtn();assert.equal(leave,'disembark-scout:'+sId+':'+pId);
+  const free=scoutBoardIntent([s]);
+  assert.equal(boardBtn(),free?.ready?'board-scout:'+free.para.i+':'+sId:undefined,'Half-filled carrier shows only the currently eligible second Board');
+  const leave=leaveBtn();assert.equal(leave,'disembark-scout:'+sId+':'+pId);
   assert($('#head').innerHTML.includes('1 Para group aboard'));
   const held=pack();act(action);assert.equal(pack(),held,'Repeated stale Board must not duplicate or replace passenger');
   const mark=new CanvasRenderingContext2D();drawScoutRideMark(s,.5,mark);assert.equal(mark.ops.filter(a=>a[0]==='text'&&a[1]==='1').length,1);

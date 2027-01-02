@@ -590,3 +590,8 @@ sw.write_text(sw.read_text().replace("version=prefix+'68'","version=prefix+'69'"
 p.write_text(run_path('bharat/dev/world_shake_reset.py')['apply_world_shake_reset'](p.read_text()))
 for layer in ('grain_path_cache','historical_slow_pause'):
     p.write_text(run_path('bharat/dev/'+layer+'.py')['apply_'+layer](p.read_text()))
+
+# v70: keep the existing second seat reachable, and preserve valid worker rallies.
+for layer in ('ground_transport_second_seat','worker_rally_water'):
+    p.write_text(run_path('bharat/dev/'+layer+'.py')['apply_'+layer](p.read_text()))
+sw.write_text(sw.read_text().replace("version=prefix+'69'","version=prefix+'70'"))
