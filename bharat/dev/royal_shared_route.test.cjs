@@ -1,8 +1,13 @@
 const fs=require('fs'),path=require('path'),h=fs.readFileSync('bharat/index.html','utf8'),e=h.split('<script id=engine>')[1].split('</script>')[0];
-const prior=e.replace("y:p.y+8,gx:p.x,gy:p.y+8,atk:false,escort:1","y:p.y+8,atk:false,escort:1");if(prior===e)throw Error('Shared route patch absent');
+// Isolate the original shared-route regression: the newer escort pacing
+// independently masks the old divergence. Keep the historical A/B assertion
+// and run all actual bridge paths on the full current engine below.
+const isolated=e.replace("if(u.k==='para'){s=escortMoveStep(u,vx/m,vy/m,s);if(!s)return false}",'').replace("if(u.k==='para'){ss=escortMoveStep(u,dx/m,dy/m,ss);if(!ss)return false}",'');
+if(e.includes('BHARAT_ROYAL_ESCORT_PACING_V1')&&isolated===e)throw Error('Escort pace isolation failed');
+const prior=isolated.replace("y:p.y+8,gx:p.x,gy:p.y+8,atk:false,escort:1","y:p.y+8,atk:false,escort:1");if(prior===isolated)throw Error('Shared route patch absent');
 // Reuse the deterministic real replacement fixture, with actual save/reload and dry homebound return.
 const r=fs.readFileSync(path.join(__dirname,'local_royal_replacement.test.cjs'),'utf8').split('const run=`')[1].split('`;')[0];
-let old=new Function(prior+r)(),now=new Function(e+r)();
+let old=new Function(prior+r)(),now=new Function(isolated+r)();
 if(old.maxGap<70||now.maxGap>=40||!now.returned||now.returned>old.returned+5)throw Error(JSON.stringify({old,now}));
 console.log('Full replacement route',JSON.stringify({old,now}));
 const bridge=`{

@@ -17,7 +17,7 @@ const body=engine+'\n'+ui.slice(0,ui.indexOf('let resumed=false'))+`
  function eq(a,b){assert(Math.abs(a-b)<1e-6)}
  for(const [w,h] of [[390,844],[844,390],[960,540]]){
   newGame(0,1,0,2,true);while(S.dialogue?.length)dismissStory();started=true;paused=false;sel=[];mode=null;vw=w;vh=h;z=1.55;
-  let b=built(0,'airbase')[0],n=N(0),p=built(0,'power')[0],price=cost(0,'u','heli'),prev={...n.res};
+  let b=built(0,'plant')[0],n=N(0),p=built(0,'power')[0],price=cost(0,'u','heli'),prev={...n.res};
   assert.equal(helicopterCount(0),1);choose([b.i]);act('q:u:heli');assert.equal(b.q.length,1);assert.equal(helicopterCount(0),2);
   for(const k in price)eq(n.res[k],prev[k]-price[k]);
   const q=b.q[0],duration=q.T;assert.equal(duration,16);

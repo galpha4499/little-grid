@@ -17,7 +17,12 @@ assert.match(result,/max-width:var\(--story-rail\)/); // both tips use the same 
 const over=result.match(/^function over\(\)\{[^\n]+/m)[0];
 let html='',title='';
 const ctx={S:{won:0,how:'sindh',t:742},paused:false,D:Math.floor,nameOf:n=>['Expedition','Umayyads'][n],N:n=>({kills:0,lost:0,taken:0}),storyRecap:()=>'',retryEligible:()=>false,retryStage:()=>2,page:(t,h)=>{title=t;html=h}};
-vm.runInNewContext(over+'\nover()',ctx);
+// Run the actual victory rescue helpers against this older, no-rescue-card save.
+const rescue=result.slice(result.indexOf('function campRescueVictoryHtml()'),result.indexOf('function drawRoyalCarriage(p,f)'));
+assert.match(rescue,/function paintCampRescues/);
+ctx.dlg={querySelectorAll:()=>[]};
+vm.runInNewContext(rescue+'\n'+over+'\nover()',ctx);
+assert.doesNotMatch(html,/rescue-victory-pair/);
 assert.match(title,/Sindh stands/);
 assert.match(html,/<strong>Paras: Jai Bhawani!<\/strong><\/p><p class="victory-time">Elapsed time · 12 min<\/p>/);
 assert.equal(ctx.paused,true);

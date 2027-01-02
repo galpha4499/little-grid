@@ -532,3 +532,28 @@ sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'
 
 # Consume a confirmed replacement once even if touch/click events repeat before close.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/confirmed_reset_modal.py')['apply_confirmed_reset_modal'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/story_autoscroll.py')['apply_story_autoscroll'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/multan_monumental_precinct.py')['apply_multan_monumental_precinct'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/royal_escort_pacing.py')['apply_royal_escort_pacing'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/royal_escort_marker.py')['apply_royal_escort_marker'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/heli_vehicle_plant.py')['apply_heli_vehicle_plant'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_unit_economy.py')['apply_campaign_unit_economy'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindhi_training_stacks.py')['apply_sindhi_training_stacks'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/multan_title_clearance.py')['apply_multan_title_clearance'](p.read_text()))
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/camp_rescue_cinema.py')['apply_camp_rescue_cinema'](p.read_text()))
+
+
+
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/title_source.py')['apply_title_source'](p.read_text()))
+
+sw=Path('bharat/sw.js');sw.write_text(sw.read_text().replace("version=prefix+'63'","version=prefix+'64'"))
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_rally_cinema.py')['apply_sindh_rally_cinema'](p.read_text()))

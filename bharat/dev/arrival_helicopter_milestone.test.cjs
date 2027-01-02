@@ -12,19 +12,20 @@ function prepare(legacy){
  while(arrivalWorksPending()&&S.dialogue?.length)dismissStory();
  let n=N(0),w=mine(0,'well')[0],eng=S.u.find(u=>!u.s&&!u.villager&&u.o?.id===w.i);
  ck(w&&eng,'Commissioned well/crew missing');n.auto=0;
- let pos=suggest(0,'airbase',v.x,v.y+120,700);ck(pos,'No legal airbase placement');
- let a=construct(0,'airbase',...pos,[eng]);ck(a,'Could not build legal airbase');
+ let pos=suggest(0,'plant',v.x,v.y+120,700);ck(pos,'No legal Auto plant placement');
+ let a=construct(0,'plant',...pos,[eng]);ck(a,'Could not build legal Auto plant');
  for(let i=0;i<2500&&a.done<1&&S.won==null;i++)tick(.1);
- ck(a.done>=1,'Airbase not built');ck(!S.sc.resourceTime&&!arrivalResourcesReady(),'Well unexpectedly live');
+ ck(a.done>=1,'Auto plant not built');ck(!S.sc.resourceTime&&!arrivalResourcesReady(),'Well unexpectedly live');
  ck(trade(0,'oil',true),'Ordinary oil purchase failed');
- let before={...n.res};ck(why(0,'u','heli',a).includes('oil and metal')&&campaignBuildingNote('airbase').includes('oil and metal'),'Milestone/UI reason missing');
+ let before={...n.res};ck(why(0,'u','heli',a).includes('oil and metal')&&campaignBuildingNote('plant').includes('oil and metal'),'Milestone/UI reason missing');
  ck(!order(a,'u','heli')&&helicopterCount(0)===0&&n.res.oil===before.oil&&n.res.metal===before.metal,'New training slipped through or charged');
  let aid=a.i,eid=eng.i,wid=w.i;
  if(legacy){
   // Reproduce a paid pre-milestone v45 queue exactly, without authorizing any
   // new orders via the now-closed route. The earlier build accepted all three
   // ordinary orders after a single oil purchase; load this old-save shape.
-  for(let i=0;i<3;i++){let c=cost(0,'u','heli');pay(n,c);a.q.push({ty:'u',k:'heli',c,t:0,T:duration(0,'u','heli')})}
+  a.k='airbase';a.hp=a.mx=B.airbase[2];a.planes=[];block();
+  for(let i=0;i<3;i++){let c={...cost(0,'u','heli')};delete c.food;pay(n,c);a.q.push({ty:'u',k:'heli',c,t:0,T:duration(0,'u','heli')})}
   let oldQueue=JSON.stringify(a.q),stock=n.res.oil;ck(helicopterCount(0)===3,'Legacy fixture');
   ck(unpack(pack()),'Legacy queued save refused');a=byId.get(aid);eng=byId.get(eid);w=byId.get(wid);n=N(0);
   ck(JSON.stringify(a.q)===oldQueue&&helicopterCount(0)===3&&Math.abs(n.res.oil-stock)<.011,'Legacy paid queue changed');
@@ -43,7 +44,7 @@ function prepare(legacy){
  console.log((legacy?'Legacy 3 paid queued':'Fresh normal reward')+': actual defence/build/oil rates, no early training, one-shot cap and saved timer PASS');
 }
 prepare(false);prepare(true);
-newGame(0,1,0,2,true);ck(arrivalHelicopterUnlocked()&&!why(0,'u','heli',built(0,'airbase')[0]),'Map 2 training gate changed');
+newGame(0,1,0,2,true);ck(arrivalHelicopterUnlocked()&&!why(0,'u','heli',built(0,'plant')[0]),'Map 2 training gate changed');
 newGame(0,1,0,1);while(openingLocked())dismissStory();S.sc.secured[0]=1;S.sc.wave=2;delete S.sc.resourceTime;ck(arrivalHelicopterUnlocked()&&unpack(pack())&&arrivalHelicopterUnlocked(),'Older post-wave save relocked');
 testGame(1);ck(arrivalHelicopterUnlocked(),'Sandbox gated');
 console.log('Map2, earlier wave-two saves and sandbox unchanged');

@@ -4,7 +4,7 @@ new Function(e+`
 {
  const ck=(v,m)=>{if(!v)throw Error(m)};
  newGame(0,1,0,1);while(openingLocked())dismissStory();
- const expected=['city','farm','camp','mine','store','well','barracks','fort','wall','gate','coal','power','pylon','plant','factory','airbase'];ck(campaignActive(),'Campaign not active');
+ const expected=['city','farm','camp','mine','store','well','barracks','fort','wall','gate','coal','power','pylon','plant','factory'];ck(campaignActive(),'Campaign not active');
  ck(Object.keys(B).filter(k=>!cut('b',k)).sort().join()===expected.sort().join(),'Building whitelist differs');
  const troops=['citizen','para','scout','truck','heli','atgm','van','merchant'];ck(Object.keys(U).filter(k=>!cut('u',k)).sort().join()===troops.sort().join(),'Training whitelist differs');
  ck(!cut('t','stone')&&!cut('sch','sch')&&Object.keys(T).filter(k=>!cut('t',k)).sort().join()==='age,stone','Research whitelist differs');
@@ -19,7 +19,7 @@ new Function(e+`
  ck(silo&&silo.miss.length===2&&bar.q[0].k==='gun','Old objects/orders stripped');
  structure(bar,2);ck(S.u.length===before&&bar.q[0].t===0,'Forbidden legacy queue completed');
  cancel(bar,0);ck(!bar.q.length,'Cannot cancel old queue');S.sc.safe=1;ck(SINDH_TRAIN.every(k=>!cut('u',k)),'Alliance roster locked');
- testGame(1);ck(!campaignActive()&&!cut('u','gun')&&!cut('t','para')&&!cut('b','silo')&&!cut('m','nuke'),'Sandbox restricted');
+ testGame(1);ck(!campaignActive()&&!cut('u','gun')&&!cut('t','para')&&!cut('b','silo')&&!cut('b','airbase')&&!cut('m','nuke'),'Sandbox restricted');
  console.log('Exact construction/production whitelist, restricted research, no old strategic bypass, old objects/queues retained, sandbox intact.');
 }
 `)();
