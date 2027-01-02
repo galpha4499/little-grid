@@ -219,6 +219,8 @@ exec(compile(open('bharat/dev/dry_bridge_routes.py').read(),'bharat/dev/dry_brid
 exec(compile(open('bharat/dev/para_formation_slots.py').read(),'bharat/dev/para_formation_slots.py','exec'))
 # Guide offscreen Paras, preserve locator-only action, and track actual royal guards.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/continuous_onboarding.py')['apply_continuous_onboarding'](p.read_text()))
+# Clearer mobile off-screen Para guidance (v56).
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_ux_polish.py')['apply_mobile_ux_polish'](p.read_text()))
 # Calibrate visual Para footfall, directional animation and fortification.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_locomotion.py')['apply_para_locomotion'](p.read_text()))
 # Local Sindhi metal labor and committed wave timing; regular-wave cap without changing scripted pursuit.

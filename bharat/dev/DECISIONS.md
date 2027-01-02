@@ -283,3 +283,10 @@ Actual 4-group flight over river with save/reload: two previously snapped10.084 
 Combined 16 actual manual/auto Normal/Hard both-map two-seed outcomes unchanged v54: manual Map1 141.1/140.1/158.1/166.1s, Map2 246/246/262/263s; auto Map1 113.1/130.1/112.1/109.1s supply60.1/60.1/60.1/59.1, Map2 255/233/246/257s, both camps/no unsolicited cities/heli cap. Checkpoints Normal123.1/224.1s Hard120.1/260.1s full villages and all three royal HP, pursuit/first capture reload; seven genuine v42 saves. Byte-identical source/SW rebuild, actual native standalone both maps/59 assets/full title and start flow, zero external requests; 64 cache paths. No device/browser claim for v55. Owner tested v52 phone site remains unchanged. No sound, no narrative overrides, no Grok content integration or merge/public release. Cache55.
 
 Full serialized integrated 123 Node regression/smoke checks passed.
+
+### Jan 2, 09:08 — continuous cycle 14, mobile UX polish
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 09:08 | Grok | Portrait-phone off-screen Para guidance uses shorter, clearer phrasing; Locate button aria-label is more explicit. Render/UI only; no simulation, selection, camera, orders, scale or economy change. | Longer previous hint text. |
+
+Verification: new mobile_ux_polish.test.cjs passes; existing continuous_onboarding and phone_opening markers retained. Cache remains 55 pending full rebuild. No sound, no narrative, no merge.
