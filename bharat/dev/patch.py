@@ -476,3 +476,18 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/scout_transport_ui
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_stance_continuity.py')['apply_para_stance_continuity'](p.read_text()))
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'60'",sw.read_text(),count=1))
+
+# Existing north royal sanctuary is the fictional Multan Sun Temple; causal story only.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/multan_sun_temple_story.py')['apply_multan_sun_temple_story'](p.read_text()))
+# Original symbolic relief on exact current north court, legacy/devi unchanged.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/multan_sun_temple_art.py')['apply_multan_sun_temple_art'](p.read_text()))
+# Local scout transport action may succeed while storage fails; preserve the warning.
+exec(compile(open('bharat/dev/scout_transport_save_notice.py').read(),'bharat/dev/scout_transport_save_notice.py','exec'))
+# Discard only hidden passenger render caches, not the actual group or release.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/scout_ride_pose_reset.py')['apply_scout_ride_pose_reset'](p.read_text()))
+# Exact Grok reviewed original campaign worship wording.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_worship_wording.py')['apply_campaign_worship_wording'](p.read_text()))
+# Actual visible speaking units receive one cinematic close-up, wide otherwise.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/speaker_camera_focus.py')['apply_speaker_camera_focus'](p.read_text()))
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'61'",sw.read_text(),count=1))

@@ -724,11 +724,20 @@ const king=()=>S.u.find(u=>u.k==='dahir'&&u.s===0&&u.hp>0)
 // BHARAT_RESCUE_GUIDANCE_V1: the king's besiegers must still be defeated.
 // A slightly wider initial contact tolerance accommodates mixed-unit formations.
 const ROYAL_CONTACT=110,royalHome=()=>cities(0).find(expeditionHQ)||cities(0)[0]
+// BHARAT_MULTAN_SUN_TEMPLE_STORY_V1 — existing northern refuge in compressed alternate history.
+const MULTAN_SUN_TEMPLE='Multan Sun Temple';
+function royalSanctuaryName(b){
+ return S.sc?.royalIntro&&!S.test&&!S.prac&&S.sc.fort===b?.i?MULTAN_SUN_TEMPLE:'Fortified royal village'
+}
+const MULTAN_ELDER='Both villages are safe. Pilgrims who saw you defend our Devi shrine carried word to Multan’s priests. The priests told Raja Dahir. Now the king is surrounded. He needs you.';
+const MULTAN_DAHIR='I am Raja Dahir of Sindh. Multan’s priests told me how you protected their pilgrims. Now I owe you my life. Surya Devi and Parimal Devi shelter at the Sun Temple of Multan across the river. Protect the shrine of Surya and bring them home.';
+const MULTAN_RESCUE='The king is safe. Across the river, the princesses shelter in the fortified court of the Multan Sun Temple. Protect the shrine of Aditya and bring them home under Para escort.';
+const MULTAN_ESCORT='Surya Devi. Parimal Devi. We are here to defend the Sun Temple and bring you home. Stay with the Paras in your royal carriage. We will lead you south to your father.';
 const CHAPTERS=[
  {id:'demo',title:'The demo',start(){},goals:[
   {t:'Defeat the besiegers and approach Raja Dahir with Paras',at:king,done:()=>!S.sc.royalIntro||S.sc.dahirMet},
   {t:'Move Paras to the Expedition Fort; Dahir follows',at:royalHome,done:()=>!S.sc.royalIntro||S.sc.dahirSafe},
-  {t:'Bring Paras to the princesses at the fortified royal village',at:()=>VIPS.map(k=>S.u.find(u=>u.k===k&&u.s===0&&u.hp>0)).find(Boolean),done:()=>S.sc.met||S.sc.safe},
+  {get t(){return S.sc?.royalIntro?'Protect Multan Sun Temple and reach both princesses':'Bring Paras to the princesses at the fortified royal village'},at:()=>VIPS.map(k=>S.u.find(u=>u.k===k&&u.s===0&&u.hp>0)).find(Boolean),done:()=>S.sc.met||S.sc.safe},
   {t:'Lead both princesses back to the Expedition Fort',at:royalHome,done:()=>S.sc.safe},
   {t:'Capture the remaining Umayyad strongholds',at:()=>cities(1)[0],done:()=>!cities(1).length}],
   lost:()=>S.sc.dahir&&!S.u.some(u=>u.k==='dahir'&&u.s===0&&u.hp>0)?'dahir':!VIPS.every(k=>S.u.some(u=>u.k===k&&u.s===0&&u.hp>0))?'daughters':null}]
@@ -901,7 +910,7 @@ function arrivalStory(){
  const X=S.sc,V=arrivalVillages(),lost=ARRIVAL.lost();restoreArrivalWorks(S);if(lost)return win(1,lost)
  for(let j=0;j<2;j++)if(!X.found[j]&&S.u.some(u=>u.s===0&&u.hp>0&&!carriedPara(u)&&!ANCIENT.has(u.k)&&armed(u.k)&&u.k!=='citizen'&&gap(u,V[j])<150)){X.found[j]=1;say(0,'Discovered '+V[j].name,V[j].x,V[j].y,'lab');if(j===0)firstVillageContact(true)}
  if(X.wave>0&&!X.secured[X.wave-1]&&!S.u.some(u=>u.s===1&&u.hp>0)){
-  let j=X.wave-1;if(j===0&&!X.found[0])firstVillageContact(false);X.secured[j]=1;X.found[j]=1;say(0,V[j].name+' secured',V[j].x,V[j].y,'lab');if(j===0){X.worksPending=1;narrative('Paras','Jai Bhawani!');narrative('Village priest','You carry weapons we cannot comprehend. Yet you protected the Devi temple as though it were your own. We trust you.');narrative('Village elder','You stood between our families and the invading army. Black oil seeps from the ground nearby, and there is ore in the hills. Make your base here.');narrative('Major Meghnadh','Engineers, work with the farmers and timber workers. We will start the oil well, mine and military base. Keep the well and mine staffed and connected to a storehouse.');narrative('Sindhi farmer',REBUILD_PLEDGE);S.dialogue.at(-1).releaseWorks=1}else narrative('East Village elder','Both villages are safe. Word has reached Raja Dahir. But the king is surrounded. He needs you now.')
+  let j=X.wave-1;if(j===0&&!X.found[0])firstVillageContact(false);X.secured[j]=1;X.found[j]=1;say(0,V[j].name+' secured',V[j].x,V[j].y,'lab');if(j===0){X.worksPending=1;narrative('Paras','Jai Bhawani!');narrative('Village priest','You carry weapons we cannot comprehend. Yet you protected the Devi temple as though it were your own. We trust you.');narrative('Village elder','You stood between our families and the invading army. Black oil seeps from the ground nearby, and there is ore in the hills. Make your base here.');narrative('Major Meghnadh','Engineers, work with the farmers and timber workers. We will start the oil well, mine and military base. Keep the well and mine staffed and connected to a storehouse.');narrative('Sindhi farmer',REBUILD_PLEDGE);S.dialogue.at(-1).releaseWorks=1}else narrative('East Village elder',MULTAN_ELDER)
  }
  if(!X.complete&&!arrivalWorksPending()&&X.secured.every(Boolean)&&arrivalResourcesReady()){X.complete=1;view.stageReady=1;say(0,'Both villages secured. Raja Dahir awaits.',V[1].x,V[1].y,'lab')}
 }
@@ -923,6 +932,19 @@ function setScene(royalIntro=false){
 // BHARAT_CINEMATIC_DIALOGUE_V1
 // BHARAT_STORY_CONSISTENCY_V1
 function narrative(speaker,text){S.dialogue??=[];S.dialogue.push({speaker,text})}
+function restoreMultanTempleDialogue(q){
+ if(!q?.sc||q.test||q.prac||!Array.isArray(q.dialogue))return;
+ // Only exact authored cards in the appropriate campaign chapter. Do not
+ // replace arbitrary player text, Qasim's lines or any other saved scene.
+ const entries=q.sc.map===1?[
+  ['East Village elder',MULTAN_ELDER,['Both villages are safe. Word has reached Raja Dahir. But the king is surrounded. He needs you now.','Both villages are safe. Word has reached Raja Dahir, but the king is surrounded. He needs you now.']]
+ ]:q.sc.royalIntro?[
+  ['Raja Dahir',MULTAN_DAHIR,['I am Raja Dahir of Sindh. Your strange weapons saved my life. Now I beg you to save theirs. Surya Devi and Parimal Devi are sheltering in the fortified village across the river. Bring my daughters home.','I am Raja Dahir of Sindh. Your strange weapons saved my life. Now I ask you for theirs. Surya Devi and Parimal Devi are trapped at the old fort. Bring my daughters home.','I am Raja Dahir of Sindh. Your strange machines and weapons are unknown to me, yet you have saved my life. I would not abandon my people or my daughters. Surya Devi and Parimal Devi are trapped at the old fort. I beseech you: bring them home.']],
+  ['Major Meghnadh',MULTAN_RESCUE,['The king is safe. The princesses are across the river, at the fortified royal village. Bring them home under Para escort.','The king is safe. The princesses are beyond the village, across the river. Send Paras north to the Old Royal Fort.','The king is safe. The princesses are beyond the village, across the river. Send Paras north to the fortified royal village. Approach both princesses, then tap the ground beside this Expedition Fort with your Paras selected. They will follow.']],
+  ['Major Meghnadh',MULTAN_ESCORT,['Surya Devi. Parimal Devi. Stay with the Paras in your royal carriage. We will lead you south to your father at the Expedition Fort.']]
+ ]:[];
+ for(const d of q.dialogue){const m=entries.find(([speaker,,old])=>d?.speaker===speaker&&old.includes(d.text));if(m)d.text=m[1]}
+}
 // BHARAT_MAP2_SUPPLY_CONTINUITY_V1
 function establishedMap2Supply(){
  let h=royalHome(),X=S.sc;if(!h)return;
@@ -949,11 +971,11 @@ function royalStory(){
  // BHARAT_GROUNDED_ROYAL_CONTACT_V1: contact and escort are on the ground, not a helicopter overflight.
  let para=nearest(S.u.filter(u=>u.s===0&&u.k==='para'&&u.hp>0&&!carriedPara(u)&&!u.fly&&!u.boat&&!u.rope),k.x,k.y)
  if(!X.dahirMet&&para&&para.d<ROYAL_CONTACT&&!S.u.some(u=>u.s===1&&u.hp>0&&X.royalGuard.includes(u.i))){
-  X.dahirMet=1;if(S.u.some(u=>u.k==='qasim'&&u.s===1&&u.hp>0))narrative('Muhammad ibn al-Qasim · Umayyad camp',"Hajjaj awaits word of our conquest. Bring me Dahir’s daughters. The Caliph shall receive them as captives.");narrative('Raja Dahir','I am Raja Dahir of Sindh. Your strange weapons saved my life. Now I beg you to save theirs. Surya Devi and Parimal Devi are sheltering in the fortified village across the river. Bring my daughters home.')
+  X.dahirMet=1;if(S.u.some(u=>u.k==='qasim'&&u.s===1&&u.hp>0))narrative('Muhammad ibn al-Qasim · Umayyad camp',"Hajjaj awaits word of our conquest. Bring me Dahir’s daughters. The Caliph shall receive them as captives.");narrative('Raja Dahir',MULTAN_DAHIR)
  }
  if(X.dahirMet&&!X.dahirSafe){
   let h=cities(0).find(expeditionHQ)||cities(0)[0]
-  if(h&&gap(h,k)<SCEN.home){X.dahirSafe=1;narrative('Major Meghnadh','The king is safe. The princesses are across the river, at the fortified royal village. Bring them home under Para escort.')}
+  if(h&&gap(h,k)<SCEN.home){X.dahirSafe=1;narrative('Major Meghnadh',MULTAN_RESCUE)}
   else if(para&&para.d>26)give(k,{a:'go',x:para.o.x+12,y:para.o.y+8,atk:false})
  }
 }
@@ -1019,7 +1041,7 @@ function followRoyalPair(X,ladies){
  if(!p){if(X.met)for(let u of L)if(u.o?.escort)give(u,null);return}
  if(!X.met){
   X.met=1;say(0,LINES.found,midpoint.x,midpoint.y,'lab');
-  if(X.royalIntro)narrative('Major Meghnadh','Surya Devi. Parimal Devi. Stay with the Paras in your royal carriage. We will lead you south to your father at the Expedition Fort.')
+  if(X.royalIntro)narrative('Major Meghnadh',MULTAN_ESCORT)
  }
  // Keep the pair in one formation when the escort advances. Do not touch manual orders once safe.
  if(L.some(u=>gap(p,u)>26)||L.some(u=>gap(u,midpoint)>16)){
@@ -2506,7 +2528,7 @@ function unpack(txt){
  let kept={};q.b=q.b.filter(b=>{if(b.k==='granary'||b.k==='mill')b.k='smelter';if(b.k!=='smelter')return true;let i=b.s+':'+(b.city||b.i);if(kept[i]){if(b.done>=1)kept[i].done=1,kept[i].hp=kept[i].mx;return false}kept[i]=b;return true})
  for(let b of q.b)if(b.q?.length)b.q=b.q.filter(z=>{if(!['farmT','woodT','mineT'].includes(z.k))return true;for(let r in z.c)q.n[b.s].res[r]+=z.c[r];return false})
  for(let n of q.n){n.r.workT=max(n.r.workT||0,n.r.farmT||0,n.r.woodT||0,n.r.mineT||0);delete n.r.farmT;delete n.r.woodT;delete n.r.mineT}
- for(let i=0;i<seen.length;i++)seen[i]=+q.seen[i]||0;delete q.seen;S=q;restoreOpening(q);restoreArrivalWorks(q);nameMeghnadh();setMapRegion(q.sc?.map===1?1:2);view.stageReady=0;view.over=0;for(const c of S.b)if(expeditionHQ(c)){c.h=[];if(c.name==='New Dawn')c.name='Expedition Fort'}byId.clear();fields.clear();fx=[];news=[];for(let u of S.u){u.px=u.x;u.py=u.y;byId.set(u.i,u)}for(let b of S.b)byId.set(b.i,b);for(let p of S.p){p.px=p.x;p.py=p.y}
+ for(let i=0;i<seen.length;i++)seen[i]=+q.seen[i]||0;delete q.seen;S=q;restoreOpening(q);restoreArrivalWorks(q);restoreMultanTempleDialogue(q);nameMeghnadh();setMapRegion(q.sc?.map===1?1:2);view.stageReady=0;view.over=0;for(const c of S.b)if(expeditionHQ(c)){c.h=[];if(c.name==='New Dawn')c.name='Expedition Fort'}byId.clear();fields.clear();fx=[];news=[];for(let u of S.u){u.px=u.x;u.py=u.y;byId.set(u.i,u)}for(let b of S.b)byId.set(b.i,b);for(let p of S.p){p.px=p.x;p.py=p.y}
  block();for(let u of S.u)if(!carriedPara(u))restoreLandUnit(u);syncScoutRides();rehash();territory();fog()
  // Games saved before storehouses: each nation is given one per city, and old belts are laid again.
  let had=S.belts.length;S.belts=S.belts.filter(v=>TAKES[byId.get(v.a)?.k]?.includes(byId.get(v.b)?.k))
@@ -4382,7 +4404,37 @@ const TOWNX={shops:12,park:13,clock:14}
 function drawHome({a,b,j,kind,floors}){if(ART.pastTown){let i={shops:3,park:4,clock:5}[kind]??(floors>2?2:floors===2?(j%4===0?0:1):(j%3===1?1:0));return pastPiece(i,a,b)};x.drawImage(ART.town,(TOWNX[kind]??min(3,floors-1)*3+j%3)*132,0,132,180,a-22,b-38,44,60)}
 
 // BHARAT_DEVI_TEMPLE_V1
-function templePiece(a,b,k=1,g=x){if(ART.temple)g.drawImage(ART.temple,0,0,132,180,a-22*k,b-38*k,44*k,60*k);else pastPiece(2,a,b,k,g,false)}
+// BHARAT_MULTAN_SUN_TEMPLE_ART_V1 — a small original gilded solar relief.
+// A creative visual identifier for this scenario, not a historical reconstruction.
+let sunTempleCache=null;
+function multanSunTempleArt(art){
+ if(art!==ART.temple||art.width!==132||art.height!==180)return art;
+ if(sunTempleCache?.art===art)return sunTempleCache.canvas;
+ const p=document.createElement('canvas');p.width=132;p.height=180;
+ const g=p.getContext('2d');g.drawImage(art,0,0);g.globalCompositeOperation='source-atop';
+ // Follow the existing dark north-west face; relief stays inside stone silhouette.
+ g.save();g.translate(62.9,101.7);g.transform(.90,.33,0,1,0,0);
+ const disc=(a,b,r,c)=>{g.beginPath();g.arc(a,b,r,0,TAU);g.fillStyle=c;g.fill()};
+ const stroke=(r,c,w)=>{g.beginPath();g.arc(0,0,r,0,TAU);g.strokeStyle=c;g.lineWidth=w;g.stroke()};
+ disc(-.9,.75,9.0,'#3e2c1d9c');
+ const bronze=g.createLinearGradient(-9,0,8,-4);
+ bronze.addColorStop(0,'#725132');bronze.addColorStop(.50,'#b28d50');bronze.addColorStop(1,'#e1c17b');
+ disc(0,0,8.5,bronze);disc(0,0,7.45,'#a17d43');
+ stroke(7.65,'#d8b873',.60);
+ // Solar rays embossed in the already existing facade plane.
+ for(let i=0;i<12;i++){const a=i*TAU/12,lo=a-.105,hi=a+.105;
+  g.beginPath();g.moveTo(Math.cos(lo)*4.15,Math.sin(lo)*4.15);
+  g.lineTo(Math.cos(a)*7.05,Math.sin(a)*7.05);
+  g.lineTo(Math.cos(hi)*4.15,Math.sin(hi)*4.15);g.closePath();
+  g.fillStyle=i>=6?'#e3c180':'#c8a35c';g.fill()
+ }
+ disc(-.30,.30,4.05,'#76512d');disc(0,0,3.50,'#c5a059');
+ const sun=g.createRadialGradient(1.2,-1.3,.35,0,0,3.6);
+ sun.addColorStop(0,'#fff0b7');sun.addColorStop(.43,'#efd187');sun.addColorStop(1,'#a97b39');
+ disc(0,0,2.75,sun);g.restore();g.globalCompositeOperation='source-over';
+ sunTempleCache={art,canvas:p};return p
+}
+function templePiece(a,b,k=1,g=x,sun=false){if(ART.temple)g.drawImage(sun?multanSunTempleArt(ART.temple):ART.temple,0,0,132,180,a-22*k,b-38*k,44*k,60*k);else pastPiece(2,a,b,k,g,false)}
 // BHARAT_HOME_CAST_SHADOWS_V1 — one small cached mask per atlas cell.
 const homeShadowCache=new Map();
 let homeShadowAtlas=null;
@@ -5142,7 +5194,8 @@ function drawRoyalBannerLife(b){
  g.fillStyle='#c9ad6e';g.beginPath();g.ellipse(9,-1,.8,.8,0,0,TAU);g.fill();g.restore()
 }
 function drawPastFort(b){
- const picture=decal('old-sindhi-fort-royal-court-v1',112,128,(g,r,oval,path)=>{
+ const sun=!!(S.sc?.royalIntro&&!S.test&&!S.prac&&S.sc.fort===b.i);
+ const picture=decal(sun?'north-multan-sun-court-v1':'old-sindhi-fort-royal-court-v1',112,128,(g,r,oval,path)=>{
   // Existing walled court becomes a lived-in royal household: worn sandstone
   // side terraces and a clear central approach. No new lot/obstacle or gate.
   oval(-3,9,38,24,'#66543b56');oval(0,10,34,23,'#b4a07d6c');
@@ -5195,7 +5248,7 @@ function drawPastFort(b){
   homes.sort((p,q)=>p[2]-q[2]);
   for(const [kind,a,b,k] of homes)if(kind!==2&&kind!==7)pastShadow(kind,a,b,k,g);
   for(const [kind,a,b,k] of homes){
-   if(kind===2&&typeof templePiece==='function')templePiece(a,b,k,g);else if(kind===7)royalResidencePiece(a,b,k,g);else pastPiece(kind,a,b,k,g,false)
+   if(kind===2&&typeof templePiece==='function')templePiece(a,b,k,g,sun);else if(kind===7)royalResidencePiece(a,b,k,g);else pastPiece(kind,a,b,k,g,false)
   }
   g.drawImage(householdDetails(true),-72,-47,144,94);
   // Open gate: the worn centre track is visible between the low stone wings.
@@ -5521,7 +5574,10 @@ function draw(f=1){
  drawBelts()
  let list=[];picks=[];if(S.sc?.rescueStakes&&S.sc?.map!==1&&!S.test&&ART.pastTown&&(S.reveal||seen[tcell(590,875)])&&onscreen(590,875,100))list.push([875,6,{x:590,y:875}]);let carriage=ROYAL_WAGON.i?royalCarriagePair(f):null;if(carriage&&onscreen(carriage.x,carriage.y,100))list.push([carriage.y,5,carriage])
  for(let b of S.b){let v=b.s===0||S.reveal||vis[tcell(b.x,b.y)];if(v&&b.s&&!campaignActive())b.sn=1;if(!v&&!b.sn)continue;if(onscreen(b.x,b.y,b.k==='lift'?620:b.k==='pad'?t-(b.up??-99)<15?900:170:120))list.push([b.k==='farm'?b.y-30:b.y+4,0,b]);if(b.k==='city'&&onscreen(b.x,b.y,260))for(let h of district(b).blocks)if(onscreen(h.a,h.b,40))list.push([h.b+3,3,h]);if(WORKS[b.k]!=null||b.k==='data')hatches(b,list);if(sel.includes(b.i)){let g=b.k==='city'?64:B[b.k][4]*1.45;halo(b.x,b.y+3,g,b.s?'#ff8a74':'#b9ff8a',2.2);if(b.rally){stroke([[b.x,b.y],[b.rally.x,b.rally.y]],'#ffe9ab88',1.5,[5,5])}}}
- for(let u of S.u){if(carriedPara(u)||carriage&&(u===carriage.a||u===carriage.b))continue;if(u.s&&!S.reveal&&(!vis[tcell(u.x,u.y)]||hidden(u,0)))continue;if(onscreen(u.x,u.y,60))list.push([u.k==='heli'?9999+u.y:u.y,1,u])}
+ // BHARAT_SCOUT_RIDE_POSE_RESET_V1 — a hidden passenger has no
+ // valid ground interpolation or previous walking/recovery pose.
+ // Discard only display caches, even when the scout is offscreen.
+ for(let u of S.u){if(carriedPara(u)){eased.delete(u);poses.delete(u);continue}if(carriage&&(u===carriage.a||u===carriage.b))continue;if(u.s&&!S.reveal&&(!vis[tcell(u.x,u.y)]||hidden(u,0)))continue;if(onscreen(u.x,u.y,60))list.push([u.k==='heli'?9999+u.y:u.y,1,u])}
  for(let o of traffic())list.push([o.y,2,o])
  list.sort((a,b)=>a[0]-b[0]);for(let [,k,o] of list)k===6?villageCore(x,o.x,o.y,.95):k===5?drawRoyalCarriage(o,f):k===4?hatch(...o):k===3?drawHome(o):k===2?drawLorry(o):k?(handGod?.u!==o&&drawUnit(o,f)):drawBuilding(o)
  for(let u of S.u)if(!carriedPara(u)&&sel.includes(u.i)&&u.o&&(u.o.a==='go'||u.o.a==='hit')){let g=u.o.a==='hit'?byId.get(u.o.id):u.o;if(g&&S.t-(view.ord||-9)<1.6)ring(g.x,g.y,7+3*Math.sin(t*8),u.o.a==='hit'||u.o.atk?'#ff9d7a':'#b9ff8a',1.6)}
@@ -5547,7 +5603,7 @@ function draw(f=1){
 }
 // BHARAT_POSTPRODUCTION_V1
 function plate(b){
- if(b.old){const scale=clamp(1/z,.55,1.4);x.save();x.translate(b.x,b.y+48);x.scale(scale,scale);x.font='600 11px system-ui';x.textAlign='center';x.textBaseline='middle';let label='Fortified royal village',w=x.measureText(label).width+16;x.fillStyle='#24251bcc';x.beginPath();x.roundRect(-w/2,-8,w,16,8);x.fill();x.fillStyle='#e0cda4';x.fillText(label,0,0);x.restore();return}
+ if(b.old){const scale=clamp(1/z,.55,1.4);x.save();x.translate(b.x,b.y+48);x.scale(scale,scale);x.font='600 11px system-ui';x.textAlign='center';x.textBaseline='middle';let label=royalSanctuaryName(b),w=x.measureText(label).width+16;x.fillStyle='#24251bcc';x.beginPath();x.roundRect(-w/2,-8,w,16,8);x.fill();x.fillStyle='#e0cda4';x.fillText(label,0,0);x.restore();return}
  if(b.k!=='city'){if((sel.includes(b.i)||S.t-b.hit<8&&(!WALLS.includes(b.k)||b.hp<b.mx*.5))&&b.done>=1)bar(b.x,b.y+B[b.k][5]+6,34,b.hp/b.mx,b.s?'#ff6a5a':hpc(b.hp/b.mx));return}
  let k=clamp(1/z,.55,1.4);x.save();x.translate(b.x,b.y+62);x.scale(k,k)
  x.font='600 11px -apple-system,"SF Pro Text",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle'
@@ -5690,14 +5746,14 @@ function tap(sx,sy,dbl,right){
   mode.x=wx;mode.y=wy;return ui(true)
  }
  if(mode?.m==='air'){if(o&&o.s>0){let n=strikeWith(0,mode.b?[byId.get(mode.b)]:S.b.filter(q=>q.s===0&&q.planes),o);toast(n?n+' aircraft on their way':'No ready aircraft within range');if(n){mode=null;ui(true)}}else toast('Tap an enemy target');return}
- if(o&&!right&&!sel.includes(o.i)&&mineU.some(u=>armed(u.k)&&!civ(u.k)&&!royalUnit(u))&&orderGoal(o)){let escort=mineU.filter(u=>!royalUnit(u));for(let u of escort)u.explore=0;send(escort,o.x,o.y+(o.q?46:14),'attack');view.ord=S.t;return toast('Moving to '+(o.old?'the royal village':o.q?o.name:U[o.k][0]))}
+ if(o&&!right&&!sel.includes(o.i)&&mineU.some(u=>armed(u.k)&&!civ(u.k)&&!royalUnit(u))&&orderGoal(o)){let escort=mineU.filter(u=>!royalUnit(u));for(let u of escort)u.explore=0;send(escort,o.x,o.y+(o.q?46:14),'attack');view.ord=S.t;return toast('Moving to '+(o.old?royalSanctuaryName(o):o.q?o.name:U[o.k][0]))}
  if(o&&o.s===0&&!right){
   if(dbl&&!o.q){let k=o.k;return choose(S.u.filter(u=>u.s===0&&u.k===k&&!carriedPara(u)&&onscreen(u.x,u.y,0)).map(u=>u.i))}
   let cit=mineU.filter(u=>u.k==='citizen'&&workerCan(u,o));if(cit.length&&o.q){let n=0,left=slots(o)-workers(o);for(let u of cit){if(o.done<1||o.hp<o.mx-1)give(u,{a:'build',id:o.i}),n++;else if(left-->0)give(u,{a:'work',id:o.i}),n++}if(n){view.ord=S.t;return toast(o.done<1?'Building':o.hp<o.mx-1&&!slots(o)?'Repairing':'Working here')}}
   return choose([o.i])}
  if(o&&o.s>0)for(let u of mineU)u.explore=0
  if(o&&o.s>0){let army=mineU.filter(u=>armed(u.k)&&u.k!=='citizen');/* BHARAT_STRONGHOLD_ADVANCE_V1 */if(army.length&&S.sc&&!S.test&&o.k==='city'&&o.hp>o.mx*.1&&S.u.some(u=>u.s===1&&u.hp>0&&gap(u,o)<220)){send(mineU,o.x,o.y+60,'attack');view.ord=S.t;return toast('Advancing on '+o.name.replace(/^The /,'the '))}if(army.length){let n=0;for(let u of army)if(o.q?U[u.k][5]&&mult(u.k,'bld'):mult(u.k,targetClass(o))||0)give(u,o.q&&o.k==='city'&&o.hp<=0?{a:'go',x:o.x+(u.i%5-2)*14,y:o.y+34,atk:true}:{a:'hit',id:o.i}),n++;else give(u,{a:'go',x:o.x,y:o.y+40,atk:true});let sup=mineU.filter(u=>u.k==='truck'||u.k==='general'||u.k==='carrier');if(sup.length)send(sup,(o.x*2+mineU[0].x)/3,(o.y*2+mineU[0].y)/3);view.ord=S.t;return}if(!mineU.length||!right)return choose([o.i])}
- if(mineU.length){if(mineU.every(waitingEngineer))return toast(engineersHoldNote());if(mineU.every(waitingVIP))return toast(mineU.some(u=>u.k==='dahir')?'Defeat the besiegers and approach Raja Dahir with Paras':'Send Paras to the fortified royal village first');
+ if(mineU.length){if(mineU.every(waitingEngineer))return toast(engineersHoldNote());if(mineU.every(waitingVIP))return toast(mineU.some(u=>u.k==='dahir')?'Defeat the besiegers and approach Raja Dahir with Paras':'Send Paras to '+royalSanctuaryName(byId.get(S.sc?.fort))+' first');
   // BHARAT_REJECTED_WATER_ORDER_V1: a rejected campaign ground tap does not cancel an existing command; docks are not available.
   if(campaignActive()&&at(wx,wy)===1&&!mineU.some(u=>naval(u.k)||flies(u.k))&&!has(0,'dock'))return toast('Ground units cross at bridges · choose a land destination');
   for(let u of mineU)u.explore=0;let R1=mineU.filter(u=>u.k==='merchant'),ri=RARE.findIndex(([a,b])=>dist(a,b,wx,wy)<30);if(R1.length&&ri>=0){R1[0].on=null;give(R1[0],{a:'claim',r:ri});view.ord=S.t;return}
@@ -5951,7 +6007,7 @@ function cancelCine(){cineMove=null;cineFlash=0}
 function cineGo(p,now=performance.now(),duration=680){
  if(!p)return;const dest={x:p.x,y:p.y,z:p.z??z};
  if(!cineMotion()||document.hidden){cx=dest.x;cy=dest.y;z=dest.z;clampCam();cancelCine();return}
- cineMove={world:S,from:{x:cx,y:cy,z},dest,at:now,duration};cineFlash=now;
+ cineMove={world:S,from:{x:cx,y:cy,z},dest,at:now,duration,story:!!p.story,target:p.target};cineFlash=now;
 }
 // BHARAT_PHONE_OPENING_BATTLE_V1 — a one-time camera/selection handoff only.
 const phoneOpeningScreen=()=>vw<=600&&vh>=vw*1.1;
@@ -5997,6 +6053,14 @@ function openingReturn(){
  }else{const h=byId.get(S.sc?.hq);if(h){z=max(1.6,vw/750);look(h.x,h.y)}}
  cineOpening=0;if(cineMotion())cineFlash=performance.now()
 }
+// BHARAT_SPEAKER_CAMERA_FOCUS_V1 — cosmetic one-shot framing, never a new game gate.
+function storyCameraBusy(){
+ if(drag||pts.size||mode||boxMode||powerGod>=0||handGod)return true;
+ // Do not steal the view during a fresh manual command or selected combat.
+ const elapsed=S.t-view.ord;
+ if(sel.length&&Number.isFinite(elapsed)&&elapsed>=0&&elapsed<1.3)return true;
+ return sel.some(i=>{const u=byId.get(i);return u&&!u.q&&u.s===0&&u.hp>0&&!carriedPara(u)&&(u.o?.a==='hit'||u.show>2.25||u.hit!=null&&S.t>=u.hit&&S.t-u.hit<1)})
+}
 function cineFrame(now){
  if(cineWorld!==S){cineWorld=S;cineOpening=-1;cineCard=null;cancelCine()}
  if(document.hidden){cancelCine();cineOpening=-1;return}
@@ -6007,12 +6071,12 @@ function cineFrame(now){
    cineCard=d;cancelCine();
    // If the player is already dragging, targeting, building or issuing a
    // command, consume this one shot quietly instead of stealing the camera.
-   if(d&&!drag&&!pts.size&&!mode&&!boxMode&&powerGod<0&&!handGod){
+   if(d&&!storyCameraBusy()){
     const p=storyFocus(d);if(p&&(Math.hypot((p.x-cx)*z,(p.y-cy)*z)>24||Math.abs(p.z-z)>.08))cineGo(p,now,560)
    }
   }
  }
- if(cineMove){let m=cineMove;if(m.world!==S){cancelCine();return}
+ if(cineMove){let m=cineMove;if(m.world!==S||m.story&&(storyCameraBusy()||!storyVisible(byId.get(m.target)))){cancelCine();return}
   const f=clamp((now-m.at)/m.duration,0,1),q=f*f*(3-2*f);
   cx=m.from.x+(m.dest.x-m.from.x)*q;cy=m.from.y+(m.dest.y-m.from.y)*q;z=m.from.z+(m.dest.z-m.from.z)*q;clampCam();if(f===1)cineMove=null
  }
@@ -6027,16 +6091,22 @@ function cineMatte(now){
 }
 function storyFocus(d){
  if(!d||!S.sc||S.test||openingLocked())return null;
- let p=null,offset=0,wide=false;const live=k=>S.u.find(u=>u.k===k&&u.hp>0&&u.s===0),
- leader=()=>S.u.find(u=>u.s===0&&u.k==='para'&&u.leader&&u.hp>0)||live('para');
+ let p=null,offset=0,wide=false;
+ const live=k=>S.u.find(u=>u.k===k&&u.hp>0&&u.s===0&&storyVisible(u)),
+ major=()=>S.u.find(u=>u.s===0&&u.k==='para'&&u.leader&&storyVisible(u)),
+ squad=near=>{const P=S.u.filter(u=>u.s===0&&u.k==='para'&&storyVisible(u));return near?nearest(P,near.x,near.y)?.o:major()||P[0]},
+ localSpeaker=(u,place)=>u&&place&&gap(u,place)<165?u:null;
  const who=d.speaker,what=d.text;
  if(S.sc.map===1){
-  // The translator conversation, village victory, thanksgiving and engineers
-  // are all scenes of the same known village, rather than scattered portraits.
   let i=/East Village|Both villages|second village/i.test(who+' '+what)?1:0;
   if(/Village|priest|farmer|translator|Paras|engineer/i.test(who)||/translator|translat|engineers|farmers|temple|villages/i.test(what)){
-   if(!S.sc.found?.[i])return null;p=arrivalVillages()[i];wide=true;offset=30
-  }else if(/Meghnadh/.test(who))p=leader();
+   if(!S.sc.found?.[i])return null;const place=arrivalVillages()[i];
+   // A named commander or actual Para group in this encounter earns a
+   // closer shot. Anonymous elder/priest/translator voices use the village
+   // itself; never invent a portrait or imply a distant commander is here.
+   p=/Meghnadh/.test(who)?localSpeaker(major(),place):who==='Paras'?localSpeaker(squad(place),place):null;
+   if(!p){p=place;wide=true;offset=30}
+  }else if(/Meghnadh/.test(who))p=major();
  }else{
   if(/Muhammad ibn al-Qasim|Qasim/.test(who))p=S.u.find(u=>u.k==='qasim'&&u.hp>0&&u.s===1);
   else if(who==='Surya Devi')p=live('surya');
@@ -6045,17 +6115,24 @@ function storyFocus(d){
   else if(who==='Sindhi villagers'){p=royalHome();wide=true}
   else if(/royal party|Bring the king out|Dahir’s scattered guards/.test(what)){p=king();wide=true;offset=35}
   else if(/king is safe|princesses are across the river/i.test(what)){p=byId.get(S.sc.fort);wide=true}
-  else if(/carriage|Surya Devi|Parimal Devi|daughters home/i.test(what)){p=live('surya')||live('parimal');wide=true}
+  else if(/carriage|Surya Devi|Parimal Devi|daughters home/i.test(what)){
+   const place=live('surya')||live('parimal');p=/Meghnadh/.test(who)?localSpeaker(major(),place):null;
+   if(!p){p=place;wide=true}
+  }
   else if(/first stronghold|last invading stronghold|northern camp and eastern outpost/i.test(what)){p=cities(1).find(b=>b.hp>0&&seen[tcell(b.x,b.y)]&&vis[tcell(b.x,b.y)]);wide=true}
-  else if(/oil well|local ore and oil supplies|local ore and oil/i.test(what)&&/engineer/i.test(who))p=mine(0,'well').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||mine(0,'mine').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||royalHome();
-  else if(/Paras|Meghnadh/.test(who))p=leader();
+  else if(/oil well|local ore and oil supplies|local ore and oil/i.test(what)&&/engineer/i.test(who)){p=mine(0,'well').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||mine(0,'mine').find(b=>b.hp>0&&seen[tcell(b.x,b.y)])||royalHome();wide=true}
+  else if(/Meghnadh/.test(who))p=major();
+  else if(who==='Paras')p=squad();
  }
- if(!p||p.hp<=0||!inRegion(p.x,p.y))return null;
- // Do not move the camera to uncharted ground or expose a hidden enemy.
- // Unknown Qasim/royal locations use existing dialogue/vignette only.
- if(!S.reveal&&(!seen[tcell(p.x,p.y)]||p.s===1&&(!vis[tcell(p.x,p.y)]||p.k&&U[p.k]&&hidden(p,0))))return null;
- const zz=phoneOpeningScreen()?clamp(wide?Math.max(vw/260,vh/540):Math.max(1.65,z),1.4,2.2):clamp(z,1.4,2.3);
- return {x:p.x+offset,y:p.y+24/zz,z:zz}
+ if(!storyVisible(p))return null;
+ // Close-ups retain the actual sprite and terrain, never a new asset or
+ // follow camera. Establishing shots leave the full village/court in frame.
+ const zz=wide?(phoneOpeningScreen()?clamp(Math.max(vw/260,vh/540),1.4,2.2):clamp(Math.max(vw/580,vh/520),1.4,1.85)):(phoneOpeningScreen()?2.45:2.5);
+ return {x:p.x+offset,y:p.y+(wide?24:18)/zz,z:zz,story:true,target:p.i}
+}
+function storyVisible(p){
+ if(!p||p.hp<=0||!inRegion(p.x,p.y)||!p.q&&(carriedPara(p)||p.fly||p.boat||p.rope))return false;
+ return !!(S.reveal||seen[tcell(p.x,p.y)]&&(p.s!==1||vis[tcell(p.x,p.y)]&&!(p.k&&U[p.k]&&hidden(p,0))))
 }
 function storyEyebrow(d){
  if(openingLocked())return 'I · THE LAST EXPEDITION · '+(4-S.sc.opening)+'/3';
@@ -6096,7 +6173,7 @@ function razeProblem(b){
   const X=S.sc;
   if(expeditionHQ(b)||X.hq===b.i)return 'The Expedition Fort is a required campaign objective';
   if(X.villages?.includes(b.i))return 'Protect the required village; it cannot be razed';
-  if(X.fort===b.i)return 'The fortified royal village is a required campaign objective';
+  if(X.fort===b.i)return royalSanctuaryName(b)+' is a required campaign objective';
   if(X.finalBases?.includes(b.i))return 'This stronghold counts towards the campaign objective';
  }
  if(b.cap0)return 'A capital cannot be razed';
@@ -6153,6 +6230,8 @@ function scoutTransportAction(v,a,b){
  const problem=d.kind==='board'?boardScout(para,scout):disembarkScout(scout,para);
  if(problem)return toast(problem);
  choose([d.kind==='board'?scout.i:para.i]);save();
+ // BHARAT_SCOUT_TRANSPORT_SAVE_NOTICE_V1: completed local action must not hide the durable save failure.
+ if(!storageOK){const done=d.kind==='board'?'Para group aboard':'Paras disembarked';return toast(done+(slotConflict?' · not saved; another tab changed the campaign. Reload to continue the saved campaign.':' · not saved. Free browser storage and keep this page open.'))}
  toast(d.kind==='board'?'Para group aboard · scout selected':'Para group disembarked · Paras selected');
 }
 function ui(force){
@@ -6191,7 +6270,7 @@ function ui(force){
   if(campaignActive()&&!campaignAllowed('b',b.k))sub='Legacy structure · strategic actions unavailable';
   if(expeditionHQ(b))sub='Expedition headquarters · '+Math.ceil(b.hp)+' health · engineers and light vehicles';
   sub=campaignQueueStatus(b)||campaignResourceSiteStatus(b)||sub;
-  h=headline(b.old?'period-fort':expeditionHQ(b)?'fort':traditionalWork(b)?'period-'+b.k:b.k==='pad'?'pad':face(b),b.k==='city'?b.name:b.old?'Fortified royal village':nameB(b),sub,b.hp/b.mx,(razeProblem(b)?'':'<button data-a=raze>Raze</button>')+X)
+  h=headline(b.old?'period-fort':expeditionHQ(b)?'fort':traditionalWork(b)?'period-'+b.k:b.k==='pad'?'pad':face(b),b.k==='city'?b.name:b.old?royalSanctuaryName(b):nameB(b),sub,b.hp/b.mx,(razeProblem(b)?'':'<button data-a=raze>Raze</button>')+X)
   if(b.done>=1&&!(b.as)&&!b.old){a=queueHtml(b)
    if(b.k==='fort')a+=order_('u','citizen',b,'Engineers','citizen');if(b.k==='city')a+=order_('u','citizen',b,expeditionHQ(b)?'Engineers':'Sindhi villagers',expeditionHQ(b)?'citizen':'village1')+btn('menu:build','Build','works');if(expeditionHQ(b))for(const k of HQVEH)a+=order_('u',k,b,U[k][0],k)
    if(b.k==='city'){let p=prayersAt(b);a+=btn('pray','Pray','citizen',{n:p.length+'/'+prayerLimit(b)})+btn('release','Return','farm')}
@@ -6290,7 +6369,7 @@ function campaignAdvice(){
  }
  return g&&at?[g.t,'see:'+at.i]:null;
 }if(S.sc?.royalIntro&&S.sc.dahirSafe&&!S.sc.safe&&g&&at){
- if(!S.sc.met)return ['Send Paras to both princesses at the royal village','see:'+at.i];
+ if(!S.sc.met)return ['Protect Multan Sun Temple · Reach both princesses','see:'+at.i];
  const h=royalHome(),ladies=S.u.filter(u=>VIPS.includes(u.k)&&u.s===0&&u.hp>0);
  const saved=h?ladies.filter(u=>gap(u,h)<SCEN.home).length:0;
  const p=byId.get(S.sc.escortPara),valid=p&&p.s===0&&p.k==='para'&&p.hp>0&&!p.fly&&!p.boat&&!p.rope;
@@ -6371,6 +6450,7 @@ const clock=v=>D(max(0,v)/60)+':'+String(D(max(0,v)%60)).padStart(2,'0')
 function doBuild(k){let w=why(0,'b',k);if(w){toast(B[k][0]+': '+w);return}
  let L=units().filter(u=>u.k==='citizen'),c=one()?.q&&one().s===0?one():null,[a,b]=c?[c.x,c.y]:onscreen(cx,cy,0)?[cx,cy]:[470,1330],p=suggest(0,k,a,b,700);if(!p){toast(k==='dock'?'Your border must reach the sea. Found a city near the coast':(place(0,k,a,b)||'No room here')+'. Try another spot');p=[a,b]}
  mode={m:'build',k,x:p[0],y:p[1],crew:L.map(u=>u.i),a:null};if(!onscreen(p[0],p[1],-50/z)||p[1]>cy+vh*.2/z)look(p[0],p[1]);ui(true)}
+ // BHARAT_CAMPAIGN_WORSHIP_WORDING_V1 — campaign worship and settlement names.
 function districtPage(c,scroll=0){
  if(!dlg.open)view.districtPause=paused
  paused=true
@@ -6383,9 +6463,9 @@ function districtPage(c,scroll=0){
  details+='<p>'+(c.h?.length||0)+' of '+LOTS[min(2,age(N(0)))]+' homes. '+(c.full?'This city is full. Found another'+(age(N(0))<2?', or reach the next age.':'.'):'Homes appear while there is food and open ground.')+'</p><p>Keep land around the city clear for homes. Shop income counts toward the commerce limit.</p><p>Parks help nearby ground units recover in friendly territory after 8 seconds without a hit. The clock tower speeds up training and research in this city and its buildings.</p>'
  {
   const list=prayersAt(c),cap=prayerLimit(c),n=list.filter(u=>u.at&&u.hp>0).length
-  details='<h3>Worship · '+list.length+' / '+cap+'</h3><p>'+n+' praying · '+(list.length-n)+' walking · +'+(n*.5).toFixed(1)+' power per second. Assignments use idle citizens first, then nearby workers.'+(campaignActive()?' Keep oil and metal crews working when possible.':'')+'</p><div class=row><button class="btn big" data-a=pray4>Pray +4</button><button class="btn big" data-a=return4>Return 4</button></div>'+details
+  details='<h3>Worship · '+list.length+' / '+cap+'</h3><p>'+n+' praying · '+(list.length-n)+' walking · +'+(n*.5).toFixed(1)+(campaignActive()?' divine power per second. Assignments use idle villagers and engineers first, then nearby workers. Keep oil and metal crews working when possible.':' power per second. Assignments use idle citizens first, then nearby workers.')+'</p><div class=row><button class="btn big" data-a=pray4>Pray +4</button><button class="btn big" data-a=return4>Return 4</button></div>'+details
  }
- page('City districts',details+'<button class="btn big go" data-a=close>Back to city</button>','district');dlg.scrollTop=scroll
+ page(campaignActive()?'Settlement districts':'City districts',details+'<button class="btn big go" data-a=close>'+(campaignActive()?'Back to settlement':'Back to city')+'</button>','district');dlg.scrollTop=scroll
 }
 // BHARAT_PRESERVE_PRACTICE_SAVE_V1
 // These excursions are temporary, not consent to discard current progress.
@@ -6569,7 +6649,7 @@ function renamePage(i){
 }
 dlg.addEventListener('input',e=>{if(e.target.id==='nation')setNation(e.target.value)})
 dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.name')){e.preventDefault();e.target.id==='nation'?e.target.blur():dlg.querySelector('[data-a^="named"]')?.click()}})
-function arrivalCompletePage(){paused=true;save();page('<span class=film-heading><span class=film-eyebrow>I · Campaign checkpoint</span> <span class=film-title>Two villages secured</span></span>','<p class="chapter-cut">II · THE KING OF SINDH</p><p>Both villages are secure and your resource base stands. Raja Dahir has heard of your arrival. <strong>Paras: Jai Bhawani!</strong></p><p>Map 2 starts a prepared new deployment. The completed settlements are saved as a checkpoint; your name and difficulty carry forward.</p>'+storyRecap()+'<button class="btn big go" data-a=chapter2>Continue to Map 2 · Raja Dahir</button>','chapter');let close=dlg.querySelector('[data-a=close]');if(close)close.hidden=true}
+function arrivalCompletePage(){paused=true;save();page('<span class=film-heading><span class=film-eyebrow>I · Campaign checkpoint</span> <span class=film-title>Two villages secured</span></span>','<p class="chapter-cut">II · THE KING OF SINDH</p><p>Both villages are secure and your resource base stands. Pilgrims carried word of the Devi shrine’s defence to Multan’s priests, who alerted Raja Dahir. His daughters shelter across the river at the Sun Temple. <strong>Paras: Jai Bhawani!</strong></p><p>Map 2 starts a prepared new deployment. The completed settlements are saved as a checkpoint; your name and difficulty carry forward.</p>'+storyRecap()+'<button class="btn big go" data-a=chapter2>Continue to Map 2 · Raja Dahir</button>','chapter');let close=dlg.querySelector('[data-a=close]');if(close)close.hidden=true}
 let checkpointReview=false, pendingChapterSnapshot=null
 function arrivalCheckpoint(){
  try{const raw=localStorage.getItem(HOME_+'.arrival.complete'),q=JSON.parse(raw);
@@ -6603,7 +6683,7 @@ function reviewArrivalCheckpoint(){
 }
 function startPage(){if(checkpointReview)return checkpointReviewPage();if(S.sc?.map===1&&S.sc.complete)return arrivalCompletePage()
 
- paused=true;let st=dlg.scrollTop,on=started&&S&&S.won==null;page('<span class=film-heading><span class=film-eyebrow>Alternate history campaign</span> <span class=film-title>Akhand Bharat</span> <span class=film-subtitle>Sindh 711 Edition</span></span>',NOTE_+(spare!==null?'<p><strong>Your last game could not be opened in this version.</strong> A copy stays on this device. Choose a campaign to start again.</p>':'')+(on?'<p>'+(S.sc?.map===1?'Map 1 · The two villages':'Map 2 · Raja Dahir and the rescue')+'</p>':'<p><b>Map 1 · The two villages</b></p>'+'<p>Two compact chapters · defend the villages, then rally with Raja Dahir.</p><p class=ver>Inspired by the Chachnama, a thirteenth-century telling of the fall of Sindh.</p>')+(on?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+(arrivalCheckpoint()?'<button class="btn big" data-a=checkpoint>Review completed Map 1</button>':'')+'<h3>Your people</h3>'+nameBox('nation',setup.name||names[0],'Name')+'<div class="pick three" style="margin-top:10px">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(on?'':' go')+'" data-a=begin>'+(on?'New campaign':'Play Map 1')+'</button><button class="btn big" data-a=begin2>Map 2 · Sindh demo</button><button class="btn big" data-a=test>Testing ground</button>','start');dlg.scrollTop=st
+ paused=true;let st=dlg.scrollTop,on=started&&S&&S.won==null;page('<span class=film-heading><span class=film-eyebrow>Alternate history campaign</span> <span class=film-title>Akhand Bharat</span> <span class=film-subtitle>Sindh 711 Edition</span></span>',NOTE_+(spare!==null?'<p><strong>Your last game could not be opened in this version.</strong> A copy stays on this device. Choose a campaign to start again.</p>':'')+(on?'<p>'+(S.sc?.map===1?'Map 1 · The two villages':'Map 2 · Raja Dahir and the rescue')+'</p>':'<p><b>Map 1 · The two villages</b></p>'+'<p>Two compact chapters · defend the villages, then rally with Raja Dahir.</p><p class=ver>Inspired by the Chachnama, a thirteenth-century telling of the fall of Sindh. Geography is compressed.</p>')+(on?'<button class="btn big go" data-a=resume>Continue · '+D(S.t/60)+' min</button>':'')+(arrivalCheckpoint()?'<button class="btn big" data-a=checkpoint>Review completed Map 1</button>':'')+'<h3>Your people</h3>'+nameBox('nation',setup.name||names[0],'Name')+'<div class="pick three" style="margin-top:10px">'+DIFF.map(([a],i)=>'<button data-a="diff:'+i+'" class="'+(setup.diff===i?'on':'')+'"><strong>'+a+'</strong></button>').join('')+'</div><button class="btn big'+(on?'':' go')+'" data-a=begin>'+(on?'New campaign':'Play Map 1')+'</button><button class="btn big" data-a=begin2>Map 2 · Sindh demo</button><button class="btn big" data-a=test>Testing ground</button>','start');dlg.scrollTop=st
 }
 function unitGallery(){
  if(!S.test)return
@@ -6641,12 +6721,12 @@ function over(){paused=true;let w=S.won,h={village:'A protected village fell.',b
 // BHARAT_CAMPAIGN_HELP_V1
 function help(){paused=true;
  if(S.sc&&!S.test){const entries=[
- ['The mission','First, defend both villages and establish the expedition base. Then protect Raja Dahir and lead him back. Select Paras and approach the princesses across the river; move the Paras to the Expedition Fort, and the royals follow. Capture both invading strongholds last.'],
+ ['The mission','First, defend the villages and establish the expedition base. Then protect Raja Dahir and lead him back. Cross the river to the fortified Multan Sun Temple, protect its court and approach both princesses. Move the Paras to the Expedition Fort; the royals follow. Capture both invading strongholds last.'],
  ['Controls','Touch: drag the map, pinch to zoom, tap a unit then ground or an enemy. Hold and drag to box-select. Mouse: right-drag the map, scroll to zoom, left-drag a selection box, and right-click to order selected units.'],
  ['The Paras','Small, mobile and exceptionally capable. Select Fortify when defending a position; moving releases it. Scout cars help reveal terrain.'],
  ['Fuel and engineers','Engineers stay in the fort until the first village is safe and the rebuilding dialogue is complete. Local crews supply food, timber and metal. Engineers get the oil well operational, then bring vehicles and the helicopter into service. Keep the oil flowing; vehicles slow when fuel runs out.'],
  ['The helicopter','After the first village and resource base, a nearby available helicopter can deploy selected Paras to dry ground already seen.'],
- ['The villages','Sindhi farmers, timber workers and miners provide supplies. Protect the Devi temple, build gates and strengthen the village palisades with mined metal.'],
+ ['The villages','Sindhi farmers, timber workers and miners provide supplies. Protect the local Devi shrine, build gates and strengthen the palisades with mined metal. The northern royal sanctuary represents the historic Multan Sun Temple on this compressed alternate-history map.'],
  ['Take the strongholds','Wear down enemy forces and both stronghold defences, then send Paras or allied spearmen to occupy them. Keep all three royals alive.'],
  ['Jai Chamunda','Worshippers replenish divine power. Mend heals allies; Bolt channels Chamunda Mata’s lightning against visible enemy troops.']
  ];return page('How to play',entries.map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the campaign':'Back')+'</button>')}
