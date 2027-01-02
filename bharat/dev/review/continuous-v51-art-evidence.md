@@ -1,0 +1,4 @@
+# Civic court and original cavalry standard
+Original period civic art refinement only: weathered sandstone flags, carved court edge, toned compacted earth and exact existing market frontage, muted indigo/madder textile folds and storage sacks. Existing three 144×94 ground caches, one 22×14 goods cache, geometry, building and temple objective hits, lanes, world/save unchanged; native River/East phone comparison.
+
+Original Qasim cloth standard replaces flat red triangular marker with subdued dyed brick fabric, warm stitching, broad folds and brass finial, tiny deterministic fabric/rider sway attached to existing escort saddle/torso anchor. One existing banner, unchanged three mounted riders/atlas/scale, no external motifs or symbols. 192 native heading/phase renders verify same prior footprint (new shorter), canvas scope/state and no game mutation. Native actual drawPast 390×844/1.6x and close comparisons. No new art atlas, no game mechanics or hitbox change.

@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),page=require('./page_stub.cjs');
+(async()=>{
+ const p=page('.',{w:390,h:844,touch:true});await p.settle();const E=p.E;
+ E(`newGame(0,1,0,2,true);started=true;paintFog();drawMini();
+   var originalLayer=miniBase.layer,baseHits=0,actualLand=ART.land,paintOriginal=paintMiniBase;
+   paintMiniBase=(...args)=>{baseHits++;return paintOriginal(...args)};`);
+ const snapshot=E('pack()');
+ E('drawMini();drawMini();look(425,1240);drawMini()');
+ assert.equal(E('baseHits'),0);assert.equal(E('pack()'),snapshot);
+ E('owner[0]=-1;seen[0]=0;drawMini();baseHits=0;owner[0]=1;drawMini()');
+ assert.equal(E('baseHits'),0,'Unseen enemy tile cannot change the visible layer');
+ E('seen[0]=1;drawMini();drawMini()');assert.equal(E('baseHits'),1);
+ E('owner[0]=0;drawMini();seen[0]=0;drawMini()');assert.equal(E('baseHits'),2);
+ E('owner[0]=-1;drawMini()');assert.equal(E('baseHits'),3);
+ E('ART.land={width:1400,height:1600};drawMini();ART.land=actualLand;drawMini()');
+ assert.equal(E('baseHits'),5);
+ E('miniBase.layer.fire("contextrestored");drawMini()');assert.equal(E('baseHits'),6);
+ E('newGame(0,1,0,1,true);drawMini()');
+ assert(E('miniBase.layer===originalLayer&&miniBase.cells.length===TW*TH'));
+ assert(E('miniBase.cells.every((v,i)=>v===(owner[i]===0?0:owner[i]>0&&seen[i]?1:-1))'));
+ console.log('Minimap cache invalidation, hidden territory, context restoration, stable allocation and save purity PASS');
+})().catch(e=>{console.error(e);process.exit(1)});

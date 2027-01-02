@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),h=fs.readFileSy
 assert(h.includes('BHARAT_CINEMATIC_STORY_V1')&&h.includes('synchronized')===false||h.includes('function cineFrame(now)'));
 assert(h.includes("matchMedia('(prefers-reduced-motion: reduce)')")&&h.includes('if(openingLocked())acc=0;'));
 assert(h.includes("cineFrame(now);draw(paused||openingLocked()?1:min(1,acc/.1));cineMatte(now)"));
-assert(h.includes("BHARAT_STORY_AUTOFOCUS_V1")&&!h.slice(h.indexOf("function storyHtml(){"),h.indexOf("function tipButton(")).includes("data-a=storyfocus")&&h.includes("!seen[tcell(p.x,p.y)]"));
+assert(h.includes("BHARAT_STORY_AUTOFOCUS_V1")&&!h.slice(h.indexOf("function storyHtml(){"),h.indexOf("function tipButton(")).includes("data-a=storyfocus")&&h.includes("function storyVisible(p)")&&h.includes("seen[tcell(p.x,p.y)]&&(p.s!==1||vis[tcell(p.x,p.y)]"));
 assert(h.includes("function openingReturn()")&&h.includes("if(dismissStory()){openingReturn();paused=false"));
 assert(h.includes('BHARAT_DIALOGUE_LAYOUT_V1')&&h.includes('--hud-rail:104px')&&h.includes('#msg>.story button{min-height:44px'));
 assert(h.includes('BHARAT_SIDDHAM_V1')&&h.includes('class="ancient-sindhi" lang="sd-Sidd" dir="ltr"')&&h.includes('data:font/woff;base64,'));

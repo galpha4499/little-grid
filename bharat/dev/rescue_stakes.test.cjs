@@ -14,6 +14,6 @@ X.safe=1;check(!campaignAdviceForTest().includes('Umayyad pursuit!'),'Pursuit wa
 newGame(0,1,0,2,true);delete S.sc.rescueStakes;S.sc.met=1;rescuePursuit(S.sc,S.u.filter(u=>VIPS.includes(u.k)));check(!S.sc.pursuit,'Legacy save retroactively spawned a pursuit');
 newGame(0,1,0,2,true);S.sc.met=S.sc.safe=1;rescuePursuit(S.sc,S.u.filter(u=>VIPS.includes(u.k)));check(!S.sc.pursuit,'Pursuit appeared after safe');
 console.log('North-bank rescue and 24/30/36 pursuers: dry, one-shot, save-safe and active warning pass');
-`+h.match(/function campaignAdvice\(\)\{[\s\S]*?\n\}/)[0].replace('function campaignAdvice()','function campaignAdviceForTest()').replace(/return g&&at\?\[/g,'return g&&at?[').replace(/\]:null/g,'][0]:null'))();
+`+h.match(/function campaignAdvice\(\)\{[\s\S]*?\n\}(?=\nfunction advice\()/)[0].replace('function campaignAdvice()','function campaignAdviceForTest()').replace(/return g&&at\?\[/g,'return g&&at?[').replace(/\]:null/g,'][0]:null'))();
 assert(h.includes("villageCore(x,o.x,o.y,.95)")&&h.includes('Riverside village'));
 console.log('Riverside period landmark registered; no new simulation building.');

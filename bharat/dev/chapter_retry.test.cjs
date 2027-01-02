@@ -4,7 +4,7 @@ const KEY='akhandBharat711.world.v1',CP='akhandBharat711.arrival.complete';
  const store=new Map(),p=page(process.argv[2]||'.',{store,w:390,h:844,touch:true});await p.settle();
  const E=p.E,dlg=()=>p.q('#dlg'),defeat=(why)=>{E("win(1,"+JSON.stringify(why)+")");p.frame(300);assert.equal(E('S.won'),1);assert.equal(dlg().dataset.k,'over');assert(dlg().innerHTML.includes('Try again'))};
  assert(dlg().innerHTML.includes('Play Map 1'));
- E("setup.diff=2;setup.name='Expedition Test';act('begin')");
+ E("setup.diff=2;setup.name='Expedition Test';act('begin');act('historycontinue')");
  assert.equal(E('S.sc.map'),1);assert.equal(E('S.diff'),2);assert(E('openingLocked()'));
  E("act('storynext');act('storynext');act('storynext')");
  defeat('village');assert(!store.has(KEY));assert(dlg().innerHTML.includes('Map 1'));

@@ -1,0 +1,9 @@
+from pathlib import Path
+p=Path('bharat/index.html')
+s=p.read_text()
+if 'BHARAT_ROLE_TRAINING_QUEUE_V1' not in s:
+ pairs=[["function roleTrainingCity(role){\n if(!['engineer','villager'].includes(role))return null;\n return cities(0).filter(c=>c.hp>0&&c.done>=1&&!c.as&&(role==='engineer'?expeditionHQ(c):!expeditionHQ(c)))\n .sort((a,b)=>a.q.length-b.q.length||a.i-b.i)[0]||null\n}\nfunction roleTrainingName(role){return role==='engineer'?'Engineers':'Sindhi villagers'}\nfunction roleTrainingReason(role,c=roleTrainingCity(role)){\n if(!c)return role==='engineer'?'No expedition fort is ready':'No civilian town is ready';\n if(c.q.length>=6)return 'The queue is full';\n return why(0,'u','citizen',c)\n}","// BHARAT_ROLE_TRAINING_QUEUE_V1 — the global role button chooses a genuinely usable, earliest FIFO.\nfunction roleTrainingQueueReason(c){\n if(c.off>0)return 'This settlement is temporarily offline';\n if(c.q.length>=6)return 'The queue is full';\n if(c.q.some(q=>!campaignAllowed(q.ty,q.k)))return 'Cancel unavailable orders in this queue first';\n return ''\n}\nfunction roleTrainingCity(role){\n if(!['engineer','villager'].includes(role))return null;\n const all=cities(0).filter(c=>c.hp>0&&c.done>=1&&!c.as&&(role==='engineer'?expeditionHQ(c):!expeditionHQ(c)));\n const ready=all.filter(c=>!roleTrainingQueueReason(c));\n const wait=c=>c.q.reduce((total,q)=>total+max(0,q.T-q.t),0)/(openTown(c)&&district(c).clock?1.2:1);\n return ready.sort((a,b)=>wait(a)-wait(b)||a.i-b.i)[0]||all.sort((a,b)=>a.q.length-b.q.length||a.i-b.i)[0]||null\n}\nfunction roleTrainingName(role){return role==='engineer'?'Engineers':'Sindhi villagers'}\nfunction roleTrainingReason(role,c=roleTrainingCity(role)){\n if(!c)return role==='engineer'?'No expedition fort is ready':'No civilian town is ready';\n return roleTrainingQueueReason(c)||why(0,'u','citizen',c)\n}"]]
+ for a,b in pairs:
+  assert s.count(a)==1, a[:100]
+  s=s.replace(a,b,1)
+ p.write_text(s)

@@ -1,0 +1,5 @@
+# Cycle 4 — live supply and global helicopter limit
+
+Baseline v45 bce202d actual actions: win the first village using orders/ticks, dismiss the rebuilding pledge, reassign the commissioned well engineer to a legally placed, paid airbase, disable optional automation. At t104.1s the airbase is complete, well is 85.7% constructed and has not activated; 141 oil. Buy 100 oil through the existing trade action. Three paid heli orders accepted (count 3, stock 76). Reassign engineer to the well. At t108.1s actual oil38/metal15 rates activate the free reward: one active helicopter plus three queued, count4.
+
+The new regression follows the actual legal order/tick/build/trade route, verifies early training refused with no charge, activates actual production and verifies one normal reward, two subsequent legal queues and the original cap. Legacy paid queues are recreated in an old-save shape, round-trip with original costs, and do not acquire a fourth helicopter at the milestone. No change to normal reward, other gifted units, 35s invasion timer, Map 2, sandbox or earlier completed save. This is game rule verification only.

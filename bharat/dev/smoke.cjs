@@ -1,6 +1,8 @@
 const fs=require('fs'),assert=require('node:assert/strict');
-const h=fs.readFileSync('bharat/index.html','utf8');
+const h=new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync('bharat/index.html'));
+assert(/<\/html>\s*$/i.test(h),'Incomplete generated document');
 const scripts=[...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+assert.equal(scripts.length,2,'Expected complete engine and controller scripts');
 scripts.forEach(s=>new Function(s));
 new Function(h.split('<script id=engine>')[1].split('</script>')[0] + `
  testGame(1);showAll();

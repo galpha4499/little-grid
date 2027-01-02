@@ -1,0 +1,13 @@
+{
+  "px": 3,
+  "width": 414,
+  "height": 261,
+  "anchorX": 225,
+  "anchorY": 162,
+  "groundFootprint": {
+    "width": 100,
+    "depth": 69
+  },
+  "camera": "35-degree original game camera, site rotated -22 degrees",
+  "note": "single original transparent decorative civic landmark; no gameplay or unit scale changes"
+}

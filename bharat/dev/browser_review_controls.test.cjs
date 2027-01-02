@@ -3,7 +3,7 @@ for(const m of h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(m[1
 new Function(e+`{
 `+tap+`
 const ck=(v,m)=>{if(!v)throw Error(m)};
-let sel=[],mode=null,target=null,objective=null,msg='',v='army';
+let sel=[],mode=null,boxMode=false,target=null,objective=null,msg='',v='army';
 const units=()=>sel.map(i=>byId.get(i)).filter(o=>o&&!o.q&&o.s===0),one=()=>sel.length===1?byId.get(sel[0]):null,choose=ids=>{sel=ids},hitTest=()=>target,toWorld=(a,b)=>[a,b],objectiveTarget=()=>objective,toast=s=>{msg=s},look=()=>{},ui=()=>{},onscreen=()=>true;
 // Extracted actual control functions run against actual engine with deterministic pointer/selection stubs.
 newGame(0,1,0,1);while(openingLocked())dismissStory();let p=S.u.find(u=>u.k==='para'),vill=arrivalVillages()[0];
@@ -21,6 +21,6 @@ testGame(1);ck(!royalUnit({k:'dahir'}),'Testing ground royals restricted');
 console.log('Actual tap/controller: village, king, HQ, royal fort, unrelated targets, direct royal selection and Army pass');
 }
 `)();
-assert(h.includes('BHARAT_ORDER_STORY_TARGETS_V2'));assert(h.includes("S.u.filter(u=>u.s===0&&!royalUnit(u)&&u.x>a-4")&&h.includes("if(!(S.sc&&!S.test&&S.tut==null))choose([o.i])"));
+assert(h.includes('BHARAT_ORDER_STORY_TARGETS_V2'));assert(h.includes("S.u.filter(u=>u.s===0&&!royalUnit(u)&&!carriedPara(u)&&u.x>a-4")&&h.includes("if(!(S.sc&&!S.test&&S.tut==null))choose([o.i])"));
 assert(h.includes("['menu','renamen','help','report','gallery','start'].includes(k)&&S.won==null&&!S.sc?.complete&&!checkpointReview"));
 assert(h.includes(".divinity #toast{bottom:calc(var(--b) + 82px)}"));
