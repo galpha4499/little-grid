@@ -1777,9 +1777,11 @@ const dropBase=u=>u?.s===0&&u.hp>0&&!carriedPara(u)&&!(u.dropT>S.t)&&!u.fly&&!u.
 const ropeNear=u=>ropeHelis().some(h=>gap(h,u)<=ROPE_NEAR)
 const dropReady=u=>dropBase(u)&&(u.k==='sf'||u.k==='para'&&ropeNear(u))
 // Pick one aircraft covering the most selected groups, breaking ties by nearest average distance.
-function ropePlan(L){
+// BHARAT_SELECTED_CRAFT_V1: optional restriction, never an eligibility override.
+function ropePlan(L,craftIds=null){
  let P=L.filter(u=>u.k==='para'&&dropBase(u)),best=null;
  for(let h of ropeHelis()){
+  if(craftIds&&!craftIds.includes(h.i))continue;
   let nearby=P.filter(u=>gap(h,u)<=ROPE_NEAR),groups=nearby.slice(0,4);
   if(!groups.length)continue;
   let d=groups.reduce((sum,u)=>sum+gap(h,u),0)/groups.length;
@@ -1947,8 +1949,8 @@ function pickupDuration(h,P){
  return campaignActive()&&!S.prac&&!h.tg&&!h.post&&rideDry(h.x,h.y)&&P.every(p=>!p.tg&&!p.post&&rideDry(p.x,p.y)&&clearLine(0,p.x,p.y,h.x,h.y,true))?PICKUP_TIME:0
 }
 function pickupProgress(f){return clamp((f.t+PICKUP_TIME-PICKUP_SETTLE)/(PICKUP_TIME-PICKUP_SETTLE-PICKUP_LIFT),0,1)}
-function ropeDrop(L,x,y){
- let plan=ropePlan(L);if(!plan||!dropGround(x,y))return 0;let {h,P}=plan
+function ropeDrop(L,x,y,craftIds=null){
+ let plan=ropePlan(L,craftIds);if(!plan||!dropGround(x,y))return 0;let {h,P}=plan
  let T=3+dist(h.x,h.y,x,y)/260,pickup=pickupDuration(h,P);h.rope={x0:h.x,y0:h.y,x1:x,y1:y,t:-pickup,T,...(pickup?{pickup}:null)};give(h,null);h.explore=0;if(campaignActive())h.post=null;
  for(let [i,u] of P.entries()){
   let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);if(!dropGround(a,b))[a,b]=[x,y];
@@ -1973,7 +1975,7 @@ function ropePassenger(u,dt){
  let q=ropeTravel(f);u.x=f.x0+(f.x1-f.x0)*q;u.y=f.y0+(f.y1-f.y0)*q;u.mv=0;
  if(f.t>=f.T){u.fly=null;u.dropT=S.t+DROPWAIT;u.still=0}
 }
-function airdrop(L,x,y){let ropes=ropeDrop(L,x,y),n=0;for(let [i,u] of L.entries()){if(u.k!=='sf'||u.dropT>S.t||u.fly)continue;let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);u.fly={x0:u.x,y0:u.y,x1:a,y1:b,t:0,T:3+dist(u.x,u.y,a,b)/260,lead:n===0};give(u,null);u.fortified=0;u.explore=0;n++}if(n)say(0,'Special forces are in the air',x,y);return n+ropes}
+function airdrop(L,x,y,craftIds=null){let ropes=ropeDrop(L,x,y,craftIds),n=0;for(let [i,u] of L.entries()){if(u.k!=='sf'||u.dropT>S.t||u.fly)continue;let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);u.fly={x0:u.x,y0:u.y,x1:a,y1:b,t:0,T:3+dist(u.x,u.y,a,b)/260,lead:n===0};give(u,null);u.fortified=0;u.explore=0;n++}if(n)say(0,'Special forces are in the air',x,y);return n+ropes}
 // Explorers head for the nearest ground your side has never seen, and keep going until none is left.
 function explore(u){
  // One distance map from where the explorer stands tells which unseen ground it can actually reach.
@@ -6991,7 +6993,10 @@ function orderGoal(o){
 function tap(sx,sy,dbl,right){
  if(openingLocked())return
  if(boxMode)return
- let [wx,wy]=toWorld(sx,sy);if(!inRegion(wx,wy)){if(mode?.m==='drop'&&mode.craft){mode.x=null;mode.y=null;ui(true);toast('Choose open ground you have seen')}return}
+ let [wx,wy]=toWorld(sx,sy);if(!inRegion(wx,wy)){
+  // BHARAT_WORKER_RALLY_EDGE_V1: preserve the active city edit and explain the boundary.
+  if(campaignActive()&&mode?.m==='rally'&&byId.get(mode.b)?.k==='city'&&byId.get(mode.b)?.s===0)return toast('Choose a land rally point inside the map');
+  if(mode?.m==='drop'&&mode.craft){mode.x=null;mode.y=null;ui(true);toast('Choose open ground you have seen')}return}
  if(mode?.m==='belt'){let a=byId.get(mode.a);if(!a||a.s)return choose([]);let q=nearest(S.b.filter(b=>!b.s&&b!==a&&TAKES[a?.k]?.includes(b.k)),wx,wy),o=q&&q.d<60?q.o:hitTest(wx,wy),w=connect(a,o?.q?o:null);toast(w||(BY[a.k]==='road'?'Lorries are on their way':BY[a.k]==='pipe'?'Pipe laid':'Belt laid'));if(!w){choose([a.i]);save()}return}
  if(mode?.m==='rally'){let b=byId.get(mode.b);return mode.b&&(!b||b.s)?choose([]):setRally(b,wx,wy)}
  if(mode?.m==='build'&&mode.k==='wall'&&mode.a){mode.x=clamp(wx,20,W-20);mode.y=clamp(wy,30,H-20);return ui(true)}
@@ -7668,13 +7673,12 @@ function ropeDockIntent(L){
  const H=L.filter(u=>u.k==='heli'&&u.hp>0),explicit=L.filter(u=>u.k==='para'&&u.hp>0&&!carriedPara(u));
  if(!H.length&&!explicit.length)return null;
  const available=ropeHelis(),P=explicit.length?explicit:S.u.filter(u=>u.s===0&&u.k==='para'&&u.hp>0&&!carriedPara(u)&&H.some(h=>gap(h,u)<=ROPE_NEAR));
- const plan=ropePlan(P),selectedCraftOK=explicit.length||H.includes(plan?.h);
- if(plan&&selectedCraftOK)return {P:plan.P,h:plan.h,extra:plan.extra||0,reason:''};
+ const plan=ropePlan(P,explicit.length?null:H.map(h=>h.i));
+ if(plan)return {P:plan.P,h:plan.h,extra:plan.extra||0,reason:''};
  let reason='Move Paras near a helicopter';
  if(S.sc?.map===1&&(!S.sc.secured[0]||arrivalWorksPending()))reason='Helicopter deployment unlocks after village rebuilding';
  else if(!available.length)reason=S.u.some(u=>u.s===0&&u.k==='heli'&&u.hp>0)?'Helicopter busy · wait for landing':'No available helicopter yet';
  else if(!explicit.length&&!H.some(h=>available.includes(h)))reason='Selected helicopter busy · wait for landing';
- else if(plan&&!selectedCraftOK)reason='Another helicopter is nearer · select the Paras to deploy';
  else if(P.length&&P.every(u=>u.fly))reason='Paras are already in the air';
  else{
   const waiting=P.filter(u=>!u.fly&&!u.boat&&u.dropT>S.t&&available.some(h=>(explicit.length||H.includes(h))&&gap(h,u)<=ROPE_NEAR));
@@ -7684,20 +7688,46 @@ function ropeDockIntent(L){
  return {P:[],h:null,reason}
 }
 function ropeModeState(m){
- const groups=m.ids.map(i=>byId.get(i)).filter(u=>u?.s===0&&u.k==='para'&&u.hp>0&&!carriedPara(u)),plan=ropePlan(groups),
+ const groups=m.ids.map(i=>byId.get(i)).filter(u=>u?.s===0&&u.k==='para'&&u.hp>0&&!carriedPara(u)),plan=ropePlan(groups,[m.craft]),
  ready=!!plan&&plan.h.i===m.craft&&plan.P.length===m.ids.length;
  return {groups:ready?plan.P:[],ready,reason:!ready?'Deployment changed · cancel and select Paras again':!m.x?'Tap open ground you have seen'+(m.extra?' · 4 aboard, '+m.extra+' stay on ground':''):!dropGround(m.x,m.y)?'Choose open ground you have seen':plan.P.length+' Para group'+(plan.P.length===1?'':'s')+' will deploy here'}
 }
 // BHARAT_GROUND_TRANSPORT_SECOND_SEAT_V1 — keep the old primary dock action,
 // but list both currently executable intents for a half-filled selected carrier.
+// BHARAT_GROUND_TRANSPORT_FEEDBACK_V1
+function groundTransportMessage(reason){
+ switch(reason){
+  case 'This transport carries two Para groups':return 'Vehicle full · disembark a group first';
+  case 'Bring the Para group closer to the scout':return 'Bring the Para group closer to the vehicle';
+  case 'Clear ground must connect the Para group and scout':return 'Keep a clear path to the vehicle';
+  case 'Move the scout to open ground before disembarking':return 'Move the vehicle to open ground first';
+  case 'The selected scout no longer carries that Para group':return 'This group is no longer aboard';
+  case 'Scout transport is unavailable':return 'Ground transport is unavailable';
+  default:return reason||'Transport unavailable'
+ }
+}
+function expiredTransportMessage(L,v,a,b){
+ const changed='Transport selection changed · select the unit again';
+ if(L.length!==1||!scoutTransportOpen())return changed;
+ const board=v==='board-scout',p=byId.get(board?a:b),c=byId.get(board?b:a);
+ if(!groundCarrier(c)||!scoutTransportUnit(c,c.k)||!scoutTransportUnit(p,'para'))return changed;
+ if(L[0]!==c&&!(board&&L[0]===p))return changed;
+ // The first passenger or another nearby squad can become the new default.
+ // Diagnose the old IDs, but only the live dock choices can execute an order.
+ const reason=board?scoutBoardReason(p,c):scoutDisembarkReason(c,p);
+ return reason?groundTransportMessage(reason):changed
+}
+function transportLoadNote(c){
+ return groundPassengers(c).length===1?'1 Para group aboard · 1 seat free':'2 Para groups aboard · full'
+}
 function scoutTransportChoices(L){
  if(!campaignActive()||L.length!==1)return [];
  const choices=[],disembark=scoutDisembarkIntent(L);
- if(disembark?.para&&disembark.scout)choices.push({kind:'leave',intent:disembark,action:'disembark-scout:'+disembark.scout.i+':'+disembark.para.i,label:'Disembark',pic:'para',note:disembark.ready?groundPassengers(disembark.scout).length+' Para group'+(groundPassengers(disembark.scout).length===1?'':'s')+' aboard · disembark onto open ground':disembark.reason});
+ if(disembark?.para&&disembark.scout)choices.push({kind:'leave',intent:disembark,action:'disembark-scout:'+disembark.scout.i+':'+disembark.para.i,label:'Disembark',pic:'para',note:disembark.ready?transportLoadNote(disembark.scout):groundTransportMessage(disembark.reason)});
  const board=scoutBoardIntent(L);
  if(board?.para&&board.scout&&(!disembark||board.ready)){
   const driver=groundCarrier(L[0]);
-  choices.push({kind:'board',intent:board,action:'board-scout:'+board.para.i+':'+board.scout.i,label:driver?'Board nearby Paras':board.scout.k==='scout'?'Board scout':'Board missile vehicle',pic:driver?'para':board.scout.k,note:board.ready?(driver?'Nearby Para group':'Nearby ground transport')+' · '+(2-groundPassengers(board.scout).length)+' place(s) available':board.reason})
+  choices.push({kind:'board',intent:board,action:'board-scout:'+board.para.i+':'+board.scout.i,label:driver?'Board nearby Paras':board.scout.k==='scout'?'Board scout':'Board missile vehicle',pic:driver?'para':board.scout.k,note:board.ready?(driver?'Nearby Para group':'Nearby ground transport')+' · '+(groundPassengers(board.scout).length?'1 seat free':'2 seats free'):groundTransportMessage(board.reason)})
  }
  return choices
 }
@@ -7706,16 +7736,13 @@ function scoutTransportHint(L){
  return L.length===1&&groundCarrier(L[0])&&scoutTransportOpen()&&!scoutPassenger(L[0])?'Ground transport · space for two nearby Para groups.':''
 }
 function scoutTransportAction(v,a,b){
- if(!campaignActive()||!started||openingLocked()||dlg.open||S.won!=null||mode||boxMode||menuPage||powerGod>=0)return toast('Select a scout or nearby Para group first');
+ if(!campaignActive()||!started||openingLocked()||dlg.open||S.won!=null||mode||boxMode||menuPage||powerGod>=0)return toast('Select a vehicle or nearby Para group first');
  const L=units(),d=scoutTransportChoices(L).find(q=>q.action===v+':'+a+':'+b);
- if(!d){
-  const i=v==='board-scout'?scoutBoardIntent(L):scoutDisembarkIntent(L);
-  return toast(i?.reason||'Transport selection changed · select the unit again')
- }
- if(!d.intent.ready)return toast(d.intent.reason||'Transport unavailable');
+ if(!d)return toast(expiredTransportMessage(L,v,a,b));
+ if(!d.intent.ready)return toast(groundTransportMessage(d.intent.reason));
  const {para,scout}=d.intent;
  const problem=d.kind==='board'?boardScout(para,scout):disembarkScout(scout,para);
- if(problem)return toast(problem);
+ if(problem)return toast(groundTransportMessage(problem));
  choose([d.kind==='board'?scout.i:para.i]);save();
  // BHARAT_SCOUT_TRANSPORT_SAVE_NOTICE_V1: completed local action must not hide the durable save failure.
  if(!storageOK){const done=d.kind==='board'?'Para group aboard':'Paras disembarked';return toast(done+(slotConflict?' · not saved; another tab changed the campaign. Reload to continue the saved campaign.':' · not saved. Free browser storage and keep this page open.'))}
@@ -8049,7 +8076,7 @@ function act(s){
  if(v==='clear')menuPage&&sel.length?(menuPage='',mode=null,ui(true)):choose([]);else if(v==='back'){menuPage='';ui(true)}else if(v==='unfold'){fold(false);ui(true)}else if(v==='menu'&&k){if(k==='build'&&units().length&&units().every(waitingEngineer))return toast(engineersHoldNote());if(k==='build')view.hot=0;fold(false);menuPage=k;if(k!=='trade')sel=sel.filter(i=>!byId.get(i)?.q);if(k==='train')sel=[];ui(true)}
  else if(v==='menu')menu();else if(v==='autolv'){n.autoLv=((n.autoLv||0)+1)%AUTO.length;if(n.autoLv)n.ai.next=0;toast(n.autoLv?'Automation: '+AUTO[n.autoLv][0].toLowerCase()+'. You can still give any order yourself':'Automation is off');if(dlg.open)menu()}else if(v==='speed'){speed=speed===1?2:1;ui();if(dlg.open)menu()}else if(v==='pause'){if(S.won!=null)return over();paused=!paused;started=true;ui()}
  else if(v==='box')beginAddSelection();else if(v==='boxcancel'){if(boxMode)cancelAddSelection()}
- else if(v==='army'){let L=S.u.filter(u=>u.s===0&&!civ(u.k)&&!naval(u.k)&&u.k!=='scout'&&!royalUnit(u)&&!carriedPara(u)),all=sel.length===L.length&&L.length&&L.every(u=>sel.includes(u.i));if(all)L=S.u.filter(u=>u.s===0&&naval(u.k)).length?S.u.filter(u=>u.s===0&&naval(u.k)):L;if(!L.length)return toast(S.u.some(carriedPara)?'Paras are aboard scouts · select a scout to disembark':'No army yet. Build a '+(LITE?'military base':'barracks'));choose(L.map(u=>u.i));let g=L.reduce((a,u)=>[a[0]+u.x/L.length,a[1]+u.y/L.length],[0,0]);let c=nearest(L,...g).o;look(c.x,c.y)}
+ else if(v==='army'){let L=S.u.filter(u=>u.s===0&&!civ(u.k)&&!naval(u.k)&&u.k!=='scout'&&!royalUnit(u)&&!carriedPara(u)),all=sel.length===L.length&&L.length&&L.every(u=>sel.includes(u.i));if(all)L=S.u.filter(u=>u.s===0&&naval(u.k)).length?S.u.filter(u=>u.s===0&&naval(u.k)):L;if(!L.length)return toast(S.u.some(carriedPara)?'Paras aboard · select their vehicle to disembark':'No army yet. Build a '+(LITE?'military base':'barracks'));choose(L.map(u=>u.i));let g=L.reduce((a,u)=>[a[0]+u.x/L.length,a[1]+u.y/L.length],[0,0]);let c=nearest(L,...g).o;look(c.x,c.y)}
  else if(v==='idle'){let L=idleWorkers();if(!L.length)return toast(S.u.some(waitingEngineer)?engineersHoldNote():'No idle worker groups');let i=L.findIndex(u=>u.i===sel[0]);let u=L[(i+1)%L.length];choose([u.i]);look(u.x,u.y)}
  else if(v==='library'){if(!researchBase(0))return toast('Build an expedition fort first');libraryPage();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
  else if(v==='see'){if(+k)look(+k,+q)}else if(v==='tips'){let [,a]=advice()||[];if(!a)return;let [w,g]=a.split(':');if(w==='b'){choose([]);doBuild(g)}else if(w==='see'){let o=byId.get(+g);if(o){if(firstPhoneBattle()&&o===arrivalVillages()[0]){const p=openingBattleShot(o);if(p){cx=p.x;cy=p.y;z=p.z;clampCam()}}
@@ -8078,7 +8105,7 @@ function act(s){
   else if(mode.m==='build'){let w=placementProblem(mode);if(w)return toast(w);let crew=placementCrew(mode),kk=mode.k;if(construct(0,kk,mode.x,mode.y,crew)){view.ord=S.t;choose([])}else toast(why(0,'b',kk)||place(0,kk,mode.x,mode.y)||'Choose an available worker')}
   else if(mode.m==='drop'){
    if(mode.craft){const r=ropeModeState(mode);if(!r.ready||!dropGround(mode.x,mode.y))return toast(r.reason);
-    const n=airdrop(r.groups,mode.x,mode.y),deployed=r.groups.filter(u=>u.fly?.rope===mode.craft).map(u=>u.i);
+    const n=airdrop(r.groups,mode.x,mode.y,[mode.craft]),deployed=r.groups.filter(u=>u.fly?.rope===mode.craft).map(u=>u.i);
     if(!n||!deployed.length)return toast('No Paras could deploy');
     choose(deployed);const craft=byId.get(r.h?.i||mode?.craft)||S.u.find(h=>h.rope?.pickup&&deployed.some(i=>byId.get(i)?.fly?.rope===h.i));
     if(craft?.rope?.pickup&&cineMotion())cineGo({x:craft.x,y:craft.y+14,z:min(2.15,max(1.45,z))});

@@ -595,3 +595,9 @@ for layer in ('grain_path_cache','historical_slow_pause'):
 for layer in ('ground_transport_second_seat','worker_rally_water'):
     p.write_text(run_path('bharat/dev/'+layer+'.py')['apply_'+layer](p.read_text()))
 sw.write_text(sw.read_text().replace("version=prefix+'69'","version=prefix+'70'"))
+
+# v71: ground notices, rally bounds and selected helicopter validation.
+p.write_text(run_path('bharat/dev/ground_transport_feedback.py')['apply_ground_transport_feedback'](p.read_text()))
+sw.write_text(sw.read_text().replace("version=prefix+'70'","version=prefix+'71'"))
+for layer in ('worker_rally_edge','rope_selected_craft'):
+    p.write_text(run_path('bharat/dev/'+layer+'.py')['apply_'+layer](p.read_text()))
