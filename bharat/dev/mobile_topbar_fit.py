@@ -3,7 +3,13 @@ Revises the idea from Grok draft #106: accommodate all five resources plus
 Automation at narrow phone widths instead of forcing an overfull single row.
 """
 MARK = '/* BHARAT_MOBILE_TOPBAR_FIT_V1'
-END = '/* END BHARAT_MOBILE_TOPBAR_FIT_V1 */'
+END = '
+@media (max-width:480px) and (pointer:fine){
+ /* Narrow desktop-pointer toolbars: reduce gap to prevent 9px overflow without wrapping or changing coarse touch targets. */
+ #top{gap:2px;padding:3px 3px}
+ #top #res button{padding:2px 4px}
+}
+/* END BHARAT_MOBILE_TOPBAR_FIT_V1 */'
 
 CSS = r'''/* BHARAT_MOBILE_TOPBAR_FIT_V1: all portrait touch controls remain reachable. */
 @media (max-width:600px) and (orientation:portrait) and (pointer:coarse){
@@ -32,6 +38,12 @@ CSS = r'''/* BHARAT_MOBILE_TOPBAR_FIT_V1: all portrait touch controls remain rea
  #top:not(.opening-stock){flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
  #top:not(.opening-stock) #res{flex:1 0 100%}
  :root:has(#top:not(.opening-stock)){--hud-msg-top:110px}
+}
+
+@media (max-width:480px) and (pointer:fine){
+ /* Narrow desktop-pointer toolbars: reduce gap to prevent 9px overflow without wrapping or changing coarse touch targets. */
+ #top{gap:2px;padding:3px 3px}
+ #top #res button{padding:2px 4px}
 }
 /* END BHARAT_MOBILE_TOPBAR_FIT_V1 */
 '''

@@ -538,6 +538,12 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
  #top:not(.opening-stock) #res{flex:1 0 100%}
  :root:has(#top:not(.opening-stock)){--hud-msg-top:110px}
 }
+
+@media (max-width:480px) and (pointer:fine){
+ /* Narrow desktop-pointer toolbars: reduce gap to prevent 9px overflow without wrapping or changing coarse touch targets. */
+ #top{gap:2px;padding:3px 3px}
+ #top #res button{padding:2px 4px}
+}
 /* END BHARAT_MOBILE_TOPBAR_FIT_V1 */
 /* BHARAT_STORY_AUTO_SCROLL_FOCUS_V1 */
 #msg .story>p[tabindex="0"]:focus-visible{outline:1px solid #d8b47b;outline-offset:-1px;border-radius:3px}

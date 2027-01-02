@@ -6,7 +6,7 @@ const mark='/* BHARAT_MOBILE_TOPBAR_FIT_V1',end='/* END BHARAT_MOBILE_TOPBAR_FIT
 assert.equal(css.split(mark).length,2);
 const block=css.slice(css.indexOf(mark),css.indexOf(end)+end.length);
 const mediaRe=/@media\s*([^{}]+)\{([\s\S]*?\n)\}/g,media=[...block.matchAll(mediaRe)];
-assert.deepEqual(media.map(m=>m[1].trim()),[600,450,410,340].map(w=>'(max-width:'+w+'px) and (orientation:portrait) and (pointer:coarse)'));
+assert.deepEqual(media.map(m=>m[1].trim()),[...[600,450,410,340].map(w=>'(max-width:'+w+'px) and (orientation:portrait) and (pointer:coarse)'),'(max-width:480px) and (pointer:fine)']);
 assert.equal(block.replace(mediaRe,'').replace(/\/\*[\s\S]*?\*\//g,'').trim(),'');
 function rules(s){const r=new Map();for(const m of s.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{([^{}]+)\}/g)){const d=Object.fromEntries(m[2].split(';').filter(Boolean).map(p=>{const i=p.indexOf(':');return[p.slice(0,i).trim(),p.slice(i+1).trim()]}));r.set(m[1].trim(),d)}return r}
 const [portrait,stack,auto,narrow]=media.map(m=>rules(m[2]));
