@@ -461,3 +461,7 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/umayyad_camp_cloth
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/invader_mounted_dust.py')['apply_invader_mounted_dust'](p.read_text()))
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'59'",sw.read_text(),count=1))
+# Owner-requested crisp, understated campaign bullet and tracer visuals.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_crisp_tracers.py')['apply_campaign_crisp_tracers'](p.read_text()))
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'60'",sw.read_text(),count=1))
