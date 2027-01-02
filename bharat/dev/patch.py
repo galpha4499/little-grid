@@ -511,3 +511,9 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_architectura
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_sf_materials.py')['apply_para_sf_materials'](p.read_text()))
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'62'",sw.read_text(),count=1))
+
+# Portrait resource buttons meet 44px touch targets; narrow phones wrap cleanly.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_resource_targets.py')['apply_mobile_resource_targets'](p.read_text()))
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'63'",sw.read_text(),count=1))
+

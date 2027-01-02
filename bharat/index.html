@@ -510,6 +510,16 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
 }
 /* BHARAT_ADDITIVE_SELECTION_V1 */
 #head>button[data-a=boxcancel]{flex:none;min-height:44px;min-width:44px;height:44px;white-space:nowrap}
+/* BHARAT_MOBILE_RESOURCE_TARGETS_V1: portrait resource buttons are easy to tap. */
+@media (max-width:600px) and (orientation:portrait){
+ #res{gap:4px}
+ #res button{min-height:44px;padding:6px 4px;border-radius:8px}
+ #res svg{width:18px;height:18px}
+}
+@media (max-width:350px) and (orientation:portrait){
+ #res{grid-template-columns:repeat(3,1fr);gap:3px}
+ #res button{min-height:44px}
+}
 /* BHARAT_MOBILE_BUILD_TABS_V1: portrait phone Build categories are easy to tap. */
 @media (max-width:600px) and (orientation:portrait){
  #head .n>span:has(>.btab){display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
