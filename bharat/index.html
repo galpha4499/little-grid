@@ -6292,7 +6292,54 @@ function putMessage(q,html){
   if(after)old.insertAdjacentHTML('afterend',after);
  }else q.innerHTML=html;
  readingWorld=card?S:null;readingCard=card;readingMarkup=card?markup:'';
- q.dataset.h=html;paint(q);q.scrollLeft=l;return true
+ q.dataset.h=html;paint(q);q.scrollLeft=l;
+  // BHARAT_STORY_AUTO_SCROLL_V1 — long prose auto-scroll
+  if (card && markup) {
+    const p = q.querySelector('.story.cinematic-card > p');
+    if (p && p.scrollHeight > p.clientHeight + 8) {
+      storyAutoScroll(p);
+    } else {
+      storyAutoScroll(null); // cancel previous
+    }
+  } else {
+    storyAutoScroll(null);
+  }
+  return true
+}
+let storyAutoTimer = null, storyAutoRaf = null, storyAutoTarget = null;
+function storyAutoScroll(p) {
+  if (storyAutoTimer) { clearTimeout(storyAutoTimer); storyAutoTimer = null; }
+  if (storyAutoRaf) { cancelAnimationFrame(storyAutoRaf); storyAutoRaf = null; }
+  if (storyAutoTarget) {
+    storyAutoTarget.removeEventListener('pointerdown', stopStoryAuto);
+    storyAutoTarget.removeEventListener('wheel', stopStoryAuto);
+    storyAutoTarget.removeEventListener('touchstart', stopStoryAuto);
+  }
+  storyAutoTarget = null;
+  if (!p || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  storyAutoTarget = p;
+  const stopStoryAuto = () => storyAutoScroll(null);
+  p.addEventListener('pointerdown', stopStoryAuto, {once: true});
+  p.addEventListener('wheel', stopStoryAuto, {once: true, passive: true});
+  p.addEventListener('touchstart', stopStoryAuto, {once: true, passive: true});
+  storyAutoTimer = setTimeout(() => {
+    storyAutoTimer = null;
+    if (storyAutoTarget !== p) return;
+    const max = p.scrollHeight - p.clientHeight;
+    if (max <= 0) return;
+    const start = p.scrollTop, dist = max - start;
+    if (dist <= 4) return;
+    const duration = Math.min(8000, Math.max(2500, dist * 12)); // ~12ms per px, capped
+    const t0 = performance.now();
+    function step(now) {
+      if (storyAutoTarget !== p) return;
+      const t = Math.min(1, (now - t0) / duration);
+      p.scrollTop = start + dist * (1 - Math.pow(1 - t, 3)); // ease-out
+      if (t < 1) storyAutoRaf = requestAnimationFrame(step);
+      else storyAutoRaf = null;
+    }
+    storyAutoRaf = requestAnimationFrame(step);
+  }, 1600); // readable initial pause
 }
 const put=(q,s)=>{if(q.id==='msg')return putMessage(q,s);if(q.dataset.h!==s){let l=q.scrollLeft;q.innerHTML=s;q.dataset.h=s;paint(q);q.scrollLeft=l;if(q.id==='acts')requestAnimationFrame(()=>more(q));return true}}
 function headline(pic,name,sub,hp,extra=''){return '<canvas width=76 height=76 data-p="'+pic+'"></canvas><div class=n data-a=unfold><strong>'+name+'</strong><span>'+sub+'</span>'+(hp!=null?'<div class=hp><i style="width:'+Math.round(hp*100)+'%"></i></div>':'')+'</div>'+extra}

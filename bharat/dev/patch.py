@@ -532,3 +532,8 @@ sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'
 
 # Consume a confirmed replacement once even if touch/click events repeat before close.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/confirmed_reset_modal.py')['apply_confirmed_reset_modal'](p.read_text()))
+
+# Cycle grok 20270102-1309: long cinematic prose auto-scroll for mobile UX
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/story_auto_scroll.py')['apply_story_auto_scroll'](p.read_text()))
+# v64 draft cache bump for this iteration
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'64'",sw.read_text(),count=1))
