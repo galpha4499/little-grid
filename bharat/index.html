@@ -1226,7 +1226,8 @@ function go(u,x,y,dt,gx=x,gy=y){
  let a=u.x+vx/m*s,b=u.y+vy/m*s/YK
  // BHARAT_FORT_GATE_CORNER_V1: coarse lookahead near a gate may clip an adjacent wall; use the existing local corner recovery.
  // BHARAT_WORKER_CORNER_ROUTES_V1: builders and workers also recover from blocked wall/terrain corners.
- if(dry&&(at(a,b)===1||(routeOrder?.routeFinal||campaignActive()&&u.s===0&&(u.o?.a==='go'&&wl[cell(a,b)]||u.k==='citizen'&&['build','work'].includes(u.o?.a)))&&!step(domain(u),cell(a,b)))){let c=cell(u.x,u.y),cx=c%GW*C+5,cy=D(c/GW)*C+5,dx=cx-u.x,dy=(cy-u.y)*YK,m=Math.hypot(dx,dy)||1,ss=min(sp*dt,m);u.dryCorner=c;u.x+=dx/m*ss;u.y+=dy/m*ss/YK;u.boat=0;u.mv=1;return false}
+ // BHARAT_FORMATION_TERRAIN_CORNER_V1: explicit non-attacking formation orders use the same recovery for mountain/forest cuts before final-slot routing.
+ if(dry&&(at(a,b)===1||(routeOrder?.routeFinal||routeOrder&&!routeOrder.atk&&ground[cell(a,b)]>1||campaignActive()&&u.s===0&&(u.o?.a==='go'&&wl[cell(a,b)]||u.k==='citizen'&&['build','work'].includes(u.o?.a)))&&!step(domain(u),cell(a,b)))){let c=cell(u.x,u.y),cx=c%GW*C+5,cy=D(c/GW)*C+5,dx=cx-u.x,dy=(cy-u.y)*YK,m=Math.hypot(dx,dy)||1,ss=min(sp*dt,m);u.dryCorner=c;u.x+=dx/m*ss;u.y+=dy/m*ss/YK;u.boat=0;u.mv=1;return false}
  if(!flies(u.k)&&!naval(u.k)){let w=at(a,b)===1;if(w!==!!u.boat){u.wait=N(u.s).power===4?0:1.4;u.boat=w?1:0}}
  if(u.wait>0){u.wait-=dt;u.mv=1;return false}
  if(u.s===1&&!flies(u.k)&&!naval(u.k)&&wl[cell(a,b)]&&!wl[cell(u.x,u.y)])return breach(u,a,b)
@@ -4551,14 +4552,23 @@ function drawAncientBridges(){
  }
 }
 // BHARAT_ROYAL_LANDMARK_POLISH_V2 — one cached fortified royal village.
+// BHARAT_ROYAL_GATE_CRAFT_V1 — original warm sandstone masonry material.
 function royalSandstoneCell(col,row){
- return decal('royal-sandstone-'+col+'-'+row,48,56,(g)=>{
+ return decal('royal-sandstone-craft-v1-'+col+'-'+row,48,56,(g)=>{
   wallCell(g,col,row,0,16);
   g.save();g.setTransform(1,0,0,1,0,0);
   try{const im=g.getImageData(0,0,144,168),d=im.data;
    for(let i=0;i<d.length;i+=4)if(d[i+3]){
     const l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2],blue=d[i+2]-d[i]>38&&d[i+2]-d[i+1]>20;
-    if(!blue){d[i]=clampMath(l*1.11+8);d[i+1]=clampMath(l*1.02+5);d[i+2]=clampMath(l*.83+3)}
+    if(!blue){
+     // Same existing masonry pixels/alpha. Accent the old chiseled relief
+     // with warmer sandstone, shadowed mortar and sparse material variation.
+     const X=(i/4)%144,Y=Math.floor(i/576),grain=Math.sin(X*.41+Y*.13)*1.8+Math.sin(Y*.65-X*.21)*1.4;
+     const shade=(l-128)*.06;
+     d[i]=clampMath(l*1.09+14+grain+shade);
+     d[i+1]=clampMath(l*.98+6+grain+shade);
+     d[i+2]=clampMath(l*.76+4+grain+shade)
+    }
    }g.putImageData(im,0,0)
   }catch{}g.restore();
  });
@@ -4628,16 +4638,35 @@ function drawPastFort(b){
   g.drawImage(householdDetails(true),-72,-47,144,94);
   // Open gate: the worn centre track is visible between the low stone wings.
   if(ART.walls){lowWall(0,1,-22,22);lowWall(0,1,22,22);for(let a of [-32,32])lowWall(1,6,a,22,.9)}
-  for(let a of [-9,9]){
-   path([[a-1.5,21],[a+1.5,21],[a+1.5,13],[a-1.5,13]],'#63503d');
-   path([[a-.8,13],[a-.8,21]],'#a8875b',1);
+  // Existing gate wings: two very small woven court cloths sit on the masonry
+  // facade rather than the lane. No new wall/arch or opening obstruction.
+  if(ART.walls)for(const u of [-19,19]){
+   path([[u-3.0,13.6],[u+2.7,13.6],[u+2.7,20.5],[u+.15,19.3],[u-2.4,20.5]],'#52433570');
+   path([[u-2.7,13.2],[u+2.6,13.2],[u+2.2,19.9],[u-.2,18.8],[u-2.5,19.9]],'#466781');
+   path([[u-2.5,13.45],[u+2.3,13.45]],'#bea175',.62);
+   path([[u-2.5,13.8],[u-2.3,19.35],[u-.2,18.32],[u+2,19.35],[u+2.3,13.8]],'#bda16b',.37);
+   path([[u-.75,14.1],[u-.60,18.6]],'#89a1a6a0',.50);
+   path([[u+1.1,14.1],[u+1.0,18.6]],'#2c4d64b0',.48);
+   path([[u-3.05,13.1],[u+2.92,13.1]],'#9f8054',.58);
   }
-  // A small royal blue pennant on a gatepost, within the original footprint.
+  // Original gatepost positions: carved sandstone feet and wood/bronze joints,
+  // same width, height and open route as the earlier drawing.
+  for(let a of [-9,9]){
+   path([[a-1.5,21],[a+1.5,21],[a+1.5,13],[a-1.5,13]],'#6c5234');
+   path([[a-.85,13],[a-.85,21]],'#b18d59',.96);
+   path([[a-1.4,19.9],[a+1.4,19.9],[a+1.4,21],[a-1.4,21]],'#9e8052');
+   path([[a-1.4,13],[a+1.4,13],[a+1.4,14.15],[a-1.4,14.15]],'#c1a16b');
+   path([[a-1.25,16.15],[a+1.25,16.15]],'#bd9855',.68)
+  }
+  // Same royal pennant outline; folds and ochre stitchwork catch eastern light.
   path([[9,14],[9,-1]],'#4e4334',1.15);path([[9.4,14],[9.4,-1]],'#c1ab78',.4);
-  path([[9,-1],[15,1],[21,0],[18,4],[21,7],[15,6],[9,5]],'#476d8f');
-  path([[9,-1],[15,1],[21,0]],'#c6aa75',.65);
-  path([[9,5],[15,6],[21,7]],'#9e854f',.6);
-  oval(9,-1,.8,.8,'#bba16d');
+  path([[9,-1],[15,1],[21,0],[18,4],[21,7],[15,6],[9,5]],'#496d88');
+  path([[9,-1],[15,1],[15.5,6],[9,5]],'#66899b');
+  path([[15,1],[18,4],[15.5,6]],'#365a70');
+  path([[9,-1],[15,1],[21,0]],'#d4b174',.73);
+  path([[9,5],[15,6],[21,7]],'#c09a58',.65);
+  path([[9.65,.2],[14.25,1.65],[20.0,.88]],'#e1c38b99',.35);
+  oval(9,-1,.8,.8,'#c9ad6e');
  });
  x.drawImage(picture,b.x-56,b.y-64,112,128);if(b.hp<b.mx*.55)smoke(b.x-12,b.y-14)
 }
@@ -5008,6 +5037,11 @@ const fold=v=>document.body.classList.toggle('fold',v)
 function choose(ids,keep){fold(false);sel=ids;if(!keep)mode=null;boxMode=false;menuPage='';ui(true)}
 // BHARAT_ADDITIVE_SELECTION_V1 — no queued orders or saved fields; explicit UI mode only.
 const selectableArmy=u=>u?.s===0&&u.hp>0&&!u.q&&!civ(u.k)&&!royalUnit(u);
+// BHARAT_COMMAND_DOCK_TRUTH_V1 — labels/handlers share the same eligibility.
+const groundExplorer=u=>selectableArmy(u)&&!naval(u.k)&&!flies(u.k)&&!u.fly;
+const groundFortifier=u=>selectableArmy(u)&&elite(u)&&!u.fly&&!u.boat;
+const allExploring=L=>L.length>0&&L.every(u=>u.explore);
+const allFortified=L=>L.length>0&&L.every(u=>u.fortified);
 function beginAddSelection(){
  const existing=units().filter(selectableArmy);
  if(!existing.length)return toast('Select an army unit first');
@@ -5211,16 +5245,24 @@ function skyLine(b){
  let n=N(0),w=watch(0),up=n.sat||0
  return (b.k==='lift'?'Satellites at half cost and time · ':b.k==='dish'?'All land charted · ':'')+(!up?'No satellites yet':up+' of '+ORBIT.n+' satellites'+(w===2?' · the whole map stays in view':!working(0,'dish')?' · needs a working tracking station':w?' · overhead for '+passLeft(0)+'s':' · next pass in '+passLeft(0)+'s'))
 }
+// BHARAT_ROLE_TRAINING_QUEUE_V1 — the global role button chooses a genuinely usable, earliest FIFO.
+function roleTrainingQueueReason(c){
+ if(c.off>0)return 'This settlement is temporarily offline';
+ if(c.q.length>=6)return 'The queue is full';
+ if(c.q.some(q=>!campaignAllowed(q.ty,q.k)))return 'Cancel unavailable orders in this queue first';
+ return ''
+}
 function roleTrainingCity(role){
  if(!['engineer','villager'].includes(role))return null;
- return cities(0).filter(c=>c.hp>0&&c.done>=1&&!c.as&&(role==='engineer'?expeditionHQ(c):!expeditionHQ(c)))
- .sort((a,b)=>a.q.length-b.q.length||a.i-b.i)[0]||null
+ const all=cities(0).filter(c=>c.hp>0&&c.done>=1&&!c.as&&(role==='engineer'?expeditionHQ(c):!expeditionHQ(c)));
+ const ready=all.filter(c=>!roleTrainingQueueReason(c));
+ const wait=c=>c.q.reduce((total,q)=>total+max(0,q.T-q.t),0)/(openTown(c)&&district(c).clock?1.2:1);
+ return ready.sort((a,b)=>wait(a)-wait(b)||a.i-b.i)[0]||all.sort((a,b)=>a.q.length-b.q.length||a.i-b.i)[0]||null
 }
 function roleTrainingName(role){return role==='engineer'?'Engineers':'Sindhi villagers'}
 function roleTrainingReason(role,c=roleTrainingCity(role)){
  if(!c)return role==='engineer'?'No expedition fort is ready':'No civilian town is ready';
- if(c.q.length>=6)return 'The queue is full';
- return why(0,'u','citizen',c)
+ return roleTrainingQueueReason(c)||why(0,'u','citizen',c)
 }
 function campaignTrainingButtons(){
  return ['engineer','villager'].map(role=>{
@@ -5461,10 +5503,10 @@ function ui(force){
    if(b.miss&&!campaignActive()){a+=order_('m','cruise',b,'Cruise missile','cruise')+order_('m','nuke',b,'Nuclear missile','nuke');for(let k of ['nuke','cruise']){let m=b.miss.filter(q=>q===k).length;if(m)a=btn('launch:'+k,'Launch',k,{n:m,on:1})+a}}}
  }else if(o&&o.s>0){h=headline((o.k)+',1',o.q?(o.k==='city'?o.name:B[o.k][0]):U[o.k][0],(o.hive?'Hive · '+(o.hp<=0?'Walls down. Send infantry to cleanse it.':Math.ceil(max(0,o.hp))+' health'):(nameOf(o.s)+' · ')+(o.k==='city'&&o.hp<=0?'Walls down. Send Paras or Sindhi spearmen to occupy it.':Math.ceil(max(0,o.hp))+' health')),max(0,o.hp)/(o.mx||maxHp(o.s,o.k)),X)}
  else if(L.length){
-  let m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>(u.still>4||u.fortified)&&(cls(u.k)==='inf'||cls(u.k)==='at'))
-  h=headline(L.every(u=>u.villager)?'village1':k,workerDockLabel(L)||(L.every(u=>u.villager)?(L.length>1?L.length+' × ':'')+'Sindhi villagers':L.length===1&&L[0].leader?L[0].leader:m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0]),L.every(waitingEngineer)?engineersHoldNote():att?'Losing health in enemy land. Bring a supply truck.':openingParasHint(L)?openingParasHint(L):royalEscortHint(L)?royalEscortHint(L):dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':L.every(u=>u.explore)?'Exploring. Tap the ground to take back control.':firstPhoneBattle()&&L.every(u=>u.k==='para')?'Tap open ground beside the temple to advance. Tap a red enemy to attack.':firstArrivalBattle()&&L.every(u=>u.k==='para')?'Tap the temple or nearby ground to advance. Tap a red enemy to attack.':workerDockNote(L)|| (m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11]),hp,(offscreenOpeningParas(L)?'<button data-a=locateparas aria-label="Locate selected Paras">Locate</button>':'')+X)
+  let ex=L.filter(groundExplorer),ft=L.filter(groundFortifier),m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>(u.still>4||u.fortified)&&(cls(u.k)==='inf'||cls(u.k)==='at'))
+  h=headline(L.every(u=>u.villager)?'village1':k,workerDockLabel(L)||(L.every(u=>u.villager)?(L.length>1?L.length+' × ':'')+'Sindhi villagers':L.length===1&&L[0].leader?L[0].leader:m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0]),L.every(waitingEngineer)?engineersHoldNote():att?'Losing health in enemy land. Bring a supply truck.':openingParasHint(L)?openingParasHint(L):royalEscortHint(L)?royalEscortHint(L):dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':allExploring(ex)?(ex.length<L.length?'Ground units exploring. Tap the ground to take back control.':'Exploring. Tap the ground to take back control.'):firstPhoneBattle()&&L.every(u=>u.k==='para')?'Tap open ground beside the temple to advance. Tap a red enemy to attack.':firstArrivalBattle()&&L.every(u=>u.k==='para')?'Tap the temple or nearby ground to advance. Tap a red enemy to attack.':workerDockNote(L)|| (m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11]),hp,(offscreenOpeningParas(L)?'<button data-a=locateparas aria-label="Locate selected Paras">Locate</button>':'')+X)
   if(L.some(u=>u.k==='citizen')){if(L.some(availableWorker))a+=btn('menu:build','Build','works')}
-  else{a+=btn('stop','Hold here','fort');if(L.some(elite))a+=btn('fortify',L.filter(elite).every(u=>u.fortified)?'Leave fortification':'Fortify','wall',{on:L.filter(elite).every(u=>u.fortified)});if(L.some(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)))a+=btn('explore',L.every(u=>u.explore)?'Stop exploring':'Explore','scout',{on:L.every(u=>u.explore)});if(L.some(u=>u.k==='sf'||u.k==='para'&&ropeNear(u))){let rd=dropUnits(L).length,wait=L.filter(u=>elite(u)&&u.dropT>S.t).map(u=>u.dropT-S.t),name=L.some(u=>u.k==='para')?'Helicopter deploy':'Airdrop';a+=btn('drop',name+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),name==='Helicopter deploy'?'heli':'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+(L.some(selectableArmy)?btn('box','Select more','troops'):'')}
+  else{a+=btn('stop','Hold here','fort');if(ft.length)a+=btn('fortify',allFortified(ft)?'Leave fortification':'Fortify','wall',{on:allFortified(ft)});if(ex.length)a+=btn('explore',allExploring(ex)?'Stop exploring':'Explore','scout',{on:allExploring(ex)});if(L.some(u=>u.k==='sf'||u.k==='para'&&ropeNear(u))){let rd=dropUnits(L).length,wait=L.filter(u=>elite(u)&&u.dropT>S.t).map(u=>u.dropT-S.t),name=L.some(u=>u.k==='para')?'Helicopter deploy':'Airdrop';a+=btn('drop',name+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),name==='Helicopter deploy'?'heli':'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+(L.some(selectableArmy)?btn('box','Select more','troops'):'')}
   if(L.every(u=>u.k==='citizen')&&L.some(availableWorker))a=btn('auto','Find work','farm')+a
  }
  put($('#head'),h);let ac=$('#acts');put(ac,a);ac.hidden=!a;$('#panel').hidden=openingHud||!h;$('#side').hidden=openingHud||!!h
@@ -5715,11 +5757,19 @@ function act(s){
  else if(v==='strike'){let w=whyStrike(0,k);if(w)return toast(w);if(k==='rogue')return page('Unleash your AI?','<p>For 30 seconds every enemy vehicle and gun obeys you. Then, for 30 seconds, yours turn on you.</p><p>Your data centre burns out, your AI falls back to General AI, and the doomsday clock drops by two'+(S.doom<=2?'. <b>That ends the world, and nobody wins.</b>':' to '+(S.doom-2)+'.')+'</p><div class=row><button class="btn big" data-a=close>Hold it</button><button class="btn big" data-a=unleash>Unleash</button></div>');mode={m:'strike',k,x:0,y:0};ui(true)}
  else if(v==='unleash'){dlg.close();let w=strike(0,'rogue',0,0);if(w)toast(w);choose([])}
  else if(v==='air'){if(campaignActive())return toast('Aircraft strikes are not available in this campaign');mode={m:'air',b:+k};ui(true)}else if(v==='launch'){if(campaignActive())return toast('Strategic launches are not available in this campaign');mode={m:'launch',k,b:b.i,x:0,y:0};ui(true)}
- else if(v==='fortify'){let L=units().filter(u=>elite(u)&&!u.fly&&!u.boat),on=!L.every(u=>u.fortified);for(let u of L){give(u,null);u.fortified=on?1:0;u.explore=0;u.post=null}toast(on?'Fortified position · reduced damage while stationary':'Fortification released');ui(true)}
+ else if(v==='fortify'){let L=units().filter(groundFortifier);if(!L.length)return toast('Select grounded special forces');let on=!allFortified(L);for(let u of L){give(u,null);u.fortified=on?1:0;u.explore=0;u.post=null}toast(on?'Fortified position · reduced damage while stationary':'Fortification released');ui(true)}
  else if(v==='stop'){for(let u of units()){give(u,null);u.fortified=0;u.post=null;u.explore=0}}
- else if(v==='explore'){let L=units().filter(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)&&!u.fly);if(!L.length)return;let on=L.every(u=>u.explore);for(let u of L){u.explore=on?0:1;give(u,null);u.idle=on?0:1;u.xgoal=null}toast(on?'Exploring stopped':'Exploring. They will keep finding new ground');ui(true)}
+ else if(v==='explore'){let L=units().filter(groundExplorer);if(!L.length)return toast('Select ground army units to explore');let on=allExploring(L);for(let u of L){u.explore=on?0:1;give(u,null);u.idle=on?0:1;u.xgoal=null}toast(on?'Exploring stopped':'Exploring. They will keep finding new ground');ui(true)}
  else if(v==='drop'){let L=dropUnits(units());if(!L.length)return toast('No special forces are ready to drop');mode={m:'drop',rope:L.some(u=>u.k==='para'),ids:L.map(u=>u.i),x:0,y:0};ui(true)}else if(v==='march'){if(n.res.food>=60&&n.march<=0){n.res.food-=60;n.march=20;toast('The whole army moves faster for 20s')}else toast(n.march>0?'Already marching':'Needs 60 food')}
- else if(v==='only')choose(units().filter(u=>u.k===k).map(u=>u.i));else if(v==='home'){let L=units(),c=nearest(cities(0),L[0].x,L[0].y)?.o;if(c)send(L,c.x,c.y+50,'move')}
+ else if(v==='only')choose(units().filter(u=>u.k===k).map(u=>u.i));else if(v==='home'){
+  const L=units().filter(u=>u.hp>0&&!waitingVIP(u)&&!waitingEngineer(u)&&u.k!=='van');
+  if(!L.length)return toast('No selected units can fall back yet');
+  const c=nearest(cities(0),L[0].x,L[0].y)?.o;
+  if(!c)return toast('No friendly settlement to fall back to');
+  // Explicit movement replaces exploration, as with an ordinary ground tap.
+  for(const u of L){u.explore=0;u.xgoal=null}
+  send(L,c.x,c.y+50,'move');view.ord=S.t;toast('Falling back to '+c.name);ui(true)
+ }
  else if(v==='auto'){
   let selected=units(),L=selected.filter(availableWorker);
   if(!L.length)return toast(selected.some(waitingEngineer)?engineersHoldNote():'Select a worker group');

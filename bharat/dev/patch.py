@@ -325,3 +325,18 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/worker_dock_truth.
 # Original Qasim cloth standard, attached to the existing mounted escort.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/qasim_regalia.py')['apply_qasim_regalia'](p.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'51'",sw.read_text(),count=1))
+
+# Global role shortcuts pick the available settlement with earliest existing FIFO completion.
+exec(compile(open('bharat/dev/role_training_queue.py').read(),'bharat/dev/role_training_queue.py','exec'))
+
+# Tactical dock labels and explicit retreat follow actual grounded unit eligibility.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/command_dock_truth.py')['apply_command_dock_truth'](p.read_text()))
+
+# Original warm royal gate sandstone and woven ornament on the existing facade.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/royal_gate_craft.py')['apply_royal_gate_craft'](p.read_text()))
+
+# Existing dry local recovery for non-attacking formation terrain corners before the final slot.
+exec(compile(open('bharat/dev/formation_terrain_corner.py').read(),'bharat/dev/formation_terrain_corner.py','exec'))
+
+# Cache the final continuous candidate including the carriage material derivative.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'52'",sw.read_text(),count=1))
