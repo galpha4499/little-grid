@@ -601,3 +601,7 @@ p.write_text(run_path('bharat/dev/ground_transport_feedback.py')['apply_ground_t
 sw.write_text(sw.read_text().replace("version=prefix+'70'","version=prefix+'71'"))
 for layer in ('worker_rally_edge','rope_selected_craft'):
     p.write_text(run_path('bharat/dev/'+layer+'.py')['apply_'+layer](p.read_text()))
+
+# v72: keep the first playable frame on the correct side of Continue.
+p.write_text(run_path('bharat/dev/monotonic_frame_clock.py')['apply_monotonic_frame_clock'](p.read_text()))
+sw.write_text(sw.read_text().replace("version=prefix+'71'","version=prefix+'72'"))

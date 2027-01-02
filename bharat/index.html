@@ -8528,8 +8528,11 @@ function paintGod(){
 }
 
 function frame(now){
+ // BHARAT_MONOTONIC_FRAME_V1: a queued frame may be older than the clock
+ // reset in Continue or Retry. Don't simulate backward or count it twice.
+ if(now<last)now=last;
  // Effects step down when frames run late and return once there is room again.
- if(!paused&&now-last<200){pace_+=(now-last-pace_)*.03;ease=pace_>30?2:pace_>23?max(1,ease):pace_<18.5?0:ease}
+ if(!paused&&now>last&&now-last<200){pace_+=(now-last-pace_)*.03;ease=pace_>30?2:pace_>23?max(1,ease):pace_<18.5?0:ease}
  let d=min(.12,(now-last)/1000)*speed;last=now
  if(openingLocked())acc=0;
  else if(!paused&&!document.hidden&&S&&S.won==null){acc+=handGod?d*.15:d;let n=0;while(acc>=.1&&n++<3){tick(.1);acc-=.1}if(acc>.1)acc=0}

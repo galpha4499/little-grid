@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),page=require('./page_stub.cjs');
+(async()=>{
+ const store=new Map(),p=page('.',{store,w:390,h:844,touch:true});await p.settle();const E=p.E;
+ E("act('begin');act('historycontinue');act('storynext');act('storynext');act('storynext')");
+ assert(E('!openingLocked()&&!paused&&S.t===0'));
+ const a=E('last');const before=E('pack()');
+ E('frame(last-16)');const after=E('({acc,last,t:S.t})');
+ console.log('Final Continue callback older than reset:',after,'packEqual',E('pack()')===before);assert(after.acc===0&&after.last===a);assert.equal(E('pack()'),before);
+ E('save()');const q=page('.',{store,w:390,h:844,touch:true});await q.settle();q.E("act('resume')");
+ const r=q.E,old=r('last');
+ const durable=r('pack()');r('frame(last-16)');const stale=r('({acc,last,t:S.t})');
+ console.log('Fresh saved world resume older callback:',stale);assert(stale.acc===0&&stale.last===old);assert.equal(r('pack()'),durable);
+ r('frame(last+100)');assert.equal(r('S.t'),.1);
+ E("newGame(0,1,0,2,true);started=true;paused=false;sel=[];mode=null;S.dialogue=[];look(470,1325);draw(1)");
+ const s=E('S.u.find(u=>u.s===0&&u.k==="scout").i');
+ E('var testU=byId.get('+s+');vehicleAngle(testU,1);roadVehiclePose(testU,testU.x,testU.y,testU.a??0,S.t+.1);');
+ E('unpack(pack())');
+ assert(E('byId.get('+s+')!==testU&&!headings.has(byId.get('+s+'))&&!roadVisualPoses.has(byId.get('+s+'))'));
+ console.log('Restored campaign drops old time-bearing WeakMap objects, no saved stale pose');
+})().catch(e=>{console.error(e);process.exit(1)});
