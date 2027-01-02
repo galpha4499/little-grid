@@ -459,5 +459,7 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/stronghold_recaptu
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/umayyad_camp_cloth.py')['apply_umayyad_camp_cloth'](p.read_text()))
 # Anchored travel-based ground dust for existing mounted invader units.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/invader_mounted_dust.py')['apply_invader_mounted_dust'](p.read_text()))
+# Consistent campaign worship and settlement terminology.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_worship_wording.py')['apply_campaign_worship_wording'](p.read_text()))
 # Cache the next independently verified candidate.
-sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'59'",sw.read_text(),count=1))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'60'",sw.read_text(),count=1))
