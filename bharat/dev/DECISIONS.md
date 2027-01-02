@@ -605,3 +605,8 @@ Paired Map 2 follow-up: all 576 pairs matched state, camera, zoom and simulation
 All eight browser stress runs and six fresh openings passed. Warm matched repeats on Map 2 gave 49.50→49.05 ms and 57.70→58.40 ms with matching camera and packed state. Map 1 phone width measured 22.50→24.50 ms. No physical phone timing claim, no story or balance edits. All 15 optional dialogue additions from the separately authored v62 layer remain intact and off by default.
 
 All 215 Node checks, 20 distinct campaign results, seven genuine legacy-save migrations and the full-health 1337 checkpoints passed. Portable boot rendered both maps without external requests, and all 64 cache entries resolve. On native high-DPR software Canvas, one rotating crowd at 375×812 was slower (26.53→49.26 ms, reverse pair 60.39→93.12 ms). No other size crossed the material threshold. This synthetic draw fixture bypasses the changed frame callback. Keep monitoring, not a claim of a general speed gain.
+
+### Jan 2, 20:10 — continuous cycle: understated tracer refinement
+- **Creative call:** campaign gunfire and shot tracers made thinner and more faded (lower alpha, slightly narrower) for better historical consistency and less visual noise. Same timing, count, and non-campaign rendering. No simulation, save, or story change.
+- Verified: smoke.cjs and campaign_crisp_tracers.test.cjs logic checks pass (canvas module unavailable in this environment).
+

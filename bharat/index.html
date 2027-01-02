@@ -6682,7 +6682,7 @@ function drawFx(f){
  let p=1-f.l/f.m;if(p<0||p>=.67||['boom','ruin','nuke','dustfall'].includes(f.k))return
  let q=p*1.5,far=Math.hypot(f.c-f.a,f.d-f.b),lift=f.k==='shell'||f.k==='stone'?min(86,18+far*.32):f.k==='rocket'?far*.07:0,at_=v=>[f.a+(f.c-f.a)*v,f.b+(f.d-f.b)*v-Math.sin(v*Math.PI)*lift],[a,b]=at_(q)
  if(f.k==='arrow'){for(let j=0;j<5;j++){let e=q*1.15-j*.05;if(e<0||e>1)continue;let o=(j-2)*3,h=Math.sin(e*Math.PI)*16,X=f.a+(f.c-f.a)*e+o,Y=f.b+(f.d-f.b)*e-3-h,e2=min(1,e+.05),h2=Math.sin(e2*Math.PI)*16;stroke([[X,Y],[f.a+(f.c-f.a)*e2+o,f.b+(f.d-f.b)*e2-3-h2]],'#3b2a18',.9)}return}
- // BHARAT_CAMPAIGN_CRISP_TRACERS_V1 — thin, tapered fictional tracers.
+ // BHARAT_CAMPAIGN_CRISP_TRACERS_V2 — thinner, more faded fictional tracers for historical consistency.
  if(f.k==='gunfire'&&campaignActive()){
   const dx=f.c-f.a,dy=f.d-f.b,nx=far?-dy/far:0,ny=far?dx/far:0;
   x.save();
@@ -6695,9 +6695,9 @@ function drawFx(f){
     const tail=far?head-min(far*(head-e),10)/far:e;
     const mid=tail+(head-tail)*.6;
     const at=v=>[f.a+dx*v+nx*o,f.b+dy*v-3+ny*o];
-    x.globalAlpha=alpha*.42;stroke([at(tail),at(head)],'#34291e',1.65);
-    x.globalAlpha=alpha*.72;stroke([at(tail),at(mid)],'#c7aa80',.7);
-    x.globalAlpha=alpha*.94;stroke([at(mid),at(head)],'#f0dfb8',.95);
+    x.globalAlpha=alpha*.32;stroke([at(tail),at(head)],'#2a2218',1.4);
+    x.globalAlpha=alpha*.58;stroke([at(tail),at(mid)],'#b89a70',.55);
+    x.globalAlpha=alpha*.82;stroke([at(mid),at(head)],'#e8d4a8',.8);
    }
   }finally{x.restore()}
   return;
@@ -6713,9 +6713,9 @@ function drawFx(f){
   try{
    x.globalCompositeOperation='source-over';
    const alpha=x.globalAlpha;
-   x.globalAlpha=alpha*.42;stroke([at_(start),[a,b]],'#34291e',1.8);
-   x.globalAlpha=alpha*.72;stroke([at_(start),at_(mid)],'#c7aa80',.8);
-   x.globalAlpha=alpha*.94;stroke([at_(mid),[a,b]],'#f0dfb8',1.05);
+   x.globalAlpha=alpha*.32;stroke([at_(start),[a,b]],'#2a2218',1.5);
+   x.globalAlpha=alpha*.58;stroke([at_(start),at_(mid)],'#b89a70',.6);
+   x.globalAlpha=alpha*.82;stroke([at_(mid),[a,b]],'#e8d4a8',.85);
   }finally{x.restore()}
   return;
  }
