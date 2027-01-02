@@ -23,7 +23,7 @@ const ROAD_VISUAL_KEYS=new Set(['scout','truck','general','atgm','van','merchant
 // unit fields, bearings, movement rules, saves or helicopter art change.
 function modernGroundBob(u,now){
  if(!campaignRoadVisual(u,u.k)||!u.mv)return 0;
- const amp=u.k==='truck'?.52:(u.k==='merchant'||u.k==='van'?.38:.32);
+ const amp=u.k==='truck'?.48:(u.k==='merchant'||u.k==='van'?.36:.30); // refined for smoother visual weight
  return Math.sin(now*(u.k==='truck'?5.4:6.6)+u.i*.73)*amp;
 }
 function drawModernGroundShadow(u,a,b,yaw){
