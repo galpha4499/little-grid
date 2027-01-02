@@ -510,6 +510,35 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
 }
 /* BHARAT_ADDITIVE_SELECTION_V1 */
 #head>button[data-a=boxcancel]{flex:none;min-height:44px;min-width:44px;height:44px;white-space:nowrap}
+/* BHARAT_MOBILE_TOPBAR_FIT_V1: all portrait touch controls remain reachable. */
+@media (max-width:600px) and (orientation:portrait) and (pointer:coarse){
+ :root{--hud-msg-top:62px}
+ #top{padding:3px 4px;gap:4px}
+ #top #res{min-width:0}
+ #top #res button{box-sizing:border-box;min-width:44px;min-height:44px;height:44px;touch-action:manipulation}
+ #top #res span{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #top #stat button:is(*){box-sizing:border-box;width:44px;min-width:44px;min-height:44px;height:44px;flex:none;touch-action:manipulation}
+}
+@media (max-width:450px) and (orientation:portrait) and (pointer:coarse){
+ /* Stack icon over value within the same existing 44px button, avoiding
+    cramped or overlapping numbers. No new menu or hidden resource. */
+ #top #res button{flex-direction:column;gap:1px;padding:2px 3px;align-items:center;justify-content:center}
+ #top #res button svg{width:14px;height:14px}
+ #top #res button span{font-size:13px;line-height:1.12}
+}
+@media (max-width:410px) and (orientation:portrait) and (pointer:coarse){
+ /* Automation adds a third 44px command. Give those controls their own row
+    rather than allowing the five resource buttons to overflow. */
+ #top:not(.opening-stock):has(#stat .auto){flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+ #top:not(.opening-stock):has(#stat .auto) #res{flex:1 0 100%}
+ :root:has(#top:not(.opening-stock) #stat .auto){--hud-msg-top:110px}
+}
+@media (max-width:340px) and (orientation:portrait) and (pointer:coarse){
+ #top:not(.opening-stock){flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+ #top:not(.opening-stock) #res{flex:1 0 100%}
+ :root:has(#top:not(.opening-stock)){--hud-msg-top:110px}
+}
+/* END BHARAT_MOBILE_TOPBAR_FIT_V1 */
 /* BHARAT_MOBILE_BUILD_TABS_V1: portrait phone Build categories are easy to tap. */
 @media (max-width:600px) and (orientation:portrait){
  #head .n>span:has(>.btab){display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
@@ -810,7 +839,15 @@ function campaignSupplyAdvice(r){
  // Keep the Map 1 objective on the three commissioned works until complete.
  if(S.sc.map===1&&!arrivalResourcesReady()){
   for(let k of ['oil','metal'])if(!arrivalResourceReady(SUPPLY_SOURCE[k]))return supplySourceAdvice(k,true);
-  let b=mine(0,'barracks')[0];return b?['Military base under construction · let the crew finish','see:'+b.i]:supplyBuild('barracks',n)
+  const bases=mine(0,'barracks').filter(b=>b.hp>0&&b.done<1);
+  if(!bases.length)return supplyBuild('barracks',n);
+  const building=b=>S.u.some(u=>u.s===0&&u.hp>0&&u.k==='citizen'&&workerCan(u,b)&&u.o?.a==='build'&&u.o.id===b.i);
+  const staffed=bases.find(building);
+  if(staffed)return ['Military base under construction · let the crew finish','see:'+staffed.i];
+  const b=bases[0];
+  // Any one completed barracks satisfies the existing milestone. If the
+  // commissioned crew was moved or lost, tell the player how to resume it.
+  return ['Military base unfinished · select an engineer, then tap the site','see:'+b.i]
  }
  // Urgent low stocks first; otherwise establish both oil and metal production.
  for(let k of ['oil','metal','food','timber','wealth'])if(n.res[k]<SUPPLY_LOW[k]){
@@ -1034,8 +1071,13 @@ function host(){
  for(let u of mineU)if(!u.guard&&!u.o&&!u.tg&&u.still>3){let t=nearest(S.b.filter(b=>b.s===0&&!WALLS.includes(b.k)&&!(b.k==='city'&&b.hp<=0)),u.x,u.y)?.o||cities(0)[0];if(t)march([u],t)}
  if(S.sec%SCEN.regrow===0&&S.u.filter(u=>u.s===1&&u.hp>0).length<V.cap&&mineU.filter(u=>u.guard).length<SCEN.guardMost){let k=['uspear','ubow','uspear','uhorse'][D(Math.random()*4)],u=muster(1,k,c.x,c.y+75,S.sec%6);u.guard=1}
 }
+// BHARAT_CAMPAIGN_SUPPLY_AGENCY_V1
+// Same per-second consumption; share the read-only sum with Oil inspection.
+function currentVehicleFuelUse(){
+ let b=0;for(let u of S.u)if(u.s===0&&(u.mv||u.show>0))b+=SCEN.fuel[cls(u.k)]||0;return b
+}
 function burn(){
- let n=N(0),b=0;for(let u of S.u)if(u.s===0&&(u.mv||u.show>0))b+=SCEN.fuel[cls(u.k)]||0
+ let n=N(0),b=currentVehicleFuelUse()
  n.res.oil=max(0,n.res.oil-b);let dry=n.res.oil<=0?1:0;if(dry&&!n.dry)say(0,LINES.dry,0,0,'war');n.dry=dry
 }
 const thirsty=u=>u.s===0&&N(0).dry&&SCEN.fuel[cls(u.k)]>0
@@ -2805,7 +2847,15 @@ function paraDressVest(row,bearing){
   const half=L=>{const H=[];for(const p of L){while(H.length>1&&cross(H[H.length-2],H[H.length-1],p)<=0)H.pop();H.push(p)}return H.slice(0,-1)};
   const hull=half(pts).concat(half(pts.slice().reverse()));
   const edges=hull.map((a,i)=>{const b=hull[(i+1)%hull.length],dx=b[0]-a[0],dy=b[1]-a[1];return [a[0],a[1],dx,dy,.45*Math.hypot(dx,dy)]});
-  return (x,y)=>edges.every(([a,b,dx,dy,t])=>dx*(y+.5-b)-dy*(x+.5-a)>=-t)
+  // BHARAT_PARA_SF_CPU_SKIP_V1: same authored half-plane test,
+  // no per-pixel callback or edge-array destructuring.
+  return (x,y)=>{
+   for(let i=0;i<edges.length;i++){
+    const e=edges[i];
+    if(e[2]*(y+.5-e[1])-e[3]*(x+.5-e[0]) < -e[4])return false
+   }
+   return true
+  }
  }
  const vest=region(2.08,-1.53,1.95,1.20,5.25),pack=region(1.80,-3.40,-1.30,1.50,5.25);
  return (x,y)=>vest(x,y)||pack(x,y)
@@ -2819,9 +2869,9 @@ function shadeParaDress(p,row,bearing){
  for(let y=top;y<Math.min(70,top+10);y++){let n=0;for(let a=0;a<80;a++)if(blue((y*80+a)*4))n++;if(!n&&y>top+1)break;bottom=y}
  const fallen=row>=44?meghnadhFallBand(row,bearing):null;
  let opaque=0,changed=0;
- for(let y=0;y<70;y++)for(let a=0;a<80;a++){
-  const i=(y*80+a)*4,r=p[i],g=p[i+1],b=p[i+2],alpha=p[i+3],l=.24*r+.65*g+.11*b;
-  if(alpha<145)continue;
+ for(let y=0,i=0;y<70;y++)for(let a=0;a<80;a++,i+=4){
+  if(p[i+3]<145)continue;
+  const r=p[i],g=p[i+1],b=p[i+2],l=.24*r+.65*g+.11*b;
   opaque++;
   // Existing shadow, translucent silhouette edges, exposed warm skin,
   // neutral equipment and the exact blue→gold helmet mask remain intact.
@@ -4832,7 +4882,105 @@ function villageCore(g,a,b,f=.95,tier=0){
 // BHARAT_SINDH_LIVING_CITY_V1 — original stone-built city centres, existing world footprints.
 // BHARAT_DEVI_TEMPLE_POLISH_V1 — exact shrine cell and ground anchor; old atlas fallback.
 function grandTemplePiece(a,b,k=1,g=x){const art=ART.deviTemple||ART.grandTemple;if(art)g.drawImage(art,0,0,132,180,a-22*k,b-38*k,44*k,60*k);else templePiece(a,b,k,g)}
-function grandGatePiece(a,b,k=1,g=x){if(ART.grandGateway){let m=k/3;g.drawImage(ART.grandGateway,0,0,414,261,a-225*m,b-162*m,414*m,261*m)}}
+// BHARAT_SINDH_GATEWAY_RELIEF_V1 — original masonry and handloom details on existing civic gate.
+let sindhGatewayReliefCache=null;
+function sindhGatewayRelief(art){
+ if(!art||art.width!==414||art.height!==261)return art;
+ if(sindhGatewayReliefCache?.art===art)return sindhGatewayReliefCache.canvas;
+ try{
+  const c=document.createElement('canvas');c.width=414;c.height=261;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(art,0,0);
+  const original=g.getImageData(0,0,414,261);
+  g.globalCompositeOperation='source-atop';
+  const pg=(P,col)=>{g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fillStyle=col;g.fill()};
+  const ln=(P,col,w=1)=>{g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke()};
+  const shadow='#67503a99',warm='#c49c72bf',light='#e0c69bbf',iron='#92634ab8';
+  // Very thin pigment wash over the two existing sandstone faces, preserving
+  // all inherited granular stones, shadows, aperture and stair geometry.
+  pg([[69,99],[136,114],[136,181],[69,161]],'#ae825b24');
+  pg([[260,143],[324,158],[324,215],[260,198]],'#c19c6629');
+  pg([[329,157],[394,112],[394,137],[329,225]],'#ad815d13');
+  // Original recessed geometric cornice running along the old isometric beam.
+  const band=(ax,ay,bx,by,h,col=iron)=>{
+   pg([[ax,ay],[bx,by],[bx,by+h],[ax,ay+h]],col);
+   ln([[ax,ay+.6],[bx,by+.6]],light,.8);
+   ln([[ax,ay+h-.55],[bx,by+h-.55]],shadow,.9);
+   const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);
+   for(let t=2.7;t<L-1.6;t+=6.4){
+    const u=ax+dx*t/L,v=ay+dy*t/L+h*.49;
+    pg([[u-1.85,v],[u,v-h*.29],[u+1.85,v],[u,v+h*.29]],'#bd986fba');
+    ln([[u-1.0,v],[u,v-h*.19],[u+1.05,v]],'#dbc2989e',.6)
+   }
+  };
+  band(70,105.2,135.8,120,5.2,'#92674fa5');
+  band(140,119.5,254.5,145.5,6.4,'#8d6548bd');
+  band(259.6,147.2,323.2,161.7,5.15,'#94654bae');
+  // Warmer low stone plinth course below the existing small windows.
+  band(69.1,153.2,136.4,169.5,4.1,'#9b765b8c');
+  band(259.5,196.6,323.5,211.0,4.2,'#a77b5999');
+  // Roof cornices follow the three inherited tiered porch fronts.
+  band(86,55.8,130.4,65.9,3.65,'#987456ac');
+  band(159.7,64.1,244.1,83.2,4.0,'#9b7454be');
+  band(276.7,101.5,320.8,111.1,3.55,'#a4805c9c');
+  // The six real dark apertures keep their centers; carved lintels / jambs.
+  const windowTrim=(u,v,w=6.1,h=9.3)=>{
+   ln([[u-.8,v+h],[u-.8,v-.7],[u+w+.9,v+1.1],[u+w+.9,v+h+1.3]],shadow,1.3);
+   ln([[u,v+h-.3],[u,v],[u+w,v+1.3],[u+w,v+h+.7]],warm,.85);
+   ln([[u-.5,v+h+1.2],[u+w+.5,v+h+2.4]],light,1.1);
+   pg([[u-.7,v-2.9],[u+w+.7,v-1.3],[u+w+.7,v+.15],[u-.7,v-1.5]],'#a77b5895');
+  };
+  for(const [u,v] of [[82,124.7],[99.5,128.3],[116.5,132.3],[272,170.1],[289.1,173.9],[305.9,177.7]])windowTrim(u,v);
+  // Existing gateway pillars stay clear of the open passage; thin stepped
+  // masonry panels and tiny embossed rosettes imply hand-carved workmanship.
+  const pier=(u,v,w,h)=>{
+   pg([[u,v],[u+w,v+2.7],[u+w,v+h+2.7],[u,v+h]],'#a77e5c59');
+   ln([[u+.75,v+h-.65],[u+.75,v+.85],[u+w-.7,v+3.3]],light,.75);
+   ln([[u+w-.7,v+3.3],[u+w-.7,v+h+1.7],[u+.75,v+h-.65]],shadow,.9);
+   for(let j=0;j<3;j++){const y=v+5.3+j*(h-8)/3,x=u+w*.5;
+    pg([[x,y-.95],[x+2.55,y+1.4],[x,y+3.1],[x-2.55,y+.6]],'#ba986f92');
+    ln([[x-2,y+.6],[x,y-.4],[x+2,y+1.4]],light,.6)
+   }
+  };
+  pier(144.7,140.4,11,32.5);pier(239.4,162.3,11.1,33.8);
+  // Small muted woven textiles within the original front wall (not added
+  // flags or props; existing blue faction flags are entirely unchanged).
+  const textile=(ax,ay,w,h,col,shade)=>{
+   const bx=ax+w,by=ay+w*.23;
+   pg([[ax-.6,ay-.75],[bx+.7,by+.2],[bx+.6,by+h-1],[ax-.8,ay+h+.8]],'#59453794');
+   pg([[ax,ay],[bx,by],[bx,by+h-2.4],[ax+w*.53,ay+w*.12+h],[ax,ay+h-1.8]],col);
+   for(let j=1;j<4;j++){
+    const u=ax+w*j/4,v=ay+w*.23*j/4;
+    pg([[u-.45,v+.8],[u+.7,v+1],[u+.6,v+h-2.5],[u-.55,v+h-2.8]],shade);
+   }
+   ln([[ax-.8,ay-.4],[bx+.8,by-.4]],'#c8a579dc',1.45);
+   ln([[ax+.9,ay+1.9],[bx-.9,by+1.9]],'#c7a077c9',.9);
+   ln([[ax+.7,ay+h-3],[ax+w*.53,ay+w*.12+h-2],[bx-.7,by+h-4.1]],'#d8b98bd0',1.15);
+   const u=ax+w*.52,v=ay+w*.12+h*.49;
+   pg([[u-2.7,v],[u,v-3.4],[u+2.7,v],[u,v+3.4]],'#c7a47ada');
+   pg([[u-1.3,v],[u,v-1.85],[u+1.3,v],[u,v+1.85]],shade);
+  };
+  textile(83.5,144.1,16.5,13.5,'#a0644fdf','#714c3c98');
+  textile(290.4,190.2,16.1,12.5,'#8d6750e5','#695044b6');
+  // Preserve even the inherited antialias and cast shadow exactly. No painted
+  // mark is allowed onto partially transparent outline/shadow pixels.
+  g.globalCompositeOperation='source-over';
+  const result=g.getImageData(0,0,414,261);
+  for(let j=0;j<result.data.length;j+=4){
+   if(original.data[j+3]<250){for(let k=0;k<4;k++)result.data[j+k]=original.data[j+k]}
+   else result.data[j+3]=original.data[j+3]
+  }
+  g.putImageData(result,0,0);
+  sindhGatewayReliefCache={art,canvas:c};return c
+ }catch{sindhGatewayReliefCache={art,canvas:art};return art}
+}
+function grandGatePiece(a,b,k=1,g=x){if(ART.grandGateway){
+ let m=k/3,art=g===x&&S.sc?.map===1&&!S.test&&!S.prac?sindhGatewayRelief(ART.grandGateway):ART.grandGateway;
+ g.drawImage(art,0,0,414,261,a-225*m,b-162*m,414*m,261*m)
+}}
+// Prepare this one static surface during ordinary art startup, rather than
+// spending a frame budget on its first appearance after a camera pan.
+artReady.then(()=>{if(ART.grandGateway)sindhGatewayRelief(ART.grandGateway)},()=>{})
 function grandSindhGround(kind){
  const courtCraft=!!(S.sc&&!S.test&&!S.prac);
  return decal('grand-sindh-civic-street-v1-'+kind+(courtCraft?'-craft':''),144,94,(g,r,oval,path)=>{
@@ -6534,6 +6682,17 @@ function scoutTransportAction(v,a,b){
  if(!storageOK){const done=d.kind==='board'?'Para group aboard':'Paras disembarked';return toast(done+(slotConflict?' · not saved; another tab changed the campaign. Reload to continue the saved campaign.':' · not saved. Free browser storage and keep this page open.'))}
  toast(d.kind==='board'?'Para group aboard · scout selected':'Para group disembarked · Paras selected');
 }
+// BHARAT_DOCK_CONTEXT_SCROLL_V1 — new context starts at the leading action.
+let dockWorld=null,dockContext='';
+function putDock(ac,html){
+ if(!campaignActive()){dockWorld=null;dockContext='';return put(ac,html)}
+ const key=sel.join(',')+'|'+menuPage+'|'+(mode?.m||'')+'|'+(mode?.k||'')+'|'+(boxMode?1:0)+'|'+(menuPage==='build'?buildTab:'');
+ const changed=dockWorld!==S||dockContext!==key;
+ if(changed){dockWorld=S;dockContext=key;ac.scrollLeft=0}
+ const updated=put(ac,html);
+ if(changed){ac.scrollLeft=0;if(!updated)more(ac)}
+ return updated
+}
 function ui(force){
  if(!S)return;let n=N(0),cap=comCap(n),openingHud=started&&openingLocked()&&!dlg.open;
  // Narration locks action input. Leave the resource readouts and minimap
@@ -6599,7 +6758,7 @@ function ui(force){
   else if(!L.every(u=>u.fly?.rope)){if(transportUI)a+=btn(transportUI.action,transportUI.label,transportUI.pic,{off:!transportUI.intent.ready,n:transportUI.kind==='leave'?1:null});if(ropeUI)a+=btn('rope-deploy','Rope deploy','heli',{n:ropeUI.P.length||null,off:!ropeUI.P.length});a+=btn('stop','Hold here','fort');if(ft.length)a+=btn('fortify',allFortified(ft)?'Leave fortification':'Fortify','wall',{on:allFortified(ft)});if(ex.length)a+=btn('explore',allExploring(ex)?'Stop exploring':'Explore','scout',{on:allExploring(ex)});if(L.some(u=>u.k==='sf')||!ropeUI&&L.some(u=>u.k==='para'&&ropeNear(u))){let rd=dropUnits(L).length,wait=L.filter(u=>elite(u)&&u.dropT>S.t).map(u=>u.dropT-S.t),name=L.some(u=>u.k==='para')?'Helicopter deploy':'Airdrop';a+=btn('drop',name+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),name==='Helicopter deploy'?'heli':'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,campaignUnitLabel(q),q,{n:c});a+=btn('home','Fall back','city')+(L.some(selectableArmy)?btn('box','Select more','troops'):'')}
   if(L.every(u=>u.k==='citizen')&&L.some(availableWorker))a=btn('auto','Find work','farm')+a
  }
- put($('#head'),h);let ac=$('#acts');put(ac,a);ac.hidden=!a;$('#panel').hidden=openingHud||!h;$('#side').hidden=openingHud||!!h
+ put($('#head'),h);let ac=$('#acts');putDock(ac,a);ac.hidden=!a;$('#panel').hidden=openingHud||!h;$('#side').hidden=openingHud||!!h
  let cf=$('#confirm'),c='';if(mode?.m==='build'&&mode.k==='wall'){let p=mode.a?wallPreview():null,bad=p?!p.n:!!placementProblem(mode);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>'+(p?p.n?'Build '+p.n+' pieces':'Build wall':'Start here')+'</button>'}else if(mode?.m==='build'){let bad=placementProblem(mode);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>Build here</button>'}else if(mode?.m==='drop'){const ready=mode.craft?ropeModeState(mode).ready&&mode.x&&dropGround(mode.x,mode.y):mode.x;c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ready?'':' disabled')+'>'+(mode.rope?'Deploy here':'Drop here')+'</button>'}else if(mode?.m==='launch'||mode?.m==='strike'){let ok=mode.x&&(mode.m!=='strike'||(mode.k==='hijack'?prey(0,mode.x,mode.y).length:nearest(cities(1),mode.x,mode.y)?.d<=90));c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ok?'':' disabled')+'>'+(mode.m==='strike'?'Strike':'Launch')+'</button>'}
  put(cf,c);cf.hidden=!c;document.body.style.setProperty('--ph',($('#panel').offsetHeight||$('#side').offsetHeight)+'px')
  if(dlg.open&&dlg.dataset.k==='library')libraryPage()
@@ -6799,9 +6958,13 @@ function act(s){
  }
  if(v==='checkpoint'){reviewArrivalCheckpoint();return}
  if(dlg.dataset.k==='replace-campaign'&&(v==='close'||v==='confirmcancel')){startPage();return}
+ // BHARAT_CONFIRMED_RESET_MODAL_V1
  if(v==='confirmbegin'){
-  if(dlg.dataset.k!=='replace-campaign'||!['begin','begin2'].includes(k))return;
-  if(!allowSlotReplacement())return confirmCampaignReset(k);v=k;
+  if(!dlg.open||dlg.dataset.k!=='replace-campaign'||dlg.dataset.replaceTarget!==k||!['begin','begin2'].includes(k))return;
+  if(!allowSlotReplacement())return confirmCampaignReset(k);
+  // Consume this exact authorization before replacing the world. A browser
+  // may dispatch a duplicate click before the queued dialog close event.
+  delete dlg.dataset.replaceTarget;dlg.dataset.k='replace-consumed';v=k;
  }else if((v==='begin'||v==='begin2')&&(campaignSaveExists()||slotChanged())){confirmCampaignReset(v);return}
  if(v==='sindhmature'){
  if(!dlg.open)return;
@@ -6835,7 +6998,12 @@ function act(s){
  else if(v==='library'){if(!researchBase(0))return toast('Build an expedition fort first');libraryPage();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
  else if(v==='see'){if(+k)look(+k,+q)}else if(v==='tips'){let [,a]=advice()||[];if(!a)return;let [w,g]=a.split(':');if(w==='b'){choose([]);doBuild(g)}else if(w==='see'){let o=byId.get(+g);if(o){if(firstPhoneBattle()&&o===arrivalVillages()[0]){const p=openingBattleShot(o);if(p){cx=p.x;cy=p.y;z=p.z;clampCam()}}
     else{if(!(S.sc&&!S.test&&S.tut==null))choose([o.i]);look(o.x,o.y)}}}else{let o=byId.get(+g);if(o)look(o.x,o.y);act(a)}}
- else if(v==='res'){let c=comCap(n),s=campaignSupplyAdvice(k);toast(RNAME[k]+' +'+Math.round(n.rate[k])+' every 30s'+(s?' · '+s[0]:k==='know'?', no limit':c>=1e9?'. No commerce limit':n.raw[k]>=c?'. At the commerce limit of '+Math.round(c):'. Limit '+Math.round(c)))}
+ else if(v==='res'){let c=comCap(n),s=campaignSupplyAdvice(k);
+  if(campaignActive()&&k==='oil'){
+   const income=n.rate.oil||0,draw=30*currentVehicleFuelUse(),net=Math.round(income-draw);
+   return toast('Oil/30s now: +'+Math.round(income)+' in · ~'+Math.round(draw)+' used · ~'+(net>=0?'+':'')+net+' net'+(s?' · '+s[0]:''))
+  }
+  toast(RNAME[k]+' +'+Math.round(n.rate[k])+' every 30s'+(s?' · '+s[0]:k==='know'?', no limit':c>=1e9?'. No commerce limit':n.raw[k]>=c?'. At the commerce limit of '+Math.round(c):'. Limit '+Math.round(c)))}
  else if(v==='supply'&&campaignActive()){if(k==='b'&&['well','mine','farm','camp','store','barracks'].includes(q)){choose([]);doBuild(q)}else if(k==='see'){let o=byId.get(+q);if(o&&o.s===0&&o.hp>0){choose([o.i]);look(o.x,o.y)}}}
  else if(v==='build')doBuild(k)
  else if(v==='nope'){mode=null;ui(true)}
@@ -6977,6 +7145,7 @@ function confirmCampaignReset(v){
  markSlotReplacement();paused=true;
  page(v==='begin2'?'Start Map 2?':'Start a new campaign?',
   '<p>This replaces your current campaign progress. Your completed Map 1 checkpoint, if any, remains available for review.</p><button class="btn big" data-a=confirmcancel>Keep current campaign</button><button class="btn big go" data-a="confirmbegin:'+v+'">Start '+(v==='begin2'?'Map 2':'new campaign')+'</button>','replace-campaign')
+ dlg.dataset.replaceTarget=v;
 }
 function checkpointReviewPage(){
  paused=true;page('Map 1 checkpoint','<p>Both settlements as they stood at the end of Map 1. This is a review copy; your current campaign is unchanged.</p><button class="btn big go" data-a=checkpointbrowse>Return to the completed settlements</button><button class="btn big" data-a=checkpointreturn>Return to campaign or start page</button>','checkpoint-review')
@@ -7071,7 +7240,7 @@ function help(){paused=true;
 ['The plague','Not in this scenario. In the main game, some minutes in, a hive rises in the wilds and the dead march on both nations. More hives follow until all are destroyed. Runners are fast and brutes smash buildings. Anyone the dead kill rises as one of them, and a city they overrun becomes a hive. Bring a hive’s walls down, then send infantry in to end it. The plague can return twice. A nuclear strike or a rogue AI wakes it early.'],
 ['Walls','Walls stop the dead, enemy armies and your own units, and can stand outside your border: tap Build, then Wall, then tap where it starts and where it ends. Enemies must break through. A gate lets your units pass; place one on a wall to swap that stretch. In the Modern Age, select a wall and tap Turn to stone. Every wall and gate becomes more than twice as strong.'],
 ['Winning',LITE?'Bring Dahir’s daughters home, then break the Umayyad camp: bring its defences down and stand soldiers beside it. You lose if Raja Dahir falls, or your last town.':'Take every city, hold '+nameOf(1)+'’s capital for two minutes, hold 70% of the land for two minutes, lead by six wonder points for two and a half minutes, hold the Singularity for two minutes, or keep 9 citizens praying across 3 cities for 90 seconds to ascend.']].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the war':'Back')+'</button>')}
-dlg.addEventListener('cancel',e=>{if(dlg.dataset.k==='retry-confirm'){e.preventDefault();over();return}if(dlg.dataset.k==='replace-campaign'){e.preventDefault();startPage();return}if(!started||S.won!=null||S.sc?.complete)e.preventDefault()});dlg.addEventListener('close',()=>{let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if(['menu','renamen','help','report','gallery','start'].includes(k)&&S.won==null&&!S.sc?.complete&&!checkpointReview){paused=false;ui()}else if(k==='district'){paused=!!view.districtPause;ui(true)}else if(k==='rename'){paused=!!view.was;ui(true)}})
+dlg.addEventListener('cancel',e=>{if(dlg.dataset.k==='retry-confirm'){e.preventDefault();over();return}if(dlg.dataset.k==='replace-campaign'){e.preventDefault();startPage();return}if(!started||S.won!=null||S.sc?.complete)e.preventDefault()});dlg.addEventListener('close',()=>{if(dlg.open)return;let k=dlg.dataset.k;dlg.dataset.k='';if(!started)setTimeout(startPage);else if(['menu','renamen','help','report','gallery','start'].includes(k)&&S.won==null&&!S.sc?.complete&&!checkpointReview){paused=false;ui()}else if(k==='district'){paused=!!view.districtPause;ui(true)}else if(k==='rename'){paused=!!view.was;ui(true)}})
 // BHARAT_ACTION_PRESS_INTEGRITY_V1 — allow redraws, but only a complete tap on the same action.
 let press=null
 const pressDistance=(e,p)=>Math.hypot(e.clientX-p.x,e.clientY-p.y)

@@ -511,3 +511,24 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_architectura
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_sf_materials.py')['apply_para_sf_materials'](p.read_text()))
 # Cache the next independently verified candidate.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'62'",sw.read_text(),count=1))
+
+# Cycle21 dock_context_scroll
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/dock_context_scroll.py')['apply_dock_context_scroll'](p.read_text()))
+
+# Cycle21 campaign_supply_agency
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_supply_agency.py')['apply_campaign_supply_agency'](p.read_text()))
+
+# Cycle21 sindh_gateway_relief
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_gateway_relief.py')['apply_sindh_gateway_relief'](p.read_text()))
+
+# Cycle21 para_sf_cpu_skip
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_sf_cpu_skip.py')['apply_para_sf_cpu_skip'](p.read_text()))
+
+# Cycle21 mobile_topbar_fit
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_topbar_fit.py')['apply_mobile_topbar_fit'](p.read_text()))
+
+# v63 verified scenario cache.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'63'",sw.read_text(),count=1))
+
+# Consume a confirmed replacement once even if touch/click events repeat before close.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/confirmed_reset_modal.py')['apply_confirmed_reset_modal'](p.read_text()))
