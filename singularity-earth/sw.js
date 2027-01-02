@@ -1,5 +1,5 @@
-const prefix='singularity-earth-', cache=prefix+'11'
-const assets=['./','./index.html','./build.webp','./land.webp','./cities.webp']
+const prefix='singularity-earth-', cache=prefix+'13'
+const assets=['./','./index.html','./build.webp','./land.webp','./cities.webp','./infantry.webp','./barracks.webp']
 self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(assets.map(a=>new Request(a,{cache:'reload'})))))
 self.onactivate=e=>e.waitUntil((async()=>{
  for(let name of await caches.keys())if(name.startsWith(prefix)&&name!==cache)await caches.delete(name)

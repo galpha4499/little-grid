@@ -53,6 +53,19 @@ footer button.on{background:linear-gradient(#21576b,#143b51);color:#8ef8ff;borde
 #money{font-size:16px}
 .grid button{background:linear-gradient(140deg,#20435a,#0c2234);border:1px solid #56839d85}
 .grid small{font-size:11px}
+footer button{font-size:10px;padding:2px 0;min-height:46px}
+footer{gap:2px}
+#goal{overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}
+.actions button{flex:1;font-size:12px;white-space:nowrap}
+button:disabled{opacity:.55;color:#aac2d3}
+.world h3{margin:10px 0 4px;font-size:16px}
+.world p{margin:4px 0 7px;font-size:13px}
+.world h3:not(:first-child){border-top:1px solid #446178;padding-top:10px}
+header small{font-size:10px}
+#clock,#power{white-space:nowrap}
+#power{font-size:12px}
+@media(max-width:359px){footer{overflow-x:auto}header{gap:2px}#money{font-size:13px}}
 </style></head><body>
 <canvas id="world"></canvas>
 <header><button id="menu" aria-label="Menu" style="font-size:20px">☰</button><div><b id="money"></b><small id="clock"></small></div><div id="power"></div><button id="race"></button><button id="pause" aria-label="Pause or resume">Ⅱ</button></header>
@@ -67,6 +80,14 @@ const dirs=[0,1,2,3], dx=[1,0,-1,0],dy=[0,1,0,-1],nb=(i,d)=>at(X(i)+dx[d],Y(i)+d
 const rules={
  start:1000,buffer:4,starter:30,link:4.5,radius:2,minutes:{Easy:45,Normal:35,Hard:28},
  stages:[['Chatbot',10,45,25],['Assistant',25,60,40],['Researcher',50,80,55],['General AI',90,100,70],['Singularity',150,130,85]],
+ world:{
+  squad:4,prayerGroup:5,assigned:.75,grace:180,minPower:.9,rise:.5,fall:.25,slow:50,stop:100,penalty:.5,
+  faith:.02,cap:100,lightning:{cost:40,hit:50,radius:2},blessing:{cost:60,rate:2,radius:3,duration:45},
+  infantryHP:78,dps:6,range:2.5,speed:1,engage:4,aiBonus:.1,loss:3,raidSpeed:.8,
+  waves:[[.4,3],[.6,6],[.8,10]],warning:60,spacing:.6,frontage:4,
+  hp:200,largeCost:100,largeHP:400,serverLoss:.1,cityRadius:2,pressure:.1,
+  costs:[400,800,1200],delay:60,reinforcements:2,dialogGuard:300,flash:.5,lossNotice:10
+ },
  types:{
  plant:{name:'Coal plant',cost:120,art:9,fuel:4,mw:40,inputs:{coal:1}},
  pylon:{name:'Pylon',cost:10},
@@ -81,6 +102,7 @@ const rules={
  pump:{name:'Pump',cost:30,power:1,art:3},
  pipe:{name:'Pipe',cost:2},
  dc:{name:'Data centre',cost:400,art:15},
+ barracks:{name:'Barracks',cost:150,power:4,inputs:{steel:1},duration:10,art:8},
  city:{name:'Riverbend',initial:20,growth:5,period:180,price:.10}
  }}
 const T=rules.types, names={iron:'iron ore',ore:'copper ore'}, label=k=>names[k]||k
@@ -88,10 +110,172 @@ const deposits={},river=i=>Y(i)===25, town=at(14,16)
 for(let [x,y,k] of [[10,16,'coal'],[10,19,'iron'],[10,21,'ore'],[10,23,'sand'],[20,15,'coal'],[20,18,'iron'],[20,20,'ore'],[20,22,'sand'],[5,6,'coal'],[8,7,'iron'],[14,7,'ore'],[19,6,'sand'],[6,31,'iron'],[11,33,'sand'],[16,32,'ore'],[21,31,'coal']])
  for(let j=0;j<3;j++)deposits[at(x+(x>=20?j:-j),y)]=k
 const dist=(a,b)=>Math.hypot(X(a)-X(b),Y(a)-Y(b))
+const R=rules.world
+const originalTicks=s=>rules.minutes[s.level]*60*HZ
+const finishTick=s=>originalTicks(s)+s.sanctions*R.delay*HZ
+const raidTick=(s,n=s.raid)=>n<R.waves.length?Math.round(originalTicks(s)*R.waves[n][0]):Infinity
+const waveSize=s=>s.raid<R.waves.length?R.waves[s.raid][1]+s.extra:0
+const population=s=>loadFor(s,s.cells[town])
+const centre=i=>({x:X(i)+.5,y:Y(i)+.5})
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const durable=k=>!['city','belt','pipe','pylon'].includes(k)
+const health=k=>T[k].cost>=R.largeCost?R.largeHP:R.hp
+function worldState(){
+ return {praying:0,faith:0,unrest:0,awake:false,army:[],enemies:[],raid:0,extra:0,sanctions:0,
+  blessings:[],flash:null,fallen:0,damageLog:null,serial:0,usedPower:false}
+}
+function restore(raw,version){
+ try{
+  const data=JSON.parse(raw)
+  if(data?.version!==version||!Array.isArray(data.cells)||data.cells.length!==W*H||
+     data.cells[town]?.k!=='city'||!Object.prototype.hasOwnProperty.call(rules.minutes,data.level))return null
+  for(let [i,c] of data.cells.entries()){
+   if(c===null)continue
+   if(c.i!==i||typeof c.k!=='string'||!Object.prototype.hasOwnProperty.call(T,c.k))return null
+   if(version===1&&durable(c.k))c.hp=health(c.k)
+  }
+  if(version===1){
+   Object.assign(data,worldState(),{version:2})
+   data.awake=data.cells[town].ratio>0||data.tick>=R.grace*HZ
+   while(raidTick(data)<=data.tick)data.raid++
+  }else if(version!==2||![data.army,data.enemies,data.blessings].every(Array.isArray))return null
+  return data
+ }catch{return null}
+}
+function staffing(s){
+ let pop=population(s),training=0
+ for(let c of graph(s).machines)if(c.k==='barracks')training+=c.queue
+ let serving=s.army.length+training,busy=serving+s.praying
+ return {pop,serving,training,free:pop-busy,slots:Math.floor(pop*R.assigned)-busy}
+}
+function pray(s,n){
+ if(s.result||!Number.isInteger(n)||n>staffing(s).slots||n< -s.praying)return false
+ s.praying+=n;return true
+}
+function recruit(s,i,count=1){
+ let c=s.cells[i]
+ if(s.result||c?.k!=='barracks'||s.unrest>=R.stop||!Number.isInteger(count)||count<=0||count>staffing(s).slots)return false
+ c.queue+=count;return true
+}
+function rally(s,i,to){
+ if(s.cells[i]?.k!=='barracks'||to<0||to>=W*H||s.result)return false
+ s.cells[i].rally=to
+ for(let u of s.army)if(u.base===i)u.rally=to
+ return true
+}
+function sanction(s){
+ let cost=R.costs[s.sanctions]
+ if(s.result||!waveSize(s)||cost==null||s.cash<cost)return false
+ s.cash-=cost;s.sanctions++;s.extra+=R.reinforcements;return true
+}
+function cast(s,k,i){
+ if(s.result||i<0||i>=W*H||!['lightning','blessing'].includes(k)||s.faith<R[k].cost)return false
+ if(k==='lightning'){
+  const hit=s.enemies.filter(u=>distance(u,centre(i))<=R.lightning.radius)
+  if(!hit.length)return false
+  for(let u of hit)u.hp-=R.lightning.hit
+  s.enemies=s.enemies.filter(u=>u.hp>0)
+  s.flash={i,end:s.tick+R.flash*HZ}
+ }else s.blessings.push({i,end:s.tick+R.blessing.duration*HZ})
+ s.faith-=R[k].cost;s.usedPower=true;return true
+}
+function speed(s,c){
+ let bonus=s.blessings.some(b=>b.end>s.tick&&dist(c.i,b.i)<=R.blessing.radius)?R.blessing.rate:1
+ return bonus*(c.k!=='drill'&&s.unrest>=R.slow?R.penalty:1)
+}
+function takeSteel(s,i){
+ let c=s.cells[i]
+ if(!c||s.hand||s.result)return false
+ if(c.item==='steel'){c.item=null;c.p=0}
+ else if(c.stock.steel>0)c.stock.steel--
+ else return false
+ s.hand='steel';return true
+}
+function updateCity(s){
+ let ratio=s.cells[town].ratio
+ if(ratio>0||s.tick>=R.grace*HZ)s.awake=true
+ if(s.awake){
+  let change=ratio<R.minPower?(1-ratio)*R.rise:-R.fall
+  for(let u of s.enemies)if(distance(u,centre(town))<=R.cityRadius)change+=R.pressure
+  s.unrest=Math.min(R.stop,Math.max(0,Math.round((s.unrest+change/HZ)*1e9)/1e9))
+ }
+ s.faith=Math.min(R.cap,Math.round((s.faith+s.praying*R.faith/HZ)*1e9)/1e9)
+ if(s.blessings.length)s.blessings=s.blessings.filter(b=>b.end>s.tick)
+ if(s.flash?.end<=s.tick)s.flash=null
+}
+function soldier(s,i,rallyPoint){
+ return {...centre(i),base:i,rally:rallyPoint,hp:R.infantryHP,id:++s.serial,angle:0,walking:false,aim:null}
+}
+function train(s,c){
+ if(!c.queue||!c.ratio||s.unrest>=R.stop||missing(c))return
+ c.working=true;c.p+=c.ratio/HZ
+ if(c.p+1e-8<T.barracks.duration)return
+ c.stock.steel-=T.barracks.inputs.steel;c.queue--;c.p=0
+ s.army.push(soldier(s,c.i,c.rally))
+}
+function launch(s){
+ const n=waveSize(s),lane=X(graph(s).dc?.i??town)
+ for(let j=0;j<n;j++){
+  let u=soldier(s,at(lane,0),null)
+  u.x=Math.max(.5,Math.min(W-.5,u.x+(j-(n-1)/2)*Math.min(R.spacing,R.frontage/n)))
+  s.enemies.push(u)
+ }
+ s.raid++;s.extra=0
+}
+function nearest(u,list,radius=Infinity){
+ let best=null,min=radius
+ for(let v of list){
+  let d=distance(u,v)
+  if(d<=min&&(!best||d<min)){best=v;min=d}
+ }
+ return best
+}
+function advance(u,p,rate){
+ let d=distance(u,p)
+ if(!d)return
+ let f=Math.min(1,rate/HZ/d)
+ u.angle=Math.atan2(p.y-u.y,p.x-u.x);u.walking=true
+ u.x+=(p.x-u.x)*f;u.y+=(p.y-u.y)*f
+}
+function destroy(s,c){
+ if(c.k==='dc')s.servers-=Math.floor(s.servers*R.serverLoss)
+ s.damageLog={name:T[c.k].name,tick:s.tick,i:c.i}
+ s.cells[c.i]=null;graphs.delete(s)
+}
+// Resolve all hits together. Stable array order breaks ties without a random clock.
+function fight(s,g){
+ if(!s.army.length&&!s.enemies.length)return
+ const hits=new Map(),targets=[]
+ if(s.enemies.length&&!g.dc)for(let c of g.machines)if(durable(c.k))targets.push({...centre(c.i),building:c})
+ for(let enemy of [false,true]){
+  const team=enemy?s.enemies:s.army,others=enemy?s.army:s.enemies
+  for(let u of team){
+   u.aim=null;u.walking=false
+   let v=nearest(u,others,R.engage),rate=enemy?R.raidSpeed:R.speed
+   if(!v&&enemy)v=g.dc?{...centre(g.dc.i),building:g.dc}:nearest(u,targets)
+   if(!v){advance(u,centre(enemy?town:u.rally),rate);continue}
+   if(distance(u,v)>R.range){advance(u,v,rate);continue}
+   u.angle=Math.atan2(v.y-u.y,v.x-u.x);u.aim={x:v.x,y:v.y}
+   const target=v.building||v
+   hits.set(target,(hits.get(target)||0)+R.dps*(enemy?1:1+s.stage*R.aiBonus)/HZ)
+  }
+ }
+ for(let [v,damage] of hits){
+  v.hp-=damage
+  if(v.hp<=1e-8){
+   v.hp=0
+   if(v.k)destroy(s,v)
+   else if(v.rally!=null){s.unrest=Math.min(R.stop,s.unrest+R.loss);s.fallen++}
+  }
+ }
+ if(hits.size){
+  s.army=s.army.filter(u=>u.hp>0);s.enemies=s.enemies.filter(u=>u.hp>0)
+ }
+}
 function unit(i,k,d=0){return {i,k,d,stock:{},p:0,item:null,ratio:0,working:false}}
 function start(level='Normal'){
  let cells=Array(W*H).fill(null);cells[town]=unit(town,'city')
- return {version:1,cells,level,cash:rules.start,tick:0,primed:false,hand:null,made:{},stage:0,servers:0,train:0,result:null}
+ return {...worldState(),version:2,cells,level,cash:rules.start,tick:0,primed:false,hand:null,made:{},stage:0,servers:0,train:0,result:null}
 }
 const graphs=new WeakMap()
 function buildNets(s){
@@ -137,6 +321,8 @@ function place(s,i,k,d=0){
   if(s.cash<T[k].cost)return 'Need $'+T[k].cost
   s.cash-=T[k].cost
   let c=s.cells[i]=unit(i,k,d)
+  if(durable(k))c.hp=health(k)
+  if(k==='barracks'){c.queue=0;c.rally=i}
   if(k==='plant'&&!s.primed){s.primed=true;c.stock.coal=rules.starter}
  }
  graphs.delete(s);return ''
@@ -185,6 +371,7 @@ function step(s){
  if(s.result)return
  let g=graph(s)
  power(s,g)
+ updateCity(s)
  // Advance once, then drain downstream first so packed runs keep full throughput.
  for(let b of g.belts)if(b.item)b.p=Math.min(T.belt.time,b.p+1/HZ)
  function discharge(b){
@@ -203,12 +390,13 @@ function step(s){
   if(c.k==='plant'){
    if(c.working&&++c.p>=t.fuel*HZ){c.p=0;c.stock.coal--}
   }else if(c.k==='city'){
-   c.working=c.ratio>0;s.cash+=c.ratio*c.load*t.price/HZ
+   c.working=c.ratio>0;s.cash+=c.ratio*staffing(s).free*t.price/HZ
   }else if(c.k==='pump')c.working=c.ratio>0
+  else if(c.k==='barracks')train(s,c)
   else if(t.time){
    if(c.item&&!send(s,c,c.d))continue
    if(!c.ratio||missing(c))continue
-   c.working=true;c.p+=c.ratio/HZ
+   c.working=true;c.p+=c.ratio*speed(s,c)/HZ
    if(c.p+1e-8>=t.time){
     for(let k in t.inputs)c.stock[k]-=t.inputs[k]
     c.p=0;c.item=t.out||deposits[c.i]
@@ -219,30 +407,33 @@ function step(s){
  }
  if(g.dc){
   let c=g.dc;c.water=g.sources.some(p=>p.working)
-  if(c.water&&c.ratio&&c.load){
-   c.working=true;s.train+=c.ratio/HZ
+  if(c.water&&c.ratio&&c.load&&s.unrest<R.stop){
+   c.working=true;s.train+=c.ratio*(s.unrest>=R.slow?R.penalty:1)/HZ
    if(s.train+1e-8>=rules.stages[s.stage][2]){
     s.train=0;if(++s.stage===rules.stages.length)s.result='USA'
    }
   }
  }
- if(++s.tick>=rules.minutes[s.level]*60*HZ&&!s.result)s.result='China'
+ if(!s.result)fight(s,g)
+ s.tick++
+ if(!s.result&&s.tick>=raidTick(s))launch(s)
+ if(s.tick>=finishTick(s)&&!s.result)s.result='China'
 }
-if(typeof module!=='undefined')module.exports={rules,start,step,place,graph,at,deliver,deposits,HZ}
+if(typeof module!=='undefined')module.exports={rules,start,step,place,graph,at,deliver,deposits,HZ,town,restore,staffing,pray,recruit,rally,sanction,cast,raidTick,finishTick,takeSteel,waveSize}
 </script>
 <script>
 'use strict';
-const $=id=>document.getElementById(id),cv=$('world'),ctx=cv.getContext('2d'),panel=$('panel'),key='singularityEarth.v1'
-// Future formats should migrate v1 here. Keep unrecognised data byte-for-byte.
-function readV1(raw){
- try{
-  const data=JSON.parse(raw)
-  if(data?.version!==1||!Array.isArray(data.cells)||data.cells.length!==W*H)return null
-  return data.cells[town]?.k==='city'?data:null
- }catch{return null}
-}
-let saved,lastWritten
-try{saved=readV1(localStorage.getItem(key))}catch{}
+const $=id=>document.getElementById(id),cv=$('world'),ctx=cv.getContext('2d'),panel=$('panel'),key='singularityEarth.v2'
+let saved,lastWritten,storageWarning=false
+try{
+ for(let version of [2,1]){
+  const raw=localStorage.getItem(version===2?key:'singularityEarth.v1')
+  if(raw===null)continue
+  saved=restore(raw,version)
+  if(saved)break
+  preserveSave(raw)
+ }
+}catch{storageWarning=true}
 function preserveSave(raw){
  const base='singularityEarth.backup'
  for(let n=0;;n++){
@@ -341,7 +532,8 @@ function rotors(g,k,x,y,z,spin){
 }
 function sprite(g,k,x,y,z){
  let a=models[k]
- if(k==='city')g.drawImage(art.cities,952,8,476,350,x-z*1.03,y-z*1.14,z*2.06,z*1.52)
+ if(k==='barracks')g.drawImage(art.barracks,8*336,0,336,336,x-z*.89,y-z*1.07,z*1.78,z*1.78)
+ else if(k==='city')g.drawImage(art.cities,952,8,476,350,x-z*1.03,y-z*1.14,z*2.06,z*1.52)
  else if(a!=null){
   let size=z*(k==='pylon'?.94:1.10),mid=y-z*.085
   g.save();g.translate(x+z*.055,y+z*.18);g.scale(1,.65)
@@ -517,7 +709,7 @@ function drawBase(g,G,z){
  for(let c of G.a){
   let x=cx(c.i),y=cy(c.i)
   if(x<-z||x>vw+z||y<-z||y>vh+z)continue
-  if(models[c.k]!=null)platform(g,x,y,z,c)
+  if(models[c.k]!=null||c.k==='barracks')platform(g,x,y,z,c)
   else if(c.k==='city'){
    glow(g,x,y,z*1.65,'#56bddb',.38)
    for(let j of [-1,1])platform(g,x+j*z*.44,y,z*.95,c)
@@ -561,6 +753,51 @@ function drawBase(g,G,z){
   if(k==='city'){tag(g,x,y+z*.51,'RIVERBEND  ·  '+(c.load||20)+' MW','#ffde91');continue}
   if(k==='pylon')continue
   if(T[k].time)arrow(g,x,y,c.d,z,'#ffce64')
+ }
+}
+function drawWorld(g,G,z,t){
+ const cx=i=>px(X(i)+.5),cy=i=>py(Y(i)+.5)
+ for(let c of G.a){
+  if(c.hp<health(c.k)){
+   let x=cx(c.i),y=cy(c.i)-z*.56
+   line(g,x-z*.35,y,x+z*.35,y,'#211c22',4)
+   line(g,x-z*.35,y,x+z*(c.hp/health(c.k)*.7-.35),y,'#ff9369',2)
+  }
+  if(c.k==='barracks'){
+   const x=cx(c.rally),y=cy(c.rally)
+   line(g,x,y,x,y-z*.71,'#e6fcff',1.7)
+   g.fillStyle='#36c9fc';g.beginPath();g.moveTo(x,y-z*.71);g.lineTo(x+z*.33,y-z*.61);g.lineTo(x,y-z*.49);g.fill()
+  }
+ }
+ for(let b of s.blessings){
+  let x=cx(b.i),y=cy(b.i)
+  dot(g,x,y,z*R.blessing.radius,'#ffda5a19');g.strokeStyle='#ffdc69c4';g.lineWidth=1.6;g.stroke()
+  tag(g,x,y-z*.6,'Blessed · '+Math.ceil((b.end-s.tick)/HZ)+'s','#ffe384')
+ }
+ if(s.praying)glow(g,cx(town),cy(town)-z*.4,z*.8,'#ffcd49',.6+.2*Math.sin(t*4))
+ // Fan out coincident rally sprites for legibility without altering combat distances.
+ const groups=new Map()
+ for(let enemy of [false,true])for(let u of enemy?s.enemies:s.army){
+  let key=Math.round(u.x*2)+','+Math.round(u.y*2)+enemy,j=groups.get(key)||0
+  groups.set(key,j+1)
+  let x=px(u.x)+Math.cos(j*2.4)*Math.sqrt(j)*z*.26,y=py(u.y)+Math.sin(j*2.4)*Math.sqrt(j)*z*.26
+  if(x<-z||y<-z||x>vw+z||y>vh+z)continue
+  let col=enemy?'#ff685e':'#58daff',size=Math.max(23,z*.94)
+  let heading=(Math.round(u.angle*8/Math.PI)+20)%16
+  let row=u.walking?Math.floor(t*10+u.id)%8:0
+  g.save();g.translate(x,y);g.scale(1,.5);dot(g,0,0,size*.23,'#061421bb');g.strokeStyle=col;g.lineWidth=1.7;g.stroke();g.restore()
+  g.drawImage(art.infantry,(heading+(enemy?16:0))*64,row*56,64,56,x-size*.5,y-size*.68,size,size*.875)
+  if(u.hp<R.infantryHP)line(g,x-size*.21,y-size*.65,x+size*(u.hp/R.infantryHP*.42-.21),y-size*.65,col,2.5)
+  if(u.aim&&(s.tick+u.id)%8<2)line(g,x,y-size*.28,px(u.aim.x),py(u.aim.y)-z*.2,enemy?'#ff9667dd':'#cffcffdd',1.4)
+ }
+ if(s.flash){
+  let x=cx(s.flash.i),y=cy(s.flash.i)
+  glow(g,x,y,z*R.lightning.radius,'#51baff',.95)
+  for(let j=0;j<3;j++){
+   g.beginPath();g.moveTo(x,y)
+   for(let n=1;n<12;n++)g.lineTo(x+Math.sin(n*3.8+j+s.tick)*z*.4,y-n*z*.61)
+   g.strokeStyle=j?'#76dcff':'#fff';g.lineWidth=j?1.5:3;g.stroke()
+  }
  }
 }
 function draw(){
@@ -621,13 +858,15 @@ function draw(){
   dot(g,x-z*.36,y+z*.37,z*.088,'#132638')
   dot(g,x-z*.36,y+z*.37,z*.054,c.item?'#ffab54':c.working?'#75ffe1':!G.net[i]&&k!=='depot'?'#ff7669':'#ffe299')
  }
+ drawWorld(g,G,z,t)
 }
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')
-const deadline=()=>rules.minutes[s.level]*60
+const deadline=()=>finishTick(s)/HZ
 const paths={Inspect:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',Build:'M3 20h18V9l-6 4V8l-6 5V4H4zM7 17h1m4 0h1m4 0h1',Belt:'M6 9h12a5 5 0 0 1 0 10H6a5 5 0 0 1 0-10M6 14h.1M12 14h.1M18 14h.1M8 5h8l-2-2',Pipe:'M3 8h10V4h6v9H9v7H3zM1 20h10M11 4h10',Pylon:'M6 21L12 2l6 19M4 8h16M3 12h18M7 20l8-8m2 8l-8-8',Remove:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7'}
+paths.World='M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-9 10 0 20Q21 12 12 2'
 function toolbar(){
  document.querySelector('footer').innerHTML=Object.entries(paths).map(([n,path],j)=>{
-  let k=['','build','belt','pipe','pylon','erase'][j]
+  let k=['','build','belt','pipe','pylon','erase','world'][j]
   return '<button data-tool="'+k+'" class="'+(tool===k||j===1&&T[tool]?.art!=null?'on':'')+'"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+n+'</button>'
  }).join('')
 }
@@ -637,15 +876,84 @@ function save(){
  s.camera=cam
  try{
   const raw=localStorage.getItem(key)
-  if(raw!==null&&raw!==lastWritten&&!readV1(raw))preserveSave(raw)
+  if(raw!==null&&raw!==lastWritten&&!restore(raw,2))preserveSave(raw)
   const next=JSON.stringify(s)
   localStorage.setItem(key,next)
   lastWritten=next
  }catch{note('Storage unavailable · game not saved')}
 }
+let armedAt=0,order=null
+const raidSeconds=()=>Math.ceil((raidTick(s)-s.tick)/HZ)
+const targets=()=>graph(s).machines.filter(c=>c.k==='barracks')
+const disabled=(a,label,off)=>off?'<button disabled>'+label+'</button>':btn(a,label,'')
+function cityText(){
+ const {pop,serving,free,slots}=staffing(s)
+ return '<p>'+pop+' residents · '+free+' free · '+s.praying+' praying · '+serving+' serving<br>Income $'+(free*s.cells[town].ratio*T.city.price).toFixed(2)+'/s · Unrest '+Math.ceil(s.unrest)+'%</p>'+
+ '<div class="actions">'+disabled('pray:-1','Release 1',!s.praying)+disabled('pray:1','Pray +1',!slots)+disabled('pray:'+R.prayerGroup,'Pray +'+R.prayerGroup,slots<R.prayerGroup)+'</div>'
+}
+function world(){
+ const a=staffing(s),cost=R.costs[s.sanctions],num=waveSize(s),bases=targets()
+ show('World · Riverbend','<section class="world"><h3>City</h3>'+cityText()+
+ '<h3>Divine</h3><p>'+Math.floor(s.faith)+' / '+R.cap+' faith · +'+(s.praying*R.faith).toFixed(2)+'/s</p>'+
+ '<div class="actions">'+disabled('aim:lightning','Lightning · '+R.lightning.cost,s.faith<R.lightning.cost||!s.enemies.length)+disabled('aim:blessing','Blessing · '+R.blessing.cost,s.faith<R.blessing.cost)+'</div>'+
+ '<h3>Army</h3><p>'+s.army.length+' infantry · '+a.training+' training · +'+Math.round(s.stage*R.aiBonus*100)+'% damage</p>'+
+ '<div class="actions">'+(bases.length?bases.map((c,j)=>btn('base:'+c.i,'Barracks '+(j+1),'')).join(''):btn('tool:barracks','Build barracks · $'+T.barracks.cost,''))+
+ (s.enemies.length?btn('locate','Find '+s.enemies.length+' raiders',''):'')+'</div>'+
+ '<h3>China</h3><p>'+fmt(deadline()-s.tick/HZ)+' left · '+(num?num+' raiders in '+fmt(raidSeconds()):'No more waves')+'</p>'+
+ '<div class="actions">'+disabled('sanction','Sanction'+(cost?' · $'+cost:''),!num||!cost||s.cash<cost)+btn('help','World guide','')+'</div>'+
+ (num&&cost?'<small>Delay China 60s. Next raid gains 2 soldiers.</small>':'')+'</section>')
+}
+function worldGuide(){
+ show('World guide','<h3>Keep the lights on</h3><p>Power cuts after first service or 3:00 raise unrest. Restore at least 90% city power to calm Riverbend. At 50 unrest industry and AI slow by half, except drills. At 100 recruitment and AI stop.</p>'+
+ '<h3>Assign residents</h3><p>Only free residents pay. Up to 75% may serve or pray. Each worshipper generates 0.02 faith per second. Lightning deals 50 damage within 2 tiles. Blessing doubles production within 3 tiles for 45 seconds.</p>'+
+ '<h3>Hold the north</h3><p>Drag a belt from steel to a powered barracks or inspect a steel item to carry it. Order training, then set a rally point north of your data centre. Infantry engage within 4 tiles. Each casualty adds 3 unrest.</p>'+
+ '<p>Raids arrive at '+R.waves.map((_,j)=>fmt(raidTick(s,j)/HZ)).join(', ')+'. Sanctions delay China without changing these times. A destroyed centre loses 10% of installed servers. Rebuild to resume training.</p>'+btn('world','World'))
+}
+function barracks(c){
+ const a=staffing(s),off=s.unrest>=R.stop
+ return '<p>'+c.queue+' queued · '+c.p.toFixed(1)+' / '+T.barracks.duration+'s · '+a.slots+' available<br>Each order reserves a citizen and needs 1 steel.</p>'+
+ '<div class="actions">'+disabled('train:'+c.i,'Train 1',off||!a.slots)+disabled('squad:'+c.i,'Train '+R.squad,off||a.slots<R.squad)+disabled('cancel:'+c.i,'Cancel 1',!c.queue)+'</div>'+
+ btn('rally:'+c.i,'Set rally point · '+(X(c.rally)+1)+', '+(Y(c.rally)+1))
+}
+function command(op,v){
+ const c=s.cells[+v]
+ if(op==='world'){world();return true}
+ if(op==='help'){worldGuide();return true}
+ if(op==='pray'){pray(s,+v);save();hud();if(panel.querySelector('.world'))world();else inspect(s.cells[town]);return true}
+ if(op==='sanction'){sanction(s);save();hud();world();return true}
+ if(op==='base'){inspect(c);return true}
+ if(['train','squad','cancel'].includes(op)){
+  if(op==='cancel'){if(c.queue>0)c.queue--;if(!c.queue)c.p=0}
+  else recruit(s,c.i,op==='train'?1:R.squad)
+  save();inspect(c);return true
+ }
+ if(op==='steel'){takeSteel(s,c.i);select('')}
+ if(op==='locate'&&s.enemies.length){select('');cam.x=s.enemies[0].x;cam.y=s.enemies[0].y;constrain()}
+ if(op==='aim'||op==='rally'){
+  select('');order={kind:op==='aim'?v:'rally',base:c?.i}
+  if(v==='lightning'&&s.enemies.length){cam.x=s.enemies[0].x;cam.y=s.enemies[0].y;constrain()}
+ }
+ return false
+}
+function worldGoal(){
+ if(order)return {lightning:'Tap raiders · 50 damage within 2 tiles',blessing:'Tap map · 2× output within 3 tiles for 45s',rally:'Tap map to rally infantry'}[order.kind]
+ if(s.damageLog&&s.tick-s.damageLog.tick<R.lossNotice*HZ)return s.damageLog.name+' destroyed · rebuild from Build'
+ if(s.enemies.length)return s.enemies.length+' raiders · World to locate or cast Lightning'
+ if(raidSeconds()<=R.warning)return 'North raid · '+waveSize(s)+' infantry in '+fmt(raidSeconds())+' · World'
+ if(s.unrest>=R.stop)return 'Restore city power · AI and training stopped'
+ if(s.unrest>=R.slow)return s.cells[town].ratio>=R.minPower?'Unrest falling · industry and AI at half speed':'Unrest · restore city power to recover speed'
+ if(s.unrest>0&&s.cells[town].ratio<R.minPower)return 'Power Riverbend to settle unrest'
+ if(s.cells[town].ratio&&!s.praying&&s.tick%(R.grace*HZ)<R.lossNotice*HZ)return 'World · assign citizens to prayer for faith'
+ if(s.made.steel&&!targets().length&&!s.army.length&&s.tick%(R.warning*HZ)<R.lossNotice*HZ)return 'World · supply barracks with steel to train troops'
+ if(targets().length&&!s.army.length&&!staffing(s).training)return 'Tap barracks to train infantry and set a rally'
+ if(!s.usedPower&&s.faith>=R.blessing.cost&&s.tick%(R.warning*HZ)<R.lossNotice*HZ)return 'World · bless factories for double output'
+ if(s.stage&&!s.sanctions&&s.cash>=R.costs[0]&&waveSize(s)&&s.tick%(R.grace*HZ)>=R.lossNotice*HZ&&s.tick%(R.grace*HZ)<2*R.lossNotice*HZ)return 'World · sanctions buy time but strengthen raids'
+}
 function goal(){
+ if(order||raidSeconds()<=R.warning||s.enemies.length)return worldGoal()
  if(s.hand)return 'Carrying '+label(s.hand)+' · tap a machine or here'
  if(tool)return tool==='erase'?'Remove · half refund · Inspect to exit':T[tool].name+'  $'+T[tool].cost+'  ·  '+(tool==='belt'||tool==='pipe'?'Drag a route':tool==='pylon'?'Reach 2 · link 4.5 tiles':'Tap to place')
+ let message=worldGoal();if(message)return message
  if(!graph(s).a.some(c=>c.k==='plant'))return '01   Build a coal plant beside Riverbend'
  if(!s.cells[town].ratio&&!s.made.steel)return '01   Link the plant and city with a pylon'
  if(!s.made.coal)return '01   Drill coal and belt it to the plant'
@@ -659,27 +967,28 @@ function goal(){
 function hud(){
  let G=graph(s),sum=k=>G.groups.reduce((a,n)=>a+n[k],0),stage=rules.stages[s.stage]
  $('money').textContent='$'+Math.floor(s.cash).toLocaleString('en-US')
- $('clock').textContent=fmt(s.tick/HZ)
+ $('clock').textContent=fmt(s.tick/HZ)+(s.unrest>0?' · Unrest '+Math.ceil(s.unrest):'')
  const shortage=G.groups.some(n=>n.gen<n.demand)
  $('power').style.color=shortage?'#ffbd57':''
  $('power').title=shortage?'At least one grid is short of power':''
- $('power').innerHTML=sum('gen')+' / '+sum('demand')+'<small>MW supply / load</small>'
+ $('power').innerHTML=sum('gen')+' / '+sum('demand')+' MW'+(s.praying?'<small>Faith '+Math.floor(s.faith)+'</small>':'')
  let usa=stage?(s.stage+(.5*Math.min(1,s.servers/stage[1])+.5*s.train/stage[2]))/5:1
  $('race').innerHTML='USA · '+Math.floor(usa*100)+'%<meter value="'+usa+'"></meter>China · '+Math.floor(s.tick/HZ/deadline()*100)+'%<meter class="red" value="'+s.tick/HZ/deadline()+'"></meter>'
- $('goal').textContent=paused?'Paused · tap to resume':goal()
+ $('goal').textContent=paused&&!order?'Paused · tap to resume':goal()
  $('pause').innerHTML=paused?'<svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>':'<svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1h3v14H3zm7 0h3v14h-3z"/></svg>'
 }
 const btn=(a,txt,css='wide')=>'<button class="'+css+'" data-act="'+a+'">'+txt+'</button>'
 function show(title,html,lock=false){
  panel.innerHTML=(title?'<div class="row"><h2>'+title+'</h2>'+(lock?'':btn('close','×',''))+'</div>':'')+html
+ armedAt=performance.now()+R.dialogGuard
  if(!panel.open)panel.showModal()
  panel.scrollTop=0
 }
 function intro(confirm=false){
- show('','<div class="hero"><b>THE SINGULARITY</b><h2>Earth</h2>United States &nbsp; / &nbsp; Riverbend</div><p>Power the city. Automate a server factory. Train five generations of AI before China.</p><h3>'+(confirm?'Replace this save?':'Choose your race')+'</h3>'+Object.entries(rules.minutes).map(([k,m])=>btn('start:'+k,k+' · '+m+' min',k==='Normal'?'wide gold':'wide')).join('')+(confirm?btn('close','Cancel'):'<p>Tap Inspect to explore. Drag to pan and pinch to zoom. Menus pause the race.</p>'))
+ show('','<div class="hero"><b>THE SINGULARITY</b><h2>Earth</h2>United States &nbsp; / &nbsp; Riverbend</div><p>Power Riverbend. Turn steel into servers and soldiers. Rally your citizens and train five generations of AI before China.</p><h3>'+(confirm?'Replace this save?':'Choose your race')+'</h3>'+Object.entries(rules.minutes).map(([k,m])=>btn('start:'+k,k+' · '+m+' min',k==='Normal'?'wide gold':'wide')).join('')+(confirm?btn('close','Cancel'):'<p>Tap Inspect to explore. Drag to pan and pinch to zoom. Menus pause the race.</p>'))
 }
 function menu(){
- show('The Singularity · Earth','<p>Riverbend, USA · '+s.level+' · '+fmt(s.tick/HZ)+'</p>'+btn('close','Back to region','wide gold')+btn('goals','Production guide')+btn('race','AI race')+btn('light',twilight?'Switch to daylight':'Switch to twilight')+btn('home','Centre on city')+btn('new','New game')+'<p>Autosaves on this device. Menus pause time.</p>')
+ show('The Singularity · Earth','<p>Riverbend, USA · '+s.level+' · '+fmt(s.tick/HZ)+'</p>'+btn('close','Back to region','wide gold')+btn('goals','Production guide')+btn('help','World guide')+btn('race','AI race')+btn('light',twilight?'Switch to daylight':'Switch to twilight')+btn('home','Centre on city')+btn('new','New game')+'<p>Autosaves on this device. Menus pause time.</p>')
 }
 function race(){
  show('The AI race','<p>China finishes in '+fmt(deadline()-s.tick/HZ)+' on '+s.level+'. You have installed '+s.servers+' servers.</p>'+rules.stages.map(([name,n,t,m],i)=>'<h3>'+(s.stage>i?'✓ ':'')+name+'</h3>'+n+' total servers · '+t+' seconds · '+m+' MW'+(s.stage===i?'<p>Training · '+s.train.toFixed(1)+' seconds</p>':'')).join('')+btn('close','Return'))
@@ -704,7 +1013,7 @@ function recipe(k,i){
  let t=T[k]
  if(k==='drill')return (i==null?'Deposit':label(deposits[i]))+' · 2s'
  if(t.out)return Object.entries(t.inputs).map(([a,n])=>n+' '+label(a)).join(' + ')+' › '+t.out+' · '+t.time+'s'
- return {plant:'1 coal / 4s › 40 MW',pump:'River › cooling water',dc:'Servers + water › AI',belt:'2 items / second',pylon:'2 tile radius',pipe:'Carries water',depot:'Steel $4 · circuit $12',city:'Buys power · grows every 3 min'}[k]
+ return {barracks:'1 steel + citizen · 10s',plant:'1 coal / 4s › 40 MW',pump:'River › cooling water',dc:'Servers + water › AI',belt:'2 items / second',pylon:'2 tile radius',pipe:'Carries water',depot:'Steel $4 · circuit $12',city:'Buys power · grows every 3 min'}[k]
 }
 function build(){
  show('Build','<div class="grid">'+Object.entries(T).filter(([k])=>k!=='city').map(([k,t])=>btn('tool:'+k,'<canvas width="96" height="96" data-pic="'+k+'"></canvas>'+t.name+'<small>$'+t.cost+(t.power?' · '+t.power+' MW':'')+'</small><small style="clear:both">'+recipe(k)+'</small>','')).join('')+'</div>')
@@ -712,6 +1021,8 @@ function build(){
 }
 function reason(c){
  let k=c.k,G=graph(s),n=G.net[c.i]
+ if(k==='barracks'&&!c.queue)return 'Order training to reserve a citizen.'
+ if((k==='barracks'||k==='dc')&&s.unrest>=R.stop)return 'Unrest has stopped training.'
  if(k==='belt')return !c.item?'Waiting for an item':c.p>=.499?'Blocked. Check the next tile or input buffer.':'Moving '+label(c.item)
  if(k==='pipe')return 'Join a powered pump to the centre with adjacent pipes.'
  if(k==='depot')return 'Ready to sell incoming goods.'
@@ -724,6 +1035,7 @@ function reason(c){
  if(!n.gen)return 'No power. Connect a fuelled coal plant.'
  if(k==='dc'&&!c.water)return 'No water. Connect a powered pump with pipes.'
  if(missing(c))return 'Waiting for '+label(missing(c))+'.'
+ if(s.unrest>=R.slow&&(t.out||k==='dc'))return 'Unrest halves speed before other modifiers.'
  return c.ratio<1?'Low power · '+Math.round(c.ratio*100)+'% speed':'Running at full power.'
 }
 function inspect(c){
@@ -731,7 +1043,10 @@ function inspect(c){
  let stock=Object.keys(t.inputs||{}).map(a=>(c.stock[a]||0)+' '+label(a)).join(', ')
  show(t.name,'<p>'+recipe(k,i)+(c.load?' · '+c.load+' MW':'')+'</p><p>Holding '+(k==='dc'?s.servers+' servers':([stock,label(c.item)].filter(Boolean).join(', ')||'nothing'))+'</p><p><b>'+reason(c)+'</b></p>'+
  (k==='dc'?'<p>Cooling '+(c.water?'connected':'offline')+' · '+s.train.toFixed(1)+'s trained</p>'+btn('race','AI race'):'')+
- (k==='city'?'<p>Income $'+((c.load||0)*c.ratio*T.city.price).toFixed(2)+'/s</p>':'')+
+ (k==='city'?cityText():'')+
+ (k==='barracks'?barracks(c):'')+
+ (durable(k)?'<p>Health '+Math.ceil(c.hp)+' / '+health(k)+'</p>':'')+
+ (c.item==='steel'||c.stock.steel?btn('steel:'+i,'Carry 1 steel'):'')+
  (n?'<p>Grid · '+n.gen+' MW supply / '+n.demand+' MW load</p>':'')+
  (t.time?btn('rotate:'+i,'Rotate clockwise · facing '+['east','south','west','north'][c.d]+(c.fork!=null?' (clear split)':'')):'')+
  (k!=='city'?btn('erase:'+i,'Remove · refund $'+t.cost/2):''))
@@ -744,11 +1059,13 @@ function confirmRemoval(i){
   btn('close','Keep building','wide gold')+btn('confirmErase:'+i,'Remove for $'+type.cost/2),true)
  return true
 }
-function select(k){tool=k;toolbar();dirty=true;hud()}
+function select(k){order=null;tool=k;toolbar();dirty=true;hud()}
 panel.onclick=e=>{
+ if(performance.now()<armedAt)return
  let a=e.target.closest('button')?.dataset.act
  if(!a)return
  let [op,v]=a.split(':')
+ if(command(op,v))return
  if(op==='goals')return guide()
  if(op==='new')return intro(true)
  if(op==='race')return race()
@@ -771,6 +1088,7 @@ document.querySelector('footer').onclick=e=>{
  let k=e.target.closest('button')?.dataset.tool
  if(k==null)return
  if(s.result)return finish()
+ if(k==='world'){select('');return world()}
  if(k==='build')build();else select(tool===k?'':k)
 }
 $('menu').onclick=menu;$('race').onclick=race
@@ -779,6 +1097,11 @@ function toggle(){if(s.result)return finish();paused=!paused;hud();save()}
 $('pause').onclick=toggle
 function tap(i){
  if(i<0)return
+ if(order){
+  let ok=order.kind==='rally'?rally(s,order.base,i):cast(s,order.kind,i)
+  if(!ok){note('Check target or faith · Inspect cancels');return}
+  note(order.kind==='rally'?'Rally point set':'Power used');order=null;return
+ }
  let c=s.cells[i]
  if(tool){
   if(c?.k===tool&&tool==='belt'){c.d=(c.d+1)%4;c.side=false;c.fork=null;return}
@@ -879,8 +1202,10 @@ addEventListener('pagehide',save)
 document.onvisibilitychange=()=>{last=performance.now();if(document.hidden)save()}
 setInterval(save,4000)
 toolbar();hud()
+if(saved)save()
+if(storageWarning)note('Storage unavailable · check saved games')
 if(!started)intro();else if(s.result)finish()
-Promise.all(['land','build','cities'].map(async k=>{
+Promise.all(['land','build','cities','infantry','barracks'].map(async k=>{
  let img=art[k]=new Image();img.src='./'+k+'.webp';await img.decode()
 })).then(()=>{ground();ready=true;requestAnimationFrame(loop)}).catch(()=>note('Artwork unavailable · reload online'))
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
