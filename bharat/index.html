@@ -1206,6 +1206,10 @@ function snap(dom,x,y){
 }
 function clearLine(dom,x,y,a,b,fine=false){let n=Math.ceil(Math.hypot(a-x,b-y)/(fine?1:6)),g=at(x,y)===1;for(let i=1;i<=n;i++){let c=cell(x+(a-x)*i/n,y+(b-y)*i/n);if(step(dom,c)!==1||(ground[c]===1)!==g)return false}return true}
 function restoreLandUnit(u){
+ // BHARAT_AIRBORNE_SAVE_POSITION_V1: the existing airborne deployment may legitimately cross water.
+ // A live rope carrier owns passenger travel; the ground-only repair resumes when they land.
+ const carrier=u.fly?.rope&&byId.get(u.fly.rope);
+ if(carrier?.k==='heli'&&carrier.hp>0)return;
  if(!dryLandUnit(u)||(!u.boat&&at(u.x,u.y)!==1))return
  u.boat=0;u.wait=0;if(at(u.x,u.y)===1){let [a,b]=snap(domain(u),u.x,u.y);if(at(a,b)===1){const c=cities(u.s)[0]||cities(0)[0];if(c)[a,b]=snap(domain(u),c.x,c.y+45)}u.x=u.px=a;u.y=u.py=b;give(u,null)}
 }
@@ -1490,12 +1494,13 @@ function ropePlan(L){
 }
 const dropUnits=L=>[...L.filter(u=>u.k==='sf'&&dropBase(u)),...(ropePlan(L)?.P||[])]
 const dropGround=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>0&&y>0&&x<W&&y<H&&seen[tcell(x,y)]&&at(x,y)!==1&&!!step(0,cell(x,y))
+// BHARAT_ROPE_RETURN_POST_V1: this new deployment supersedes the old autonomous return positions.
 function ropeDrop(L,x,y){
  let plan=ropePlan(L);if(!plan||!dropGround(x,y))return 0;let {h,P}=plan
- let T=3+dist(h.x,h.y,x,y)/260;h.rope={x0:h.x,y0:h.y,x1:x,y1:y,t:0,T};give(h,null);h.explore=0;
+ let T=3+dist(h.x,h.y,x,y)/260;h.rope={x0:h.x,y0:h.y,x1:x,y1:y,t:0,T};give(h,null);h.explore=0;if(campaignActive())h.post=null;
  for(let [i,u] of P.entries()){
   let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);if(!dropGround(a,b))[a,b]=[x,y];
-  u.fly={rope:h.i,x0:h.x,y0:h.y,x1:a,y1:b,safeX:u.x,safeY:u.y,t:0,T};give(u,null);u.fortified=0;u.explore=0
+  u.fly={rope:h.i,x0:h.x,y0:h.y,x1:a,y1:b,safeX:u.x,safeY:u.y,t:0,T};give(u,null);u.fortified=0;u.explore=0;if(campaignActive())u.post=null
  }
  say(0,'Paras deploying by helicopter',x,y);return P.length
 }
@@ -3352,12 +3357,64 @@ function drawWall(b,g=x,k=1,nb=null){
  if(b.post??(L.length!==2||bend||b.i%5===0))wallCell(g,stone?1:0,6,b.x,b.y+.5,up)
  g.globalAlpha=1
 }
+// BHARAT_HELI_ROPE_CINEMA_V1 — cinematic, render-only descent.
+// Each visible miniature stands for an existing passenger group; cap four
+// at phone-scale, never create a unit or alter the existing animation clock.
+function ropeCinematicGroups(u){
+ let n=0;
+ for(const v of S.u)if(v.s===u.s&&v.hp>0&&v.fly?.rope===u.i&&++n===4)break;
+ return n
+}
+function ropeCinematicFrame(n,p,lift,phase){
+ const lanes=Math.min(2,n),top=-lift-4,length=lift+7,lines=[],figures=[];
+ for(let i=0;i<lanes;i++){
+  const offset=lanes===1?0:(i===0?-5:5),bend=Math.sin(phase*3.6+i*1.4)*.82;
+  const point=v=>[offset+bend*Math.sin(Math.PI*v),top+v*length];
+  const reach=Math.min(1,.35+5*p);
+  const rope=Array.from({length:6},(_,j)=>point(reach*j/5));
+  lines.push(rope);
+ }
+ for(let i=0;i<n;i++){
+  const lane=i%lanes,rank=Math.floor(i/lanes),offset=lanes===1?0:(lane===0?-5:5);
+  // Broadly staggered visual beats make the descent read on a small screen.
+  const start=.05+i*.085,end=.73+i*.075;
+  if(p<start)continue;
+  const q=clamp((p-start)/(end-start),0,1),progress=q*q*(3-2*q);
+  const v=clamp((12+progress*(lift-8))/length,0,1);
+  const bend=Math.sin(phase*3.6+lane*1.4)*.82;
+  const settled=clamp((p-end)/.12,0,1);
+  const a=offset+bend*Math.sin(Math.PI*v)+settled*(rank?1:-1)*(lane?1:-1)*2.2;
+  figures.push({a,b:-lift+8+progress*(lift-8),
+   row:Math.floor((q*3+i*.7)%4),lean:(lane?1:-1)*.095*Math.sin(q*Math.PI)*(1-settled),
+   ground:progress,offset})
+ }
+ return {lines,figures}
+}
+function drawRopeCinematic(u,a,b,p,lift,bearing,phase){
+ const n=ropeCinematicGroups(u);
+ if(!n)return;
+ const F=ropeCinematicFrame(n,p,lift,phase);
+ // Existing ground shadow remains beneath the hovering airframe; tiny
+ // separate contact softening only as a visual miniature reaches the ground.
+ for(const v of F.figures)if(v.ground>.62)disc(a+v.a,b+1,2.5,1.1,'#191b17',.19*(v.ground-.62)/.38);
+ for(const line of F.lines){
+  const points=line.map(([u,v])=>[a+u,b+v]);
+  stroke(points,'#353833',1.22);
+  stroke(points.map(([u,v])=>[u+.3,v]),'#cbb899',.56);
+ }
+ for(const v of F.figures){
+  x.save();x.translate(a+v.a,b+v.b);x.rotate(v.lean);
+  infantryFrame(x,u.s,bearing,v.row,0,0,ART.armoured,SOLDIER);
+  x.restore()
+ }
+}
 function drawRopeHeli(u,f){
  let F=u.rope,a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f,q=min(1,(F.t+.1*f)/max(.1,F.T-1.5)),p=clamp((F.t+.1*f-(F.T-1.5))/1.5,0,1),lift=39;
  let yaw=vehicleAngle(u,f),bearing=Math.round(yaw*16/TAU)&15,v=VSIZE.heli;
  const layers=campaignHeliArt()?helicopterPlanes(u.s,bearing):null;
  if(layers)heliLayer(x,layers.shadow,a,b,v);
- if(q>=1){for(let side of [-1,1]){let o=side*5;stroke([[a+o,b-lift+2],[a+o,b+3]],'#242b27',1.05);stroke([[a+o+.4,b-lift+2],[a+o+.4,b+3]],'#d8cbbb',.45);infantryFrame(x,u.s,bearing,0,a+o,b-lift+8+p*(lift-8),ART.armoured,SOLDIER)}}
+ if(q>=1&&campaignHeliArt())drawRopeCinematic(u,a,b,p,lift,bearing,F.t+.1*f);
+ else if(q>=1){for(let side of [-1,1]){let o=side*5;stroke([[a+o,b-lift+2],[a+o,b+3]],'#242b27',1.05);stroke([[a+o+.4,b-lift+2],[a+o+.4,b+3]],'#d8cbbb',.45);infantryFrame(x,u.s,bearing,0,a+o,b-lift+8+p*(lift-8),ART.armoured,SOLDIER)}}
  if(layers)heliLayer(x,layers.body,a,b-lift,v);else{disc(a,b+2,18,7,'#171a15',.23);sprite('heli',u.s,u.h||0,a,b-lift,x,bearing,v)}x.save();x.translate(a,b-lift);x.scale(v,v);rotor(0,0,bearing*TAU/16,u.i);x.restore()
 }
 function drawDrop(u,f){
@@ -3478,7 +3535,10 @@ function drawRoyalCarriage(p,f){
 // atlas, scale and steering. The little dust puffs are sampled along
 // actual rendered travel, so they remain on the ground during a turn
 // and settle naturally after a stop rather than rotating with the body.
-const ROAD_VISUAL_KEYS=new Set(['scout','truck','general']);
+// BHARAT_MODERN_GROUND_VISUALS_V1 — use the established purely cosmetic
+// ground-travel dust and heading stability for the remaining approved
+// support-car and logistics sprites. No change to their actions or scale.
+const ROAD_VISUAL_KEYS=new Set(['scout','truck','general','atgm','van','merchant']);
 const roadVisualPoses=new WeakMap(),ROAD_DUST_LIFE=.72,ROAD_DUST_CAP=6;
 function campaignRoadVisual(u,k){
  return !!S?.sc&&!S.test&&u.s===0&&!u.boat&&ROAD_VISUAL_KEYS.has(k)
@@ -3504,7 +3564,8 @@ function roadVehiclePose(u,a,b,yaw,now){
  }else{
   roadBearing(p,yaw);
   if(d>.025&&at(a,b)!==1){
-   const spacing=u.k==='scout'?6.5:7.5,tx=dx/d,ty=dy/d,scale=VSIZE[u.k]||1,rear=(u.k==='truck'?13:11)*scale;
+   const logistics=u.k==='van'||u.k==='merchant';
+   const spacing=u.k==='scout'?6.5:logistics?10:7.5,tx=dx/d,ty=dy/d,scale=VSIZE[u.k]||1,rear=(u.k==='truck'||logistics?13:11)*scale;
    // Interpolate each fixed sample back along the actual segment, never
    // derive the trail from the current steering angle or the move flag.
    for(let q=spacing-p.carry;q<=d;q+=spacing){
@@ -5174,7 +5235,7 @@ function orderGoal(o){
 function tap(sx,sy,dbl,right){
  if(openingLocked())return
  if(boxMode)return
- let [wx,wy]=toWorld(sx,sy);if(!inRegion(wx,wy))return
+ let [wx,wy]=toWorld(sx,sy);if(!inRegion(wx,wy)){if(mode?.m==='drop'&&mode.craft){mode.x=null;mode.y=null;ui(true);toast('Choose open ground you have seen')}return}
  if(mode?.m==='belt'){let a=byId.get(mode.a);if(!a||a.s)return choose([]);let q=nearest(S.b.filter(b=>!b.s&&b!==a&&TAKES[a?.k]?.includes(b.k)),wx,wy),o=q&&q.d<60?q.o:hitTest(wx,wy),w=connect(a,o?.q?o:null);toast(w||(BY[a.k]==='road'?'Lorries are on their way':BY[a.k]==='pipe'?'Pipe laid':'Belt laid'));if(!w){choose([a.i]);save()}return}
  if(mode?.m==='rally'){let b=byId.get(mode.b);return mode.b&&(!b||b.s)?choose([]):setRally(b,wx,wy)}
  if(mode?.m==='build'&&mode.k==='wall'&&mode.a){mode.x=clamp(wx,20,W-20);mode.y=clamp(wy,30,H-20);return ui(true)}
@@ -5182,7 +5243,11 @@ function tap(sx,sy,dbl,right){
  if(mode?.m==='strike'){let q=mode.k==='blackout'&&nearest(S.b.filter(b=>b.s===1&&b.sn&&b.k==='city'),wx,wy);mode.x=q&&q.d<90?q.o.x:wx;mode.y=q&&q.d<90?q.o.y:wy;return ui(true)}
  if(mode?.m==='launch'){let e=S.b.filter(b=>b.s&&b.sn&&gap(b,{x:wx,y:wy})<40),q=nearest(e,wx,wy)?.o;mode.x=q?q.x:wx;mode.y=q?q.y:wy;return ui(true)}
  let o=hitTest(wx,wy),mineU=units(),b=one()
- if(mode?.m==='drop'){if(!dropGround(wx,wy))return toast('Choose open ground you have seen');mode.x=wx;mode.y=wy;return ui(true)}
+ if(!mode&&mineU.length&&mineU.every(u=>u.fly?.rope)){if(o&&o.s===0&&!right)return choose([o.i]);return toast('Paras are deploying · wait until they land')}
+ if(mode?.m==='drop'){
+  if(!dropGround(wx,wy)){if(mode.craft){mode.x=null;mode.y=null;ui(true)}return toast('Choose open ground you have seen')}
+  mode.x=wx;mode.y=wy;return ui(true)
+ }
  if(mode?.m==='air'){if(o&&o.s>0){let n=strikeWith(0,mode.b?[byId.get(mode.b)]:S.b.filter(q=>q.s===0&&q.planes),o);toast(n?n+' aircraft on their way':'No ready aircraft within range');if(n){mode=null;ui(true)}}else toast('Tap an enemy target');return}
  if(o&&!right&&!sel.includes(o.i)&&mineU.some(u=>armed(u.k)&&!civ(u.k)&&!royalUnit(u))&&orderGoal(o)){let escort=mineU.filter(u=>!royalUnit(u));for(let u of escort)u.explore=0;send(escort,o.x,o.y+(o.q?46:14),'attack');view.ord=S.t;return toast('Moving to '+(o.old?'the royal village':o.q?o.name:U[o.k][0]))}
  if(o&&o.s===0&&!right){
@@ -5299,9 +5364,11 @@ function queuePercent(q){return clamp(Math.floor((q.t/max(.01,q.T))*20)*5,0,100)
 const productionHtmlSafe=v=>String(v).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 function campaignQueueStatus(b){
  if(!campaignActive()||!b.q.length)return null;
+ // BHARAT_PRODUCTION_PAUSE_REASON_V1 — expose the actual structure() queue timers.
  const q=b.q[0],c=cityOf(b),name=campaignQueueName(b,q),
- waiting=b.off>0||LOAD[b.k]&&!(b.pw>0)||c?.as&&!WAR.includes(b.k)||!campaignAllowed(q.ty,q.k);
- return 'Queue '+b.q.length+'/6'+(b.q.length>=6?' full':'')+' · '+name+' '+queuePercent(q)+'%'+(waiting?' · paused':'')
+ waiting=b.done<1?'building unfinished':b.off>0?'offline':c?.as&&!WAR.includes(b.k)?'town assimilating':!campaignAllowed(q.ty,q.k)?'unavailable order':LOAD[b.k]&&!(b.pw>0)?(b.gr?'no electricity · check power':'off grid · add a pylon'):'',
+ slow=LOAD[b.k]&&b.pw>0&&b.pw<1?' · '+Math.round(b.pw*100)+'% power':'';
+ return 'Queue '+b.q.length+'/6'+(b.q.length>=6?' full':'')+' · '+name+' '+queuePercent(q)+'%'+(waiting?' · paused: '+waiting:slow)
 }
 // BHARAT_QUEUE_ACTION_IDENTITY_V1 — transient UI identities, never saved or put into the engine.
 const queueActionIds=new WeakMap();let queueActionSerial=0;
@@ -5541,6 +5608,32 @@ function razeProblem(b){
  if(b.k==='city'&&cities(0).length<2)return 'You cannot raze your last city';
  return ''
 }
+// BHARAT_ROPE_DEPLOY_DISCOVERY_V1 — UI derives readiness from the existing fictional game rules.
+function ropeDockIntent(L){
+ if(!campaignActive())return null;
+ const H=L.filter(u=>u.k==='heli'&&u.hp>0),explicit=L.filter(u=>u.k==='para'&&u.hp>0);
+ if(!H.length&&!explicit.length)return null;
+ const available=ropeHelis(),P=explicit.length?explicit:S.u.filter(u=>u.s===0&&u.k==='para'&&u.hp>0&&H.some(h=>gap(h,u)<=ROPE_NEAR));
+ const plan=ropePlan(P),selectedCraftOK=explicit.length||H.includes(plan?.h);
+ if(plan&&selectedCraftOK)return {P:plan.P,h:plan.h,reason:''};
+ let reason='Move Paras near a helicopter';
+ if(S.sc?.map===1&&(!S.sc.secured[0]||arrivalWorksPending()))reason='Helicopter deployment unlocks after village rebuilding';
+ else if(!available.length)reason=S.u.some(u=>u.s===0&&u.k==='heli'&&u.hp>0)?'Helicopter busy · wait for landing':'No available helicopter yet';
+ else if(!explicit.length&&!H.some(h=>available.includes(h)))reason='Selected helicopter busy · wait for landing';
+ else if(plan&&!selectedCraftOK)reason='Another helicopter is nearer · select the Paras to deploy';
+ else if(P.length&&P.every(u=>u.fly))reason='Paras are already in the air';
+ else{
+  const waiting=P.filter(u=>!u.fly&&!u.boat&&u.dropT>S.t&&available.some(h=>(explicit.length||H.includes(h))&&gap(h,u)<=ROPE_NEAR));
+  if(waiting.length)reason='Rope deploy recharges in '+Math.ceil(min(...waiting.map(u=>u.dropT-S.t)))+'s';
+  else if(!explicit.length)reason='Bring Paras near this helicopter'
+ }
+ return {P:[],h:null,reason}
+}
+function ropeModeState(m){
+ const groups=m.ids.map(i=>byId.get(i)).filter(u=>u?.s===0&&u.k==='para'&&u.hp>0),plan=ropePlan(groups),
+ ready=!!plan&&plan.h.i===m.craft&&plan.P.length===m.ids.length;
+ return {groups:ready?plan.P:[],ready,reason:!ready?'Deployment changed · cancel and select Paras again':!m.x?'Tap open ground you have seen':!dropGround(m.x,m.y)?'Choose open ground you have seen':plan.P.length+' Para group'+(plan.P.length===1?'':'s')+' will deploy here'}
+}
 function ui(force){
  if(!S)return;let n=N(0),cap=comCap(n),openingHud=started&&openingLocked()&&!dlg.open;
  // Narration locks action input. Leave the resource readouts and minimap
@@ -5566,7 +5659,7 @@ function ui(force){
  else if(mode?.m==='build'){let bad=placementProblem(mode),lose=bad||WALLS.includes(mode.k)?0:homesIn(mode.k,mode.x,mode.y);h=headline(periodPreview(mode.k,mode.x,mode.y)&&mode.k!=='city'?'period-'+mode.k:mode.k,compactInfraLabel(mode.k),bad||(lose?'Clears '+lose+(lose>1?' homes':' home'):'Tap another site · '+(campaignActive()&&mode.k==='gate'?'Replaces the indicated stretch of wall.':campaignBuildingNote(mode.k))));a=''}
  else if(mode?.m==='strike')h=headline('ai'+mode.k,STRIKE[mode.k][0],mode.x?(mode.k==='hijack'?prey(0,mode.x,mode.y).length+' vehicles in reach':nearest(cities(1),mode.x,mode.y)?.d<=90?STRIKE[mode.k][3]:'Tap an enemy city'):mode.k==='hijack'?'Tap a group of enemy vehicles':'Tap an enemy city')
  else if(mode?.m==='launch')h=headline(mode.k,MISSILE[mode.k][0],mode.x?(mode.k==='nuke'?S.doom+' left on the doomsday clock'+(S.doom<=1?'. This one ends the world.':''):MISSILE[mode.k][4]):'Tap a target')
- else if(mode?.m==='drop')h=headline(mode.rope?'heli':'sf',mode.rope?'Helicopter deployment':'Airdrop',mode.x?mode.ids.length+' special forces will drop here':'Tap any ground you have seen',null,'<button data-a=nope>Back</button>')
+ else if(mode?.m==='drop')h=headline(mode.rope?'heli':'sf',mode.craft?'Rope deployment':mode.rope?'Helicopter deployment':'Airdrop',mode.craft?ropeModeState(mode).reason:mode.x?mode.ids.length+' special forces will drop here':'Tap any ground you have seen',null,'<button data-a=nope>Back</button>')
  else if(mode?.m==='air')h=headline('bomber','Air strike','Tap an enemy building or unit within range',null,X)
  else if(mode?.m==='belt'){let b=byId.get(mode.a);if(!b||b.s){mode=null;return ui(true)}h=headline(BY[b.k]==='road'?'road':'belt','From '+(b?B[b.k][0].toLowerCase():''),b?'Tap a '+TAKES[b.k].map(k=>B[k][0].toLowerCase()).join(' or a '):'',null,X)}
  else if(mode?.m==='rally'){let b=byId.get(mode.b);h=headline(b?.k||'troops','Rally point',b?.k==='city'?campaignActive()?(expeditionHQ(b)?'Tap where engineers should go · vehicles use Army rally':'Tap where Sindhi villagers should go'):'Tap where new citizens should go':b?'Tap where new units from here should gather':'Tap where every new army unit should gather',null,((b||n).rally?'<button data-a=norally>Clear</button>':'')+'<button data-a=nope>Back</button>')}
@@ -5598,14 +5691,14 @@ function ui(force){
    if(b.miss&&!campaignActive()){a+=order_('m','cruise',b,'Cruise missile','cruise')+order_('m','nuke',b,'Nuclear missile','nuke');for(let k of ['nuke','cruise']){let m=b.miss.filter(q=>q===k).length;if(m)a=btn('launch:'+k,'Launch',k,{n:m,on:1})+a}}}
  }else if(o&&o.s>0){h=headline((o.k)+',1',o.q?(o.k==='city'?o.name:B[o.k][0]):U[o.k][0],(o.hive?'Hive · '+(o.hp<=0?'Walls down. Send infantry to cleanse it.':Math.ceil(max(0,o.hp))+' health'):(nameOf(o.s)+' · ')+(o.k==='city'&&o.hp<=0?'Walls down. Send Paras or Sindhi spearmen to occupy it.':Math.ceil(max(0,o.hp))+' health')),max(0,o.hp)/(o.mx||maxHp(o.s,o.k)),X)}
  else if(L.length){
-  let ex=L.filter(groundExplorer),ft=L.filter(groundFortifier),m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>(u.still>4||u.fortified)&&(cls(u.k)==='inf'||cls(u.k)==='at'))
-  h=headline(L.every(u=>u.villager)?'village1':k,workerDockLabel(L)||(L.every(u=>u.villager)?(L.length>1?L.length+' × ':'')+'Sindhi villagers':L.length===1&&L[0].leader?L[0].leader:m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0]),L.every(waitingEngineer)?engineersHoldNote():att?'Losing health in enemy land. Bring a supply truck.':openingParasHint(L)?openingParasHint(L):royalEscortHint(L)?royalEscortHint(L):dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':allExploring(ex)?(ex.length<L.length?'Ground units exploring. Tap the ground to take back control.':'Exploring. Tap the ground to take back control.'):firstPhoneBattle()&&L.every(u=>u.k==='para')?'Tap open ground beside the temple to advance. Tap a red enemy to attack.':firstArrivalBattle()&&L.every(u=>u.k==='para')?'Tap the temple or nearby ground to advance. Tap a red enemy to attack.':workerDockNote(L)|| (m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11]),hp,(offscreenOpeningParas(L)?'<button data-a=locateparas aria-label="Locate selected Paras">Locate</button>':'')+X)
+  let ex=L.filter(groundExplorer),ft=L.filter(groundFortifier),ropeUI=ropeDockIntent(L),m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>(u.still>4||u.fortified)&&(cls(u.k)==='inf'||cls(u.k)==='at'))
+  h=headline(L.every(u=>u.villager)?'village1':k,workerDockLabel(L)||(L.every(u=>u.villager)?(L.length>1?L.length+' × ':'')+'Sindhi villagers':L.length===1&&L[0].leader?L[0].leader:m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0]),L.every(u=>u.fly?.rope)?'Rope deployment · selected groups ready to command after landing':L.every(waitingEngineer)?engineersHoldNote():att?'Losing health in enemy land. Bring a supply truck.':openingParasHint(L)?openingParasHint(L):royalEscortHint(L)?royalEscortHint(L):dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':allExploring(ex)?(ex.length<L.length?'Ground units exploring. Tap the ground to take back control.':'Exploring. Tap the ground to take back control.'):firstPhoneBattle()&&L.every(u=>u.k==='para')?'Tap open ground beside the temple to advance. Tap a red enemy to attack.':firstArrivalBattle()&&L.every(u=>u.k==='para')?'Tap the temple or nearby ground to advance. Tap a red enemy to attack.':workerDockNote(L)|| (m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11]),hp,(offscreenOpeningParas(L)?'<button data-a=locateparas aria-label="Locate selected Paras">Locate</button>':'')+X)
   if(L.some(u=>u.k==='citizen')){if(L.some(availableWorker))a+=btn('menu:build','Build','works')}
-  else{a+=btn('stop','Hold here','fort');if(ft.length)a+=btn('fortify',allFortified(ft)?'Leave fortification':'Fortify','wall',{on:allFortified(ft)});if(ex.length)a+=btn('explore',allExploring(ex)?'Stop exploring':'Explore','scout',{on:allExploring(ex)});if(L.some(u=>u.k==='sf'||u.k==='para'&&ropeNear(u))){let rd=dropUnits(L).length,wait=L.filter(u=>elite(u)&&u.dropT>S.t).map(u=>u.dropT-S.t),name=L.some(u=>u.k==='para')?'Helicopter deploy':'Airdrop';a+=btn('drop',name+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),name==='Helicopter deploy'?'heli':'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+(L.some(selectableArmy)?btn('box','Select more','troops'):'')}
+  else if(!L.every(u=>u.fly?.rope)){if(ropeUI)a+=btn('rope-deploy','Rope deploy','heli',{n:ropeUI.P.length||null,off:!ropeUI.P.length});a+=btn('stop','Hold here','fort');if(ft.length)a+=btn('fortify',allFortified(ft)?'Leave fortification':'Fortify','wall',{on:allFortified(ft)});if(ex.length)a+=btn('explore',allExploring(ex)?'Stop exploring':'Explore','scout',{on:allExploring(ex)});if(L.some(u=>u.k==='sf')||!ropeUI&&L.some(u=>u.k==='para'&&ropeNear(u))){let rd=dropUnits(L).length,wait=L.filter(u=>elite(u)&&u.dropT>S.t).map(u=>u.dropT-S.t),name=L.some(u=>u.k==='para')?'Helicopter deploy':'Airdrop';a+=btn('drop',name+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),name==='Helicopter deploy'?'heli':'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+(L.some(selectableArmy)?btn('box','Select more','troops'):'')}
   if(L.every(u=>u.k==='citizen')&&L.some(availableWorker))a=btn('auto','Find work','farm')+a
  }
  put($('#head'),h);let ac=$('#acts');put(ac,a);ac.hidden=!a;$('#panel').hidden=openingHud||!h;$('#side').hidden=openingHud||!!h
- let cf=$('#confirm'),c='';if(mode?.m==='build'&&mode.k==='wall'){let p=mode.a?wallPreview():null,bad=p?!p.n:!!placementProblem(mode);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>'+(p?p.n?'Build '+p.n+' pieces':'Build wall':'Start here')+'</button>'}else if(mode?.m==='build'){let bad=placementProblem(mode);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>Build here</button>'}else if(mode?.m==='drop'){c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(mode.x?'':' disabled')+'>'+(mode.rope?'Deploy here':'Drop here')+'</button>'}else if(mode?.m==='launch'||mode?.m==='strike'){let ok=mode.x&&(mode.m!=='strike'||(mode.k==='hijack'?prey(0,mode.x,mode.y).length:nearest(cities(1),mode.x,mode.y)?.d<=90));c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ok?'':' disabled')+'>'+(mode.m==='strike'?'Strike':'Launch')+'</button>'}
+ let cf=$('#confirm'),c='';if(mode?.m==='build'&&mode.k==='wall'){let p=mode.a?wallPreview():null,bad=p?!p.n:!!placementProblem(mode);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>'+(p?p.n?'Build '+p.n+' pieces':'Build wall':'Start here')+'</button>'}else if(mode?.m==='build'){let bad=placementProblem(mode);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>Build here</button>'}else if(mode?.m==='drop'){const ready=mode.craft?ropeModeState(mode).ready&&mode.x&&dropGround(mode.x,mode.y):mode.x;c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ready?'':' disabled')+'>'+(mode.rope?'Deploy here':'Drop here')+'</button>'}else if(mode?.m==='launch'||mode?.m==='strike'){let ok=mode.x&&(mode.m!=='strike'||(mode.k==='hijack'?prey(0,mode.x,mode.y).length:nearest(cities(1),mode.x,mode.y)?.d<=90));c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ok?'':' disabled')+'>'+(mode.m==='strike'?'Strike':'Launch')+'</button>'}
  put(cf,c);cf.hidden=!c;document.body.style.setProperty('--ph',($('#panel').offsetHeight||$('#side').offsetHeight)+'px')
  if(dlg.open&&dlg.dataset.k==='library')libraryPage()
 }
@@ -5837,7 +5930,13 @@ function act(s){
    let old=S.b.filter(b=>b.s===0&&b.k==='wall'&&abs(b.x-mode.x)<17&&abs(b.y-mode.y)<10);
    if(construct(0,'gate',mode.x,mode.y,crew)){for(let b of old)byId.delete(b.i);S.b=S.b.filter(b=>!old.includes(b));block();view.ord=S.t;choose([])}else toast('Choose an available worker')}
   else if(mode.m==='build'){let w=placementProblem(mode);if(w)return toast(w);let crew=placementCrew(mode),kk=mode.k;if(construct(0,kk,mode.x,mode.y,crew)){view.ord=S.t;choose([])}else toast(why(0,'b',kk)||place(0,kk,mode.x,mode.y)||'Choose an available worker')}
-  else if(mode.m==='drop'){let n=airdrop(mode.ids.map(i=>byId.get(i)).filter(Boolean),mode.x,mode.y);mode=null;if(n)choose([]);else toast('No special forces are ready');ui(true)}
+  else if(mode.m==='drop'){
+   if(mode.craft){const r=ropeModeState(mode);if(!r.ready||!dropGround(mode.x,mode.y))return toast(r.reason);
+    const n=airdrop(r.groups,mode.x,mode.y),deployed=r.groups.filter(u=>u.fly?.rope===mode.craft).map(u=>u.i);
+    if(!n||!deployed.length)return toast('No Paras could deploy');
+    choose(deployed);toast(n+' Para group'+(n===1?'':'s')+' deploying · selected for landing');
+   }else{let n=airdrop(mode.ids.map(i=>byId.get(i)).filter(Boolean),mode.x,mode.y);mode=null;if(n)choose([]);else toast('No special forces are ready');ui(true)}
+  }
   else if(mode.m==='strike'){let w=strike(0,mode.k,mode.x,mode.y);if(w)toast(w);else mode=null;ui(true)}
   else{let w=launch(byId.get(mode.b),mode.k,mode.x,mode.y);if(w)toast(w);else mode=null;ui(true)}}
  else if(v==='q'){if(!b?.q)return toast('Select a production building');if(k==='ai')q=+q;let w=why(0,k,q,b);if(w)return toast(w);if(b.q.length>=6)return toast('The queue is full');if(!order(b,k,q))return toast('Production unavailable');
@@ -5855,6 +5954,10 @@ function act(s){
  else if(v==='fortify'){let L=units().filter(groundFortifier);if(!L.length)return toast('Select grounded special forces');let on=!allFortified(L);for(let u of L){give(u,null);u.fortified=on?1:0;u.explore=0;u.post=null}toast(on?'Fortified position · reduced damage while stationary':'Fortification released');ui(true)}
  else if(v==='stop'){for(let u of units()){give(u,null);u.fortified=0;u.post=null;u.explore=0}}
  else if(v==='explore'){let L=units().filter(groundExplorer);if(!L.length)return toast('Select ground army units to explore');let on=allExploring(L);for(let u of L){u.explore=on?0:1;give(u,null);u.idle=on?0:1;u.xgoal=null}toast(on?'Exploring stopped':'Exploring. They will keep finding new ground');ui(true)}
+ else if(v==='rope-deploy'){
+  const r=ropeDockIntent(units());if(!r?.P.length)return toast(r?.reason||'Select Paras or a helicopter');
+  mode={m:'drop',rope:true,craft:r.h.i,ids:r.P.map(u=>u.i),x:null,y:null};fold(false);ui(true);
+ }
  else if(v==='drop'){let L=dropUnits(units());if(!L.length)return toast('No special forces are ready to drop');mode={m:'drop',rope:L.some(u=>u.k==='para'),ids:L.map(u=>u.i),x:0,y:0};ui(true)}else if(v==='march'){if(n.res.food>=60&&n.march<=0){n.res.food-=60;n.march=20;toast('The whole army moves faster for 20s')}else toast(n.march>0?'Already marching':'Needs 60 food')}
  else if(v==='only')choose(units().filter(u=>u.k===k).map(u=>u.i));else if(v==='home'){
   const L=units().filter(u=>u.hp>0&&!waitingVIP(u)&&!waitingEngineer(u)&&u.k!=='van');

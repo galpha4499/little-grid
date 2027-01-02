@@ -377,3 +377,22 @@ exec(compile(open('bharat/dev/grounded_collision_rope.py').read(),'bharat/dev/gr
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/start_save_transaction.py')['apply_start_save_transaction'](p.read_text()))
 # Cache the next independently tested refinement.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'54'",sw.read_text(),count=1))
+
+# Live airborne helicopter passengers retain their legitimate midflight saved positions.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/airborne_save_position.py')['apply_airborne_save_position'](p.read_text()))
+# Show actual production pause reasons and partial grid power.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/production_pause_reason.py')['apply_production_pause_reason'](p.read_text()))
+
+# Explicit in-game rope insertion supersedes stale return posts.
+exec(compile(open('bharat/dev/rope_clears_return_post.py').read(),'bharat/dev/rope_clears_return_post.py','exec'))
+
+# Cosmetic ground travel and steadier orientation of existing expedition support/logistics art.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/modern_ground_visuals.py')['apply_modern_ground_visuals'](p.read_text()))
+
+# Discoverable game helicopter/Para rope command and revalidated placement.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/rope_deploy_discovery.py')['apply_rope_deploy_discovery'](p.read_text()))
+
+# Render actual embarked groups in the existing game drop phase.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/heli_rope_cinema.py')['apply_heli_rope_cinema'](p.read_text()))
+# Cache the next independently tested build.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'55'",sw.read_text(),count=1))
