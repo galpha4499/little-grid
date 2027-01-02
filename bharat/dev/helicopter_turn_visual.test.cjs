@@ -12,6 +12,7 @@ const before=process.env.BHARAT_BEFORE?fs.readFileSync(process.env.BHARAT_BEFORE
    const c=createCanvas(180,142),x=c.getContext('2d');
    const renderer=snippet(s,'function faceStep(','// Only the source resolution changes.')+
     snippet(s,'const headings=new WeakMap()','// Fine grass texture')+
+    (s.includes('const INVADER_MOUNT_DUST=')?snippet(s,'const INVADER_MOUNT_DUST=','function roadBearing('):'')+
     snippet(s,'function drawUnit(u,f)','// Lanes join each home');
    const source=`
     const ART={motor:image},MOTOR=['atgm','scout','tank','heavy','gun','mlrs','sam','truck','general','van','merchant','heli'],VSIZE={heli:1.25};
