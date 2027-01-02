@@ -420,3 +420,5 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/solo_modern_terrai
 
 # Campaign menu names the workers controlled by automatic assignment.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_idle_workers_label.py')['apply_campaign_idle_workers_label'](p.read_text()))
+# Cache the next independently tested refinement.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'57'",sw.read_text(),count=1))
