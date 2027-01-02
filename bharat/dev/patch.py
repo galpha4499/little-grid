@@ -474,5 +474,7 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/umayyad_camp_court
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/scout_transport_ui.py')['apply_scout_transport_ui'](p.read_text()))
 # Use rendered per-member gait rather than a transient movement flag for existing pose art.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_stance_continuity.py')['apply_para_stance_continuity'](p.read_text()))
+# Existing campaign help explains the scout transport controls.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/scout_transport_help.py')['apply_scout_transport_help'](p.read_text()))
 # Cache the next independently verified candidate.
-sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'60'",sw.read_text(),count=1))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'61'",sw.read_text(),count=1))
