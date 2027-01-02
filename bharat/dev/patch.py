@@ -272,3 +272,16 @@ sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/sindh_royal_court.py'
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'47'",sw.read_text(),count=1))
 # On resource site completion prefer the nearest eligible already-assigned builder.
 exec(compile(open('bharat/dev/local_completion_staffing.py').read(),'bharat/dev/local_completion_staffing.py','exec'))
+# Show actual build eligibility and affordable wall pieces; replace walls only after gate success.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/construction_feedback.py')['apply_construction_feedback'](p.read_text()))
+# Separate worker rally from army rally; only valid role-specific worksite targets.
+exec(compile(open('bharat/dev/city_worker_rally.py').read(),'bharat/dev/city_worker_rally.py','exec'))
+# Weathered compacted camp ground beneath the original finale tent artwork.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/umayyad_camp_ground.py')['apply_umayyad_camp_ground'](p.read_text()))
+# Explicit friendly campaign moves recover if coarse gate lookahead would cut a blocked wall tile.
+exec(compile(open('bharat/dev/fort_gate_corner.py').read(),'bharat/dev/fort_gate_corner.py','exec'))
+# Do not discard a real active campaign before a nondestructive practice excursion saves.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/preserve_practice_save.py')['apply_preserve_practice_save'](p.read_text()))
+# Ground the original helicopter atlas shadow independently of its rope/hover lift; cosmetic rotor trace.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/helicopter_visuals.py')['apply_helicopter_visuals'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'48'",sw.read_text(),count=1))

@@ -27,6 +27,8 @@ return (async()=>{
  const farm=S.b.find(b=>b.k==='farm'&&b.traditional&&S.u.some(u=>u.o?.id===b.i&&u.at&&u.dig));
  if(farm){snap('workers-a.png',farm.x,farm.y,2.15);for(let i=0;i<4;i++)tick(.1);snap('workers-b.png',farm.x,farm.y,2.15);console.log('farm workers',S.u.filter(u=>u.o?.id===farm.i&&u.at).map(u=>u.i))}
  newGame(0,1,0,2,true);started=true;paused=false;sel=[];S.reveal=1;const fort=byId.get(S.sc.fort);snap('royal.png',fort.x,fort.y,2.15);
+ const bases=S.sc.finalBases.map(id=>byId.get(id));assert(bases.length===2);snap('camp.png',bases[0].x,bases[0].y,1.7);snap('outpost.png',bases[1].x,bases[1].y,2.15);
+ const helicopter=S.u.find(u=>u.s===0&&u.k==='heli');assert(helicopter);snap('helicopter.png',helicopter.x,helicopter.y,2.15);assert(heliRenderCache.size>0&&heliRenderCache.size<=12,'Helicopter layer decode or bounded cache failed');
  assert(!missing.length,'non-embedded image loads attempted: '+missing);assert(ART.grandTemple&&ART.grandGateway);if(BH_PREVIEW_ASSETS['pastTownLife.webp'])assert(ART.pastTownLife,'Period house variants failed offline decode');if(BH_PREVIEW_ASSETS['royalResidence.webp'])assert(ART.royalResidence&&ART.royalResidence.width===132&&ART.royalResidence.height===180,'Royal residence failed offline decode');assert(Object.values(PAST).every(q=>q.i));console.log('offline actual embedded game: both maps rendered, all historical atlases loaded, zero external image attempts',Object.keys(BH_PREVIEW_ASSETS).length);
 })()`;
 new Function(...Object.keys(args),code)(...Object.values(args)).catch(e=>{console.error(e);process.exit(1)});
