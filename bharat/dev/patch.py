@@ -358,3 +358,22 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/retry_save_truth.p
 
 # Cache the next independently tested refinement.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'53'",sw.read_text(),count=1))
+
+# Existing render-only ground-motion timing for the historical siege crew.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/historical_siege_motion.py')['apply_historical_siege_motion'](p.read_text()))
+
+# Keep actual paid queue row identity through HUD redraws.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/queue_action_identity.py')['apply_queue_action_identity'](p.read_text()))
+# Guide player to working already-paid resource capacity before extra purchases.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/supply_existing_capacity.py')['apply_supply_existing_capacity'](p.read_text()))
+
+# Original painted Sindhi granary loading-court detail at existing anchors.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_granary_court.py')['apply_sindh_granary_court'](p.read_text()))
+
+# Airborne rope passenger does not push grounded units before landing.
+exec(compile(open('bharat/dev/grounded_collision_rope.py').read(),'bharat/dev/grounded_collision_rope.py','exec'))
+
+# Start only persists the chosen new campaign, not the stale/default world first.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/start_save_transaction.py')['apply_start_save_transaction'](p.read_text()))
+# Cache the next independently tested refinement.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'54'",sw.read_text(),count=1))

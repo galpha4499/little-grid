@@ -750,27 +750,34 @@ function supplySourceAdvice(r,early=false){
  let n=N(0),k=SUPPLY_SOURCE[r];if(!k)return null;
  let list=mine(0,k).filter(b=>b.hp>0),low=n.res[r]<SUPPLY_LOW[r];
  if(!list.length)return early||low?supplyBuild(k,n):null;
- let finished=list.filter(b=>b.done>=1),live=finished.filter(b=>ships(b)&&S.u.some(u=>u.s===0&&u.hp>0&&u.o?.a==='work'&&u.o.id===b.i&&u.at));
+ // BHARAT_SUPPLY_EXISTING_CAPACITY_V1 — distinguish real live, incoming, idle and paused sites.
+ const assignedCrew=b=>S.u.filter(u=>u.s===0&&u.hp>0&&u.o?.a==='work'&&u.o.id===b.i);
+ const paused=b=>b.off>0?'site offline':cityOf(b)?.as?'town assimilating':'';
+ let finished=list.filter(b=>b.done>=1),ready=finished.filter(b=>ships(b)&&!paused(b)),live=ready.filter(b=>assignedCrew(b).some(u=>u.at));
+ const label=k==='well'?'an engineer':'a worker';
  if(live.length){
   if(!low)return null;
-  let open=live.find(b=>workers(b)<slots(b));
+  let empty=ready.find(b=>!assignedCrew(b).length);
+  if(empty)return ['Low '+r+' · staff your spare '+B[k][0]+' · select '+label+' group','see:'+empty.i];
+  let open=live.find(b=>assignedCrew(b).length<slots(b));
   if(open)return ['Low '+r+' · send another worker group here','see:'+open.i];
+  let incoming=ready.find(b=>!live.includes(b)&&assignedCrew(b).length);
+  if(incoming)return ['Low '+r+' · spare '+B[k][0]+' crew on the way','see:'+incoming.i];
   let store=built(0,'store')[0];
   if(store&&n.res.wealth>=Math.round(n.price[r]||100)&&!n.embargo)return ['Low '+r+' · buy 100 at the storehouse','see:'+store.i];
   if(!why(0,'b',k))return supplyBuild(k,n);
   return [RNAME[r]+' low · production running; conserve stock','see:'+live[0].i]
  }
- let staff=finished.find(b=>ships(b)&&workers(b)>0);
+ let staff=ready.find(b=>assignedCrew(b).length>0);
  if(staff)return [B[k][0]+' · crew on the way','see:'+staff.i];
- let linked=finished.find(b=>ships(b));
- if(linked){
-  let label=k==='well'?'an engineer':'a worker';
-  return [B[k][0]+' · select '+label+' group, then tap here','see:'+linked.i]
- }
- if(finished.length){
+ let linked=ready[0];
+ if(linked)return [B[k][0]+' · select '+label+' group, then tap here','see:'+linked.i];
+ let unlinked=finished.find(b=>!ships(b)&&!paused(b));
+ if(unlinked){
   let store=built(0,'store')[0];
-  return store?[B[k][0]+' · tap Connect and select a storehouse','see:'+finished[0].i]:supplyBuild('store',n)
+  return store?[B[k][0]+' · tap Connect and select a storehouse','see:'+unlinked.i]:supplyBuild('store',n)
  }
+ if(finished.length)return [B[k][0]+' · '+(paused(finished[0])||'waiting for supply'),'see:'+finished[0].i];
  let next=list[0],assigned=S.u.some(u=>u.s===0&&u.hp>0&&u.o?.a==='build'&&u.o.id===next.i);
  return [B[k][0]+(assigned?' under construction · let the crew finish':' unfinished · select a crew, then tap the site'),'see:'+next.i]
 }
@@ -790,7 +797,7 @@ function campaignSupplyAdvice(r){
  for(let k of ['oil','metal','food','timber','wealth'])if(n.res[k]<SUPPLY_LOW[k]){
   let a=k==='wealth'?campaignSupplyAdvice(k):supplySourceAdvice(k);if(a)return a
  }
- for(let k of ['oil','metal'])if(early&&!mine(0,SUPPLY_SOURCE[k]).some(b=>b.done>=1&&ships(b)&&workers(b)>0)){
+ for(let k of ['oil','metal'])if(early&&!mine(0,SUPPLY_SOURCE[k]).some(b=>b.hp>0&&b.done>=1&&ships(b)&&workers(b)>0&&!(b.off>0)&&!cityOf(b)?.as)){
   let a=supplySourceAdvice(k,true);if(a)return a
  }
  return null
@@ -1950,7 +1957,8 @@ function tick(dt){
  S.t+=dt;if(S.faith){S.grace=min(faithCap(),S.grace+dt*faithRate());if(S.wards?.length)S.wards=S.wards.filter(w=>w.end>S.t)}budget=5;rehash()
  for(let u of S.u){u.px=u.x;u.py=u.y;u.dig=0;if(u.hp>0)zed(u.k)?zthink(u,dt):think(u,dt)}
  // Keep units from standing inside one another. Big vehicles need more room than soldiers.
- for(let u of S.u){if(u.at||u.fly||u.rope||u.k==='merchant'&&u.on!=null)continue;let r=room(u),idle=!u.o&&!u.tg&&armed(u.k)&&!civ(u.k)&&!naval(u.k)&&!flies(u.k)&&u.s<2;if(idle)clear_(u);around(u.x,u.y,(r+36)/2,v=>{if(v===u||v.at||naval(v.k)!==naval(u.k)||(v.k==='heli')!==(u.k==='heli')||civ(u.k)!==civ(v.k))return;let d=gap(u,v)||.1,need_=(r+room(v))/2;if(d>=need_)return;let p=min(idle?1.6:1.2,(need_-d)*(zed(u.k)||cls(u.k)==='inf'||cls(u.k)==='at'?.08:.16)*(u.mv?.6:1)),a=u.x+(d<.2?Math.sin(u.i):(u.x-v.x)/d)*p,b=u.y+(d<.2?Math.cos(u.i):(u.y-v.y)/d)*p;let side=idleLaneYield(u,v,p,d);if(side)[a,b]=side;if(flies(u.k)||!(u.s===1&&wl[cell(a,b)])&&step(domain(u),cell(a,b))&&(at(a,b)===1)===(at(u.x,u.y)===1)){u.x=clamp(a,5,W-5);u.y=clamp(b,8,H-5)}})}
+ // BHARAT_GROUNDED_ROPE_COLLISION_V1: an airborne rope passenger must not push a grounded unit before landing.
+ for(let u of S.u){if(u.at||u.fly||u.rope||u.k==='merchant'&&u.on!=null)continue;let r=room(u),idle=!u.o&&!u.tg&&armed(u.k)&&!civ(u.k)&&!naval(u.k)&&!flies(u.k)&&u.s<2;if(idle)clear_(u);around(u.x,u.y,(r+36)/2,v=>{if(v===u||v.at||campaignActive()&&v.s===0&&v.fly?.rope||naval(v.k)!==naval(u.k)||(v.k==='heli')!==(u.k==='heli')||civ(u.k)!==civ(v.k))return;let d=gap(u,v)||.1,need_=(r+room(v))/2;if(d>=need_)return;let p=min(idle?1.6:1.2,(need_-d)*(zed(u.k)||cls(u.k)==='inf'||cls(u.k)==='at'?.08:.16)*(u.mv?.6:1)),a=u.x+(d<.2?Math.sin(u.i):(u.x-v.x)/d)*p,b=u.y+(d<.2?Math.cos(u.i):(u.y-v.y)/d)*p;let side=idleLaneYield(u,v,p,d);if(side)[a,b]=side;if(flies(u.k)||!(u.s===1&&wl[cell(a,b)])&&step(domain(u),cell(a,b))&&(at(a,b)===1)===(at(u.x,u.y)===1)){u.x=clamp(a,5,W-5);u.y=clamp(b,8,H-5)}})}
  for(let p of S.p){p.px=p.x;p.py=p.y}
  for(let b of S.b)structure(b,dt);skies(dt)
  for(let m of S.m){m.t+=dt;if(m.t>=m.T){m.gone=1;if(!stopped(m))impact(m)}}S.m=S.m.filter(m=>!m.gone)
@@ -3684,7 +3692,7 @@ function qasimBanner(p,pose=null,now=0){
 // horse/camel source "walk" is a trot; elephant is a real walking clip.
 // Keep rounded, slightly longer cycles than raw hoof-travel estimates to
 // avoid frantic cadence at the game's intentionally compressed unit scale.
-const HIST_STRIDE={uhorse:14,qasim:14,ucamel:20,eleph:18,dahir:18,surya:8,parimal:8,wagon:24,sspear:10,uspear:10,sbow:8.5,ubow:8.5};
+const HIST_STRIDE={uhorse:14,qasim:14,ucamel:20,eleph:18,dahir:18,surya:8,parimal:8,wagon:24,usiege:26,sspear:10,uspear:10,sbow:8.5,ubow:8.5};
 const HISTORICAL_MOTION_KEYS=new Set(['uhorse','ucamel','qasim','eleph','dahir','surya','parimal']);
 const historicalMotion=new WeakMap(),historicalWagons=new WeakMap();
 const HIST_PROJ=.574;
@@ -3781,8 +3789,21 @@ function drawHistoricalFootMotion(u,a,b,yaw,now,since){
  }
 }
 
+// BHARAT_HISTORICAL_SIEGE_MOTION_V1 — reuse the actual rendered-distance
+// motion cache for the existing two crew-pose walk cells. No geometry,
+// engine, weapon, simulation, atlas or collision changes.
+const historicalSiegeMotion=new WeakMap();
+function drawHistoricalSiege(u,a,b,yaw,now,since){
+ const q=PAST.usiege,p=historicalPose(historicalSiegeMotion,u,a,b,yaw,now);
+ const m=historicalMember(p,0,a,b,'usiege',yaw,(u.i*.618034)%1);
+ let act=m.moving?'walk':'idle',i=m.moving?D(m.phase*q.r.walk[1])%q.r.walk[1]:0,bearing=m.bearing;
+ // Same existing four attack frames at original timing and bearing.
+ if(q.r.attack&&since>=0&&since<.8){act='attack';i=D(since/.8*q.r.attack[1]);bearing=Math.round(yaw*16/TAU)&15}
+ pastFrame(x,'usiege',u.s,act,i,bearing,a,b)
+}
 function drawPast(u,a,b,f){
  const k=u.k,q=PAST[k],yaw=eased.get(u)?.yaw??vehicleAngle(u,f),bearing=Math.round(yaw*16/TAU)&15,now=S.t+(paused?0:f*.1),since=u.show>0?3-u.show+(paused?0:.1*f):9
+ if(k==='usiege')return drawHistoricalSiege(u,a,b,yaw,now,since);
  if(HISTORICAL_MOTION_KEYS.has(k))return drawHistoricalMotion(u,a,b,yaw,now,since);
  if(HIST_FOOT_MOTION_KEYS.has(k))return drawHistoricalFootMotion(u,a,b,yaw,now,since);
  const d=pastStep(u,a,b);
@@ -4411,6 +4432,43 @@ function traditionalPicture(k,variant=0){
     oval(c+.18,d-.09,.27,.25,'#765435');
     path([[c+.25,d],[c+1.1,d-.55]],'#876441b7',.32);
    }
+  }else if(k==='store'){
+   // BHARAT_SINDH_GRANARY_COURT_V1 — the existing storehouse, not another market.
+   // The low stone loading apron is decorative inside the same store lot.
+   const P=[[-17,4],[-3,-2],[22,7],[12,19],[-5,25],[-22,16]];
+   path(P,'#594a3658');path(P.map(([u,v])=>[u+.5,v-.6]),'#9b815bc4');
+   g.save();g.beginPath();P.forEach(([u,v],i)=>i?g.lineTo(u,v):g.moveTo(u,v));g.closePath();g.clip();
+   for(let row=0;row<8;row++)for(let col=0;col<9;col++){
+    const u=-24+col*5.3+(row%2)*2.3,v=-3+row*3.5;
+    path([[u,v],[u+4.9,v+.2],[u+4.8,v+3.1],[u+.1,v+3]],['#b39a76be','#a88e68bd','#c2a881ae'][Math.floor(r()*3)]);
+    path([[u+.2,v+.2],[u+4.8,v+.2]],'#d4bd977a',.35);
+   }
+   g.restore();
+   path([[-22,16],[-5,25],[12,19]],'#7a6248b0',1);
+   path([[-21.5,15.7],[-5,23.8],[11.8,18.2]],'#c1a57fc9',.55);
+   // The existing canopy and masonry shed retain their exact anchors and scale.
+   pastPiece(3,-7,1,1.45,g);pastPiece(1,18,4,.68,g);
+   // Subdued durable grain sacks and closed terracotta storage jars set by the loading edge.
+   const sack=(u,v,z=1)=>{
+    oval(u-.6*z,v+.46*z,3.6*z,1.2*z,'#3d302857');
+    path([[u-3*z,v-.2*z],[u-3.1*z,v-2.8*z],[u-1.6*z,v-3.8*z],[u+1.8*z,v-3.8*z],[u+3*z,v-2.1*z],[u+2.7*z,v-.2*z],[u,v+.35*z]],'#9b805d');
+    path([[u-2.7*z,v-2.7*z],[u-1.4*z,v-3.5*z],[u+1.7*z,v-3.6*z],[u+2.7*z,v-2.2*z],[u+.15*z,v-1.65*z]],'#c2a778');
+    path([[u-2.5*z,v-3*z],[u-1.3*z,v-2.25*z],[u+.8*z,v-2.35*z]],'#dac091b8',.52*z);
+    path([[u-1.9*z,v-.9*z],[u+.15*z,v-.5*z],[u+1.8*z,v-.9*z]],'#76624890',.4*z);
+    path([[u-.7*z,v-3.65*z],[u+.7*z,v-3.6*z]],'#706046',.5*z)
+   }
+   const jar=(u,v,z=1,light='#b98160')=>{
+    oval(u-.6*z,v+.45*z,2.65*z,1.1*z,'#3e2b225f');
+    path([[u-1.9*z,v],[u-2.45*z,v-2.2*z],[u-2.2*z,v-4.05*z],[u-1.25*z,v-5.0*z],[u+1.4*z,v-5*z],[u+2.35*z,v-3.8*z],[u+2.45*z,v-2.1*z],[u+1.85*z,v]],'#77523f');
+    path([[u+.1*z,v-.12*z],[u+.8*z,v-4.55*z],[u+1.75*z,v-4.0*z],[u+2.12*z,v-2.1*z],[u+1.5*z,v-.25*z]],light);
+    oval(u,v-4.95*z,1.55*z,.57*z,'#a97856');oval(u,v-5.14*z,1.42*z,.43*z,'#5f4936');
+    path([[u-1.2*z,v-5.2*z],[u+1.25*z,v-5.2*z]],'#b49c72',.65*z);
+    path([[u-1.9*z,v-2.25*z],[u-.3*z,v-1.9*z],[u+1.9*z,v-2.3*z]],'#a4785494',.45*z)
+   }
+   sack(-14,12,.94);sack(-8.9,14.2,1);sack(-18,17,.86);
+   sack(-12.7,18.8,.97);sack(-6.8,19.9,.9);
+   jar(2,15.5,.98,'#ae805c');jar(7.1,14.2,.86,'#ad9470');
+   jar(4.7,19.2,1.08,'#c18a66');jar(10,17.9,.78,'#a7805a');
   }else{pastPiece(3,-7,1,1.45,g);pastPiece(1,18,4,.68,g)}
  });
 }
@@ -5245,15 +5303,18 @@ function campaignQueueStatus(b){
  waiting=b.off>0||LOAD[b.k]&&!(b.pw>0)||c?.as&&!WAR.includes(b.k)||!campaignAllowed(q.ty,q.k);
  return 'Queue '+b.q.length+'/6'+(b.q.length>=6?' full':'')+' · '+name+' '+queuePercent(q)+'%'+(waiting?' · paused':'')
 }
+// BHARAT_QUEUE_ACTION_IDENTITY_V1 — transient UI identities, never saved or put into the engine.
+const queueActionIds=new WeakMap();let queueActionSerial=0;
+function queueActionId(q){if(!queueActionIds.has(q))queueActionIds.set(q,String(++queueActionSerial));return queueActionIds.get(q)}
 function queueHtml(b){
  if(campaignActive()&&b.q.length)return b.q.map((q,i)=>{
   const name=productionHtmlSafe(campaignQueueName(b,q)),
    pic=q.ty==='u'&&q.k==='citizen'&&b.k==='city'&&!expeditionHQ(b)?'village1':q.ty==='u'||q.ty==='m'?q.k:q.ty==='sch'?'citizen':q.ty==='sat'?'sat':q.ty==='ai'?'data':q.k==='shield'?'shield':'lab';
-  return '<button class="act q q-label" data-a="cancel:'+i+'" aria-label="Cancel '+name+'" title="Cancel '+name+'">'+
+  return '<button class="act q q-label" data-a="cancel:'+i+':'+queueActionId(q)+'" aria-label="Cancel '+name+'" title="Cancel '+name+'">'+
    '<canvas width=72 height=72 data-p="'+pic+'"></canvas><span class="queue-name">'+name+'</span><small class="queue-status">'+
    (i?'Queued':queuePercent(q)+'%')+' · Cancel</small><u><i style="width:'+(i?0:queuePercent(q))+'%"></i></u></button>'
  }).join('')+'<div class=sep></div>';
- return b.q.map((q,i)=>'<button class="act q" data-a="cancel:'+i+'" aria-label="Cancel"><canvas width=72 height=72 data-p="'+(q.ty==='u'||q.ty==='m'?q.k:q.ty==='sch'?'univ':q.ty==='sat'?'sat':q.ty==='ai'?'data':q.k==='shield'?'shield':'lab')+'"></canvas><u><i style="width:'+Math.round(i?0:q.t/q.T*20)*5+'%"></i></u></button>').join('')+(b.q.length?'<div class=sep></div>':'')}
+ return b.q.map((q,i)=>'<button class="act q" data-a="cancel:'+i+':'+queueActionId(q)+'" aria-label="Cancel"><canvas width=72 height=72 data-p="'+(q.ty==='u'||q.ty==='m'?q.k:q.ty==='sch'?'univ':q.ty==='sat'?'sat':q.ty==='ai'?'data':q.k==='shield'?'shield':'lab')+'"></canvas><u><i style="width:'+Math.round(i?0:q.t/q.T*20)*5+'%"></i></u></button>').join('')+(b.q.length?'<div class=sep></div>':'')}
 // Only what this age allows, so the list grows with the nation.
 // A building joins the list once the one before it stands, so the list grows with the player.
 const AFTER={univ:'mine',coal:'mine',well:'mine',power:'coal',pylon:'power',atom:'power',deep:'data',plant:'power',wall:'barracks',gate:'wall',dock:'barracks',fort:'barracks',factory:'plant',airbase:LITE?'barracks':'plant',silo:LITE?'barracks':'factory',refinery:'well',server:'chip',dish:'power',pad:'dish',orbit:'pad',lift:'pad'}
@@ -5781,7 +5842,7 @@ function act(s){
   else{let w=launch(byId.get(mode.b),mode.k,mode.x,mode.y);if(w)toast(w);else mode=null;ui(true)}}
  else if(v==='q'){if(!b?.q)return toast('Select a production building');if(k==='ai')q=+q;let w=why(0,k,q,b);if(w)return toast(w);if(b.q.length>=6)return toast('The queue is full');if(!order(b,k,q))return toast('Production unavailable');
  if(campaignActive()){const label=campaignQueueName(b,b.q.at(-1));if(k==='u'&&!told.has(q)){told.add(q);toast('Queued '+label+' · '+U[q][11])}else toast('Queued '+label)}else if(k==='u'&&!told.has(q)){told.add(q);toast(U[q][11])}ui()}
- else if(v==='cancel'){const old=b?.q?.[+k];if(!old)return;const label=campaignActive()?campaignQueueName(b,old):'';cancel(b,+k);if(label)toast('Cancelled '+label+' · resources returned');ui()}
+ else if(v==='cancel'){const old=b?.q?.[+k];if(!old||q!=null&&queueActionId(old)!==q){if(q!=null){toast('That order is no longer in this queue slot');ui(true)}return}const label=campaignActive()?campaignQueueName(b,old):'';cancel(b,+k);if(label)toast('Cancelled '+label+' · resources returned');ui()}
  else if(v==='train-role'){trainCampaignRole(k)}
  else if(v==='train'){let c=cities(0).filter(c=>!c.as&&c.done>=1&&c.hp>0).sort((a,b)=>a.q.length-b.q.length)[0],w=c?why(0,'u','citizen',c):'No city is ready';if(w)return toast(w);if(c.q.length>=6)return toast('The queue is full');if(!order(c,'u','citizen'))return toast('Production unavailable');toast('Training a citizen in '+c.name);ui(true)}
  else if(v==='open'&&k==='hq'){let c=cities(0).find(expeditionHQ);if(c){choose([c.i]);look(c.x,c.y)}}
@@ -5824,12 +5885,12 @@ function act(s){
  }
  else if(v==='close'){if(dlg.dataset.k==='start'&&(!started||S.won!=null))return;if(!(S.sc?.map===1&&S.sc.complete))dlg.close()}else if(v==='track'){let l=researchBase(0),w=l?why(0,'l',k,l):'No research centre';if(w)toastIn(w);else if(l.q.length>=6)toastIn('The queue is full');else order(l,'l',k);ui()}
  else if(v==='nextage'){let l=researchBase(0),w=l?(why(0,'t','age',l)||(campaignActive()?campaignResearchQueueReason(l):'')):'No research centre';if(w)toastIn(w);else if(!order(l,'t','age')&&campaignActive())toastIn('The queue is full');ui()}
- else if(v==='lcancel'){cancel(researchBase(0),+k);ui()}
+ else if(v==='lcancel'){const l=researchBase(0),old=l?.q?.[+k];if(!old||q!=null&&queueActionId(old)!==q){if(q!=null){toastIn('That order is no longer in this queue slot');ui(true)}return}cancel(l,+k);ui()}
  else if(v==='diff'){setup.diff=+k;startPage()}
  else if(v==='test'){if(!preserveBeforePractice())return;testGame(setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.8,vw/1100);look(470,1325);started=true;paused=false;dlg.close();ui(true);toast('Testing ground. Everything is open and free, and nothing is saved')}
  else if(v==='leave'){location.reload()}else if(v==='all'){let q=showAll(),line=arrangeTestLineup();dlg.close();paused=false;if(line){z=clamp(vw/330,.78,1.8);look(line.x,line.y)}toast(q?q+' added. Use Unit gallery to inspect every type.':'Everything is here. Use Unit gallery.');ui(true)}else if(v==='gallery'){if(S.test)unitGallery()}else if(v==='calm'){S.calm=S.calm?0:1;menu()}else if(v==='outbreak'){S.zed.start=S.t+2;S.zed.n=0;S.zed.warned=1;S.calm=0;dlg.close();paused=false;ui(true)}
- else if(v==='begin'){save();newGame(0,setup.diff,0,1);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(1.6,vw/750);look(230,1000);started=true;paused=false;dlg.close();save();ui(true)}
- else if(v==='begin2'){save();newGame(0,setup.diff,0,2,true);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);if(!learnt)teach();started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='begin'){/* BHARAT_START_SAVE_TRANSACTION_V1: never save the replaced world before the intended one. */newGame(0,setup.diff,0,1);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(1.6,vw/750);look(230,1000);started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='begin2'){/* BHARAT_START_SAVE_TRANSACTION_V1: never save the replaced world before the intended one. */newGame(0,setup.diff,0,2,true);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);if(!learnt)teach();started=true;paused=false;dlg.close();save();ui(true)}
  else if(v==='chapter2'){
   if(S.sc?.map!==1||!S.sc.complete)return;
   if(slotChanged()){reportSlotConflict();return}
@@ -5857,7 +5918,7 @@ function page(title,body,k=''){dlg.dataset.k=k||{'How to play':'help',Report:'re
 function libraryPage(){
  let n=N(0),l=researchBase(0);if(!l)return dlg.close();let col={mil:'#e06a55',civ:'#5b9be8',com:'#e4c04a',sci:'#6fbf6a'},A=age(n)
  let body='<div class=row><h2>Expedition research</h2><button class=btn data-a=close aria-label="Close">✕</button></div><p>'+(campaignActive()?'Settlement capacity '+(A+1):AGES[A]+' Age')+(LITE?'':' · '+techs(n)+' levels')+' · <b>'+D(n.res.know)+'</b> knowledge</p>'
- body+=l.q.map((q,i)=>'<div class=row><div style="flex:1">'+(q.ty==='l'?TRACK[q.k][3][n.lv[q.k]]||TRACK[q.k][0]:q.ty==='u'?U[q.k][0]:q.ty==='sch'?'Research engineer':q.ty==='t'?campaignActive()&&q.k==='age'?'Settlement administration':T[q.k][0]:q.k||q.ty)+'<div class=prog><i style="width:'+(i?0:q.t/q.T*100).toFixed(0)+'%"></i></div></div><button class=btn data-a="lcancel:'+i+'">Cancel</button></div>').join('')
+ body+=l.q.map((q,i)=>'<div class=row><div style="flex:1">'+(q.ty==='l'?TRACK[q.k][3][n.lv[q.k]]||TRACK[q.k][0]:q.ty==='u'?U[q.k][0]:q.ty==='sch'?'Research engineer':q.ty==='t'?campaignActive()&&q.k==='age'?'Settlement administration':T[q.k][0]:q.k||q.ty)+'<div class=prog><i style="width:'+(i?0:q.t/q.T*100).toFixed(0)+'%"></i></div></div><button class=btn data-a="lcancel:'+i+':'+queueActionId(q)+'">Cancel</button></div>').join('')
  body+='<div class=lib>'
  if(A<2){let w=why(0,'t','age',l)||(campaignActive()?campaignResearchQueueReason(l):'');body+='<button style="--k:#f2cf7a" data-a=nextage class="'+(w?'off':'')+'"><strong>'+(campaignActive()?'Expand settlement administration':'Advance to the '+AGES[A+1]+' Age')+'</strong><span class=pips>'+(LITE?'':min(techs(n),AGENEED[A])+'/'+AGENEED[A])+'</span><span>'+(w||(campaignActive()?'Raises population and city capacity. No new strategic technology.':T.age[5]))+'</span><span></span><span class=c>'+costs(cost(0,'t','age'))+'</span></button>'}
  if(campaignActive())body+='<p>Improve settlement administration to expand population and city capacity. Train research engineers at the fort and use mined metal to upgrade walls. New strategic technologies remain unavailable.</p>';else if(LITE)body+='<p>Each new age raises your population limit, lets you found more cities, widens your border and opens new units.</p>';else for(let k in TRACK){let v=n.lv[k],w=why(0,'l',k,l);body+='<button style="--k:'+col[k]+'" data-a="track:'+k+'" class="'+(w?'off':'')+'"><strong>'+TRACK[k][0]+(v<6?' · '+TRACK[k][3][v]:'')+'</strong><span class=pips>'+'●'.repeat(v)+'○'.repeat(6-v)+'</span><span>'+(w&&w!=='In progress'?w:TRACK[k][2])+(w==='In progress'?' · In progress':'')+'</span><span></span>'+(v<6?'<span class=c>'+costs(cost(0,'l',k))+'</span>':'')+'</button>'}
