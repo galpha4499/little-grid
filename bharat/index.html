@@ -3749,12 +3749,13 @@ function drawPeople(u,a,b,f,citizen){
  if(!img)return false
  const paraArt=u.k==='para'&&!!S.sc&&!S.test;
  const engineerArt=!!(citizen&&!u.s&&!u.villager&&S.sc&&!S.test);
- const now=S.t+((paraArt||engineerArt)&&paused?0:.1*f),seed=(u.i*.618034)%1
+ const traditionalArt=!!(citizen&&u.villager&&PAST.village1?.i&&PAST.village2?.i);let now=S.t+((paraArt||engineerArt)&&paused?0:.1*f);const seed=(u.i*.618034)%1
  const moving=u.mv&&Math.abs(u.x-u.px)+Math.abs(u.y-u.py)>.005
  const fast=!citizen&&moving&&speedOf(u)>U.troops[8]+.1
  const site=citizen&&u.dig&&u.o&&byId.get(u.o.id)
  const heading=u.a??(u.h||0)*TAU/8
  let pose=poses.get(u)
+ if(traditionalArt&&pose&&Math.abs(now-pose.time)<=.12&&(paused||now<pose.time))now=pose.time;
  if(!pose||now-pose.time>.4||now<pose.time){
   pose={time:now,x:a,y:b,step:seed,yaw:heading,line:heading}
   poses.set(u,pose)
@@ -3997,13 +3998,20 @@ function rotor(a,b,yaw,id){
  stroke([[cx-r*Math.sin(yaw),cy-dy],[cx+r*Math.sin(yaw),cy+dy]],'#182126bb',.88)
 }
 // Fine grass texture that fades in as the camera comes close.
-let grainP=null
+// BHARAT_GRAIN_PATH_CACHE_V1: same pattern, same rectangle runs and opacity.
+// Reuse one path while the visible 10-unit terrain-cell bounds stay unchanged.
+let grainP=null,grainMask=null
 function grain(){
  if(z<1.25)return
  if(!grainP){let c=document.createElement('canvas');c.width=c.height=256;let g=c.getContext('2d');for(let j=0;j<5200;j++){let a=roll()*256,b=roll()*256,n=1.6+roll()*3.4,l=spread(1.1);g.strokeStyle=['#24401a30','#d9d58a22','#1d331630','#f0eaa61c','#3f5f2630'][j%5];g.lineWidth=.7+roll()*.6;g.beginPath();g.moveTo(a,b);g.lineTo(a+l,b-n);g.stroke()}for(let j=0;j<120;j++){g.fillStyle=['#f6efb060','#ffffff50','#c9b77a50'][j%3];g.fillRect(roll()*256,roll()*256,1.1,1.1)}grainP=x.createPattern(c,'repeat');grainP.setTransform?.(new DOMMatrix().scale(.34))}
- let c0=max(0,D((cx-vw/2/z)/C)),c1=min(GW-1,D((cx+vw/2/z)/C)),r0=max(0,D((cy-vh/2/z)/C)),r1=min(GH-1,D((cy+vh/2/z)/C));x.beginPath()
- for(let b=r0;b<=r1;b++){let from=-1;for(let a=c0;a<=c1+1;a++){let ok=a<=c1&&ground[b*GW+a]===0;if(ok&&from<0)from=a;if(!ok&&from>=0){x.rect(from*C,b*C,(a-from)*C,C);from=-1}}}
- x.globalAlpha=clamp((z-1.25)*1.5,0,.9);x.fillStyle=grainP;x.fill();x.globalAlpha=1
+ let c0=max(0,D((cx-vw/2/z)/C)),c1=min(GW-1,D((cx+vw/2/z)/C)),r0=max(0,D((cy-vh/2/z)/C)),r1=min(GH-1,D((cy+vh/2/z)/C));
+ const map=S.sc?.map===1?1:2;
+ if(!grainMask||grainMask.world!==S||grainMask.map!==map||grainMask.c0!==c0||grainMask.c1!==c1||grainMask.r0!==r0||grainMask.r1!==r1){
+  const path=new Path2D();
+  for(let b=r0;b<=r1;b++){let from=-1;for(let a=c0;a<=c1+1;a++){let ok=a<=c1&&ground[b*GW+a]===0;if(ok&&from<0)from=a;if(!ok&&from>=0){path.rect(from*C,b*C,(a-from)*C,C);from=-1}}}
+  grainMask={world:S,map,c0,c1,r0,r1,path};
+ }
+ x.globalAlpha=clamp((z-1.25)*1.5,0,.9);x.fillStyle=grainP;x.fill(grainMask.path);x.globalAlpha=1
 }
 // Slow cloud shadows, a passing flock, and the glare of a nuclear flash.
 let shade=null
@@ -4016,8 +4024,12 @@ function skylight(){
 // A limping gait: some steps drag, so no two of the dead walk in time.
 const LIMP=[0,1,2,3,3,3,4,5,6,7,7,8,9,10,11,11,11,12,13,14,15,15]
 // Feet and bodies are drawn from an eased position, so pushes and path corners never twitch on screen.
+// BHARAT_HISTORICAL_SLOW_PAUSE_V1
 const eased=new WeakMap()
+const historicalHumanFoot=u=>!!(u&&(u.k==='sspear'||u.k==='uspear'||u.k==='sbow'||u.k==='ubow'||u.k==='surya'||u.k==='parimal'));
+const historicalGroundPerson=u=>historicalHumanFoot(u)||u.k==='citizen'&&u.villager;
 function ease_(u,a,b){let now=performance.now(),q=eased.get(u);if(!q||Math.abs(q.x-a)+Math.abs(q.y-b)>40){q={x:a,y:b,t:now,walk:(u.i*.618034)%1,yaw:u.a??0};eased.set(u,q);return q}
+ if(typeof paused!=='undefined'&&paused&&historicalGroundPerson(u)){q.t=now;q.moved=0;return q}
  let dt=min(.1,(now-q.t)/1000),k=1-Math.exp(-dt*13),ox=q.x,oy=q.y;q.x+=(a-q.x)*k;q.y+=(b-q.y)*k;q.t=now;q.moved=Math.hypot(q.x-ox,(q.y-oy)*YK);q.yaw=faceStep(q.yaw,u.a??q.yaw,dt*5);return q}
 // BHARAT_PLAGUE_ON_DEMAND_V1: fetched once, on first use; the service worker still keeps them for offline play.
 const deadArt=[]
@@ -4616,7 +4628,11 @@ function historicalPose(cache,u,a,b,yaw,now){
  const d=Math.hypot(a-p.x,(b-p.y)/HIST_PROJ);
  p.time=now;p.dt=dt;p.x=a;p.y=b;
  p.reset=d>40||d>100*dt+5;
- p.moving=!p.reset&&d>.018;
+ // At high refresh or very slow escorted pace, .018 per-render would
+ // discard all real travel. Keep the stationary settling floor, but accrue
+ // every actual small movement while the engine marks walking.
+ p.slowFoot=(u.k==='sspear'||u.k==='uspear'||u.k==='sbow'||u.k==='ubow'||u.k==='surya'||u.k==='parimal');
+ p.moving=!p.reset&&(p.slowFoot?d>1e-6&&!!(u.mv||d/dt>.15):d>.018);
  if(p.reset){p.line=yaw;p.members=[];p.bearing=null}
  // A group facing its enemy should turn in place, not orbit its centre.
  // Formation changes direction only as the group traverses actual ground.
@@ -4633,7 +4649,7 @@ function historicalMember(p,j,a,b,kind,yaw,seed,panic=false){
  if(!p.dt)return m;
  const dx=a-m.x,dy=(b-m.y)/HIST_PROJ,d=Math.hypot(dx,dy);
  m.x=a;m.y=b;
- m.moving=d>.018&&d<=40&&d<=100*p.dt+5;
+ m.moving=(p.slowFoot?p.moving&&d>1e-6:d>.018)&&d<=40&&d<=100*p.dt+5;
  // No reset-at-each-tick and no accumulated phantom travel on re-entry.
  if(m.moving)m.phase=(m.phase+d/stride)%1;
  // Allow the outside member to turn gently into a curved path, but the
@@ -4732,7 +4748,14 @@ function drawHistoricalSiege(u,a,b,yaw,now,since){
  pastFrame(x,'usiege',u.s,act,i,bearing,a,b)
 }
 function drawPast(u,a,b,f){
- const k=u.k,q=PAST[k],yaw=eased.get(u)?.yaw??vehicleAngle(u,f),bearing=Math.round(yaw*16/TAU)&15,now=S.t+(paused?0:f*.1),since=u.show>0?3-u.show+(paused?0:.1*f):9
+ const k=u.k,q=PAST[k],yaw=eased.get(u)?.yaw??vehicleAngle(u,f),bearing=Math.round(yaw*16/TAU)&15;
+ let now=S.t+(paused?0:f*.1);
+ const historicalHuman=HIST_FOOT_MOTION_KEYS.has(k)||VIPS.includes(k);
+ if(historicalHuman){
+  const previous=(HIST_FOOT_MOTION_KEYS.has(k)?historicalFootMotion:historicalMotion).get(u)?.time;
+  if(previous!=null&&Math.abs(now-previous)<=.12&&(paused||now<previous))now=previous
+ }
+ const since=u.show>0?3-u.show+(historicalHuman?now-S.t:paused?0:.1*f):9
  if(k==='usiege')return drawHistoricalSiege(u,a,b,yaw,now,since);
  if(HISTORICAL_MOTION_KEYS.has(k))return drawHistoricalMotion(u,a,b,yaw,now,since);
  if(HIST_FOOT_MOTION_KEYS.has(k))return drawHistoricalFootMotion(u,a,b,yaw,now,since);
@@ -6726,6 +6749,8 @@ const toWorld=(a,b)=>[cx+(a-vw/2)/z,cy+(b-vh/2)/z]
 function clampCam(){let [x0,y0,x1,y1]=region(),w=x1-x0,h=y1-y0;z=clamp(z,min(2.6,max(vw/w,vh/h,.42)),2.6);let a=vw/2/z,b=vh/2/z,top=90/z,bot=100/z;cx=clamp(cx,x0+min(a,w/2),x0+max(w-a,w/2));cy=clamp(cy,y0+min(b-top,h/2),y0+max(h-b+bot,h/2))}
 function draw(f=1){
  if(!S||!ART.land)return
+ // BHARAT_WORLD_SHAKE_RESET_V1: drawGround sets world after the camera transform.
+ if(world!==S){quake=0;grainMask=null}
  t=S.t+(paused?0:f*.1);let s=z*dpr;x.setTransform(1,0,0,1,0,0);x.fillStyle='#0c1e2d';x.fillRect(0,0,cv.width,cv.height);let jolt=t<quake?min(1,quake-t)*3.2:0;x.setTransform(s,0,0,s,(vw/2-cx*z+Math.sin(t*71)*jolt)*dpr,(vh/2-cy*z+Math.cos(t*83)*jolt)*dpr);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'
  x.save();if(S.sc?.map===1){let r=region();x.beginPath();x.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);x.clip()}x.drawImage(ART.land,0,0,W,H);drawAncientBridges()
  x.save();x.globalCompositeOperation='multiply';x.fillStyle='#c4b69c';x.fillRect(0,0,W,H);x.restore()
@@ -6842,9 +6867,39 @@ function drawScoutRideMark(u,f,g=x){
  g.beginPath();g.arc(0,0,6,0,TAU);g.fill();g.stroke();
  g.fillStyle='#f0dfb5';g.font='700 8px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(String(groundPassengers(u).length),0,.25);g.restore()
 }
-function drawMini(){
- if(!ART.land)return;let g=mini.getContext('2d'),f=192/W,h=220/H;g.drawImage(ART.land,0,0,192,220);g.save();g.globalCompositeOperation='multiply';g.fillStyle='#c4b69c';g.fillRect(0,0,192,220);g.restore()
+// BHARAT_MINI_TERRITORY_V1. Keep fog, pings, camera and units live.
+let miniBase=null;
+function paintMiniBase(g,f,h){
+ g.drawImage(ART.land,0,0,192,220);g.save();g.globalCompositeOperation='multiply';g.fillStyle='#c4b69c';g.fillRect(0,0,192,220);g.restore()
  for(let i=0;i<owner.length;i++)if(owner[i]>=0&&(owner[i]===0||seen[i])){g.fillStyle=owner[i]?'#ff3a2a3d':'#2a8bff3d';g.fillRect(i%TW*TC*f,D(i/TW)*TC*h,TC*f+.3,TC*h+.3)}
+}
+function drawMiniBase(g,f,h){
+ if(!miniBase){
+  const layer=document.createElement('canvas');
+  layer.width=192;layer.height=220;
+  const ctx=layer.getContext('2d');
+  if(!ctx)return paintMiniBase(g,f,h);
+  miniBase={layer,ctx,land:null,cells:new Int8Array(TW*TH)};
+  layer.addEventListener?.('contextrestored',()=>{miniBase.land=null});
+ }
+ const c=miniBase;
+ if(c.ctx.isContextLost?.())return paintMiniBase(g,f,h);
+ let dirty=c.land!==ART.land;
+ // Compare effective tint, not simulation time or object identities. A load
+ // can change either input array without advancing a single campaign tick.
+ for(let i=0;i<owner.length;i++){
+  const k=owner[i]===0?0:owner[i]>0&&seen[i]?1:-1;
+  if(k!==c.cells[i]){dirty=true;c.cells[i]=k}
+ }
+ if(dirty){
+  c.land=null;
+  paintMiniBase(c.ctx,f,h);
+  c.land=ART.land;
+ }
+ g.drawImage(c.layer,0,0);
+}
+function drawMini(){
+ if(!ART.land)return;let g=mini.getContext('2d'),f=192/W,h=220/H;drawMiniBase(g,f,h)
  if(!S.reveal)g.drawImage(fogC,0,0,192,220)
  for(let b of S.b)if(b.s===0||b.sn){g.fillStyle=b.s?b.s>1?'#9be05a':'#ff6b51':'#43b9ff';let r=b.k==='city'?5:WALLS.includes(b.k)?1:2;g.fillRect(b.x*f-r,b.y*h-r,r*2,r*2);if(b.k==='city'){g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(b.x*f-r,b.y*h-r,r*2,r*2)}}
  for(let u of S.u)if(!carriedPara(u)&&(u.s===0||vis[tcell(u.x,u.y)]&&!hidden(u,0))){g.fillStyle=u.s?u.s>1?'#c3f58a':'#ff8a7a':'#a6d6ff';g.fillRect(u.x*f-1.5,u.y*h-1.5,3,3)}

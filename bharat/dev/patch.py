@@ -583,3 +583,10 @@ sw.write_text(sw.read_text().replace("version=prefix+'66'","version=prefix+'67'"
 
 # v68: four existing historical sprite sheets, same paths and dimensions.
 sw.write_text(sw.read_text().replace("version=prefix+'67'","version=prefix+'68'"))
+
+# v69: reuse only the static minimap terrain and known influence.
+p.write_text(run_path('bharat/dev/mini_territory_cache.py')['apply_mini_territory_cache'](p.read_text()))
+sw.write_text(sw.read_text().replace("version=prefix+'68'","version=prefix+'69'"))
+p.write_text(run_path('bharat/dev/world_shake_reset.py')['apply_world_shake_reset'](p.read_text()))
+for layer in ('grain_path_cache','historical_slow_pause'):
+    p.write_text(run_path('bharat/dev/'+layer+'.py')['apply_'+layer](p.read_text()))

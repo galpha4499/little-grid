@@ -25,7 +25,7 @@ return (async()=>{
  await artReady;for(let i=0;i<100&&!Object.values(PAST).every(q=>q.i);i++)await new Promise(r=>setTimeout(r,40));
  assert(Object.values(PAST).every(q=>q.i),'Historical art decoded');
  let seed=1337;Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- newGame(0,1,0,2,true);while(S.dialogue?.length)dismissStory();started=true;paused=true;sel=[];S.reveal=1;layout();
+ newGame(0,1,0,2,true);while(S.dialogue?.length)dismissStory();started=true;paused=false;sel=[];S.reveal=1;layout();
  const before=pack(),N=48,w=220,h=180,left=85,top=270;
  const stats=a=>{let b=[...a].sort((a,b)=>a-b);return {mean:+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(4),p50:+b[Math.floor(b.length*.5)].toFixed(4),p95:+b[Math.floor(b.length*.95)].toFixed(4),max:+b.at(-1).toFixed(4)}};
  const alphaGeom=d=>{let mass=0,cx=0,cy=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=d[(j*w+i)*4+3]/255;mass+=a;cx+=i*a;cy+=j*a}assert(mass>5,'non-empty sample');return {mass,cx:cx/mass,cy:cy/mass}}
