@@ -6451,16 +6451,17 @@ function doBuild(k){let w=why(0,'b',k);if(w){toast(B[k][0]+': '+w);return}
  let L=units().filter(u=>u.k==='citizen'),c=one()?.q&&one().s===0?one():null,[a,b]=c?[c.x,c.y]:onscreen(cx,cy,0)?[cx,cy]:[470,1330],p=suggest(0,k,a,b,700);if(!p){toast(k==='dock'?'Your border must reach the sea. Found a city near the coast':(place(0,k,a,b)||'No room here')+'. Try another spot');p=[a,b]}
  mode={m:'build',k,x:p[0],y:p[1],crew:L.map(u=>u.i),a:null};if(!onscreen(p[0],p[1],-50/z)||p[1]>cy+vh*.2/z)look(p[0],p[1]);ui(true)}
  // BHARAT_CAMPAIGN_WORSHIP_WORDING_V1 — campaign worship and settlement names.
+ // BHARAT_CAMPAIGN_DISTRICT_SETTLEMENT_WORDING_V1 — campaign dialog display text only.
 function districtPage(c,scroll=0){
  if(!dlg.open)view.districtPause=paused
  paused=true
  const d=district(c),live=openTown(c),lv=level(c)
  const count=S.b.filter(b=>b.city===c.i&&b!==c&&b.done>=1&&b.k!=='farm'&&!WALLS.includes(b.k)).length
  const row=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>'
- let details='<p>'+['Small city','Large city','Major city'][lv]+' · '+count+' completed buildings. '+(lv<2?'Reach '+(lv?6:3)+' to grow. Farms and walls do not count.':'Highest city level.')+'</p>'
+ let details='<p>'+(campaignActive()?['Small settlement','Large settlement','Major settlement']:['Small city','Large city','Major city'])[lv]+' · '+count+' completed buildings. '+(lv<2?'Reach '+(lv?6:3)+' to grow. Farms and walls do not count.':campaignActive()?'Highest settlement level.':'Highest city level.')+'</p>'
  details+='<div class=stats>'+row('Housing','+'+d.beds+' population limit')+row('Shops',d.shops?'+'+d.shops+' wealth / 30s':'No shop')+row('Park & fountain',d.park?'+2% health / sec':'No park')+row('Clock tower',d.clock?'+20% queue speed':'No tower')+row('Streetlights','+'+d.light+' sight range')+'</div>'
  if(!live)details+='<p>Services suspended. Housing remains available.</p>'
- details+='<p>'+(c.h?.length||0)+' of '+LOTS[min(2,age(N(0)))]+' homes. '+(c.full?'This city is full. Found another'+(age(N(0))<2?', or reach the next age.':'.'):'Homes appear while there is food and open ground.')+'</p><p>Keep land around the city clear for homes. Shop income counts toward the commerce limit.</p><p>Parks help nearby ground units recover in friendly territory after 8 seconds without a hit. The clock tower speeds up training and research in this city and its buildings.</p>'
+ details+='<p>'+(c.h?.length||0)+' of '+LOTS[min(2,age(N(0)))]+' homes. '+(c.full?(campaignActive()?'This settlement is full. Found another':'This city is full. Found another')+(age(N(0))<2?', or reach the next age.':'.'):'Homes appear while there is food and open ground.')+'</p><p>Keep land around the '+(campaignActive()?'settlement':'city')+' clear for homes. Shop income counts toward the commerce limit.</p><p>Parks help nearby ground units recover in friendly territory after 8 seconds without a hit. The clock tower speeds up training and research in this '+(campaignActive()?'settlement':'city')+' and its buildings.</p>'
  {
   const list=prayersAt(c),cap=prayerLimit(c),n=list.filter(u=>u.at&&u.hp>0).length
   details='<h3>Worship · '+list.length+' / '+cap+'</h3><p>'+n+' praying · '+(list.length-n)+' walking · +'+(n*.5).toFixed(1)+(campaignActive()?' divine power per second. Assignments use idle villagers and engineers first, then nearby workers. Keep oil and metal crews working when possible.':' power per second. Assignments use idle citizens first, then nearby workers.')+'</p><div class=row><button class="btn big" data-a=pray4>Pray +4</button><button class="btn big" data-a=return4>Return 4</button></div>'+details
