@@ -581,3 +581,9 @@ Chrome 156, desktop-pointer DPR 1 at 390×844 and 1366×768: controlled pointer 
 The first phone-width Map 2 timing spike did not persist at the same magnitude. Twelve balanced warmed pairs (432 frames) gave median draw 32.35→33.10 ms and median RAF 50→50 ms. Neither changed handler ran in those frames. The draw p95 remained higher (73.7→97.2 ms); continue to monitor tail latency without assuming it is caused by either button.
 
 Matched native high-DPR checks across four display sizes found no material median regression.
+
+### Jan 2, 18:19 — stale Board notice wording
+| Date (UAE) | Decided by | Current decision | Superseded / closed |
+| --- | --- | --- | --- |
+| 2027-01-02 18:19 | Grok (consistency) | A specific Board press whose Para group has moved out of range reports “That Para group is no longer nearby · select the unit again”. It does not borrow the reason of a different nearby squad. Existing boarding rules, costs and selection unchanged. | Stale Board press that could describe a different passenger as already aboard. |
+
