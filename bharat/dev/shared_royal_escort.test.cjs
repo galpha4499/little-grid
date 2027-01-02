@@ -19,7 +19,7 @@ new Function(e+`
  ck(S.sc.safe&&S.sc.united&&maxGap<40,'Real route failed to deliver paired sisters');console.log('Shared escort crossing and save: both home; max pair separation '+maxGap.toFixed(1));
  let u=L[0];give(u,{a:'go',x:h.x+40,y:h.y+45,atk:false});let manual=u.o;story();ck(u.o===manual,'Released princess manual order overwritten');
  newGame(0,1,0,2,true);X=S.sc;X.dahirMet=X.dahirSafe=X.met=1;L=S.u.filter(u=>VIPS.includes(u.k));P=S.u.filter(u=>u.s===0&&u.k==='para');A=P[0];B=P[1];A.x=L[0].x-20;A.y=L[0].y;B.x=L[1].x+25;B.y=L[1].y;X.escortPara=A.i;A.hp=0;followRoyalPair(X,L);ck(X.escortPara===B.i,'Lost escort not reassigned');
- B.fly={};followRoyalPair(X,L);ck(X.escortPara!==B.i,'Airborne unit became escort');delete X.escortPara;ck(unpack(pack()),'Old save without shared key fails');X=S.sc;L=S.u.filter(u=>VIPS.includes(u.k));followRoyalPair(X,L);ck(X.escortPara&&byId.get(X.escortPara)?.hp>0,'Old save escort not inferred');
+ B.fly={};followRoyalPair(X,L);ck(X.escortPara!==B.i,'Airborne unit became escort');delete X.escortPara;ck(unpack(pack()),'Old save without shared key fails');X=S.sc;L=S.u.filter(u=>VIPS.includes(u.k));followRoyalPair(X,L);ck(!X.escortPara,'Old save inferred an absent escort');let replacement=S.u.find(u=>u.k==='para'&&u.s===0&&u.hp>0&&!u.fly);replacement.x=L[0].x-24;replacement.y=L[0].y;followRoyalPair(X,L);ck(X.escortPara===replacement.i,'Old save failed to reacquire approaching escort');
  console.log('Shared escort loss, airborne exclusion, old save migration and released princess control pass');
 }
 `)();

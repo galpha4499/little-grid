@@ -1,0 +1,3 @@
+# Devi temple original art refinement (v49)
+
+Refines the previous original grand temple Blender geometry with bronze/gilt crown, shaded stone frieze/cornices and small court details. Same 132×180 atlas cell and exact overall alpha bounds (5,38,126,158), hard bounds (8,40,123,154), ground anchor y158, existing site/draw rectangle and old fallback; no new map footprint, hitbox, story or engine change. Original geometry and packer in dev/devi-temple, credits in past/DEVI-TEMPLE-CREDITS.md. Visual inspiration is period-appropriate fiction rather than a claim of a documented Sindh temple reconstruction. Native close comparisons for both villages, actual objective hit/save/fallback regression, embedded decode and service-worker paths verified. No external assets.

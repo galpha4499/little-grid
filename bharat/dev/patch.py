@@ -285,3 +285,17 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/preserve_practice_
 # Ground the original helicopter atlas shadow independently of its rope/hover lift; cosmetic rotor trace.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/helicopter_visuals.py')['apply_helicopter_visuals'](p.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'48'",sw.read_text(),count=1))
+# Existing stone upgrade uses a real available settlement queue; truthful blocked actions.
+exec(compile(open('bharat/dev/stone_upgrade_queue.py').read(),'bharat/dev/stone_upgrade_queue.py','exec'))
+# A replacement escort must physically approach the princesses before leading them.
+exec(compile(open('bharat/dev/local_royal_replacement.py').read(),'bharat/dev/local_royal_replacement.py','exec'))
+# Preserve the active cinematic story card across unrelated objective updates.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/story_reading_continuity.py')['apply_story_reading_continuity'](p.read_text()))
+# Refined Devi temple with exact old geometry, source and fallback.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/devi_temple_polish.py')['apply_devi_temple_polish'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(run_path('bharat/dev/devi_temple_polish.py')['apply_devi_temple_polish_sw'](sw.read_text()))
+# Locked engineers cannot be counted as assigned worshippers; preserve first-contact gate.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/prayer_assignment_guard.py')['apply_prayer_assignment_guard'](p.read_text()))
+# Existing scout and convoy vehicle sprites follow travel with grounded, stable dust and bearing.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/road_vehicle_visuals.py')['apply_road_vehicle_visuals'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'49'",sw.read_text(),count=1))
