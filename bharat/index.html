@@ -1395,7 +1395,7 @@ function go(u,x,y,dt,gx=x,gy=y){
    if(grouped&&!order?.routeFinal&&f[c]<70){if(order)order.routeFinal=1;if(!(f=field(dom,x,y)))return false}
    if(f[c]>=OUT){u.stuck=(u.stuck||0)+dt;let [a,b]=snap(dom,u.x,u.y);if(step(dom,c)||u.stuck>4){
     // BHARAT_UNREACHABLE_MOVE_NOTICE_V1: retain the existing dry route rejection, explain an explicit impossible ground order.
-    if(campaignActive()&&u.s===0&&dry&&step(dom,c)&&u.o?.a==='go'&&u.o.x===x&&u.o.y===y){const txt='No land route to that destination';if(!news.some(q=>q.txt===txt&&S.t-q.t<2))say(0,txt,u.x,u.y)}
+    if(campaignActive()&&u.s===0&&dry&&step(dom,c)&&u.o?.a==='go'&&u.o.x===x&&u.o.y===y){const txt='No land route to that destination';if(!news.some(q=>q.txt===txt&&S.t-q.t<2)){say(0,txt,u.x,u.y);try{const m=document.getElementById?.('msg')||document.querySelector?.('#msg');if(m){const b=document.createElement('button');b.className='tip';b.textContent=txt;b.style.pointerEvents='none';(m.prepend||m.appendChild).call(m,b);setTimeout(()=>b.remove?.(),2200)}}catch(e){}}}
     return u.stuck=0,true
    }u.x=a;u.y=b;return false}
    let e=c

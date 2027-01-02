@@ -14,7 +14,7 @@ const nodes=new Map(),document={querySelector(q){if(!nodes.has(q))nodes.set(q,no
 const localStorage={data:new Map(),getItem(k){return this.data.get(k)??null},setItem(k,v){this.data.set(k,v)},removeItem(k){this.data.delete(k)}};
 let held=null;const keys=[];
 const args={fireHold:()=>held?.(),key:k=>keys.forEach(f=>f({key:k,target:{closest:()=>null},preventDefault(){}})),navigator:{vibrate(){}},document,Image,CanvasRenderingContext2D:Ctx,Path2D:class{},window:{},localStorage,matchMedia:()=>({matches:true}),addEventListener(k,f){if(k==='keydown')keys.push(f)},requestAnimationFrame(){},setTimeout(f,ms){if(!ms)f();if(ms===380)held=f;return ms},clearTimeout(ms){if(ms===380)held=null},assert};
-const old=engine.replace("if(campaignActive()&&u.s===0&&dry&&step(dom,c)&&u.o?.a==='go'&&u.o.x===x&&u.o.y===y){const txt='No land route to that destination';if(!news.some(q=>q.txt===txt&&S.t-q.t<2))say(0,txt,u.x,u.y)}",'');assert.notEqual(old,engine);
+const old=engine.replace("if(campaignActive()&&u.s===0&&dry&&step(dom,c)&&u.o?.a==='go'&&u.o.x===x&&u.o.y===y){const txt='No land route to that destination';if(!news.some(q=>q.txt===txt&&S.t-q.t<2)){say(0,txt,u.x,u.y);try{const m=document.getElementById?.('msg')||document.querySelector?.('#msg');if(m){const b=document.createElement('button');b.className='tip';b.textContent=txt;b.style.pointerEvents='none';(m.prepend||m.appendChild).call(m,b);setTimeout(()=>b.remove?.(),2200)}}catch(e){}}}",'');assert.notEqual(old,engine);
 const checks=`
  const snapshots=[];pageReady=true;const event=(a,b,id=1,type='pointerup')=>({clientX:a,clientY:b,pointerType:'touch',button:0,pointerId:id,isPrimary:true,type});
  const screen=(a,b)=>[(a-cx)*z+vw/2,(b-cy)*z+vh/2];
