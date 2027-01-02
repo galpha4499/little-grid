@@ -420,6 +420,7 @@ sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/research_worker_label.py')['apply_research_worker_label'](p.read_text()))
 # Grok's independently reviewed portrait Build category touch targets.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_build_tabs.py')['apply_mobile_build_tabs'](p.read_text()))
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_portrait_acts.py')['apply_mobile_portrait_acts'](p.read_text()))
 
 # Consistent mixed local/expedition worker appearance through resource assignment.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mixed_crew_continuity.py')['apply_mixed_crew_continuity'](p.read_text()))

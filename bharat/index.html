@@ -589,6 +589,15 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
  #head:has(>.n .btab){gap:5px}
  #head .n .btab{padding:4px 3px;font-size:12.5px}
 }
+/* BHARAT_MOBILE_PORTRAIT_ACTS_V1: portrait phones keep comfortable action buttons. */
+@media (max-width:480px) and (orientation:portrait){
+ #acts .act{min-width:72px;min-height:76px}
+ #acts .act canvas{width:32px;height:32px}
+}
+@media (max-width:360px) and (orientation:portrait){
+ #acts .act{min-width:68px;min-height:72px;font-size:11.5px}
+ #acts .act canvas{width:28px;height:28px}
+}
 </style></head>
 <body>
 <canvas id=cv aria-label="Battlefield. Drag to look around, pinch to zoom, tap to select and give orders."></canvas>
