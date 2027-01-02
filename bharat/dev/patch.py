@@ -396,3 +396,22 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/rope_deploy_discov
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/heli_rope_cinema.py')['apply_heli_rope_cinema'](p.read_text()))
 # Cache the next independently tested build.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'55'",sw.read_text(),count=1))
+
+# Devotional attribution of the existing fictional Bolt, without mechanics changes.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/chamunda_bolt_guidance.py')['apply_chamunda_bolt_guidance'](p.read_text()))
+
+# Trade feedback reflects existing exact costs and blockers.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_trade_feedback.py')['apply_campaign_trade_feedback'](p.read_text()))
+
+# Original courtyard water sheen and existing foliage visual motion.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_courtyard_life.py')['apply_sindh_courtyard_life'](p.read_text()))
+
+# Preserve Major's existing gold helmet trim in approved fall poses.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/meghnadh_fall_identity.py')['apply_meghnadh_fall_identity'](p.read_text()))
+# Persist campaign fog discovery during simulation, not drawing.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/render_fog_save_isolation.py')['apply_render_fog_save_isolation'](p.read_text()))
+# Non-tap canvas gestures end the previous tap series.
+exec(compile(open('bharat/dev/canvas_tap_series.py').read(),'bharat/dev/canvas_tap_series.py','exec'))
+
+# Cache the next independently verified candidate.
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'56'",sw.read_text(),count=1))

@@ -517,7 +517,7 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
 <canvas id=mini width=192 height=220 aria-label="Map. Tap to look at a place."></canvas>
 <div id=msg role=status></div><div id=point hidden></div>
 <nav id=side></nav>
-<div id=toast class=wood hidden></div>
+<div id=toast class=wood role=status aria-live=polite hidden></div>
 <div id=confirm class=wood hidden></div>
 <footer id=panel class=wood><div id=head></div><div id=acts></div></footer>
 <div id=divine hidden><button aria-label="Toggle Jai Chamunda"><span id=godOpen>Jai Chamunda</span><span id=godClose>Done</span><small id=mana>100</small></button><button value="1">Mend<small>25</small></button><button value="3">Bolt<small>45</small></button><div id=prayers></div></div><button id=volt data-a=volt hidden aria-label="Electricity"></button><dialog id=dlg class=wood></dialog>
@@ -1411,11 +1411,14 @@ function territory(){
  let c=[0,0];for(let i=0;i<owner.length;i++){let a=inf[0][i],b=inf[1][i],o=a<=0&&b<=0?-1:a>=b?0:1;owner[i]=o;if(o>=0&&landCell[i])c[o]++}
  for(let s of [0,1])N(s).land=c[s]/landCell.total;view.border=true
 }
+// BHARAT_RENDER_FOG_SAVE_ISOLATION_V1 — persist the exact existing discovery condition with visibility, independent of drawing.
+function rememberCampaignSpotted(){if(campaignActive())for(const b of S.b)if(b.s&&vis[tcell(b.x,b.y)])b.sn=1}
 function fog(){
- vis.fill(0);if(S.reveal||has(0,'space')||watch(0)){vis.fill(1);seen.fill(1);return}
+ vis.fill(0);if(S.reveal||has(0,'space')||watch(0)){vis.fill(1);seen.fill(1);rememberCampaignSpotted();return}
  let see=(x,y,r)=>{let x0=max(0,D((x-r)/TC)),x1=min(TW-1,D((x+r)/TC)),y0=max(0,D((y-r)/TC)),y1=min(TH-1,D((y+r)/TC));for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++)if(dist(a*TC+10,b*TC+10,x,y)<r)vis[b*TW+a]=1}
  for(let u of S.u)if(u.s===0)see(u.x,u.y,sight(0,u.k));for(let b of S.b)if(b.s===0)see(b.x,b.y,b.k==='city'?265+(openTown(b)?district(b).light:0):b.k==='fort'?230:130);for(let p of S.p)if(p.s===0)see(p.x,p.y,170)
  if(working(0,'dish'))seen.fill(1);else for(let i=0;i<vis.length;i++)if(vis[i])seen[i]=1
+ rememberCampaignSpotted();
 }
 // Satellites. 0 nothing overhead, 1 one is passing, 2 always watching. The pictures come down through a tracking station.
 const working=(s,k)=>S.b.some(b=>b.s===s&&b.k===k&&b.done>=1&&!b.as&&!(b.off>0)&&b.pw>0)
@@ -2563,16 +2566,47 @@ function blackOps(){
   g.putImageData(d,0,0);ZSF=c}catch{ZSF=0}
  return ZSF
 }
+// BHARAT_MEGHNADH_FALL_IDENTITY_V1 — the same gold trim on the
+// existing fall/recovery cells, including the four horizontal poses.
+// Screen-space mask derives from the authored helmet band in
+// render_armour.py, the same 35-degree camera and 80x70 cells.
+function meghnadhFallBand(row,bearing){
+ const f=(row-43)/8,d=f*f*(3-2*f),hip=8.15+(2.06-8.15)*d;
+ const RX=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
+ const RY=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
+ const RZ=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
+ const project=p=>{
+  let h=RX(RZ(p,.16),.21);
+  h=RY(RX(RZ([h[0]+.26,h[1]+.24,h[2]+5.36],-.14),-.154),1.54*d);
+  h=RZ([h[0],h[1],h[2]+hip],-bearing*Math.PI/8);
+  return [40+2.75*h[0],50-2.75*(.574*h[1]+.819*h[2])]
+ };
+ const pts=[];
+ for(let i=0;i<24;i++){
+  const a=(i+.5)*2*Math.PI/24;
+  for(const z of [2.22,2.96])pts.push(project([1.85*Math.cos(a),1.98*Math.sin(a),z]))
+ }
+ // Small side trim tabs are included; pack/shoulder bands are not.
+ for(const sign of [-1,1])for(const yy of [.14,.70])for(const zz of [2.28,2.45])pts.push(project([sign*1.88,yy,zz]));
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const half=L=>{const H=[];for(const p of L){while(H.length>1&&cross(H[H.length-2],H[H.length-1],p)<=0)H.pop();H.push(p)}return H.slice(0,-1)};
+ const hull=half(pts).concat(half(pts.slice().reverse()));
+ // Subpixel decoded antialiasing allowance. Actual recolour additionally
+ // requires the original blue trim chroma and solid source alpha.
+ return (xx,yy)=>hull.every((a,i)=>{const b=hull[(i+1)%hull.length];return cross(a,b,[xx+.5,yy+.5])>=-.7*Math.hypot(b[0]-a[0],b[1]-a[1])})
+}
 const meghnadhHelmets=new Map()
 function meghnadhFrame(g,side,bearing,row,a,b,img=ART.armoured,k=1){
- infantryFrame(g,side,bearing,row,a,b,img,k);if(side||row>=48)return
+ infantryFrame(g,side,bearing,row,a,b,img,k);if(side||row>51)return
  const key=bearing+':'+row;let mask=meghnadhHelmets.get(key)
  if(!mask){try{
   mask=document.createElement('canvas');mask.width=80;mask.height=70;const c=mask.getContext('2d',{willReadFrequently:true});c.drawImage(img,bearing*80,row*70,80,70,0,0,80,70)
   let d=c.getImageData(0,0,80,70),p=d.data,top=70;const blue=i=>p[i+3]>30&&p[i+2]-p[i]>28&&p[i+2]-p[i+1]>8
   for(let y=0;y<70&&top===70;y++)for(let a=0;a<80;a++)if(blue((y*80+a)*4)){top=y;break}
   let bottom=top;for(let y=top;y<Math.min(70,top+10);y++){let n=0;for(let a=0;a<80;a++)if(blue((y*80+a)*4))n++;if(!n&&y>top+1)break;bottom=y}
-  for(let y=0;y<70;y++)for(let a=0;a<80;a++){let i=(y*80+a)*4;if(y>=top&&y<=bottom&&blue(i)){let l=.22*p[i]+.58*p[i+1]+.2*p[i+2];p[i]=Math.min(255,l*1.45+35);p[i+1]=Math.min(255,l*.95+15);p[i+2]=l*.32}else p[i+3]=0}
+  const fallen=row>=44?meghnadhFallBand(row,bearing):null
+  for(let y=0;y<70;y++)for(let a=0;a<80;a++){let i=(y*80+a)*4;if(blue(i)&&(fallen?fallen(a,y)&&p[i+3]>=236:y>=top&&y<=bottom)){let l=.22*p[i]+.58*p[i+1]+.2*p[i+2];p[i]=Math.min(255,l*1.45+35);p[i+1]=Math.min(255,l*.95+15);p[i+2]=l*.32}else p[i+3]=0}
   c.putImageData(d,0,0);if(meghnadhHelmets.size>=48)meghnadhHelmets.delete(meghnadhHelmets.keys().next().value);meghnadhHelmets.set(key,mask)
  }catch{return}}
  g.drawImage(mask,a-16*k,b-20*k,32*k,28*k)
@@ -4097,10 +4131,36 @@ function periodMarketFringe(g,a,b,k,v){
  }
  g.restore();
 }
+// BHARAT_SINDH_COURTYARD_LIFE_V1 — only the existing well-tree sprite.
+// Fixed masonry and lower tree; two source slices preserve original art,
+// with a tiny local upper-canopy shear. The source well mouth gets a quiet
+// reflecting glint, so civilian courtyards feel alive without another job.
+function courtyardLifePose(a,b,time){
+ const ph=time*1.44+a*.037+b*.019;
+ return {wind:.055*Math.sin(ph)+.014*Math.sin(ph*1.72+.7),water:.5+.5*Math.sin(time*1.91+a*.021+b*.041)}
+}
+function drawCourtyardLife(g,a,b,k){
+ const sheet=ART.pastTown,d=k/3,left=a-22*k,top=b-38*k;
+ const F=courtyardLifePose(a,b,S.t),split=124,root=top+split*d;
+ // These exact atlas coordinates mark the visual crown/ground seam and
+ // well mouth. Keep the source rectangle and full 132x180 destination.
+ g.drawImage(sheet,4*132,split,132,180-split,left,root,44*k,(180-split)*d);
+ g.save();g.transform(1,0,F.wind,1,-F.wind*root,0);
+ g.drawImage(sheet,4*132,0,132,split,left,top,44*k,split*d);g.restore();
+ // The existing stone rim stays untouched: clip inside the dark mouth.
+ const u=left+55.5*d,v=top+135.3*d;
+ g.save();g.beginPath();g.ellipse(u,v,6.1*d,1.55*d,0,0,TAU);g.clip();
+ g.fillStyle='#40534c64';g.fillRect(u-7*d,v-2*d,14*d,4*d);
+ g.lineCap='round';g.lineWidth=.62*d;g.strokeStyle='rgba(185,198,169,'+(.31+.33*F.water)+')';
+ g.beginPath();g.moveTo(u+(-4+2*F.water)*d,v-.5*d);g.lineTo(u+(1+2*F.water)*d,v-.38*d);g.stroke();
+ g.strokeStyle='#9ab2a45e';g.lineWidth=.42*d;
+ g.beginPath();g.moveTo(u+(.4-1.3*F.water)*d,v+.66*d);g.lineTo(u+(4-1.3*F.water)*d,v+.66*d);g.stroke();g.restore()
+}
 function pastPiece(i,a,b,k=1,g=x,shade=true){
  if(shade)pastShadow(i,a,b,k,g);
  const v=ART.pastTownLife&&i<4&&k>=.8?periodHouseVariant(i,a,b):0;
- if(v)g.drawImage(ART.pastTownLife,i*132,(v-1)*180,132,180,a-22*k,b-38*k,44*k,60*k);
+ if(i===4&&k>=.85&&g===x&&S.sc&&!S.test&&ART.pastTown.width===792&&ART.pastTown.height===180&&!mode)drawCourtyardLife(g,a,b,k);
+ else if(v)g.drawImage(ART.pastTownLife,i*132,(v-1)*180,132,180,a-22*k,b-38*k,44*k,60*k);
  else g.drawImage(ART.pastTown,i*132,0,132,180,a-22*k,b-38*k,44*k,60*k);
  if(i===3&&k>=.85&&g===x&&S.sc&&!S.test)periodMarketFringe(g,a,b,k,v)
 }
@@ -5089,7 +5149,7 @@ function draw(f=1){
  drawStreets()
  drawBelts()
  let list=[];picks=[];if(S.sc?.rescueStakes&&S.sc?.map!==1&&!S.test&&ART.pastTown&&(S.reveal||seen[tcell(590,875)])&&onscreen(590,875,100))list.push([875,6,{x:590,y:875}]);let carriage=ROYAL_WAGON.i?royalCarriagePair(f):null;if(carriage&&onscreen(carriage.x,carriage.y,100))list.push([carriage.y,5,carriage])
- for(let b of S.b){let v=b.s===0||S.reveal||vis[tcell(b.x,b.y)];if(v&&b.s)b.sn=1;if(!v&&!b.sn)continue;if(onscreen(b.x,b.y,b.k==='lift'?620:b.k==='pad'?t-(b.up??-99)<15?900:170:120))list.push([b.k==='farm'?b.y-30:b.y+4,0,b]);if(b.k==='city'&&onscreen(b.x,b.y,260))for(let h of district(b).blocks)if(onscreen(h.a,h.b,40))list.push([h.b+3,3,h]);if(WORKS[b.k]!=null||b.k==='data')hatches(b,list);if(sel.includes(b.i)){let g=b.k==='city'?64:B[b.k][4]*1.45;halo(b.x,b.y+3,g,b.s?'#ff8a74':'#b9ff8a',2.2);if(b.rally){stroke([[b.x,b.y],[b.rally.x,b.rally.y]],'#ffe9ab88',1.5,[5,5])}}}
+ for(let b of S.b){let v=b.s===0||S.reveal||vis[tcell(b.x,b.y)];if(v&&b.s&&!campaignActive())b.sn=1;if(!v&&!b.sn)continue;if(onscreen(b.x,b.y,b.k==='lift'?620:b.k==='pad'?t-(b.up??-99)<15?900:170:120))list.push([b.k==='farm'?b.y-30:b.y+4,0,b]);if(b.k==='city'&&onscreen(b.x,b.y,260))for(let h of district(b).blocks)if(onscreen(h.a,h.b,40))list.push([h.b+3,3,h]);if(WORKS[b.k]!=null||b.k==='data')hatches(b,list);if(sel.includes(b.i)){let g=b.k==='city'?64:B[b.k][4]*1.45;halo(b.x,b.y+3,g,b.s?'#ff8a74':'#b9ff8a',2.2);if(b.rally){stroke([[b.x,b.y],[b.rally.x,b.rally.y]],'#ffe9ab88',1.5,[5,5])}}}
  for(let u of S.u){if(carriage&&(u===carriage.a||u===carriage.b))continue;if(u.s&&!S.reveal&&(!vis[tcell(u.x,u.y)]||hidden(u,0)))continue;if(onscreen(u.x,u.y,60))list.push([u.k==='heli'?9999+u.y:u.y,1,u])}
  for(let o of traffic())list.push([o.y,2,o])
  list.sort((a,b)=>a[0]-b[0]);for(let [,k,o] of list)k===6?villageCore(x,o.x,o.y,.95):k===5?drawRoyalCarriage(o,f):k===4?hatch(...o):k===3?drawHome(o):k===2?drawLorry(o):k?(handGod?.u!==o&&drawUnit(o,f)):drawBuilding(o)
@@ -5263,6 +5323,7 @@ function tap(sx,sy,dbl,right){
  choose([])
 }
 let pts=new Map(),drag=null,pinch=0,lastTap={t:0,x:0,y:0},hold=0
+// BHARAT_CANVAS_TAP_SERIES_V1: a completed non-tap gesture ends the previous tap series.
 cv.onpointerdown=e=>{if(!pageReady)return;if(openingLocked())return;manualStoryCamera();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(hold)
  if(pts.size===1&&powerGod>=0){drag=null;return}if(pts.size===1){drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,box:false,btn:e.button,mouse:e.pointerType==='mouse'};if(boxMode)drag.box=!drag.mouse||drag.btn===0;else if(!drag.mouse&&!mode)hold=setTimeout(()=>{if(drag&&!drag.moved&&pts.size===1){drag.box=true;navigator.vibrate?.(12);toast('Drag to select units')}},380)}
  else{drag=null;let [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);flash0=1}}
@@ -5271,7 +5332,7 @@ cv.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let dx=e.clientX-p.
  p.x=e.clientX;p.y=e.clientY;if(!drag)return;drag.cx=e.clientX;drag.cy=e.clientY
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;clearTimeout(hold);if(drag.mouse&&drag.btn===0&&!mode)drag.box=true}
  if(drag.moved&&!drag.box){if(!mode&&!boxMode)fold(true);cx-=dx/z;cy-=dy/z;clampCam()}}
-cv.onpointerup=cv.onpointercancel=e=>{clearTimeout(hold);pts.delete(e.pointerId);let d=drag;if(pts.size)return;drag=null;if(flash0){flash0=0;return}if(!d||e.type==='pointercancel')return
+cv.onpointerup=cv.onpointercancel=e=>{if(e.type==='pointercancel'||flash0||drag?.moved||drag?.box||boxMode)lastTap.t=-Infinity;clearTimeout(hold);pts.delete(e.pointerId);let d=drag;if(pts.size)return;drag=null;if(flash0){flash0=0;return}if(!d||e.type==='pointercancel')return
  if(d.box&&d.moved){let [a,b]=toWorld(min(d.x,d.cx),min(d.y,d.cy)),[c,f]=toWorld(max(d.x,d.cx),max(d.y,d.cy)),L=S.u.filter(u=>u.s===0&&!royalUnit(u)&&u.x>a-4&&u.x<c+4&&u.y>b-4&&u.y<f+8),war=L.filter(u=>!civ(u.k));if(war.length)L=war;else{let q=L.filter(u=>u.k==='citizen');if(q.length)L=q}if(boxMode)return finishAddSelection(L);choose(L.map(u=>u.i));if(!L.length)toast('No units there');return}
  if(d.moved||d.box||boxMode)return;let now=performance.now(),dbl=now-lastTap.t<300&&Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<26;lastTap={t:dbl?0:now,x:e.clientX,y:e.clientY};tap(e.clientX,e.clientY,dbl,d.btn===2)}
 cv.oncontextmenu=e=>e.preventDefault()
@@ -5362,6 +5423,20 @@ function campaignQueueName(b,q){
 }
 function queuePercent(q){return clamp(Math.floor((q.t/max(.01,q.T))*20)*5,0,100)}
 const productionHtmlSafe=v=>String(v).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+// BHARAT_CAMPAIGN_TRADE_FEEDBACK_V1 — mirror trade() availability and exact rounded quote.
+function campaignTradeReason(r,buy){
+ const n=N(0);
+ if(!['food','timber','metal','oil'].includes(r))return 'Choose goods at a storehouse';
+ if(n.embargo>0)return 'Trade embargo for '+Math.ceil(n.embargo)+'s';
+ if(!has(0,'store'))return 'No completed storehouse is available';
+ if(buy&&n.res.wealth<Math.round(n.price[r]))return 'Need '+Math.round(n.price[r])+' wealth';
+ if(!buy&&n.res[r]<100)return 'Need 100 '+RNAME[r].toLowerCase()+' to sell';
+ return ''
+}
+function campaignTradeCard(r,buy){
+ const n=N(0),reason=campaignTradeReason(r,buy),v=buy?'Buy':'Sell',quote=Math.round(n.price[r]*(buy?1:.55));
+ return '<button class="act'+(reason?' off':'')+'" data-a="'+v.toLowerCase()+':'+r+'" aria-label="'+v+' 100 '+RNAME[r]+(reason?' · '+reason:'')+'">'+svg(RI[r],'style="width:26px;height:26px"')+v+' 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+(buy?'':'+')+quote+'</i></span></button>'
+}
 function campaignQueueStatus(b){
  if(!campaignActive()||!b.q.length)return null;
  // BHARAT_PRODUCTION_PAUSE_REASON_V1 — expose the actual structure() queue timers.
@@ -5683,7 +5758,7 @@ function ui(force){
    for(let k in T)if(T[k][1]===b.k&&k!=='age')a+=R(n,k)>=T[k][4]||k==='stone'&&!age(n)||k!=='shield'&&k!=='stone'&&k!=='para'&&R(n,k)>age(n)?'':order_('t',k,b,T[k][0]+(T[k][4]>1?' '+(R(n,k)+1):''),k==='shield'?'shield':k==='stone'?'wall,1':'lab')
    if(TAKES[b.k])a=btn('belt:'+b.i,wire.has(b.i)?'Send elsewhere':'Connect',BY[b.k]==='road'?'road':'belt',{on:!wire.has(b.i)})+a
    if(b.k==='store'&&menuPage!=='trade')a+=btn('menu:trade','Buy and sell','market')
-   if(b.k==='store'&&menuPage==='trade'){a='';for(let r of ['food','timber','metal','oil'])a+='<button class=act data-a="buy:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Buy 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+Math.round(n.price[r])+'</i></span></button><button class=act data-a="sell:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Sell 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+'+'+Math.round(n.price[r]*.55)+'</i></span></button>'}
+   if(b.k==='store'&&menuPage==='trade'){a='';if(campaignActive()){for(const r of ['food','timber','metal','oil'])a+=campaignTradeCard(r,true)+campaignTradeCard(r,false)}else for(let r of ['food','timber','metal','oil'])a+='<button class=act data-a="buy:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Buy 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+Math.round(n.price[r])+'</i></span></button><button class=act data-a="sell:'+r+'">'+svg(RI[r],'style="width:26px;height:26px"')+'Sell 100<br>'+RNAME[r]+'<span class=c><i>'+svg(RI.wealth)+'+'+Math.round(n.price[r]*.55)+'</i></span></button>'}
    if(menuPage!=='trade'){if(gathers(b))a+=btn('rally:'+b.i,'Rally point','general',{on:!!b.rally});if(b.k==='city')a+=btn('rename:'+b.i,'Rename','library')}
    if(b.planes&&!campaignActive())a=btn('air:'+b.i,'Air strike','bomber',{n:b.planes.filter(p=>!p.out&&p.rest<=0).length,off:!b.planes.length})+a
    if(b.k==='data'&&!campaignActive()){let m=n.mind||0;if(m<5&&!b.q.length)a+=order_('ai',m,b,'Train '+MIND[m][0]+' · '+NEED[m]+' servers','data')
@@ -5947,7 +6022,7 @@ function act(s){
  else if(v==='open'&&k==='hq'){let c=cities(0).find(expeditionHQ);if(c){choose([c.i]);look(c.x,c.y)}}
  else if(v==='open'){let c=campaignActive()?campaignProductionShortcut(k):built(0,k).sort((a,b)=>a.q.length-b.q.length)[0];if(!c)return toast('No completed '+(B[k]?.[0]||'production building')+' is ready');choose([c.i]);if(!onscreen(c.x,c.y,-30))look(c.x,c.y)}
  else if(v==='cap'){let c=cities(0).find(c=>c.cap0===1)||cities(0)[0];if(c){choose([c.i]);look(c.x,c.y)}}
- else if(v==='buy'||v==='sell'){if(!trade(0,k,v==='buy'))toast(n.embargo>0?'Trade embargo for '+Math.ceil(n.embargo)+'s':v==='buy'?'Not enough wealth':'You need 100 to sell');ui()}
+ else if(v==='buy'||v==='sell'){if(campaignActive()){const buy=v==='buy',reason=campaignTradeReason(k,buy);if(reason)toast(reason);else{const quote=Math.round(n.price[k]*(buy?1:.55));if(trade(0,k,buy))toast((buy?'Bought':'Sold')+' 100 '+RNAME[k].toLowerCase()+' · '+quote+' wealth '+(buy?'paid':'received'));else toast('Trade unavailable')}}else if(!trade(0,k,v==='buy'))toast(n.embargo>0?'Trade embargo for '+Math.ceil(n.embargo)+'s':v==='buy'?'Not enough wealth':'You need 100 to sell');ui()}
  else if(v==='strike'){let w=whyStrike(0,k);if(w)return toast(w);if(k==='rogue')return page('Unleash your AI?','<p>For 30 seconds every enemy vehicle and gun obeys you. Then, for 30 seconds, yours turn on you.</p><p>Your data centre burns out, your AI falls back to General AI, and the doomsday clock drops by two'+(S.doom<=2?'. <b>That ends the world, and nobody wins.</b>':' to '+(S.doom-2)+'.')+'</p><div class=row><button class="btn big" data-a=close>Hold it</button><button class="btn big" data-a=unleash>Unleash</button></div>');mode={m:'strike',k,x:0,y:0};ui(true)}
  else if(v==='unleash'){dlg.close();let w=strike(0,'rogue',0,0);if(w)toast(w);choose([])}
  else if(v==='air'){if(campaignActive())return toast('Aircraft strikes are not available in this campaign');mode={m:'air',b:+k};ui(true)}else if(v==='launch'){if(campaignActive())return toast('Strategic launches are not available in this campaign');mode={m:'launch',k,b:b.i,x:0,y:0};ui(true)}
@@ -6117,7 +6192,7 @@ function help(){paused=true;
  ['The helicopter','After the first village and resource base, a nearby available helicopter can deploy selected Paras to dry ground already seen.'],
  ['The villages','Sindhi farmers, timber workers and miners provide supplies. Protect the Devi temple, build gates and strengthen the village palisades with mined metal.'],
  ['Take the strongholds','Wear down enemy forces and both stronghold defences, then send Paras or allied spearmen to occupy them. Keep all three royals alive.'],
- ['Jai Chamunda','Worshippers replenish divine power. Mend heals allies and Bolt strikes visible enemy troops.']
+ ['Jai Chamunda','Worshippers replenish divine power. Mend heals allies; Bolt channels Chamunda Mata’s lightning against visible enemy troops.']
  ];return page('How to play',entries.map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'<button class="btn big go" data-a='+(started?'resume':'new')+'>'+(started?'Back to the campaign':'Back')+'</button>')}
  page('How to play',[
 ['City districts','Cities grow one home at a time while there is food, and past ten homes they need electricity. Each age lets them reach further: 16, 34, then 56 homes. Homes raise the population limit, and shops, a park and a clock tower come with them. They take real ground. Building there clears them. When a city is full, found another.'],
@@ -6200,11 +6275,12 @@ function save(){if(!S||S.won!=null||S.test||S.prac)return;try{
 let last=performance.now(),acc=0,lastUi=0,lastFog=-1
 const divine=$('#divine'), toolsGod=['Lift','Mend','Ward','Bolt'], costsGod=[12,25,35,45], huesGod=['#ffdc8c','#78ffbd','#88dcff','#d2aeff']
 let powerGod=-1,handGod=null,flashGod=null
+// BHARAT_CHAMUNDA_BOLT_GUIDANCE_V1 — fictional devotional attribution; selection and casting rules unchanged.
 function godSelect(i){
  // BHARAT_OWNER_POLISH_V1
  if(![-1,1,3].includes(i)||i>=0&&openingLocked())return;
  handGod=null;powerGod=i;document.body.classList.toggle('divinity',i>=0)
- if(i>=0){choose([]);toast(['Drag a friendly ground unit onto clear land','Touch wounded allies to restore 35% health','Hold to aim a 12-second protective field','Touch visible enemy troops to strike'][i])}
+ if(i>=0){choose([]);toast(['Drag a friendly ground unit onto clear land','Touch wounded allies to restore 35% health','Hold to aim a 12-second protective field','Chamunda Mata’s lightning · tap visible enemy troops'][i])}
  for(let b of divine.querySelectorAll('button'))b.classList.toggle('lit',Number(b.value)===i)
 }
 function godUI(){
