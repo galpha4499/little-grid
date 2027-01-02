@@ -417,3 +417,6 @@ exec(compile(open('bharat/dev/canvas_tap_series.py').read(),'bharat/dev/canvas_t
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'56'",sw.read_text(),count=1))
 # Single modern expedition units avoid forest and mountain cuts on explicit moves.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/solo_modern_terrain.py')['apply_solo_modern_terrain'](p.read_text()))
+
+# Campaign menu names the workers controlled by automatic assignment.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/campaign_idle_workers_label.py')['apply_campaign_idle_workers_label'](p.read_text()))
