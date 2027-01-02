@@ -526,6 +526,7 @@ p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/para_sf_cpu_skip.p
 
 # Cycle21 mobile_topbar_fit
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_topbar_fit.py')['apply_mobile_topbar_fit'](p.read_text()))
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/mobile_history_continue.py')['apply_mobile_history_continue'](p.read_text()))
 
 # v63 verified scenario cache.
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'63'",sw.read_text(),count=1))

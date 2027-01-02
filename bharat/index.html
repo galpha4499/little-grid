@@ -576,6 +576,12 @@ dialog[data-k=chapter]>.row:first-child,dialog[data-k=over]>.row:first-child:has
 }
 /* END BHARAT_NARROW_FINE_TOPBAR_V1 */
 
+/* BHARAT_MOBILE_HISTORY_CONTINUE_V1: full-width Continue on narrow phones. */
+@media (max-width:400px) and (orientation:portrait) and (pointer:coarse){
+ #dlg[data-k=history-opening] .btn.big.go{width:100%;min-height:48px;font-size:16px}
+}
+/* END BHARAT_MOBILE_HISTORY_CONTINUE_V1 */
+
 /* BHARAT_STORY_AUTO_SCROLL_FOCUS_V1 */
 #msg .story>p[tabindex="0"]:focus-visible{outline:1px solid #d8b47b;outline-offset:-1px;border-radius:3px}
 .rescue-victory{margin:12px 0}.rescue-victory-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rescue-victory-pair figure{margin:4px 0}.rescue-victory-pair canvas{width:100%;height:auto;border:1px solid #8a7855;border-radius:6px}.rescue-victory-pair figcaption{font-size:12px}
