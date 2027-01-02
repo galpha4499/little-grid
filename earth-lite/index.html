@@ -3574,16 +3574,16 @@ function act(s){
  else if(v==='nextage'){let l=built(0,'library')[0],w=l?why(0,'t','age',l):'No library';if(w)toastIn(w);else order(l,'t','age');ui()}
  else if(v==='lcancel'){cancel(built(0,'library')[0],+k);ui()}
  else if(v==='diff'){setup.diff=+k;startPage()}
- else if(v==='test'){if(started)save();testGame(setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.8,vw/1100);look(470,1325);started=true;paused=false;dlg.close();ui(true);toast('Testing ground. Everything is open and free, and nothing is saved')}
+ else if(v==='test'){if(started&&!save())return saveBlocked();testGame(setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;z=max(.8,vw/1100);look(470,1325);started=true;paused=false;dlg.close();ui(true);toast('Testing ground. Everything is open and free, and nothing is saved')}
  else if(v==='leave'){location.reload()}else if(v==='all'){let q=showAll();dlg.close();paused=false;toast(q?q+' added':'Everything is already here');ui(true)}else if(v==='calm'){S.calm=S.calm?0:1;menu()}else if(v==='outbreak'){S.zed.start=S.t+2;S.zed.n=0;S.zed.warned=1;S.calm=0;dlg.close();paused=false;ui(true)}
- else if(v==='begin'){save();newGame(0,setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);if(!learnt)teach();started=true;paused=false;dlg.close();save();ui(true)}
- else if(v==='teach'){if(started)save();let real=false;try{real=localStorage.getItem(slotKey())!==null}catch{}newGame(0,setup.diff);if(real)S.prac=1;teach();godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='begin'){if(!canBegin())return;newGame(0,setup.diff);godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);if(!learnt)teach();started=true;paused=false;dlg.close();save();ui(true)}
+ else if(v==='teach'){if(started&&!save())return saveBlocked();let real=true;try{real=localStorage.getItem(slotKey())!==null}catch{}newGame(0,setup.diff);if(real)S.prac=1;teach();godSelect(-1);flashGod=null;N(0).name=setup.name||names[0];sel=[];mode=null;menuPage='';z=max(.95,vw/1000);look(470,1325);started=true;paused=false;dlg.close();save();ui(true)}
  else if(v==='tutnext'){S.tut++;choose([])}else if(v==='tutend'){finishLesson();ui(true)}
  else if(v==='resume'){dlg.close();started=true;paused=false;ui(true)}
- else if(v==='new')startPage();else if(v==='help')help();else if(v==='report')report();else if(v==='tipset'){tips=!tips;menu()}else if(v==='autoset'){n.auto=!n.auto;menu()}
+ else if(v==='backToGame'){if(started&&S.won==null)menu();else startPage()}else if(v==='new')startPage();else if(v==='help')help();else if(v==='report')report();else if(v==='tipset'){tips=!tips;menu()}else if(v==='autoset'){n.auto=!n.auto;menu()}
 }
 let toastIn=s=>{let q=$('#libnote');if(q)q.textContent=s;toast(s)}
-function page(title,body,k=''){dlg.dataset.k=k;dlg.innerHTML='<div class=row><h2>'+title+'</h2><button class=btn data-a=close aria-label="Close">✕</button></div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function page(title,body,k=''){if(!storageOK&&['start','menu','over'].includes(k))body=saveNotice()+body;dlg.dataset.k=k;dlg.innerHTML='<div class=row><h2>'+title+'</h2><button class=btn data-a=close aria-label="Close">✕</button></div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function libraryPage(){
  let n=N(0),l=built(0,'library')[0];if(!l)return dlg.close();let col={mil:'#e06a55',civ:'#5b9be8',com:'#e4c04a',sci:'#6fbf6a'},A=age(n)
  let body='<div class=row><h2>Library</h2><button class=btn data-a=close aria-label="Close">✕</button></div><p>'+AGES[A]+' Age'+(LITE?'':' · '+techs(n)+' levels')+' · <b>'+D(n.res.know)+'</b> knowledge</p>'
@@ -3649,7 +3649,45 @@ function layout(){vw=innerWidth;vh=innerHeight;dpr=min(2.5,devicePixelRatio||1,M
 const slotKey=()=>KEY,BACKUP=HOME_+'.world.backup'
 let spare=null // an unreadable save, kept until it has been copied
 function keepSpare(){if(spare===null)return;for(let i=0;;i++){let k=BACKUP+(i?'.'+i:''),v=localStorage.getItem(k);if(v===spare)break;if(v===null){localStorage.setItem(k,spare);break}}spare=null}
-function save(){if(!S||S.won!=null||S.test||S.prac)return;try{keepSpare();localStorage.setItem(slotKey(),pack());storageOK=true}catch{storageOK=false}}
+// Compare the raw slot we loaded or last wrote, not a migrated/repacked world.
+// null is an observed deletion. undefined means the first read was denied.
+let slotSeen,slotConflict=false
+function saveMessage(){return slotConflict?'Another tab changed or cleared this save. Progress here will not be saved.':'Browser storage unavailable. Progress may not be saved. Check free space and storage permissions.'}
+function saveNotice(){return '<p role=alert>'+saveMessage()+'</p>'+(slotConflict?'<button class="btn big" data-a=leave>Reload and discard this tab’s progress</button>':'')}
+function saveBlocked(){page('Progress not saved',saveNotice()+'<button class="btn big go" data-a=backToGame>Go back</button>','unsaved');return false}
+function saveFailed(conflict=false){
+ const warn=storageOK||(!slotConflict&&conflict)
+ storageOK=false;slotConflict=slotConflict||conflict
+ if(warn)toast(saveMessage())
+ return false
+}
+function slotMatches(){
+ if(slotConflict)return false
+ const raw=localStorage.getItem(slotKey())
+ return raw===(slotSeen??null)||saveFailed(true)
+}
+function canBegin(){
+ // No preliminary save of the placeholder world. Allow first play without storage.
+ try{if(slotMatches())return true}catch{if(!started)return true;saveFailed()}
+ return saveBlocked()
+}
+function save(){
+ if(!S||S.won!=null||S.test||S.prac)return true
+ if(slotConflict)return false
+ try{
+  const next=pack()
+  if(spare!==null){if(!slotMatches())return false;keepSpare()}
+  if(!slotMatches())return false
+  localStorage.setItem(slotKey(),next);slotSeen=next;storageOK=true;return true
+ }catch{return saveFailed()}
+}
+function removeEndedSave(){
+ if(S.test||S.prac||spare!==null)return
+ try{
+  if(!slotMatches())return
+  localStorage.removeItem(slotKey());slotSeen=null;storageOK=true
+ }catch{saveFailed()}
+}
 let last=performance.now(),acc=0,lastUi=0,lastFog=-1
 const divine=$('#divine'), toolsGod=['Lift','Mend','Ward','Bolt'], costsGod=[12,25,35,45], huesGod=['#ffdc8c','#78ffbd','#88dcff','#d2aeff']
 let powerGod=-1,handGod=null,flashGod=null
@@ -3798,7 +3836,7 @@ function frame(now){
  let d=min(.12,(now-last)/1000)*speed;last=now
  if(!paused&&!document.hidden&&S&&S.won==null){acc+=handGod?d*.15:d;let n=0;while(acc>=.1&&n++<3){tick(.1);acc-=.1}if(acc>.1)acc=0}
  if(S.sec!==lastFog){lastFog=S.sec;unveil();paintFog();drawMini()}
- if(now-lastUi>220){lastUi=now;ui();godUI();drawMini();if(view.over){view.over=0;if(!S.prac)try{localStorage.removeItem(slotKey())}catch{}over()}}
+ if(now-lastUi>220){lastUi=now;ui();godUI();drawMini();if(view.over){view.over=0;removeEndedSave();over()}}
  draw(paused?1:min(1,acc/.1));pointAt();requestAnimationFrame(frame)
 }
 let offline='Preparing offline play…'
@@ -3809,7 +3847,7 @@ async function prepare(){
   let ch=new MessageChannel();ch.port1.onmessage=e=>set(e.data==='earth-ready'?'Ready offline':'Reload online to finish saving');(reg.active||(await navigator.serviceWorker.ready).active).postMessage('check',[ch.port2])
  }catch{set('Offline setup failed. Reload while online')}
 }
-let resumed=false;try{let q=localStorage.getItem(KEY);if(q!==null){let was=S;try{resumed=unpack(q)}catch{S=was}if(!resumed)spare=q}}catch{}
+let resumed=false;try{let q=slotSeen=localStorage.getItem(KEY);if(q!==null){let was=S;try{resumed=unpack(q)}catch{S=was}if(!resumed)spare=q}}catch{}
 const liftPreview=location.search==='?preview=lift'
 if(liftPreview){newGame(0,1);started=false}
 else{if(!resumed)newGame(0,1);started=resumed}
