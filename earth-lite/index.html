@@ -352,7 +352,7 @@ dialog .row>.btn[data-a=close]:not(.big){width:34px;min-height:34px;border-radiu
 // The simpler rules. Everything named in CUT is left out of play, and LITE turns off the rules listed beside it.
 // Set LITE to 0 and empty CUT to bring the full game back.
 const LITE=1 // no nation powers, rare resources, commerce limit, attrition, caravans, science tracks, or wins other than conquest and the Singularity
-const CUT={u:['sf','mech','mlrs','truck','general','van','merchant','boat','carrier','bomber','scout'],b:['tower','liberty','collider','space','smelter','refinery','factory','plant'],t:['inf','arm','art','nav','tax','pat','workT','oilT','para']},cut=(type,k)=>!!CUT[type]?.includes(k)
+const CUT={u:['mech','mlrs','truck','general','van','merchant','boat','carrier','bomber','scout'],b:['tower','liberty','collider','space','smelter','refinery','factory','plant'],t:['inf','arm','art','nav','tax','pat','workT','oilT']},cut=(type,k)=>!!CUT[type]?.includes(k)
 const MAP='a102b38a102b38a102b38a101b39a101b39a100b40a100b40a4c4a93b39a2c8a78c4a9b33d3b3ac10a76c6a9b31d5b2ac10a75c8a8b30d7bc12a73c10a8b29d7bc12a55c7a11c10a8b29d7bc12a52c13a8c10a8b29d7bc12a51c15a7c10a8b30d5b2ac10a51c17a7c8a9b31d3b3ac10a51c17a8c6a10b37a2c8a52c17a9c4a10b38a4c4a55c15a24b38a64c13a24b39a67c7a27b39a101b39a101b39a100b40a100b40a100b40a99b41a23c5a59d3a8b42a20c11a54d7a5b22d2b19a19c13a52d9a3b22d4b18a19c13a52d9a2b23d4b18a18c15a51d9ab25d2b19a19c13a32d5a15d9b47a19c13a30d9a15d5a2b47a20c11a30d11a21b47a23c5a32d13a20b47a61d11a21b47a11d3a47d11a21b47a8d9a46d7a24b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a7d11a76b37d6b3a7d11a76b38d4b4a8d9a77b38d4b4a10d5a79b46a94b46a95b45a95b45a30c6a60b44a27c12a39c7a11b44a25c16a36c9a11b43a24c18a34c11a10b43a24c18a33c13a10b42a24c18a33c13a10b42a6c5a14c16a35c11a11b42a4c9a14c12a38c9a11b43a3c11a16c6a42c7a12b43a2c13a82b43a2c13a81b44a2c13a81b44a2c13a81b44a3c11a83b43a4c9a84b43a6c5a31d7a12c9a28b42a40d11a9c11a27b42a40d11a9c11a28b41a40d11a9c11a28b41a41d9a11c9a30b40a44d3a53b40a100b40a101b39a101b39a101b20a6b13a102b16a12b10a103b14a11da2b9a102b14ac3a6d5ab8a21b3a58b2a15b16ac5a5d5a2b8a15ba4b6a17b7a4b7a15b7a4ba7b18a2c5a6d3a4b23a4b30a4b29a4b26a3c3a14b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a4b30a4b29a4b26a20b23a17b11a15b11a18b25a20b6a39b3a22b3a30b17a20b6a99b16a18b7a102b14a16b8a102b15a14b9a101b17a12b10a101b20a6b13a101b39a42d7a51b40a40d11a49b40a40d11a10c9a30b40a40d11a9c11a28b41a41d9a10c11a28b41a44d3a13c11a27b42a6c5a50c9a28b42a4c9a84b43a3c11a83b43a2c13a81b44a2c13a81b44a2c13a81b44a2c13a82b43a3c11a16c6a42c7a12b43a4c9a14c12a38c9a11b43a6c5a14c16a35c11a11b42a24c18a33c13a10b42a24c18a33c13a10b42a24c18a34c11a10b43a25c16a36c9a11b43a27c12a39c7a11b44a30c6a60b44a95b45a11d3a81b45a8d9a77b46a7d11a76b46a7d11a76b38d4b4a7d11a76b38d4b4a7d11a76b37d6b3a8d9a47d5a25b37d6b3a10d5a47d9a23b38d4b4a61d11a22b38d4b4a60d13a20b47a61d11a21b47a23c5a33d11a15d3a3b47a20c11a32d7a15d7ab47a19c13a52d9b47a19c13a52d9b47a18c15a51d9ab25d2b19a19c13a52d9a2b23d4b18a19c13a54d5a5b22d4b18a20c11a66b22d2b19a23c5a70b42a99b41a100b40a100b40a100b40a101b39a101b39a67c7a27b39a64c13a24b39a4c4a55c15a24b38a2c8a52c17a9c4a10b38ac10a51c17a8c6a10b37ac10a51c17a7c8a9b31d3b3c12a51c15a7c10a8b30d5b2c12a52c13a8c10a8b29d7bc12a55c7a11c10a8b29d7bc12a73c10a8b29d7bac10a75c8a8b30d7bac10a76c6a9b31d5b2a2c8a78c4a9b33d3b3a4c4a93b39a100b40a100b40a101b39a101b39a102b38a102b38a102b38',WOODS=[[255, 1285, 72, 42], [705, 1435, 84, 44], [330, 1075, 92, 42], [815, 1070, 62, 40], [85, 1010, 66, 50], [655, 945, 58, 28], [60, 1470, 58, 60], [900, 1470, 48, 50], [255, 315, 72, 42], [705, 165, 84, 44], [330, 525, 92, 42], [815, 530, 62, 40], [85, 590, 66, 50], [655, 655, 58, 28], [60, 130, 58, 60], [900, 130, 48, 50], [1185, 770, 26, 20]],HILLS=[[665, 1235, 58, 34], [125, 1180, 56, 36], [885, 1285, 46, 32], [455, 935, 54, 28], [665, 365, 58, 34], [125, 420, 56, 36], [885, 315, 46, 32], [455, 665, 54, 28], [1285, 770, 24, 17]],OILS=[[385, 1185], [790, 1185], [60, 1330], [560, 1075], [960, 1395], [385, 415], [790, 415], [60, 270], [560, 525], [960, 205], [1260, 845]],RIGS=[[1160, 1130], [1130, 1440], [1160, 470], [1130, 160]],RARE=LITE?[]:[[270, 1185], [745, 985], [945, 1180], [470, 1500], [270, 415], [745, 615], [945, 420], [470, 100], [1215, 840]]
 // ================================================================ RULES
 const W=1400,H=1600,C=10,GW=140,GH=160,YK=1.3,TAU=Math.PI*2
@@ -384,7 +384,7 @@ const B={
  rig:['Oil platform',{timber:110,metal:70},320,20,20,14,1,'Stands on an oil patch at sea. Needs a dock.'],
  library:['Library',{timber:80},420,16,24,17,0,'Researches the four sciences and the next age.'],
  univ:['University',{timber:90,wealth:50},420,20,24,17,0,'Up to seven scholars gather knowledge. One for each city.'],
- barracks:[LITE?'Military base':'Barracks',{timber:90},480,16,25,18,0,LITE?'Trains every land unit: infantry, missile teams and tanks, and from the Modern Age artillery and air defence.':'Trains infantry and missile teams.'],
+ barracks:[LITE?'Military base':'Barracks',{timber:90},480,16,25,18,0,LITE?'Trains land units. In the Modern Age, research Airborne training here to recruit Para (SF).':'Trains infantry and missile teams.'],
  plant:['Auto plant',{timber:110,metal:50},520,20,26,18,0,LITE?'Builds scout cars and tanks, and from the Modern Age artillery and air defence.':'Builds scout cars and tanks.'],
  factory:['Factory',{timber:110,metal:70},520,22,26,18,1,'Builds artillery, air defence and supply trucks.'],
  dock:['Dock',{timber:110},460,20,26,16,1,'Builds ships, and lets every land unit cross water.'],
@@ -423,7 +423,7 @@ const ORBIT={n:3,cost:{metal:120,wealth:260,know:220,oil:100},time:70,turn:60,pa
 const U={
  citizen:['Worker group','city',{food:25},8,45,2,1.5,16,23,'civ',[0,0],'Gathers, builds and repairs.'],
  troops:['Infantry','barracks',{food:40,timber:15},8,78,6,1,62,18,'inf',[0,0],'Captures cities. Digs in when it stands still.'],
- sf:['Special forces','barracks',{food:60,metal:40,wealth:40},14,92,13,1.1,72,22,'inf',[1,3],'Elite soldiers. They can airdrop onto any ground you have seen, once a minute.'],
+ sf:['Para (SF)','barracks',{food:60,metal:40,wealth:40},14,92,13,1.1,72,22,'inf',[1,3],'Long moves use nearby vehicles. Bring an idle helicopter close for rope descent.'],
  atgm:['Missile team','barracks',{food:35,metal:30},10,64,15,2.3,86,19,'at',[0,1],'Beats tanks and helicopters.'],
  scout:['Scout car','plant',{food:30,timber:25},8,78,7,1,60,42,'light',[0,0],'Fast eyes. Hunts missile teams and artillery.'],
  tank:['Tank',LITE?'barracks':'plant',{metal:55,oil:35},14,150,17,2,72,24,'armour',[0,1],'Beats infantry and light vehicles.'],
@@ -479,7 +479,7 @@ const T={
  pat:['Patriotism','fort',{food:100,know:50},24,3,'Invaders wear down faster inside your border.'],
  workT:['Better tools','smelter',{wealth:80,know:60},20,3,'All farms, camps and mines gather 25% more.'],
  oilT:['Cracking','refinery',{wealth:90,know:90},24,2,'All wells gather 25% more.'],
- para:['Airborne training','barracks',{food:120,metal:80,know:80},30,1,'Unlocks special forces, who airdrop onto any ground you have seen.'],
+ para:['Airborne training','barracks',{food:120,metal:80,know:80},30,1,'Unlocks Para (SF) squads and helicopter rope descent.'],
  stone:['Stone walls','city',{timber:200,metal:120,know:60},30,1,'Every wall and gate becomes stone, more than twice as strong. New ones cost metal too.'],
  shield:['Missile shield','silo',{metal:250,know:350},40,1,'Stops one missile over your land, then recharges for three minutes. Adds two to the doomsday clock.']}
 const MISSILE={cruise:['Cruise missile',{metal:90,know:40},18,1,'One heavy blow to a building or unit.'],nuke:['Nuclear missile',{metal:220,know:220},45,1,'Flattens everything around the target, yours included, and burns the ground. Stops your trade for 60s.']}
@@ -548,7 +548,7 @@ function why(s,type,k,b){
  if(LITE&&type==='l')return 'Each new age raises this by itself'
  if(b&&b.as)return 'This city is still being assimilated'
  if(type==='u'){let [a,m]=U[k][10]
-  if(k==='tank'&&age(n)>0)return 'Battle tanks have replaced these';if(k==='sf'&&!R(n,'para'))return 'Research Airborne training at a barracks';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(n.lv.mil<m)return 'Needs Military level '+m
+  if(k==='tank'&&age(n)>0)return 'Battle tanks have replaced these';if(k==='sf'&&!R(n,'para'))return 'Research Airborne training at a Military base';if(age(n)<a)return 'Needs the '+AGES[a]+' Age';if(n.lv.mil<m)return 'Needs Military level '+m
   if(popOf(s)+queued(s)>=popCap(n))return 'Population limit. Grow a city or research Military'
   if(k==='mech'&&S.u.filter(u=>u.s===s&&u.k==='mech').length+S.b.reduce((v,q)=>v+(q.s===s?q.q.filter(z=>z.k==='mech').length:0),0)>=4)return 'Four death robots is the limit'
   if(air(k)&&b&&(b.planes||[]).length+b.q.filter(q=>air(q.k)).length>=5)return 'This airbase is full'
@@ -600,7 +600,7 @@ function field(dom,x,y){
  f=new Int32Array(GW*GH);for(let r=0;r<GH;r++)f.set(g.subarray((r+1)*FW+1,(r+1)*FW+1+GW),r*GW);f.born=S.t
  fields.delete(key);if(fields.size>110)fields.delete(fields.keys().next().value);fields.set(key,f);return f
 }
-const domain=u=>naval(u.k)?2:zed(u.k)?3:(u.s===1?4:0)+(has(u.s,'dock')?1:0)
+const domain=u=>isRoadCarrier(u)&&riders(u).length?0:naval(u.k)?2:zed(u.k)?3:(u.s===1?4:0)+(has(u.s,'dock')?1:0)
 function snap(dom,x,y){
  x=clamp(x,6,W-6);y=clamp(y,8,H-6);if(step(dom,cell(x,y)))return [x,y]
  for(let r=8;r<400;r+=8)for(let i=0;i<16;i++){let a=x+Math.cos(i*TAU/16)*r,b=y+Math.sin(i*TAU/16)*r;if(a>5&&b>5&&a<W-5&&b<H-5&&step(dom,cell(a,b)))return [a,b]}
@@ -706,15 +706,264 @@ const boost=(s,k)=>{let c=cls(k),n=N(s),t=c==='inf'||c==='at'?R(n,'inf'):['light
 const maxHp=(s,k)=>zed(k)?U[k][4]*(1+.06*(S.zed?.wave||0)):U[k][4]*(cls(k)==='arty'||cls(k)==='aa'?1:boost(s,k))
 const reach=u=>U[u.k][7]*(cls(u.k)==='arty'||cls(u.k)==='aa'?1+.08*R(N(u.s),'art'):1)
 const sight=(s,k)=>(k==='scout'?190:flies(k)?170:naval(k)?160:k==='citizen'?95:130)*(1+.06*N(s).lv.sci)
-const give=(u,o)=>{u.o=o;u.tg=0;u.pace=o?.pace||0;u.stuck=0;u.idle=0;u.at=0}
+const give=(u,o)=>{if(o&&committedRide(u))return;u.o=o;u.tg=0;u.pace=o?.pace||0;u.stuck=0;u.idle=0;u.at=0}
 // Send a group in formation: armour in front, support behind.
-function send(list,x,y,mode='attack'){
+// EARTH_SHARED_TRANSPORT_V1 — fictional transport for existing units.
+// The SF record stays in S.u; ride is a carrier id, never a new passenger.
+const isRiding=u=>!!(u?.k==='sf'&&Number.isInteger(u.ride)&&u.ride>0);
+const isRoadCarrier=u=>!!u&&(u.k==='atgm'||u.k==='scout');
+const riderCapacity=u=>isRoadCarrier(u)?2:u?.k==='heli'?4:0;
+const riders=c=>!c||!riderCapacity(c)?[]:S.u.filter(u=>u.hp>0&&u.s===c.s&&isRiding(u)&&u.ride===c.i);
+const roadLive=u=>!!u&&u.hp>0&&byId.get(u.i)===u;
+function roadDry(x,y){
+ return Number.isFinite(x)&&Number.isFinite(y)&&x>5&&x<W-5&&y>8&&y<H-5&&at(x,y)===0&&!wl[cell(x,y)]&&!!step(0,cell(x,y));
+}
+function roadLink(a,b){
+ if(!roadDry(a.x,a.y)||!roadDry(b.x,b.y))return false;
+ const n=Math.max(1,Math.ceil(gap(a,b)/4));
+ for(let i=0;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!roadDry(x,y))return false}
+ return true
+}
+function stow(u,c){
+ if(!roadLive(u)||!roadLive(c)||u.k!=='sf'||u.s!==0||c.s!==u.s||isRiding(u)||u.fly||u.boat||c.fly||c.boat||!riderCapacity(c)||riders(c).length>=riderCapacity(c)||gap(u,c)>42||!roadLink(u,c))return false;
+ give(u,null);u.post=null;u.explore=0;u.xgoal=null;u.mv=0;u.still=0;u.at=0;
+ u.ride=c.i;u.rideKind=c.k;u.rideX=c.x;u.rideY=c.y;u.x=u.px=c.x;u.y=u.py=c.y;
+ delete u.rideRoad;return true
+}
+function riderSpot(u,x,y){
+ if(!roadDry(x,y))return null;
+ const source={x,y},near=S.u.filter(v=>v!==u&&v.hp>0&&!isRiding(v)&&!v.fly&&!flies(v.k)&&gap(v,source)<110);
+ for(const r of [23,31,39,47,55])for(let i=0;i<16;i++){
+  const a=(i+u.i%16)*TAU/16,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r/YK;
+  if(!roadDry(px,py)||bl[cell(px,py)]||hm[cell(px,py)]||!roadLink(source,{x:px,y:py}))continue;
+  if(near.some(v=>gap(v,{x:px,y:py})<Math.max(12,(room(v)+room(u))/2-2)))continue;
+  return [px,py]
+ }return null
+}
+function exitRider(u,x,y){
+ if(!isRiding(u)||!roadLive(u))return false;
+ const p=riderSpot(u,x,y);if(!p)return false;
+ delete u.ride;delete u.rideKind;delete u.rideX;delete u.rideY;delete u.rideRoad;
+ give(u,null);u.post=null;u.explore=0;u.xgoal=null;u.boat=0;u.mv=0;u.still=0;u.wait=0;u.x=u.px=p[0];u.y=u.py=p[1];return true
+}
+const roadIdle=u=>roadLive(u)&&u.s===0&&!u.o&&!u.tg&&!u.post&&!u.explore&&!u.mv&&!u.boat&&!u.fly;
+function roadThreat(c){
+ return S.u.some(v=>v.hp>0&&v.s!==c.s&&!isRiding(v)&&!v.fly&&armed(v.k)&&!naval(v.k)&&!flies(v.k)&&gap(v,c)<85&&(S.reveal||seesAt(c.s,v.x,v.y)));
+}
+function transportRoadList(list,x,y,mode='attack'){
+ const L=[...new Set(list)].filter(u=>!isRiding(u));
+ if(!roadDry(x,y)||mode==='retreat'||L.some(u=>naval(u.k)))return L;
+ const destination={x,y},pool=S.u.filter(c=>isRoadCarrier(c)&&roadIdle(c)&&riders(c).length===0&&!roadThreat(c)&&roadDry(c.x,c.y));
+ if(!pool.length)return L;
+ const result=[],used=new Set();
+ for(const u of L){
+  if(u.k!=='sf'||u.ropePickup||!roadIdle(u)||gap(u,destination)<220||!roadDry(u.x,u.y)){result.push(u);continue}
+  const c=pool.filter(c=>riders(c).length<2&&gap(c,u)<=42&&roadLink(u,c)&&(roadLink(c,destination)||(field(0,x,y)?.[cell(c.x,c.y)]??OUT)<OUT)).sort((a,b)=>gap(a,u)-gap(b,u)||a.i-b.i)[0];
+  if(!c||!stow(u,c)){result.push(u);continue}
+  u.rideRoad={x,y,atk:mode==='attack',since:S.t,last:S.t,progressX:c.x,progressY:c.y};
+  if(!used.has(c.i)){used.add(c.i);result.push(c)}
+ }
+ return [...new Set(result)]
+}
+// Called after send assigns its normal formation order. Persist only a small
+// coordinate signature, not an object identity that would break on reload.
+function markRoadOrder(c){
+ if(!isRoadCarrier(c)||c.o?.a!=='go')return;
+ for(const u of riders(c)){const r=u.rideRoad;if(!r||r.order)continue;
+  r.order={x:c.o.x,y:c.o.y};r.last=S.t;r.progressX=c.x;r.progressY=c.y;
+ }
+}
+function roadSameOrder(c,r){
+ return !!(r.order&&c.o?.a==='go'&&Math.abs(c.o.x-r.order.x)<.05&&Math.abs(c.o.y-r.order.y)<.05)
+}
+function roadUpdate(){
+ for(const u of S.u){
+  if(!isRiding(u)||u.hp<=0)continue;
+  const c=byId.get(u.ride);
+  // A valid air transport owns its own landing and release timings.
+  if(u.rideKind==='heli'||c?.k==='heli'){
+   if(c?.k==='heli'&&c.rope&&c.s===u.s&&c.hp>0)continue;
+   // A missing carrier in an interrupted save must not strand a hidden unit.
+   if(!exitRider(u,u.x,u.y)&&!exitRider(u,u.rideX,u.rideY)){
+    const [a,b]=snap(0,u.x,u.y);exitRider(u,a,b)
+   }
+   continue
+  }
+  if(!roadLive(c)||!isRoadCarrier(c)||c.s!==u.s||c.boat||c.fly||!roadDry(c.x,c.y)){
+   if(roadDry(c?.x,c?.y)&&exitRider(u,c.x,c.y))continue;
+   if(roadDry(u.rideX,u.rideY)&&exitRider(u,u.rideX,u.rideY))continue;
+   const [a,b]=snap(0,u.x,u.y);exitRider(u,a,b);
+   continue
+  }
+  u.x=c.x;u.y=c.y;u.px=c.px??c.x;u.py=c.py??c.y;u.h=c.h;u.a=c.a;u.mv=0;
+  u.rideX=c.x;u.rideY=c.y;
+  const r=u.rideRoad;if(!r)continue;
+  // Never continue an old destination after a user redirects the carrier.
+  const same=roadSameOrder(c,r),finished=r.order&&gap(c,r.order)<36||gap(c,r)<36;
+  if(Math.hypot(c.x-r.progressX,(c.y-r.progressY)*YK)>1.5){r.progressX=c.x;r.progressY=c.y;r.last=S.t}
+  const interrupted=(!same&&!finished&&S.t-r.since>.25)||S.t-r.last>3;
+  if(!finished&&!interrupted&&!roadThreat(c))continue;
+  if(exitRider(u,c.x,c.y)&&!interrupted&&roadDry(r.x,r.y)&&roadLink(u,r)&&gap(u,r)>15){
+   give(u,{a:'go',x:r.x,y:r.y,gx:r.x,gy:r.y,atk:r.atk,pace:0});
+  }
+ }
+}
+
+// SINGULARITY_HELI_ROPE_RIDE_V1 — fictional transport and animation state.
+// Existing aircraft, SF identities, terrain, cooldown and ordinary movement.
+// No unit spawned by deployment, no autonomous combat or direct teleport.
+const HELI_PICKUP_NEAR=75,HELI_ROPE_RANGE=720,HELI_ROPE_PICKUP=4,HELI_ROPE_LIFT=.45,HELI_ROPE_RELEASE=.65;
+function ropeDry(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>6&&x<W-6&&y>8&&y<H-6&&roadDry(x,y)&&step(0,cell(x,y))===1}
+function ropeSeen(x,y){return ropeDry(x,y)&&!!seen[tcell(x,y)]}
+function ropeLiving(u,k){return !!u&&u.k===k&&u.s===0&&u.hp>0&&byId.get(u.i)===u}
+function ropeReady(u){return ropeLiving(u,'sf')&&!u.fly&&!u.boat&&!isRiding(u)&&!u.ropePickup&&!(u.dropT>S.t)&&ropeDry(u.x,u.y)}
+function ropeFree(h){return ropeLiving(h,'heli')&&!h.rope&&!h.fly&&!h.o&&!h.tg&&riders(h).length===0&&ropeDry(h.x,h.y)}
+function ropePickupBusy(u){
+ const h=byId.get(u.ropePickup);
+ if(u.ropePickup&&ropeLiving(h,'heli')&&h.rope?.phase==='pickup'&&Array.isArray(h.rope.ids)&&h.rope.ids.includes(u.i))return true;
+ if(u.ropePickup)delete u.ropePickup;
+ return false
+}
+function ropePlan(L,craftId=null){
+ if(!Array.isArray(L)||!L.length||S.won!=null)return null;
+ const hSelected=L.filter(u=>ropeLiving(u,'heli')),sfSelected=L.filter(u=>ropeLiving(u,'sf'));
+ // Explicit aircraft restriction is binding, even if it is no longer available.
+ let H=craftId==null?(hSelected.length?hSelected:S.u):[byId.get(craftId)];
+ if(!sfSelected.length&&!hSelected.length)return null;
+ let best=null;
+ for(const craft of H){
+  if(!ropeFree(craft))continue;
+  const explicit=sfSelected.length>0;
+  let passengers=[...new Set(explicit?sfSelected:S.u)].filter(u=>ropeReady(u)&&(explicit||!u.o&&!u.tg&&!u.post)&&gap(u,craft)<=HELI_PICKUP_NEAR&&clearLine(0,u.x,u.y,craft.x,craft.y)).sort((a,b)=>gap(a,craft)-gap(b,craft)||a.i-b.i).slice(0,4);
+  if(!passengers.length)continue;
+  let d=passengers.reduce((n,p)=>n+gap(p,craft),0)/passengers.length;
+  if(!best||passengers.length>best.passengers.length||passengers.length===best.passengers.length&&(d<best.d||d===best.d&&craft.i<best.craft.i))best={craft,passengers,d}
+ }
+ return best
+}
+function ropeStart(L,x,y,craftId=null){
+ const p=ropePlan(L,craftId);if(!p||!ropeSeen(x,y)||!riderSpot(p.passengers[0],x,y)||dist(p.craft.x,p.craft.y,x,y)>HELI_ROPE_RANGE)return 0;
+ const h=p.craft;
+ // Save only IDs and coordinates. Mark passengers pending until physically boarded.
+ h.rope={phase:'pickup',t:0,T:HELI_ROPE_PICKUP,ids:p.passengers.map(u=>u.i),x0:h.x,y0:h.y,x1:x,y1:y};
+ give(h,null);h.post=null;h.explore=0;h.mv=0;
+ for(const u of p.passengers){give(u,null);u.post=null;u.explore=0;u.ropePickup=h.i}
+ return p.passengers.length
+}
+function ropeClearPickups(h){
+ for(const i of Array.isArray(h.rope?.ids)?h.rope.ids:[]){const p=byId.get(i);if(p?.ropePickup===h.i){delete p.ropePickup;p.mv=0}}
+}
+function ropePhase(f,phase,T){f.phase=phase;f.t=0;f.T=T;delete f.releaseId;delete f.releaseX;delete f.releaseY}
+function ropeFlight(h,phase,x,y){
+ const f=h.rope;f.fromX=h.x;f.fromY=h.y;f.toX=x;f.toY=y;
+ ropePhase(f,phase,max(.3,dist(h.x,h.y,x,y)/260));
+}
+function ropeFinish(h){ropeClearPickups(h);delete h.rope;h.mv=0;give(h,null)}
+function ropeBeginRelease(h){
+ const f=h.rope;ropePhase(f,'release',HELI_ROPE_RELEASE);const p=riders(h)[0];f.releaseId=p?.i||0;
+ const spot=p&&riderSpot(p,h.x,h.y);if(spot)[f.releaseX,f.releaseY]=spot;h.mv=0
+}
+function abortRope(h){
+ if(!h?.rope)return false;
+ ropeClearPickups(h);
+ if(!riders(h).length){ropeFinish(h);return true}
+ // Airborne or loaded vehicles return to the original pickup via flight,
+ // rather than dropping groups onto water or teleporting to a distant base.
+ const f=h.rope;
+ if(f.phase==='pickup'&&ropeDry(h.x,h.y)){
+  for(const p of riders(h))exitRider(p,h.x,h.y);
+  if(!riders(h).length)ropeFinish(h);else ropeBeginRelease(h)
+ }
+ else if(f.phase!=='return'){f.aborted=true;ropeFlight(h,'return',f.x0,f.y0)}
+ return true
+}
+function recoverRopeRiders(h){
+ if(!h)return;
+ ropeClearPickups(h);
+ for(const u of S.u.filter(u=>u.hp>0&&u.k==='sf'&&u.ride===h.i)){
+  // A destroyed aircraft cannot remain an eternal passenger container.
+  // Only actual nearby valid land is eligible. If no safe place exists,
+  // lose the embarked unit with the aircraft rather than teleporting it.
+  if(!exitRider(u,h.x,h.y)){u.hp=0;delete u.ride;delete u.rideKind;delete u.rideX;delete u.rideY}
+  else {u.dropT=max(u.dropT||0,S.t+DROPWAIT);u.mv=0;give(u,null)}
+ }
+ delete h.rope
+}
+function syncHeliRiders(h){for(const u of riders(h)){u.x=h.x;u.y=h.y;u.px=h.px??h.x;u.py=h.py??h.y;u.rideX=h.x;u.rideY=h.y;u.mv=0;u.show=0}}
+function heliRideTick(h,dt){
+ if(h.k!=='heli'||!h.rope)return false;
+ if(!ropeLiving(h,'heli')){recoverRopeRiders(h);return true}
+ const f=h.rope;
+ if(!['pickup','lift','flight','release','return','settle'].includes(f.phase)||!Array.isArray(f.ids)||!Number.isFinite(f.t)||!Number.isFinite(f.T)||f.T<=0||![f.x0,f.y0,f.x1,f.y1].every(Number.isFinite)){
+  recoverRopeRiders(h);return true
+ }
+ // No firing while transporting; CD remains a normal countdown.
+ h.cd-=dt;h.show=0;h.mv=0;f.t+=dt;for(const u of riders(h))u.cd-=dt;
+ if(f.phase==='pickup'){
+  if(!ropeDry(h.x,h.y)){abortRope(h);return true}
+  for(const id of f.ids){
+   const p=byId.get(id);
+   if(!ropeLiving(p,'sf')||p.ropePickup!==h.i)continue;
+   p.mv=0;p.show=0;p.cd-=dt;
+   if(p.boat||p.fly||isRiding(p)||!ropeDry(p.x,p.y)||!clearLine(0,p.x,p.y,h.x,h.y)){delete p.ropePickup;continue}
+   if(gap(p,h)>4){go(p,h.x,h.y,dt);continue}
+   // Shared stow establishes the actual passenger relationship. Never
+   // treat a remote pending group as already airborne.
+   if(f.nextBoard>f.t)continue;
+   delete p.ropePickup;if(stow(p,h)){p.dropT=S.t+DROPWAIT;f.nextBoard=f.t+.16}
+  }
+  const pending=f.ids.some(i=>byId.get(i)?.ropePickup===h.i);
+  if(!pending||f.t>=f.T){
+   ropeClearPickups(h);
+   if(!riders(h).length){ropeFinish(h);return true}
+   ropePhase(f,'lift',HELI_ROPE_LIFT)
+  }
+ }else if(f.phase==='lift'){
+  if(f.t>=f.T)ropeFlight(h,'flight',f.x1,f.y1)
+ }else if(f.phase==='flight'||f.phase==='return'){
+  if(![f.fromX,f.fromY,f.toX,f.toY].every(Number.isFinite)){recoverRopeRiders(h);return true}
+  if(!riders(h).length){ropeFinish(h);return true}
+  const q=clamp(f.t/f.T,0,1),dx=f.toX-f.fromX,dy=f.toY-f.fromY;
+  h.x=f.fromX+dx*q;h.y=f.fromY+dy*q;turn(h,dx,dy);h.mv=q<1?1:0;
+  syncHeliRiders(h);if(q>=1)ropeBeginRelease(h)
+ }else if(f.phase==='settle'){if(f.t>=f.T)ropeFinish(h)}else{
+  const P=riders(h),p=P.find(u=>u.i===f.releaseId)||P[0];
+  if(!p){ropeFinish(h);return true}
+  f.releaseId=p.i;
+  if(f.t>=f.T){
+   // Shared exit picks a distinct safe dry position around the actual aircraft.
+   if(ropeSeen(h.x,h.y)&&exitRider(p,h.x,h.y)){
+    p.dropT=max(p.dropT||0,S.t+DROPWAIT);p.mv=0;give(p,null);
+    if(riders(h).length)ropeBeginRelease(h);else ropePhase(f,'settle',.35)
+   }else if(!f.aborted){f.aborted=true;ropeFlight(h,'return',f.x0,f.y0)}
+   else {
+    // Pickup site may have changed under the player; retry at a nearby
+    // discovered dry spot. If none exists, keep passengers aboard safely.
+    let back=null;
+    for(let r=12;r<=72&&!back;r+=12)for(let j=0;j<12;j++){
+     const a=j*TAU/12,x=h.x+Math.cos(a)*r,y=h.y+Math.sin(a)*r/YK;
+     if(ropeSeen(x,y)&&riderSpot(p,x,y)){back=[x,y];break}
+    }
+    if(back)ropeFlight(h,'return',...back);else {f.t=0;f.T=HELI_ROPE_RELEASE}
+   }
+  }
+ }
+ return true
+}
+
+// Preserve selection and command ownership while a passenger is off the map.
+const committedRide=u=>!!(u&&(isRiding(u)||u.ropePickup||u.rope));
+function send(list,x,y,mode='attack',assist=false){
+ list=list.filter(u=>!committedRide(u));
+ if(assist&&list.some(u=>u.k==='sf'))list=transportRoadList(list,x,y,mode);
+
  let row={armour:0,light:0,inf:1,at:1,heli:1,aa:2,arty:3,sup:3,gen:2},L=list.filter(u=>u.k!=='van').sort((a,b)=>(row[cls(a.k)]??1)-(row[cls(b.k)]??1));if(!L.length)return
  let mx=0,my=0;for(let u of L){mx+=u.x/L.length;my+=u.y/L.length}
  let dx=x-mx,dy=(y-my)*YK,m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;let wide=Math.ceil(Math.sqrt(L.length*1.8)),gapv=L.some(u=>naval(u.k))?42:L.some(u=>room(u)>30)?33:20
  let slow=L.length>1&&m>160?max(16,min(...L.map(u=>U[u.k][8]))+3):0
  let [gx,gy]=flies(L[0].k)?[x,y]:snap(domain(L.find(u=>!flies(u.k))||L[0]),x,y)
- L.forEach((u,i)=>{let r=D(i/wide),n=min(wide,L.length-r*wide),c=i%wide-(n-1)/2,a=x-dy*c*gapv-dx*r*gapv,b=y+(dx*c*gapv-dy*r*gapv)/YK;[a,b]=flies(u.k)?[clamp(a,9,W-9),clamp(b,9,H-9)]:snap(domain(u),a,b);if(!flies(u.k)&&!naval(u.k)&&at(x,y)!==1&&at(a,b)===1)[a,b]=[x,y];give(u,{a:'go',x:a,y:b,gx,gy,atk:mode==='attack'&&!civ(u.k),pace:slow})})
+ L.forEach((u,i)=>{let r=D(i/wide),n=min(wide,L.length-r*wide),c=i%wide-(n-1)/2,a=x-dy*c*gapv-dx*r*gapv,b=y+(dx*c*gapv-dy*r*gapv)/YK;[a,b]=flies(u.k)?[clamp(a,9,W-9),clamp(b,9,H-9)]:snap(domain(u),a,b);if(!flies(u.k)&&!naval(u.k)&&at(x,y)!==1&&at(a,b)===1)[a,b]=[x,y];give(u,{a:'go',x:a,y:b,gx,gy,atk:mode==='attack'&&!civ(u.k),pace:slow});if(assist)markRoadOrder(u)})
+ return L
 }
 // ================================================================ ECONOMY
 const workers=b=>S.u.reduce((v,u)=>v+(u.o?.a==='work'&&u.o.id===b.i?1:0),0)
@@ -764,7 +1013,7 @@ function territory(){
 function fog(){
  vis.fill(0);if(S.reveal||has(0,'space')||watch(0)){vis.fill(1);seen.fill(1);return}
  let see=(x,y,r)=>{let x0=max(0,D((x-r)/TC)),x1=min(TW-1,D((x+r)/TC)),y0=max(0,D((y-r)/TC)),y1=min(TH-1,D((y+r)/TC));for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++)if(dist(a*TC+10,b*TC+10,x,y)<r)vis[b*TW+a]=1}
- for(let u of S.u)if(u.s===0)see(u.x,u.y,sight(0,u.k));for(let b of S.b)if(b.s===0)see(b.x,b.y,b.k==='city'?265+(openTown(b)?district(b).light:0):b.k==='fort'?230:130);for(let p of S.p)if(p.s===0)see(p.x,p.y,170)
+ for(let u of S.u)if(u.s===0&&!isRiding(u))see(u.x,u.y,sight(0,u.k));for(let b of S.b)if(b.s===0)see(b.x,b.y,b.k==='city'?265+(openTown(b)?district(b).light:0):b.k==='fort'?230:130);for(let p of S.p)if(p.s===0)see(p.x,p.y,170)
  if(working(0,'dish'))seen.fill(1);else for(let i=0;i<vis.length;i++)if(vis[i])seen[i]=1
 }
 // Satellites. 0 nothing overhead, 1 one is passing, 2 always watching. The pictures come down through a tracking station.
@@ -775,11 +1024,11 @@ function watch(s){let n=N(s);return !(n.sat>0)||!working(s,'dish')?0:n.sat>=ORBI
 // Seconds until the view opens or closes.
 function passLeft(s){let n=N(s),now=passing(n,S.t),i=0;while(i<ORBIT.turn&&passing(n,S.t+i)===now)i++;return i}
 const seesAt=(s,x,y)=>s>0||vis[tcell(x,y)]===1
-const hidden=(u,s)=>u.k==='sub'&&!(u.show>0)&&!S.u.some(v=>v.s===s&&(v.k==='destroyer'||v.k==='boat'||v.k==='heli')&&gap(u,v)<150)
+const hidden=(u,s)=>isRiding(u)||u.k==='sub'&&!(u.show>0)&&!S.u.some(v=>v.s===s&&(v.k==='destroyer'||v.k==='boat'||v.k==='heli')&&gap(u,v)<150)
 // ================================================================ BATTLE
 const HC=50,HW=28,HH=32
-function rehash(){hash=Array.from({length:HW*HH},()=>[]);for(let u of S.u)hash[clamp(D(u.y/HC),0,HH-1)*HW+clamp(D(u.x/HC),0,HW-1)].push(u)}
-function around(x,y,r,fn){let x0=max(0,D((x-r)/HC)),x1=min(HW-1,D((x+r)/HC)),y0=max(0,D((y-r)/HC)),y1=min(HH-1,D((y+r)/HC));for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++)for(let u of hash[b*HW+a])if(u.hp>0&&dist(u.x,u.y,x,y)<=r)fn(u)}
+function rehash(){hash=Array.from({length:HW*HH},()=>[]);for(let u of S.u)if(!isRiding(u))hash[clamp(D(u.y/HC),0,HH-1)*HW+clamp(D(u.x/HC),0,HW-1)].push(u)}
+function around(x,y,r,fn){let x0=max(0,D((x-r)/HC)),x1=min(HW-1,D((x+r)/HC)),y0=max(0,D((y-r)/HC)),y1=min(HH-1,D((y+r)/HC));for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++)for(let u of hash[b*HW+a])if(u.hp>0&&!isRiding(u)&&dist(u.x,u.y,x,y)<=r)fn(u)}
 const targetClass=u=>u.boat?'ship':cls(u.k)
 const radius=t=>t.q?B[t.k][4]*.75:0
 function pick(u,r){
@@ -791,6 +1040,7 @@ function pick(u,r){
  return best
 }
 function hurt(t,v,from,s){
+ if(isRiding(t))return
  if(t?.s===0&&S.wards?.some(w=>w.end>S.t&&Math.hypot(w.a-t.x,w.b-t.y)<=80))v*=.3
  if(!t||t.hp<=0)return
  if(t.q){t.hp-=v;t.hit=S.t;if(t.k==='city')t.hp=max(0,t.hp);if(t.s===0&&(!(S.alarm>S.t))){S.alarm=S.t+14;say(0,(t.k==='city'?t.name:B[t.k][0])+' is under attack',t.x,t.y,'war')}}
@@ -813,6 +1063,7 @@ function shoot(u,t){
  fx.push({k:cls(k)==='arty'?'shell':cls(k)==='aa'||cls(k)==='at'?'rocket':cls(k)==='sub'?'torp':cls(k)==='inf'||cls(k)==='light'?'gunfire':'shot',a:u.x,b:u.y-(k==='heli'?20:5),c:t.x,d:t.y-(t.q?6:flies(t.k)?18:3),l:cls(k)==='arty'?.8:.36,m:cls(k)==='arty'?.8:.36})
 }
 function fight(u,t,dt){
+ if(isRiding(t))return false
  let d=gap(u,t)-radius(t),r=reach(u);if(naval(u.k)&&d>r&&at(t.x,t.y)!==1&&d>r+260)return false
  if(d<=r){if(u.cd<=0){let arty=cls(u.k)==='arty'&&S.u.some(v=>v.k==='truck'&&v.s===u.s&&gap(u,v)<130);u.cd=U[u.k][6]*(arty?.72:1);shoot(u,t)}else if(!u.mv)turn(u,t.x-u.x,t.y-u.y);return true}
  let [x,y]=flies(u.k)?[t.x,t.y]:snap(domain(u),t.x,t.y);if(d>r+30){x=D(x/40)*40+20;y=D(y/40)*40+20;[x,y]=flies(u.k)?[x,y]:snap(domain(u),x,y)}
@@ -820,7 +1071,7 @@ function fight(u,t,dt){
 }
 // Special forces in the air: carried along the flight line, then dropped by parachute.
 const DROPWAIT=60
-function airdrop(L,x,y){let n=0;for(let [i,u] of L.entries()){if(u.k!=='sf'||u.dropT>S.t||u.fly)continue;let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);u.fly={x0:u.x,y0:u.y,x1:a,y1:b,t:0,T:3+dist(u.x,u.y,a,b)/260,lead:n===0};give(u,null);u.explore=0;n++}if(n)say(0,'Special forces are in the air',x,y);return n}
+function airdrop(L,x,y){if(LITE)return 0;let n=0;for(let [i,u] of L.entries()){if(u.k!=='sf'||u.dropT>S.t||u.fly)continue;let [a,b]=snap(0,x+(i%3-1)*16,y+D(i/3)*14);u.fly={x0:u.x,y0:u.y,x1:a,y1:b,t:0,T:3+dist(u.x,u.y,a,b)/260,lead:n===0};give(u,null);u.explore=0;n++}if(n)say(0,'Special forces are in the air',x,y);return n}
 // Explorers head for the nearest ground your side has never seen, and keep going until none is left.
 function explore(u){
  // One distance map from where the explorer stands tells which unseen ground it can actually reach.
@@ -832,6 +1083,7 @@ function explore(u){
  let [,i,x0,y0]=best[D(Math.random()*min(3,best.length))];u.xgoal=i;give(u,{a:'go',x:x0,y:y0,atk:false})
 }
 function think(u,dt){
+ if(isRiding(u)||u.ropePickup&&ropePickupBusy(u)||u.rope&&heliRideTick(u,dt))return;
  if(u.fly){let f=u.fly;f.t+=dt;let q=min(1,f.t/f.T);u.x=f.x0+(f.x1-f.x0)*q;u.y=f.y0+(f.y1-f.y0)*q;turn(u,f.x1-f.x0,f.y1-f.y0);u.mv=1;if(q>=1){u.fly=null;u.dropT=S.t+DROPWAIT;u.still=0}return}
  u.cd-=dt;u.mv=0;u.still+=dt;u.look-=dt;if(u.show>0)u.show-=dt
  let o=u.o,war=U[u.k][5]>0&&u.k!=='citizen'&&!u.boat
@@ -1230,10 +1482,12 @@ function tick(dt){
  S.t+=dt;if(S.faith){S.grace=min(faithCap(),S.grace+dt*faithRate());if(S.wards?.length)S.wards=S.wards.filter(w=>w.end>S.t)}budget=5;rehash()
  for(let u of S.u){u.px=u.x;u.py=u.y;u.dig=0;if(u.hp>0)zed(u.k)?zthink(u,dt):think(u,dt)}
  // Keep units from standing inside one another. Big vehicles need more room than soldiers.
- for(let u of S.u){if(u.at||u.fly||u.k==='merchant'&&u.on!=null)continue;let r=room(u),idle=!u.o&&!u.tg&&armed(u.k)&&!civ(u.k)&&!naval(u.k)&&!flies(u.k)&&u.s<2;if(idle)clear_(u);around(u.x,u.y,(r+36)/2,v=>{if(v===u||v.at||naval(v.k)!==naval(u.k)||(v.k==='heli')!==(u.k==='heli')||civ(u.k)!==civ(v.k))return;let d=gap(u,v)||.1,need_=(r+room(v))/2;if(d>=need_)return;let p=min(idle?1.6:1.2,(need_-d)*(zed(u.k)||cls(u.k)==='inf'||cls(u.k)==='at'?.08:.16)*(u.mv?.6:1)),a=u.x+(d<.2?Math.sin(u.i):(u.x-v.x)/d)*p,b=u.y+(d<.2?Math.cos(u.i):(u.y-v.y)/d)*p;if(flies(u.k)||!(u.s===1&&wl[cell(a,b)])&&step(domain(u),cell(a,b))&&(at(a,b)===1)===(at(u.x,u.y)===1)){u.x=clamp(a,5,W-5);u.y=clamp(b,8,H-5)}})}
+ for(let u of S.u){if(committedRide(u)||u.at||u.fly||u.k==='merchant'&&u.on!=null)continue;let r=room(u),idle=!u.o&&!u.tg&&armed(u.k)&&!civ(u.k)&&!naval(u.k)&&!flies(u.k)&&u.s<2;if(idle)clear_(u);around(u.x,u.y,(r+36)/2,v=>{if(v===u||committedRide(v)||v.at||naval(v.k)!==naval(u.k)||(v.k==='heli')!==(u.k==='heli')||civ(u.k)!==civ(v.k))return;let d=gap(u,v)||.1,need_=(r+room(v))/2;if(d>=need_)return;let p=min(idle?1.6:1.2,(need_-d)*(zed(u.k)||cls(u.k)==='inf'||cls(u.k)==='at'?.08:.16)*(u.mv?.6:1)),a=u.x+(d<.2?Math.sin(u.i):(u.x-v.x)/d)*p,b=u.y+(d<.2?Math.cos(u.i):(u.y-v.y)/d)*p;if(flies(u.k)||!(u.s===1&&wl[cell(a,b)])&&step(domain(u),cell(a,b))&&(at(a,b)===1)===(at(u.x,u.y)===1)){u.x=clamp(a,5,W-5);u.y=clamp(b,8,H-5)}})}
  for(let p of S.p){p.px=p.x;p.py=p.y}
  for(let b of S.b)structure(b,dt);skies(dt)
  for(let m of S.m){m.t+=dt;if(m.t>=m.T){m.gone=1;if(!stopped(m))impact(m)}}S.m=S.m.filter(m=>!m.gone)
+ for(let h of S.u)if(h.rope&&h.hp<=0)recoverRopeRiders(h);
+ roadUpdate();
  let drop=S.b.some(b=>b.hp<=0&&b.k!=='city')
  for(let u of S.u)if(u.hp<=0)byId.delete(u.i);S.u=S.u.filter(u=>u.hp>0)
  if(drop){for(let b of S.b)if(b.hp<=0&&b.k!=='city'){byId.delete(b.i);if(b.k==='fort')S.stale=1;if(b.k==='atom'&&b.done>=1)melt(b)}S.b=S.b.filter(b=>b.hp>0||b.k==='city');block()}
@@ -1321,7 +1575,7 @@ function second(){
 }
 function attrition(){
  const parks=S.n.map(n=>cities(n.s).filter(c=>openTown(c)&&district(c).park))
- for(let u of S.u){if(u.s===2||u.fly||naval(u.k)||flies(u.k)||u.boat||u.k==='truck'||u.k==='scout'||u.k==='merchant')continue;let foe=1-u.s;u.att=0
+ for(let u of S.u){if(isRiding(u)||u.s===2||u.fly||naval(u.k)||flies(u.k)||u.boat||u.k==='truck'||u.k==='scout'||u.k==='merchant')continue;let foe=1-u.s;u.att=0
  if(ownerAt(u.x,u.y)===foe){if(LITE||u.hj>0||age(N(u.s))<1||has(u.s,'liberty')||S.u.some(v=>v.s===u.s&&v.k==='truck'&&gap(u,v)<135))continue;u.att=1;u.hp-=maxHp(u.s,u.k)*.007*(1+R(N(foe),'pat'))*(N(foe).power===3?2:1);if(u.hp<=0)N(foe).kills++,N(u.s).lost++}
  else if(ownerAt(u.x,u.y)===u.s&&S.t-(u.hit||-99)>8)u.hp=min(maxHp(u.s,u.k),u.hp+maxHp(u.s,u.k)*(.012+(parks[u.s].some(c=>gap(c,u)<=115)?.02:0)))}}
 // ================================================================ THE DEAD
@@ -1362,7 +1616,7 @@ function zthink(u,dt){
  u.cd-=dt;u.mv=0;u.look-=dt
  if(u.look<=0){u.look=.4+Math.random()*.3;u.tg=zpick(u)}
  let t=u.tg&&byId.get(u.tg)
- if(t&&t.s!==2&&(t.hp>0||t.k==='city')){
+ if(t&&!isRiding(t)&&t.s!==2&&(t.hp>0||t.k==='city')){
   if(t.k==='city'&&t.hp<=0){if(gap(u,t)>48)zmove(u,t.x+(u.i%7-3)*9,t.y+18+(u.i%3)*8,dt);return}
   // Bodies keep units apart, so a bite reaches a little past the zombie's own range.
   if(gap(u,t)-radius(t)<=U[u.k][7]+(t.q?0:12)){if(u.cd<=0){u.cd=U[u.k][6];turn(u,t.x-u.x,t.y-u.y);hurt(t,U[u.k][5]*mult(u.k,t.q?'bld':targetClass(t)),u,u.s)}else turn(u,t.x-u.x,t.y-u.y);return}
@@ -1426,7 +1680,7 @@ function plague(){
  if(S.t>=Z.next){horde(++Z.wave);Z.next=S.t+ZED.gap[S.diff]}
 }
 // ================================================================ CHINA'S GENERAL STAFF
-const force=(s,fn=()=>1)=>S.u.filter(u=>u.s===s&&armed(u.k)&&u.k!=='citizen'&&!naval(u.k)&&fn(u))
+const force=(s,fn=()=>1)=>S.u.filter(u=>u.s===s&&!committedRide(u)&&armed(u.k)&&u.k!=='citizen'&&!naval(u.k)&&fn(u))
 const might=l=>l.reduce((v,u)=>v+u.hp*(1+U[u.k][5]/U[u.k][6]/14),0)
 // With P, the player's own automation runs only the parts chosen: eco, army and def. It never attacks or launches.
 function brain(s,P){
@@ -1495,7 +1749,7 @@ function brain(s,P){
 }
 function guard(s,a){
  if(S.sec%2)return
- let free=S.u.filter(u=>u.s===s&&!u.o&&!u.explore&&!u.fly&&!u.tg&&armed(u.k)&&!civ(u.k)&&!naval(u.k)),spots=[...cities(s),...S.b.filter(b=>b.s===s&&b.k==='gate')]
+ let free=S.u.filter(u=>u.s===s&&!committedRide(u)&&!u.o&&!u.explore&&!u.fly&&!u.tg&&armed(u.k)&&!civ(u.k)&&!naval(u.k)),spots=[...cities(s),...S.b.filter(b=>b.s===s&&b.k==='gate')]
  for(let c of spots){let l=[];around(c.x,c.y,260,u=>{if(u.s!==s&&!u.fly&&armed(u.k)&&!naval(u.k)&&!flies(u.k))l.push(u)});if(!l.length)continue
   let near=free.filter(u=>gap(u,c)<750).slice(0,max(4,l.length));if(near.length){for(let u of near)u.post??=[u.x,u.y];send(near,l[0].x,l[0].y);free=free.filter(u=>!near.includes(u))}}
 }
@@ -1525,7 +1779,7 @@ function campaign(s,n,a){
  if(a.mood==='attack'){
   let t=byId.get(a.goal);if(t&&t.s===s){let left=foes.sort((p,q)=>gap(p,t)-gap(q,t))[0];a.goal=left?.i;t=left;if(!t){a.mood='build';return}}
   if(!t||might(army)<a.start*.32||S.t-a.from>330){a.mood='build';a.size=min(30,a.size+3);send(S.u.filter(u=>u.s===s&&(armed(u.k)||u.k==='truck'||u.k==='general')&&!civ(u.k)&&!naval(u.k)),homes[0].x,homes[0].y+(s?70:-70),'move');return}
-  for(let u of S.u)if(u.s===s&&!u.tg&&!civ(u.k)&&!naval(u.k)&&(!u.o||t.hp<=0&&(cls(u.k)==='inf'||cls(u.k)==='at'))){
+  for(let u of S.u)if(u.s===s&&!committedRide(u)&&!u.tg&&!civ(u.k)&&!naval(u.k)&&(!u.o||t.hp<=0&&(cls(u.k)==='inf'||cls(u.k)==='at'))){
    if(u.k==='truck'||u.k==='general'){let l=nearest(army.filter(v=>gap(v,t)<400),u.x,u.y);if(l)give(u,{a:'go',x:l.o.x,y:l.o.y+(s?-20:20)})}
    else if(armed(u.k)&&(gap(u,t)>70||t.hp>0))give(u,t.hp<=0?{a:'go',x:t.x+(u.i%5-2)*14,y:t.y+34,atk:false}:{a:'hit',id:t.i})}
   let sq=S.b.filter(b=>b.s===s&&b.planes);if(sq.length)strikeWith(s,sq,t.hp>0?t:nearest(S.b.filter(b=>b.s!==s),t.x,t.y).o)
@@ -2408,7 +2662,105 @@ function earthRoadShadow(u,a,b,yaw){
  x.save();x.translate(a,b+3);x.rotate(Math.atan2(-Math.cos(yaw)/YK,Math.sin(yaw)));
  x.globalAlpha=.15;x.fillStyle='#141914';x.beginPath();x.ellipse(0,0,10.5*scale,3.1*scale,0,0,TAU);x.fill();x.restore()
 }
+// EARTH_SF_ROPE_PRESENTATION_V1 — render-only. Native SF ranks/rotor/airframe.
+// Draw only the actual releaseId while the original squad remains stowed.
+// Once the engine places that squad, its ordinary drawPeople owns rendering.
+const earthRopePlanes=new Map();
+function earthRopeHeliPlanes(side,bearing){
+ const sheet=ART.motor,key=side*16+(bearing&15);
+ if(!sheet)return null;
+ let data=earthRopePlanes.get(key);
+ if(data?.sheet===sheet){earthRopePlanes.delete(key);earthRopePlanes.set(key,data);return data}
+ // Existing atlas shadow has slate pigment; move those non-edge pixels to
+ // the ground plane. Same algorithm as the approved Bharat presentation.
+ try{
+  const body=document.createElement('canvas'),shadow=document.createElement('canvas');
+  body.width=body.height=shadow.width=shadow.height=128;
+  const g=body.getContext('2d',{willReadFrequently:true}),sg=shadow.getContext('2d');
+  const row=side*12+MOTOR.indexOf('heli');
+  g.drawImage(sheet,(bearing&15)*128,row*128,128,128,0,0,128,128);
+  const im=g.getImageData(0,0,128,128),s=im.data,sh=sg.createImageData(128,128),p=sh.data,mask=new Uint8Array(128*128);
+  for(let j=0;j<mask.length;j++){const i=j*4,r=s[i],v=s[i+1],b=s[i+2],a=s[i+3];mask[j]=a>0&&a<250&&r<35&&v<41&&b<46&&Math.abs(v-r-6)<13&&Math.abs(b-v-4)<13?1:0}
+  for(let j=0;j<mask.length;j++)if(mask[j]){
+   const a=j%128,b=Math.floor(j/128);let edge=false;
+   for(let dy=-1;dy<=1&&!edge;dy++)for(let dx=-1;dx<=1;dx++){
+    const xx=a+dx,yy=b+dy;if(xx<0||xx>=128||yy<0||yy>=128)continue;
+    const n=yy*128+xx;if(!mask[n]&&s[n*4+3]>140){edge=true;break}
+   }
+   if(!edge){const i=j*4;p[i]=s[i];p[i+1]=s[i+1];p[i+2]=s[i+2];p[i+3]=s[i+3];s[i+3]=0}
+  }
+  g.putImageData(im,0,0);sg.putImageData(sh,0,0);
+  data={sheet,body,shadow};earthRopePlanes.set(key,data);
+  if(earthRopePlanes.size>12)earthRopePlanes.delete(earthRopePlanes.keys().next().value);
+  return data
+ }catch{return null}
+}
+function earthRopeEase(q){q=clamp(q,0,1);return q*q*(3-2*q)}
+function earthRopeLift(F,p){
+ if(F.phase==='pickup')return 0;
+ if(F.phase==='lift')return 39*earthRopeEase(p);
+ if(F.phase==='flight'||F.phase==='release')return 39;
+ if(F.phase==='return')return 39;
+ if(F.phase==='settle')return 39*(1-earthRopeEase(p));
+ return 0
+}
+function drawRopeHeli(u,f){
+ const F=u.rope,a=Number.isFinite(u.px)?u.px+(u.x-u.px)*f:u.x,b=Number.isFinite(u.py)?u.py+(u.y-u.py)*f:u.y,
+ phase=clamp((F.t+(paused?0:.1*f))/max(.1,F.T||0),0,1),lift=earthRopeLift(F,phase),
+ yaw=vehicleAngle(u,f),bearing=Math.round(yaw*16/TAU)&15,v=VSIZE.heli,
+ planes=earthRopeHeliPlanes(u.s,bearing);
+ x.save();
+ if(sel.includes(u.i))halo(a,b+1,18,'#baff92',1.85);
+ if(planes)x.drawImage(planes.shadow,a-32*v,b-36*v,64*v,64*v);
+ else disc(a,b+2,18,7,'#171a15',.23);
+ if(F.phase==='release'&&F.releaseId!=null&&Number.isFinite(F.releaseX)&&Number.isFinite(F.releaseY)){
+  const passenger=riders(u).find(q=>q.i===F.releaseId&&q.hp>0);
+  if(passenger){
+   const gx=F.releaseX,gy=F.releaseY;
+   const heading=passenger.a??(passenger.h||0)*TAU/8,sheet=squadSheet(passenger),
+     face=Math.round(heading*16/TAU)&15,
+     ranks=squadPositions(passenger,gx,gy,heading).map(q=>({...q}));
+   // Each visible individual follows a staggered path from the existing
+   // aircraft belly to its actual SF rank. No duplicate landed soldiers.
+   for(const r of ranks){
+    const delay=r.j*.13,q=clamp((phase-delay)/(1-delay),0,1);
+    if(phase<=delay)continue;
+    const end=earthRopeEase(q),sag=(1-end)*Math.sin(q*Math.PI)*1.1,startX=a+(r.j-1)*3,
+      startY=b-lift+3,fx=startX+(r.x-startX)*end+sag,fy=startY+(r.y-startY)*end;
+    if(q>.68)disc(r.x,r.y+1,2.4,1.05,'#1b1e16',.20*clamp((q-.68)/.32,0,1));
+    const midX=startX+(r.x-startX)*.43+.65*Math.sin(phase*Math.PI),midY=startY+(r.y-startY)*.49;
+    const rope=[[startX,startY-2],[midX,midY],[r.x,r.y+2]];
+    if(q<.98){
+     stroke(rope,'#30332c',1.16);
+     stroke(rope.map(([px,py])=>[px+.3,py]),'#d6c8a8',.49)
+    }
+    if(sheet){
+     const row=q<.75?4+Math.floor(q*12)%12:q<.96?1:0;
+     infantryFrame(x,passenger.s,face,row,fx,fy,sheet,SOLDIER)
+    }
+   }
+  }
+ }
+ // Draw cabin after the descending figures so their emergence is naturally
+ // masked by the airframe instead of popping on top of the rotor.
+ if(planes)x.drawImage(planes.body,a-32*v,b-lift-36*v,64*v,64*v);
+ else sprite('heli',u.s,u.h||0,a,b-lift,x,bearing,v);
+ x.save();x.translate(a,b-lift);x.scale(v,v);rotor(0,0,bearing*TAU/16,u.i);x.restore();
+ // Capacity dots count only already stowed real squads, not assigned IDs.
+ // Small muted cream/blue status under hull, never larger than a health bar.
+ const loaded=riders(u).length;
+ if(loaded){const n=Math.min(8,loaded),w=4.2*n+4,yy=b-lift-35;
+  x.fillStyle='#132322d8';x.fillRect(a-w/2,yy-2.5,w,5.2);
+  for(let i=0;i<n;i++){x.fillStyle='#c1d9ca';x.fillRect(a-w/2+2+i*4.2,yy-1.2,2.6,2.6)}
+ }
+ const hp=u.hp/maxHp(u.s,u.k);
+ if(sel.includes(u.i)||hp<.995&&(S.t-(u.hit||-99)<8||hp<.6))bar(a,b-lift-(loaded?42:34),16,hp,u.s?'#ff6a5a':hpc(hp));
+ x.restore()
+}
+
 function drawUnit(u,f){
+ if(u.rope){for(const p of riders(u))eased.delete(p);return drawRopeHeli(u,f)}
+ if(isRiding(u))return
  if(zed(u.k))return drawDead(u,f)
  if(u.fly)return drawDrop(u,f)
  let a=u.px+(u.x-u.px)*f,b=u.py+(u.y-u.py)*f;if(u.k==='troops'||u.k==='citizen'||u.k==='atgm'||u.k==='sf'){let e=ease_(u,a,b);a=e.x;b=e.y}
@@ -2801,7 +3153,7 @@ function draw(f=1){
  drawBelts()
  let list=[];picks=[]
  for(let b of S.b){let v=b.s===0||S.reveal||vis[tcell(b.x,b.y)];if(v&&b.s)b.sn=1;if(!v&&!b.sn)continue;if(onscreen(b.x,b.y,b.k==='lift'?620:b.k==='pad'?t-(b.up??-99)<15?900:170:120))list.push([b.k==='farm'?b.y-30:b.y+4,0,b]);if(b.k==='city'&&onscreen(b.x,b.y,260))for(let h of district(b).blocks)if(onscreen(h.a,h.b,40))list.push([h.b+3,3,h]);if(WORKS[b.k]!=null||b.k==='data')hatches(b,list);if(sel.includes(b.i)){let g=b.k==='city'?64:B[b.k][4]*1.45;halo(b.x,b.y+3,g,b.s?'#ff8a74':'#b9ff8a',2.2);if(b.rally){stroke([[b.x,b.y],[b.rally.x,b.rally.y]],'#ffe9ab88',1.5,[5,5])}}}
- for(let u of S.u){if(u.s&&!S.reveal&&(!vis[tcell(u.x,u.y)]||hidden(u,0)))continue;if(onscreen(u.x,u.y,60))list.push([u.k==='heli'?9999+u.y:u.y,1,u])}
+ for(let u of S.u){if(isRiding(u))continue;if(u.s&&!S.reveal&&(!vis[tcell(u.x,u.y)]||hidden(u,0)))continue;if(onscreen(u.x,u.y,u.rope?90:60))list.push([u.k==='heli'?9999+u.y:u.y,1,u])}
  districtShadows(list)
  for(let o of traffic())list.push([o.y,2,o])
  list.sort((a,b)=>a[0]-b[0]);for(let [,k,o] of list)k===4?hatch(...o):k===3?drawHome(o):k===2?drawLorry(o):k?(handGod?.u!==o&&drawUnit(o,f)):drawBuilding(o)
@@ -2858,21 +3210,21 @@ function drawMini(){
  for(let i=0;i<owner.length;i++)if(owner[i]>=0&&(owner[i]===0||seen[i])){g.fillStyle=owner[i]?'#ff3a2a3d':'#2a8bff3d';g.fillRect(i%TW*TC*f,D(i/TW)*TC*h,TC*f+.3,TC*h+.3)}
  if(!S.reveal)g.drawImage(fogC,0,0,192,220)
  for(let b of S.b)if(b.s===0||b.sn){g.fillStyle=b.s?b.s>1?'#9be05a':'#ff6b51':'#43b9ff';let r=b.k==='city'?5:WALLS.includes(b.k)?1:2;g.fillRect(b.x*f-r,b.y*h-r,r*2,r*2);if(b.k==='city'){g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(b.x*f-r,b.y*h-r,r*2,r*2)}}
- for(let u of S.u)if(u.s===0||vis[tcell(u.x,u.y)]&&!hidden(u,0)){g.fillStyle=u.s?u.s>1?'#c3f58a':'#ff8a7a':'#a6d6ff';g.fillRect(u.x*f-1.5,u.y*h-1.5,3,3)}
+ for(let u of S.u)if(!isRiding(u)&&(u.s===0||vis[tcell(u.x,u.y)]&&!hidden(u,0))){g.fillStyle=u.s?u.s>1?'#c3f58a':'#ff8a7a':'#a6d6ff';g.fillRect(u.x*f-1.5,u.y*h-1.5,3,3)}
  for(let q of news)if(q.kind==='war'&&S.t-q.t<8&&q.x){g.strokeStyle='#ffe08a';g.lineWidth=2;g.beginPath();g.arc(q.x*f,q.y*h,6+4*Math.sin(S.t*6),0,7);g.stroke()}
  for(let q of threats()){let r=q.hive?4:3;g.fillStyle='#e8322a';g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.arc(q.x*f,q.y*h,r,0,7);g.fill();g.stroke();g.strokeStyle='#ff5a4a';g.lineWidth=2;g.beginPath();g.arc(q.x*f,q.y*h,r+4+3*Math.sin(S.t*4),0,7);g.stroke()}
  g.strokeStyle='#061522';g.lineWidth=5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h);g.strokeStyle='#fff5cd';g.lineWidth=2.5;g.strokeRect((cx-vw/2/z)*f,(cy-vh/2/z)*h,vw/z*f,vh/z*h)
  if(N(0).sat>0){let w=watch(0);g.fillStyle=w?'#0b3a4fe6':'#071621d9';g.fillRect(4,170,w===2?104:112,46);g.globalAlpha=w?1:.55;skyBit(436,548,144,102,0,7,175,1.05,g);g.globalAlpha=1;g.fillStyle=w?'#a9f1ff':'#b9c9d2';g.font='700 30px system-ui,sans-serif';g.textAlign='left';g.fillText(w===2?'All':working(0,'dish')?passLeft(0)+'s':'!',60,204)}
 }
 // ================================================================ CONTROLS
-const units=()=>sel.map(i=>byId.get(i)).filter(o=>o&&!o.q&&o.s===0),one=()=>sel.length===1?byId.get(sel[0]):null
+const units=()=>sel.map(i=>byId.get(i)).filter(o=>o&&!o.q&&o.s===0&&!isRiding(o)&&!o.ropePickup),one=()=>sel.length===1?byId.get(sel[0]):null
 let toastT=0,told=new Set()
 function toast(s){let q=$('#toast');q.textContent=s;q.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>q.hidden=true,2600)}
 const fold=v=>document.body.classList.toggle('fold',v)
-function choose(ids,keep){fold(false);sel=ids;if(!keep)mode=null;boxMode=false;menuPage='';ui(true)}
+function choose(ids,keep){fold(false);sel=ids.filter(i=>{const o=byId.get(i);return o&&!isRiding(o)&&!o.ropePickup});if(!keep)mode=null;boxMode=false;menuPage='';ui(true)}
 function look(a,b){cx=a;cy=b+30/z;clampCam()}
 function hitTest(wx,wy){
- let r=max(15,24/z),best=null,d=r;for(let u of S.u){if(u.s&&(!vis[tcell(u.x,u.y)]&&!S.reveal||hidden(u,0)))continue;let e=Math.hypot(u.x-wx,(u.y-(u.k==='heli'?17:4))-wy)*(u.s===0&&!civ(u.k)?.85:1)*(u.at?1.5:1);if(e<(naval(u.k)?max(d,26):d)){d=e;best=u}}
+ let r=max(15,24/z),best=null,d=r;for(let u of S.u){if(isRiding(u)||u.ropePickup)continue;if(u.s&&(!vis[tcell(u.x,u.y)]&&!S.reveal||hidden(u,0)))continue;let e=Math.hypot(u.x-wx,(u.y-(u.rope?17+earthRopeLift(u.rope,clamp(u.rope.t/u.rope.T,0,1)):u.k==='heli'?17:4))-wy)*(u.s===0&&!civ(u.k)?.85:1)*(u.at?1.5:1);if(e<(naval(u.k)?max(d,26):d)){d=e;best=u}}
  let bb=null,bd=1e9;for(let b of S.b){if(b.s&&!b.sn)continue;let c=b.k==='city',hx=c?50:B[b.k][4]*1.05,dx=abs(b.x-wx),dy=wy-b.y;if(dx<hx&&dy>(c?-50:-B[b.k][5]*1.9)&&dy<(c?34:B[b.k][5]+3)){let e=dx+abs(dy);if(e<bd){bd=e;bb=b}}}
  if(!bb&&!best)for(let c of cities(0))if(abs(c.x-wx)<215&&abs(c.y-wy)<175&&district(c).blocks.some(p=>abs(p.a-wx)<12&&wy>p.b-10-p.floors*6&&wy<p.b+5))return c
  return best&&(d<11/min(1,z)||!bb)?best:bb||best
@@ -2893,17 +3245,22 @@ function tap(sx,sy,dbl,right){
  if(mode?.m==='strike'){let q=mode.k==='blackout'&&nearest(S.b.filter(b=>b.s===1&&b.sn&&b.k==='city'),wx,wy);mode.x=q&&q.d<90?q.o.x:wx;mode.y=q&&q.d<90?q.o.y:wy;return ui(true)}
  if(mode?.m==='launch'){let e=S.b.filter(b=>b.s&&b.sn&&gap(b,{x:wx,y:wy})<40),q=nearest(e,wx,wy)?.o;mode.x=q?q.x:wx;mode.y=q?q.y:wy;return ui(true)}
  let o=hitTest(wx,wy),mineU=units(),b=one()
- if(mode?.m==='drop'){if(!seen[tcell(wx,wy)]||!step(0,cell(wx,wy)))return toast('Choose open ground you have seen');mode.x=wx;mode.y=wy;return ui(true)}
+ if(mode?.m==='drop'){const h=byId.get(mode.craft);if(!h||!ropeSeen(wx,wy)||!riderSpot(byId.get(mode.ids[0])||h,wx,wy))return toast('Choose clear ground you have seen');
+  if(dist(h.x,h.y,wx,wy)>HELI_ROPE_RANGE)return toast('Beyond helicopter range. Choose a closer landing site.');mode.x=wx;mode.y=wy;return ui(true)}
  if(mode?.m==='air'){if(o&&o.s>0){let n=strikeWith(0,mode.b?[byId.get(mode.b)]:S.b.filter(q=>q.s===0&&q.planes),o);toast(n?n+' aircraft on their way':'No ready aircraft within range');if(n){mode=null;ui(true)}}else toast('Tap an enemy target');return}
  if(o&&o.s===0&&!right){
   if(dbl&&!o.q){let k=o.k;return choose(S.u.filter(u=>u.s===0&&u.k===k&&onscreen(u.x,u.y,0)).map(u=>u.i))}
   let cit=mineU.filter(u=>u.k==='citizen');if(cit.length&&o.q){let n=0,left=slots(o)-workers(o);for(let u of cit){if(o.done<1||o.hp<o.mx-1)give(u,{a:'build',id:o.i}),n++;else if(left-->0)give(u,{a:'work',id:o.i}),n++}if(n){view.ord=S.t;return toast(o.done<1?'Building':o.hp<o.mx-1&&!slots(o)?'Repairing':'Working here')}}
   return choose([o.i])}
+ if(mineU.some(u=>u.rope)){mineU=mineU.filter(u=>!u.rope);if(!mineU.length)return toast('Transport in progress. Select Return to end the flight.')}
  if(o&&o.s>0)for(let u of mineU)u.explore=0
  if(o&&o.s>0){let army=mineU.filter(u=>armed(u.k)&&u.k!=='citizen');if(army.length){let n=0;for(let u of army)if(o.q?U[u.k][5]&&mult(u.k,'bld'):mult(u.k,targetClass(o))||0)give(u,o.q&&o.k==='city'&&o.hp<=0?{a:'go',x:o.x+(u.i%5-2)*14,y:o.y+34,atk:true}:{a:'hit',id:o.i}),n++;else give(u,{a:'go',x:o.x,y:o.y+40,atk:true});let sup=mineU.filter(u=>u.k==='truck'||u.k==='general'||u.k==='carrier');if(sup.length)send(sup,(o.x*2+mineU[0].x)/3,(o.y*2+mineU[0].y)/3);view.ord=S.t;return}if(!mineU.length||!right)return choose([o.i])}
  if(mineU.length){for(let u of mineU)u.explore=0;let R1=mineU.filter(u=>u.k==='merchant'),ri=RARE.findIndex(([a,b])=>dist(a,b,wx,wy)<30);if(R1.length&&ri>=0){R1[0].on=null;give(R1[0],{a:'claim',r:ri});view.ord=S.t;return}
   for(let u of mineU)if(u.k==='merchant')u.on=null;let g=at(wx,wy);if(g===1&&!mineU.some(u=>naval(u.k)||flies(u.k))&&!has(0,'dock'))return toast('Build a dock and your army can cross water')
-  if(g!==1&&mineU.every(u=>naval(u.k)))toast('Ships will wait at the nearest water');send(mineU,wx,wy,dbl?'move':'attack');view.ord=S.t;if(dbl)toast('Moving without stopping to fight');return}
+  if(g!==1&&mineU.every(u=>naval(u.k)))toast('Ships will wait at the nearest water');const sent=send(mineU,wx,wy,dbl?'move':'attack',true);view.ord=S.t;
+  const aboard=mineU.filter(isRiding).length;
+  if(aboard&&sent){choose(sent.map(u=>u.i));return toast(aboard+' Para squad'+(aboard===1?'':'s')+' aboard · automatic exit')}
+  if(dbl)toast('Moving without stopping to fight');return}
  if(right&&b&&gathers(b))return setRally(b,wx,wy)
  choose([])
 }
@@ -2972,16 +3329,38 @@ function skyLine(b){
 }
 function buildMenu(){const T=buildTabs(),l=(T.find(([i])=>i===buildTab)||T[0]||[0,[]])[1];return l.map(k=>btn('build:'+k,B[k][0],k,{c:cost(0,'b',k),off:!!why(0,'b',k),n:mine(0,k).length||null})).join('')}
 const mix=L=>{let m={};for(let u of L)m[u.k]=(m[u.k]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function transportDock(L){
+ const result={action:'',note:'',busy:false},u=L.length===1?L[0]:null;
+ if(u?.rope){
+  const state={pickup:'Boarding',lift:'Lifting off',flight:'In flight',release:'Rope descent',return:'Returning',settle:'Clearing ropes'};
+  return {busy:true,note:(state[u.rope.phase]||'Transport')+' · '+riders(u).length+'/4 aboard',action:''}
+ }
+ if(isRoadCarrier(u)&&riders(u).length){
+  result.note=riders(u).length+'/2 aboard · Auto exit on contact or arrival';
+  result.action=btn('unload:'+u.i,'Disembark','sf');return result
+ }
+ if(!L.some(u=>u.k==='sf'||u.k==='heli'))return result;
+ const p=ropePlan(L);
+ if(p){
+  const ids=p.passengers.map(u=>u.i).join(',');
+  result.action=btn('rope:'+p.craft.i+':'+ids,'Rope drop','heli',{n:p.passengers.length});
+  result.note=p.passengers.length+'/4 ready · Tap Rope drop to choose a landing site'
+ }else if(L.every(u=>u.k==='sf')){
+  const wait=Math.ceil(min(...L.map(u=>max(0,(u.dropT||0)-S.t))));
+  result.note=wait?'Rope drop ready in '+wait+'s · Vehicles board automatically':'Long moves use nearby vehicles. Bring an idle helicopter close for a rope drop.'
+ }else if(u?.k==='heli')result.note='For a rope drop, park on clear ground near idle Para squads.';
+ return result
+}
 function ui(force){
  if(!S)return;let n=N(0),cap=comCap(n)
- sel=sel.filter(i=>{let o=byId.get(i);return o&&(o.s===0||o.q||vis[tcell(o.x,o.y)])})
+ sel=sel.filter(i=>{let o=byId.get(i);return o&&!isRiding(o)&&!o.ropePickup&&(o.s===0||o.q||vis[tcell(o.x,o.y)])})
  // The bar carries stocks only. Income, population, land and time live in the menu.
  let short=v=>v>=10000?D(v/1000)+'k':v>=1000?(D(v/100)/10).toFixed(1)+'k':D(v),oil=age(n)||mine(0,'well').length||mine(0,LITE?'barracks':'plant').length
  put($('#res'),RES.filter(r=>r!=='know'&&(r!=='oil'||oil)).map(r=>'<button data-a="res:'+r+'" class="'+(n.raw[r]>=cap?'cap':'')+'" aria-label="'+RNAME[r]+'">'+svg(RI[r])+'<span>'+short(n.res[r])+'</span></button>').join(''))
  put($('#stat'),'<button data-a=pause aria-label="'+(paused?'Resume':'Pause')+'">'+svg(paused?'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>':'<path d="M8 5v14M16 5v14"/>')+'</button><button data-a=menu aria-label="Menu">'+svg('<path d="M4 7h16M4 12h16M4 17h16"/>')+'</button>'+(n.autoLv?'<button data-a=autolv class=auto aria-label="Automation '+AUTO[n.autoLv][0]+'">Auto</button>':''))
  let Z=S.zed,alert=Z.on&&Z.next-S.t<=45&&!(Z.side&&cities(1).length)?'Horde in '+clock(Z.next-S.t):!Z.on&&Z.warned?'Plague in '+clock(max(0,Z.start-S.t)):!LITE&&n.capT?'Capital held '+n.capT+'/'+CAPTIME:!LITE&&n.landT?'70% land '+n.landT+'/'+LANDTIME:!LITE&&n.wonT?'Wonders '+n.wonT+'/'+WONDERTIME:!LITE&&N(1).capT?'Retake your capital! '+(CAPTIME-N(1).capT):!LITE&&N(1).landT?''+nameOf(1)+' 70% land '+N(1).landT+'/'+LANDTIME:!LITE&&N(1).wonT?''+nameOf(1)+' wonders '+N(1).wonT+'/'+WONDERTIME:n.singT?'Singularity '+n.singT+'/'+HOLD:N(1).singT?''+nameOf(1)+'’s Singularity '+N(1).singT+'/'+HOLD+'. Destroy its data centre':''
  let bomb=S.m.filter(m=>m.k==='nuke'&&m.s===1).sort((a,b)=>a.T-a.t-b.T+b.t)[0],foeC=N(1).singT&&centre(1)
- let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!civ(u.k)&&u.k!=='scout').length,lib=built(0,'library')[0]
+ let idle=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o).length,arm=S.u.filter(u=>u.s===0&&!committedRide(u)&&!civ(u.k)&&u.k!=='scout').length,lib=built(0,'library')[0]
  put($('#side'),[['menu:build','Build','<path d="M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z"/>',view.hot],['menu:train','Train','<path d="M12 5v14M5 12h14"/>'],['army','Army','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'],['library','Library',RI.know,lib&&!lib.q.length&&['mil','civ','com','sci'].some(k=>!why(0,'l',k))],...(idle?[['idle','Idle','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',1]]:[])].map(([a,l,p,hot])=>'<button class="'+(hot?'hot':'')+'" data-a="'+a+'" aria-label="'+l+(a==='army'?' '+arm:a==='idle'?' '+idle:'')+'">'+svg(p)+'<span>'+l+'</span>'+(a==='army'&&arm?'<b class=badge>'+arm+'</b>':a==='idle'?'<b class="badge warm">'+idle+'</b>':'')+'</button>').join(''))
  // Messages, or advice when nothing is happening
  let tut=lesson(),fresh=tut&&!tut.goal?[]:news.filter(q=>S.t-q.t<9&&!tut).slice(0,2);put($('#msg'),(bomb?'<button class="war siren" data-a="see:'+(bomb.x|0)+':'+(bomb.y|0)+'">Nuclear missile incoming · '+Math.ceil(bomb.T-bomb.t)+'s</button>':'')+(alert?'<button class=war data-a='+(foeC?'"see:'+(foeC.x|0)+':'+(foeC.y|0)+'"':'menu')+'>'+alert+'</button>':'')+(fresh.map(q=>'<button class="'+q.kind+'" data-a="see:'+(q.x|0)+':'+(q.y|0)+'">'+q.txt+'</button>').join('')||((tut?tut.goal:tips)&&!mode&&started?((s)=>s&&tipShow(s[0])?'<button class=tip data-a=tips>'+svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>')+'<span>'+s[0]+'</span></button>':'')(advice()):''))+(tut?tut.html:''))
@@ -2991,7 +3370,7 @@ function ui(force){
  else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y),lose=bad||WALLS.includes(mode.k)?0:homesIn(mode.k,mode.x,mode.y);h=headline(mode.k,B[mode.k][0],bad||(lose?'Clears '+lose+(lose>1?' homes':' home'):B[mode.k][7]));a=''}
  else if(mode?.m==='strike')h=headline('ai'+mode.k,STRIKE[mode.k][0],mode.x?(mode.k==='hijack'?prey(0,mode.x,mode.y).length+' vehicles in reach':nearest(cities(1),mode.x,mode.y)?.d<=90?STRIKE[mode.k][3]:'Tap an enemy city'):mode.k==='hijack'?'Tap a group of enemy vehicles':'Tap an enemy city')
  else if(mode?.m==='launch')h=headline(mode.k,MISSILE[mode.k][0],mode.x?(mode.k==='nuke'?S.doom+' left on the doomsday clock'+(S.doom<=1?'. This one ends the world.':''):MISSILE[mode.k][4]):'Tap a target')
- else if(mode?.m==='drop')h=headline('sf','Airdrop',mode.x?mode.ids.length+' special forces will drop here':'Tap any ground you have seen',null,'<button data-a=nope>Back</button>')
+ else if(mode?.m==='drop')h=headline('heli','Rope descent · '+mode.ids.length+'/4',mode.x?'Confirm the landing site':'Tap clear ground you have seen',null,'<button data-a=nope>Back</button>')
  else if(mode?.m==='air')h=headline('bomber','Air strike','Tap an enemy building or unit within range',null,X)
  else if(mode?.m==='belt'){let b=byId.get(mode.a);if(!b||b.s){mode=null;return ui(true)}h=headline(BY[b.k]==='road'?'road':'belt','From '+(b?B[b.k][0].toLowerCase():''),b?'Tap a '+TAKES[b.k].map(k=>B[k][0].toLowerCase()).join(' or a '):'',null,X)}
  else if(mode?.m==='rally'){let b=byId.get(mode.b);h=headline(b?.k||'troops','Rally point',b?.k==='city'?'Tap where new citizens should go':b?'Tap where new units from here should gather':'Tap where every new army unit should gather',null,((b||n).rally?'<button data-a=norally>Clear</button>':'')+'<button data-a=nope>Back</button>')}
@@ -3021,13 +3400,15 @@ function ui(force){
  }else if(o&&o.s>0){h=headline((o.k)+',1',o.q?(o.k==='city'?o.name:B[o.k][0]):U[o.k][0],(o.hive?'Hive · '+(o.hp<=0?'Walls down. Send infantry to cleanse it.':Math.ceil(max(0,o.hp))+' health'):(nameOf(o.s)+' · ')+(o.k==='city'&&o.hp<=0?'Walls down. Send infantry to take it.':Math.ceil(max(0,o.hp))+' health')),max(0,o.hp)/(o.mx||maxHp(o.s,o.k)),X)}
  else if(L.length){
   let m=mix(L),k=m[0][0],hp=L.reduce((v,u)=>v+u.hp/maxHp(0,u.k),0)/L.length,att=L.some(u=>u.att),dug=L.every(u=>u.still>4&&(cls(u.k)==='inf'||cls(u.k)==='at'))
-  h=headline(k,m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0],att?'Losing health in enemy land. Bring a supply truck.':dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':L.every(u=>u.explore)?'Exploring. Tap the ground to take back control.':m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11],hp,X)
-  if(L.some(u=>u.k==='citizen'))a+=btn('menu:build','Build','works')
-  else{a+=btn('stop','Hold here','fort');if(L.some(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)))a+=btn('explore',L.every(u=>u.explore)?'Stop exploring':'Explore','scout',{on:L.every(u=>u.explore)});if(L.some(u=>u.k==='sf')){let rd=L.filter(u=>u.k==='sf'&&!(u.dropT>S.t)&&!u.fly).length,wait=L.filter(u=>u.k==='sf'&&u.dropT>S.t).map(u=>u.dropT-S.t);a+=btn('drop','Airdrop'+(!rd&&wait.length?' '+Math.ceil(min(...wait))+'s':''),'sf',{n:rd||null,off:!rd})}if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+btn('box','Select more','troops')}
+  const ride=transportDock(L);
+  h=headline(k,m.length>1?L.length+' units':(L.length>1?L.length+' × ':'')+U[k][0],ride.note||(att?'Losing health in enemy land. Bring a supply truck.':dug?'Dug in. Takes 40% less damage.':L.every(u=>u.fly)?'In the air':L.every(u=>u.explore)?'Exploring. Tap the ground to take back control.':m.length>1?'Tap the ground to advance, an enemy to attack':U[k][11]),hp,X)
+  if(ride.busy)a=btn('stop',L[0].rope.phase==='pickup'?'Cancel pickup':'Return','heli');
+  else if(L.some(u=>u.k==='citizen'))a+=btn('menu:build','Build','works')
+  else{a+=ride.action+btn('stop','Hold here','fort');if(L.some(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)))a+=btn('explore',L.every(u=>u.explore)?'Stop exploring':'Explore','scout',{on:L.every(u=>u.explore)});if(L.some(u=>u.k==='general'))a+=btn('march','Forced march','truck',{c:{food:60},off:n.march>0||n.res.food<60,on:n.march>0});if(m.length>1)for(let [q,c] of m)a+=btn('only:'+q,U[q][0],q,{n:c});a+=btn('home','Fall back','city')+btn('box','Select more','troops')}
   if(L.every(u=>u.k==='citizen'))a=btn('auto','Find work','farm')+a
  }
  put($('#head'),h);let ac=$('#acts');put(ac,a);ac.hidden=!a;$('#panel').hidden=!h;$('#side').hidden=!!h
- let cf=$('#confirm'),c='';if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]).length,bad=mode.a?!L:!!place(0,'wall',mode.x,mode.y);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>'+(mode.a?'Build wall':'Start here')+'</button>'}else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y)||why(0,'b',mode.k);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>Build here</button>'}else if(mode?.m==='drop'){c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(mode.x?'':' disabled')+'>Drop here</button>'}else if(mode?.m==='launch'||mode?.m==='strike'){let ok=mode.x&&(mode.m!=='strike'||(mode.k==='hijack'?prey(0,mode.x,mode.y).length:nearest(cities(1),mode.x,mode.y)?.d<=90));c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ok?'':' disabled')+'>'+(mode.m==='strike'?'Strike':'Launch')+'</button>'}
+ let cf=$('#confirm'),c='';if(mode?.m==='build'&&mode.k==='wall'){let L=wallPts().filter(p=>p[2]).length,bad=mode.a?!L:!!place(0,'wall',mode.x,mode.y);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>'+(mode.a?'Build wall':'Start here')+'</button>'}else if(mode?.m==='build'){let bad=place(0,mode.k,mode.x,mode.y)||why(0,'b',mode.k);c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(bad?' disabled':'')+'>Build here</button>'}else if(mode?.m==='drop'){c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(mode.x?'':' disabled')+'>Deploy here</button>'}else if(mode?.m==='launch'||mode?.m==='strike'){let ok=mode.x&&(mode.m!=='strike'||(mode.k==='hijack'?prey(0,mode.x,mode.y).length:nearest(cities(1),mode.x,mode.y)?.d<=90));c='<button data-a=nope>Cancel</button><button class=go data-a=yes'+(ok?'':' disabled')+'>'+(mode.m==='strike'?'Strike':'Launch')+'</button>'}
  put(cf,c);cf.hidden=!c;document.body.style.setProperty('--ph',($('#panel').offsetHeight||$('#side').offsetHeight)+'px')
  if(dlg.open&&dlg.dataset.k==='library')libraryPage()
 }
@@ -3138,7 +3519,7 @@ function act(s){
  if(v==='clear')menuPage&&sel.length?(menuPage='',mode=null,ui(true)):choose([]);else if(v==='back'){menuPage='';ui(true)}else if(v==='unfold'){fold(false);ui(true)}else if(v==='menu'&&k){if(k==='build')view.hot=0;fold(false);menuPage=k;if(k!=='trade')sel=sel.filter(i=>!byId.get(i)?.q);if(k==='train')sel=[];ui(true)}
  else if(v==='menu')menu();else if(v==='autolv'){n.autoLv=((n.autoLv||0)+1)%AUTO.length;if(n.autoLv)n.ai.next=0;toast(n.autoLv?'Automation: '+AUTO[n.autoLv][0].toLowerCase()+'. You can still give any order yourself':'Automation is off');if(dlg.open)menu()}else if(v==='speed'){speed=speed===1?2:1;ui();if(dlg.open)menu()}else if(v==='pause'){if(S.won!=null)return over();paused=!paused;started=true;ui()}
  else if(v==='box'){choose([]);boxMode=true;if(boxMode)toast('Drag across units to select them');ui(true)}
- else if(v==='army'){let L=S.u.filter(u=>u.s===0&&!civ(u.k)&&!naval(u.k)&&u.k!=='scout'),all=sel.length===L.length&&L.length&&L.every(u=>sel.includes(u.i));if(all)L=S.u.filter(u=>u.s===0&&naval(u.k)).length?S.u.filter(u=>u.s===0&&naval(u.k)):L;if(!L.length)return toast('No army yet. Build a '+(LITE?'military base':'barracks'));choose(L.map(u=>u.i));let g=L.reduce((a,u)=>[a[0]+u.x/L.length,a[1]+u.y/L.length],[0,0]);let c=nearest(L,...g).o;look(c.x,c.y)}
+ else if(v==='army'){let L=S.u.filter(u=>u.s===0&&!committedRide(u)&&!civ(u.k)&&!naval(u.k)&&u.k!=='scout'),all=sel.length===L.length&&L.length&&L.every(u=>sel.includes(u.i));if(all)L=S.u.filter(u=>u.s===0&&naval(u.k)).length?S.u.filter(u=>u.s===0&&naval(u.k)):L;if(!L.length)return toast('No army yet. Build a '+(LITE?'military base':'barracks'));choose(L.map(u=>u.i));let g=L.reduce((a,u)=>[a[0]+u.x/L.length,a[1]+u.y/L.length],[0,0]);let c=nearest(L,...g).o;look(c.x,c.y)}
  else if(v==='idle'){let L=S.u.filter(u=>u.s===0&&u.k==='citizen'&&!u.o);if(!L.length)return toast('Everyone is working');let i=L.findIndex(u=>u.i===sel[0]);let u=L[(i+1)%L.length];choose([u.i]);look(u.x,u.y)}
  else if(v==='library'){if(!built(0,'library')[0])return toast('Build a library first');libraryPage();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
  else if(v==='see'){if(+k)look(+k,+q)}else if(v==='tips'){let [,a]=advice()||[];if(!a)return;let [w,g]=a.split(':');if(w==='b'){choose([]);doBuild(g)}else if(w==='see'){let o=byId.get(+g);if(o){choose([o.i]);look(o.x,o.y)}}else{let o=byId.get(+g);if(o)look(o.x,o.y);act(a)}}
@@ -3151,12 +3532,18 @@ function act(s){
  else if(v==='norally'){let b=byId.get(mode?.b);if(b)delete b.rally;else delete n.rally;mode=null;toast('Rally point cleared');ui(true)}
  else if(v==='rename')renamePage(+k)
  else if(v==='named'){let q=tidy($('#newname').value),b=byId.get(+k);if(!q)return $('#newname').focus();if(b){b.name=q;dlg.close();ui(true)}else{setNation(q);n.name=q;menu()}save()}
- else if(v==='yes'){if(mode.m==='build'&&mode.k==='wall'){if(!mode.a){let w=place(0,'wall',mode.x,mode.y);if(w)return toast(w);mode.a=[mode.x,mode.y];toast('Now tap where the wall ends');return ui(true)}
+ else if(v==='yes'){if(!mode)return;if(mode.m==='build'&&mode.k==='wall'){if(!mode.a){let w=place(0,'wall',mode.x,mode.y);if(w)return toast(w);mode.a=[mode.x,mode.y];toast('Now tap where the wall ends');return ui(true)}
    let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,3);if(!crew.length)return toast('You need a citizen to build');let n=buildWall(wallPts().filter(p=>p[2]),crew);if(n){view.ord=S.t;choose([]);if(n<wallPts().filter(p=>p[2]).length)toast('Timber ran out after '+n+' pieces')}else toast(why(0,'b','wall')||'No room for a wall there')}
   else if(mode.m==='build'&&mode.k==='gate'){let w=place(0,'gate',mode.x,mode.y)||why(0,'b','gate');if(w)return toast(w);let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,2);if(!crew.length)return toast('You need a citizen to build')
    let old=S.b.filter(b=>b.s===0&&b.k==='wall'&&abs(b.x-mode.x)<17&&abs(b.y-mode.y)<10);for(let b of old)byId.delete(b.i);S.b=S.b.filter(b=>!old.includes(b));if(construct(0,'gate',mode.x,mode.y,crew)){view.ord=S.t;choose([])}}
   else if(mode.m==='build'){let crew=mode.crew.map(i=>byId.get(i)).filter(Boolean);if(!crew.length)crew=crewFor(0,mode,WONDERS[mode.k]||mode.k==='city'||mode.k==='fort'?3:mode.k==='farm'?1:2);if(!crew.length)return toast('You need a citizen to build');let kk=mode.k;if(construct(0,kk,mode.x,mode.y,crew)){view.ord=S.t;choose([])}else toast(why(0,'b',kk)||place(0,kk,mode.x,mode.y))}
-  else if(mode.m==='drop'){let n=airdrop(mode.ids.map(i=>byId.get(i)).filter(Boolean),mode.x,mode.y);mode=null;if(n)choose([]);else toast('No special forces are ready');ui(true)}
+  else if(mode.m==='drop'){
+   const h=byId.get(mode.craft),L=mode.ids.map(i=>byId.get(i)),p=ropePlan(L,mode.craft);
+   const ok=p&&L.every(u=>u&&u.k==='sf')&&p.passengers.length===L.length&&p.passengers.every(u=>mode.ids.includes(u.i));
+   if(!ok||!h||h.s||(!sel.includes(h.i)&&!mode.ids.every(i=>sel.includes(i)))){mode=null;ui(true);return toast('Pickup changed. Select the helicopter or squads again.')}
+   if(!riderSpot(L[0],mode.x,mode.y)||!ropeStart(L,mode.x,mode.y,mode.craft))return toast('Choose a clear landing site within range.');
+   mode=null;choose([h.i]);toast('Picking up '+L.length+' Para squad'+(L.length===1?'':'s'))
+  }
   else if(mode.m==='strike'){let w=strike(0,mode.k,mode.x,mode.y);if(w)toast(w);else mode=null;ui(true)}
   else{let w=launch(byId.get(mode.b),mode.k,mode.x,mode.y);if(w)toast(w);else mode=null;ui(true)}}
  else if(v==='q'){if(k==='ai')q=+q;let w=why(0,k,q,b);if(w)return toast(w);if(b.q.length>=6)return toast('The queue is full');order(b,k,q);if(k==='u'&&!told.has(q)){told.add(q);toast(U[q][11])}ui()}
@@ -3168,10 +3555,18 @@ function act(s){
  else if(v==='strike'){let w=whyStrike(0,k);if(w)return toast(w);if(k==='rogue')return page('Unleash your AI?','<p>For 30 seconds every enemy vehicle and gun obeys you. Then, for 30 seconds, yours turn on you.</p><p>Your data centre burns out, your AI falls back to General AI, and the doomsday clock drops by two'+(S.doom<=2?'. <b>That ends the world, and nobody wins.</b>':' to '+(S.doom-2)+'.')+'</p><div class=row><button class="btn big" data-a=close>Hold it</button><button class="btn big" data-a=unleash>Unleash</button></div>');mode={m:'strike',k,x:0,y:0};ui(true)}
  else if(v==='unleash'){dlg.close();let w=strike(0,'rogue',0,0);if(w)toast(w);choose([])}
  else if(v==='air'){mode={m:'air',b:+k};ui(true)}else if(v==='launch'){mode={m:'launch',k,b:b.i,x:0,y:0};ui(true)}
- else if(v==='stop'){for(let u of units()){give(u,null);u.post=null;u.explore=0}}
+ else if(v==='stop'){for(let u of units()){if(u.rope){abortRope(u);continue}give(u,null);u.post=null;u.explore=0}ui(true)}
  else if(v==='explore'){let L=units().filter(u=>!civ(u.k)&&!naval(u.k)&&!flies(u.k)&&!u.fly);if(!L.length)return;let on=L.every(u=>u.explore);for(let u of L){u.explore=on?0:1;give(u,null);u.idle=on?0:1;u.xgoal=null}toast(on?'Exploring stopped':'Exploring. They will keep finding new ground');ui(true)}
- else if(v==='drop'){let L=units().filter(u=>u.k==='sf'&&!(u.dropT>S.t)&&!u.fly);if(!L.length)return toast('No special forces are ready to drop');mode={m:'drop',ids:L.map(u=>u.i),x:0,y:0};ui(true)}else if(v==='march'){if(n.res.food>=60&&n.march<=0){n.res.food-=60;n.march=20;toast('The whole army moves faster for 20s')}else toast(n.march>0?'Already marching':'Needs 60 food')}
- else if(v==='only')choose(units().filter(u=>u.k===k).map(u=>u.i));else if(v==='home'){let L=units(),c=nearest(cities(0),L[0].x,L[0].y)?.o;if(c)send(L,c.x,c.y+50,'move')}
+ else if(v==='rope'){
+  const p=ropePlan(units(),+k);
+  if(!p||p.passengers.map(u=>u.i).join(',')!==q||!units().some(u=>u===p.craft||p.passengers.includes(u)))return toast('Pickup changed. Select again.');
+  mode={m:'drop',craft:p.craft.i,ids:p.passengers.map(u=>u.i),x:0,y:0};ui(true)
+ }else if(v==='unload'){
+  if(!isRoadCarrier(b)||b.i!==+k||b.s)return;
+  const L=riders(b).filter(u=>exitRider(u,b.x,b.y));
+  if(L.length)choose(L.map(u=>u.i));else toast('Move to open ground to disembark.')
+ }else if(v==='march'){if(n.res.food>=60&&n.march<=0){n.res.food-=60;n.march=20;toast('The whole army moves faster for 20s')}else toast(n.march>0?'Already marching':'Needs 60 food')}
+ else if(v==='only')choose(units().filter(u=>u.k===k).map(u=>u.i));else if(v==='home'){let L=units();if(!L.length)return;let c=nearest(cities(0),L[0].x,L[0].y)?.o;if(c)send(L,c.x,c.y+50,'move')}
  else if(v==='auto'){for(let u of units()){give(u,null);employ(u)}choose([])}
  else if(v==='raze'){page('Raze this building?','<p>'+(b.k==='city'?b.name:B[b.k][0])+' will be removed. Nothing is refunded.</p><div class=row><button class="btn big" data-a=close>Keep it</button><button class="btn big" data-a="razeyes:'+b.i+'">Raze</button></div>')}
  else if(v==='razeyes'){let c=byId.get(+k);if(c){if(c.k==='city'&&cities(0).length<2){dlg.close();return toast('You cannot raze your last city')}byId.delete(c.i);S.b=S.b.filter(q=>q!==c);block();S.stale=1;sel=[]}dlg.close();ui(true)}
@@ -3230,6 +3625,7 @@ function help(){paused=true;page('How to play',[
 ['Taking cities','Bring the walls down with tanks, or artillery later on, then stand infantry beside the city with more strength than its defenders. A captured city needs 60 seconds to assimilate.'],
 ...(LITE?[]:[['Attrition','From the Modern Age, an army inside the enemy border loses health unless a supply truck is close by. A general makes nearby units tougher and can order a forced march.']]),
 ['Automation','Open the menu and tap Automation to choose how much runs by itself: the economy (citizens, buildings, research and trade), the economy and defence (idle soldiers answer any attack on a city or gate), or the army as well (a mixed force is trained for you). Automation never attacks or launches missiles, and any order you give still counts. While it runs, an Auto button sits beside the menu; tap it to step to the next setting.'],
+['Para transport','Advance to the Modern Age, then research Airborne training at the Military base and recruit Para (SF). Two squads can ride a nearby idle missile vehicle on long moves. They step out at their destination or near an enemy. For a rope drop, park a helicopter beside up to four squads on open ground. Select them or the helicopter, tap Rope drop and confirm a landing site.'],
 ['Explorers'+(LITE?'':' and special forces'),'Select soldiers or vehicles and tap Explore: they keep heading for ground you have never seen until the map is known, or until you give them another order.'+(LITE?'':' In the Modern Age, research Airborne training at a barracks to train special forces. Select them, tap Airdrop, then tap any ground you have seen: they fly there and parachute in. Each squad can drop once a minute.')],
 ['Sea and air','Once you own a dock, land units cross water by themselves, but they cannot fight from their transports. Aircraft fly from an airbase, strike and return. Select the airbase, tap Air strike, then a target.'],
 ['Missiles','Silos launch cruise and nuclear missiles. Nuclear missiles need Military level 4, and each one costs more than the last. They take at least nine seconds to land, so move your army when the warning shows. The ground they burn harms everyone for a minute. A missile shield stops one missile, then recharges for three minutes.'],
@@ -3280,7 +3676,7 @@ function aimGod(e){
  h.a=a;h.b=b;h.reason=''
  if(!visibleGod(a,b))h.reason='Choose visible terrain'
  else if(h.i===0){
- if(!h.u||h.u.s||h.u.hp<=0||h.u.fly||h.u.boat)h.reason='Start on a friendly land unit'
+ if(!h.u||committedRide(h.u)||h.u.s||h.u.hp<=0||h.u.fly||h.u.boat)h.reason='Start on a friendly land unit'
  else if(Math.hypot(a-h.u.x,b-h.u.y)>245)h.reason='Move closer to your starting point'
  else if(at(a,b)!==0||bl[cell(a,b)]||S.b.some(o=>abs(o.x-a)<B[o.k][4]&&abs(o.y-b)<B[o.k][5]))h.reason='Choose open ground'
  else if(Math.hypot(a-h.u.x,b-h.u.y)<10)h.reason='Drag to move the unit'
@@ -3390,7 +3786,7 @@ function paintGod(){
  if(handGod){
  let {a,b,i,u,reason}=handGod,c=reason?'#ff978a':huesGod[i]
  field(a,b,i?80:16,c,.95)
- if(u){if(u.hp<=0||u.s||u.boat||u.fly){handGod=null;x.restore();return}carry(handGod)}
+ if(u){if(u.hp<=0||committedRide(u)||u.s||u.boat||u.fly){handGod=null;x.restore();return}carry(handGod)}
  x.fillStyle=c;x.textAlign='center';x.font='bold '+14/z+'px system-ui';x.shadowColor='black';x.shadowBlur=5;if(!u||reason&&reason!=='Drag to move the unit')x.fillText(reason||toolsGod[i]+'  −'+costsGod[i],a,b+(u?35:-65)/z)
  }
  x.restore()
