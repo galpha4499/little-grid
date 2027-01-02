@@ -580,3 +580,6 @@ p.write_text(run_path('bharat/dev/narrow_fine_topbar.py')['apply_narrow_fine_top
 for layer in ('riverside_liberation','riverside_visual_continuity','east_village_liberation','settlement_save_guard','sindh_history_opening'):
     p.write_text(run_path('bharat/dev/'+layer+'.py')['apply_'+layer](p.read_text()))
 sw.write_text(sw.read_text().replace("version=prefix+'66'","version=prefix+'67'"))
+
+# v68: four existing historical sprite sheets, same paths and dimensions.
+sw.write_text(sw.read_text().replace("version=prefix+'67'","version=prefix+'68'"))
