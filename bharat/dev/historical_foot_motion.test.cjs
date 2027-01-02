@@ -5,7 +5,7 @@ function cut(a,b){const i=h.indexOf(a),j=h.indexOf(b,i);assert(i>=0&&j>i);return
 const helpers=cut('const HIST_STRIDE=','function drawHistoricalMotion(');
 const foot=cut('const HIST_FOOT_MOTION_KEYS=','function drawPast(');
 new Function('assert',`
- const D=Math.floor,TAU=Math.PI*2,SOLDIER=.65,min=Math.min,max=Math.max,clamp=(x,a,b)=>max(a,min(b,x)),x={};
+ const D=Math.floor,TAU=Math.PI*2,SOLDIER=.65,min=Math.min,max=Math.max,clamp=(x,a,b)=>max(a,min(b,x)),x={save(){},restore(){},beginPath(){},ellipse(){},fill(){},globalAlpha:1,fillStyle:''};
  const faceStep=(from,to,limit)=>from+clamp(Math.atan2(Math.sin(to-from),Math.cos(to-from)),-limit,limit);
  const PAST={sspear:{r:{idle:[0,2],walk:[2,8],attack:[10,6]}},sbow:{r:{idle:[0,2],walk:[2,8],attack:[10,6]}},uspear:{r:{idle:[0,2],walk:[2,8],attack:[10,4]}},ubow:{r:{idle:[0,2],walk:[2,8],attack:[10,4]}}};
  const formation=[[0,8],[-4.5,-1],[5,-2],[-8,-12],[9,-11]];

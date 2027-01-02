@@ -605,3 +605,9 @@ Paired Map 2 follow-up: all 576 pairs matched state, camera, zoom and simulation
 All eight browser stress runs and six fresh openings passed. Warm matched repeats on Map 2 gave 49.50→49.05 ms and 57.70→58.40 ms with matching camera and packed state. Map 1 phone width measured 22.50→24.50 ms. No physical phone timing claim, no story or balance edits. All 15 optional dialogue additions from the separately authored v62 layer remain intact and off by default.
 
 All 215 Node checks, 20 distinct campaign results, seven genuine legacy-save migrations and the full-health 1337 checkpoints passed. Portable boot rendered both maps without external requests, and all 64 cache entries resolve. On native high-DPR software Canvas, one rotating crowd at 375×812 was slower (26.53→49.26 ms, reverse pair 60.39→93.12 ms). No other size crossed the material threshold. This synthetic draw fixture bypasses the changed frame callback. Keep monitoring, not a claim of a general speed gain.
+
+## 2 January 2027 · Grok cycle · historical foot contact shadows
+
+- **Visual refinement, 2 January.** Moving Sindhi and Umayyad foot ranks (spearmen, archers) now receive a restrained contact shadow under their existing rank positions. Stationary ranks, attack poses, mounted units, modern vehicles and all gameplay remain unchanged. Improves grounded movement readability on mobile viewports without altering scale, stride, saves or economy.
+- Verified on exact continuous head plus this change: smoke, historical_foot_motion suite (updated mock), focused shadow presence, and campaign arrival checks passed. No physical device claim.
+

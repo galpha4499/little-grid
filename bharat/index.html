@@ -4733,6 +4733,12 @@ function drawHistoricalFootMotion(u,a,b,yaw,now,since){
   }else if(m.moving){
    act='walk';n=q.r.walk[1];i=D(m.phase*n)%n
   }
+  // BHARAT_HISTORICAL_FOOT_SHADOW_V1: restrained contact shadow under moving foot ranks only.
+  if(m.moving){
+   x.save();x.globalAlpha=.22;x.fillStyle='#1a120c';
+   x.beginPath();x.ellipse(pos.x,pos.y+5,7.5,2.8,0,0,7);x.fill();
+   x.restore()
+  }
   pastFrame(x,k,u.s,act,i,bearing,pos.x,pos.y)
  }
 }
