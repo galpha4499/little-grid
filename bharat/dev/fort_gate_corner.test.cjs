@@ -1,5 +1,5 @@
 const fs=require('fs'),h=fs.readFileSync('bharat/index.html','utf8'),e=h.split('<script id=engine>')[1].split('</script>')[0];
-const baseline=e.replace("||campaignActive()&&u.s===0&&u.o?.a==='go'&&wl[cell(a,b)]",'');
+const baseline=e.replace("u.o?.a==='go'&&wl[cell(a,b)]||u.k==='citizen'","u.k==='citizen'");
 if(e===baseline)throw Error('Gate corner patch absent');
 const fixture=`{
 let result=[];

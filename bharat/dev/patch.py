@@ -312,3 +312,16 @@ exec(compile(open('bharat/dev/keep_supply_crew.py').read(),'bharat/dev/keep_supp
 # Defer action input until genuine startup readiness and allow intended optional camp fallback.
 p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/startup_input_gate.py')['apply_startup_input_gate'](p.read_text()))
 sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'50'",sw.read_text(),count=1))
+# Original weathered civic paving and market details within existing art footprints.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/sindh_civic_streets.py')['apply_sindh_civic_streets'](p.read_text()))
+# Finished-site workers hand off only to compatible existing construction jobs.
+exec(compile(open('bharat/dev/role_safe_build_handoff.py').read(),'bharat/dev/role_safe_build_handoff.py','exec'))
+# Dahir rescue contact requires a grounded Para, as with the existing carriage escort.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/grounded_royal_contact.py')['apply_grounded_royal_contact'](p.read_text()))
+# Ordinary campaign worker build/work paths recover from actual impassable wall/terrain corners.
+exec(compile(open('bharat/dev/worker_corner_routes.py').read(),'bharat/dev/worker_corner_routes.py','exec'))
+# Worker dock and Idle reflect existing engineer release and real job availability.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/worker_dock_truth.py')['apply_worker_dock_truth'](p.read_text()))
+# Original Qasim cloth standard, attached to the existing mounted escort.
+p=Path('bharat/index.html');p.write_text(run_path('bharat/dev/qasim_regalia.py')['apply_qasim_regalia'](p.read_text()))
+sw=Path('bharat/sw.js');sw.write_text(re.sub(r"(version=prefix\+)'\d+'",r"\g<1>'51'",sw.read_text(),count=1))
